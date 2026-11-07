@@ -1,6 +1,6 @@
 // サーバ（web/server/src/main.ts・run.ts）の応答の型を写したもの。サーバはアプリの依存にしない。
 // @pls/schema からは型だけを読む（値を読むと zod が最初の JS に入るため）。
-import type { Amendment, MetricKey, RoadSection, RuleSpec } from "@pls/schema";
+import type { Amendment, Demand, MetricKey, RoadSection, RuleSpec } from "@pls/schema";
 
 export interface ArticleInput { docId: string; lawTitle: string; articlePath: string; text: string; }
 export interface Issue { path: string; level: "error" | "warning"; message: string; }
@@ -22,17 +22,21 @@ export interface RunSummary {
   city: {
     screened: number; changedLinks: number; changedLengthKm: number; riskUp: number; riskDown: number;
     sidewalkKm: Record<"bicycle" | "escooter_sidewalk" | "delivery_robot", { before: number; after: number }>;
-    topStreets: { linkId: string; name: string | null; riskBefore: number; riskAfter: number; pedPerHour: number; widthM: number }[];
+    topStreets: { linkId: string; name: string | null; riskBefore: number; riskAfter: number; pedPerHour: number; /** 簡易危険度がいちばん変わった側の歩道の幅 m */ widthM: number }[];
   };
   street: null | {
     linkId: string; name: string | null; side: "left" | "right"; section: RoadSection; pedPerHour: number;
+    /** サーバが通りのシミュレーションに使った交通量（配送ロボットを含む） */
+    demand?: Demand;
     metrics: Partial<Record<MetricKey, StreetMetric>>;
   };
   assumptions: string[];
   warnings: string[];
+  /** 結果の読み方に関わるデータの限界（該当するときだけ） */
+  notes?: string[];
 }
 
-/** 区内の 1 区間の当てはめ結果（r: 改正後の簡易危険度、b: 改正前、w: 歩道の幅 m、ped: 歩行者 人/時） */
+/** 区内の 1 区間の当てはめ結果（r: 改正後の簡易危険度、b: 改正前、w: 歩道の幅 m（狭い側）、ped: 歩行者 人/時） */
 export interface CityRow { id: string; r: number; b: number; changed: boolean; bike: boolean; ped: number; w: number; }
 
 export interface RunResult {

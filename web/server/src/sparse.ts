@@ -150,7 +150,13 @@ export function diffArticles(before: ArticleInput[], after: ArticleInput[]): Art
 /** 改正前の解釈で、変わった条文を根拠にしていた値（LLM に必ず見直させる） */
 export function affectedPaths(spec: RuleSpec, diff: ArticleDiff, newArticles: ArticleInput[]): { path: string; value: unknown; quote: string; stale: boolean }[] {
   const norm = (s: string) => s.replace(/\s+/g, "");
-  const changedKeys = diff.changed.map((c) => c.before ?? c.after!).map((a) => ({ docId: a.docId, path: norm(a.articlePath).replace(/第一項$/, "") }));
+  // 新設・削除の項や号は、同じ条を根拠にしていた値にも効くので、条の単位（「第六十三条の四」など）で照らす（監査 v4）
+  const articleRoot = (p: string) => p.replace(/第[〇一二三四五六七八九十百]+項.*$/, "");
+  const changedKeys = diff.changed.map((c) => {
+    const a = c.before ?? c.after!;
+    const path = c.before && c.after ? norm(a.articlePath).replace(/第一項$/, "") : norm(articleRoot(a.articlePath));
+    return { docId: a.docId, path };
+  });
   const allNew = norm(newArticles.map((a) => a.text).join("\n"));
   const out: { path: string; value: unknown; quote: string; stale: boolean }[] = [];
   for (const { path, p } of walkParams(spec)) {

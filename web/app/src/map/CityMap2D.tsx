@@ -7,12 +7,16 @@ import { getCityLinks } from "../api.ts";
 import { ATTR, num } from "../copy.ts";
 import type { CityLink, CityRow } from "../types.ts";
 
+/** 色はデザインのトークンから取る（canvas と Leaflet には実際の色の値が要るので、読み込んだ時点の値を読む。監査 v4 軽12） */
+const tok = (name: string, fallback: string) => {
+  try { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback; } catch { return fallback; }
+};
 export const MAP_STYLE = {
-  up: { color: "#ce0000", weight: 5, dashArray: undefined as string | undefined, label: "簡易危険度が上がる" },
-  down: { color: "#197a4b", weight: 5, dashArray: "6 4", label: "簡易危険度が下がる" },
-  rule: { color: "#b78f00", weight: 3.5, dashArray: "2 4", label: "ルールだけ変わる" },
-  same: { color: "#9a9a9a", weight: 1.6, dashArray: undefined, label: "変わらない" },
-  out: { color: "#cccccc", weight: 1, dashArray: undefined, label: "対象外（歩道なし）" },
+  up: { color: tok("--pls-delta-worse", "#ce0000"), weight: 5, dashArray: undefined as string | undefined, label: "簡易危険度が上がる" },
+  down: { color: tok("--pls-delta-better", "#197a4b"), weight: 5, dashArray: "6 4", label: "簡易危険度が下がる" },
+  rule: { color: tok("--color-semantic-warning-yellow-1", "#b78f00"), weight: 3.5, dashArray: "2 4", label: "ルールだけ変わる" },
+  same: { color: tok("--color-neutral-solid-gray-420", "#949494"), weight: 1.6, dashArray: undefined, label: "変わらない" },
+  out: { color: tok("--color-neutral-solid-gray-200", "#cccccc"), weight: 1, dashArray: undefined, label: "対象外（歩道なし）" },
 };
 type Kind = keyof typeof MAP_STYLE;
 const kindOf = (r: CityRow | undefined): Kind => {
@@ -28,7 +32,7 @@ export function popupText(l: CityLink | undefined, r: CityRow | undefined): stri
   if (!r) return `<strong>${esc(name)}</strong><br>歩道がないため、試算の対象外です。`;
   const d = r.r - r.b;
   const move = d > 0.02 ? "上がります" : d < -0.02 ? "下がります" : "ほとんど変わりません";
-  return `<strong>${esc(name)}</strong><br>簡易危険度：${num(r.b, 2)}から${num(r.r, 2)}に${move}。<br>通行ルール：${r.changed ? "変わります" : "変わりません"}。<br>歩道の幅：${num(r.w, 1)}m（植樹帯を含みます）<br>歩行者：${num(r.ped)}人/時（建物から見積もった値）`;
+  return `<strong>${esc(name)}</strong><br>簡易危険度：${num(r.b, 2)}から${num(r.r, 2)}に${move}。<br>通行ルール：${r.changed ? "変わります" : "変わりません"}。<br>歩道の幅：${num(r.w, 1)}m（狭い側。植樹帯を含みます）<br>歩行者：${num(r.ped)}人/時（建物から見積もった値）`;
 }
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 

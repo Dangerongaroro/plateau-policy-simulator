@@ -1,12 +1,12 @@
 // 画面 2「まとめ」。結論（定型文）・通行ルールの変化・数値 4 枚・2D 地図・仮定と限界。その下に開閉する詳細。
 import { lazy, Suspense, useMemo, useState } from "react";
 import type { MetricKey } from "@pls/schema";
-import { MOB_LABEL, METRICS, ZONE_LABEL, fmtDuration, num, pathJa, pctAbs } from "../copy.ts";
+import { MOB_LABEL, METRICS, ZONE_LABEL, fmtDuration, num, pathJa } from "../copy.ts";
 import { Banner, Button, Chip, Disclosure } from "../components/dads.tsx";
 import { DiffTable, keyOf } from "../components/DiffTable.tsx";
 import { RulesTable } from "../components/RulesTable.tsx";
 import { amendmentsBetween } from "../lib/amend.ts";
-import { buildSummary, metricViews, streetName } from "../lib/summary.ts";
+import { TRIALS, buildSummary, idxText, issueText, metricViews, riskMove, streetName, timesText, type MetricView } from "../lib/summary.ts";
 import evalFast from "../../../data/eval/fast-claude-cli.json";
 import type { Lab } from "../App.tsx";
 
@@ -27,6 +27,11 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
   const views = metricViews(r);
   const cityRows = r.city?.links ?? [];
   const top = c.topStreets;
+  const warnings = useMemo(() => {
+    const t = r.summary.warnings.map(issueText);
+    const shown = [...new Set(t.filter((x): x is string => !!x))];
+    return { shown, hidden: t.filter((x) => !x).length, length: r.summary.warnings.length };
+  }, [r]);
 
   return (
     <>
@@ -36,9 +41,11 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
             <p>今のまとめは、変える前の条文の結果です。条文に戻って、もう一度「シミュレーションを開始」を押してください。</p>
           </Banner>
         )}
-        <Banner type="success" title="シミュレーションが完了しました">
-          <p>{st ? `改正後の条文で${num(20)}回試行しました。` : "千代田区の道路に当てはめました。"}かかった時間は{fmtDuration(done.seconds)}です。</p>
-        </Banner>
+        {!stale && (
+          <Banner type="success" title="シミュレーションが完了しました">
+            <p>{st ? `${streetName(r)}で、現行法と改正案をそれぞれ${num(TRIALS)}回試しました。` : "千代田区の道路に当てはめました。"}かかった時間は{fmtDuration(done.seconds)}です。</p>
+          </Banner>
+        )}
         <hgroup className="dads-heading pls-h1" data-size="32">
           <p className="dads-heading__shoulder">手順3／3</p>
           <h1 className="dads-heading__heading" ref={headingRef} tabIndex={-1}>まとめ</h1>
@@ -46,8 +53,8 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
         <p className="pls-compare">「{done.planName}」と現行法の比較　<Chip>試案</Chip></p>
         {hasAi && <p className="pls-small"><Chip color="purple" style="filled-1">AI起草</Chip> この改正案には、AIが起草した条文が含まれます。</p>}
 
-        <p className="pls-conclusion">{s.lead}</p>
-        {s.body.length > 0 && <p className="pls-body">{s.body.join("")}</p>}
+        <p className="pls-conclusion">{s.lead.join("")}</p>
+        {s.paras.map((p, i) => <p key={i} className="pls-body">{p.join("")}</p>)}
 
         <h2 className="pls-h2">通行ルールの変化</h2>
         {s.diffs.length ? (
@@ -103,7 +110,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
             <p className="pls-small">地図の道路を押すと、その区間の値が表示されます。</p>
           </div>
           <div className="pls-city__list">
-            <h3 className="pls-h3">変化の大きい通り</h3>
+            <h3 className="pls-h3">{top.some((t) => riskMove(t) !== "same") ? "変化の大きい通り" : "通行ルールが変わる主な通り"}</h3>
             {top.length ? (
               <figure className="dads-table">
                 <table className="dads-table__table" data-cell-border="bottom" data-size="dense">
@@ -115,14 +122,14 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
                   </tr></thead>
                   <tbody>
                     {top.map((t, i) => {
-                      const up = t.riskAfter > t.riskBefore;
+                      const mv = riskMove(t);
                       return (
                         <tr key={t.linkId} aria-selected={sel === t.linkId}>
                           <th scope="row" className="dads-table__row-header">
                             <button type="button" className="pls-link-btn" onClick={() => setSel(t.linkId)}>{i + 1}　{t.name ?? "名前のない道路"}</button>
                           </th>
                           <td>{num(t.widthM, 1)}m</td>
-                          <td><span className="pls-delta" data-dir={up ? "worse" : "better"}>{up ? "▲ 上がる" : "▼ 下がる"}</span><br /><span className="pls-muted">{num(t.riskBefore, 2)}から{num(t.riskAfter, 2)}に</span></td>
+                          <td><span className="pls-delta" data-dir={mv === "up" ? "worse" : mv === "down" ? "better" : "same"}>{mv === "up" ? "▲ 上がる" : mv === "down" ? "▼ 下がる" : "ほとんど変わらない"}</span><br /><span className="pls-muted">{mv === "same" ? `${num(t.riskBefore, 2)}のまま` : `${num(t.riskBefore, 2)}から${num(t.riskAfter, 2)}に`}</span></td>
                         </tr>
                       );
                     })}
@@ -130,7 +137,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
                 </table>
               </figure>
             ) : <p className="pls-empty">簡易危険度が大きく変わる通りはありません。</p>}
-            {top.length > 0 && <p className="pls-small">歩道の幅は植樹帯を含みます。</p>}
+            {top.length > 0 && <p className="pls-small">歩道の幅は、通りの両側のうち、簡易危険度がいちばん変わった側の幅です（植樹帯を含みます）。</p>}
             {st && <Button type="text" size="sm" onClick={() => { setStreetOpen(true); setTimeout(() => document.getElementById("street-sum")?.scrollIntoView({ block: "start" }), 50); }}>{streetName(r)}の詳細を見る</Button>}
           </div>
         </div>
@@ -143,6 +150,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
             <li>交通量は、建物の用途と床面積から見積もった値で、実測ではありません。</li>
             <li>ルールを守る人の割合などは仮の値で、現行法と改正案で同じです。</li>
             <li>交差点と信号は扱っていません。件数は、増えたか減ったかの向きを見てください。</li>
+            {(r.summary.notes ?? []).map((n, i) => <li key={`n${i}`}>{n}</li>)}
           </ul>
         </Banner>
 
@@ -151,10 +159,13 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
           <h2 className="pls-h2 pls-no-print" id="details-h">詳細</h2>
           <Disclosure summary="読み取った通行ルール">
             <RulesTable spec={r.amended.spec} before={r.base.spec} />
-            {r.summary.warnings.length > 0 && (
+            {warnings.length > 0 && (
               <>
                 <h4 className="pls-h5">要確認の点（{r.summary.warnings.length}件）</h4>
-                <ul>{r.summary.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
+                <ul>
+                  {warnings.shown.map((w, i) => <li key={i}>{w}</li>)}
+                  {warnings.hidden > 0 && <li>ほかに{warnings.hidden}件、読み取った値に確かめが必要な点があります。</li>}
+                </ul>
               </>
             )}
           </Disclosure>
@@ -165,7 +176,8 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
           )}
           {st && (
             <Disclosure summary={`すべての指標（${views.length}）`}>
-              <p>{streetName(r)}での値です。件数は100m・1時間あたりで、実測と照らし合わせていません。差は同じ乱数どうしで比べています。</p>
+              <p>{streetName(r)}での値です。件数は、案どうしを比べるための目安で、実際の件数ではありません。そのため、件数の指標は現行法を100としたときの値で示し、件数（100m・1時間あたり）は目安として添えています。</p>
+              <p>現行法と改正案は、同じ条件で{num(TRIALS)}回ずつ試して比べています。差が試行ごとのばらつきより小さいときは「はっきりした差なし」としています。</p>
               <div className="pls-scroll">
                 <figure className="dads-table">
                   <table className="dads-table__table pls-num-table" data-cell-border="bottom" data-size="dense">
@@ -174,12 +186,10 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
                       <th className="dads-table__col-header" scope="col">指標</th>
                       <th className="dads-table__col-header" scope="col">現行法</th>
                       <th className="dads-table__col-header" scope="col">改正案</th>
-                      <th className="dads-table__col-header" scope="col">差</th>
-                      <th className="dads-table__col-header" scope="col">95%信頼区間</th>
                       <th className="dads-table__col-header" scope="col">判定</th>
                     </tr></thead>
                     <tbody>
-                      {views.map((v) => <MetricRow key={v.key} k={v.key} v={v} />)}
+                      {views.map((v) => <MetricRow key={v.key} v={v} />)}
                     </tbody>
                   </table>
                 </figure>
@@ -194,7 +204,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
             <dl className="dads-description-list pls-dl">
               <div className="dads-description-list__item"><dt>条文の読み取り</dt><dd>{done.fixed ? "見本に同梱した読み取り結果を使いました（AIは使っていません）。" : `${done.providerLabel}。${r.amended.cached ? "前回の読み取り結果を使いました。" : r.timings.amend ? `読み取りに${fmtDuration(r.timings.amend)}かかりました。` : ""}`}</dd></div>
               <div className="dads-description-list__item"><dt>処理にかかった時間</dt><dd>{(["base", "amend", "city", "street"] as const).filter((k) => r.timings[k] != null).map((k) => `${{ base: "現行法の読み取り", amend: "改正の読み取り", city: "千代田区の試算", street: "通りのシミュレーション" }[k]} ${fmtDuration(r.timings[k]!)}`).join("、") || "—"}</dd></div>
-              <div className="dads-description-list__item"><dt>読み取りの確かさ（測定）</dt><dd>現行法の条文41条を{evalFast.provider === "claude-cli" ? "Opus 5.5" : evalFast.provider}で読み取ったとき、AIが返した値の正確さは{evalFast.interpret.accuracyOfLlmValues}でした（確認済みの現行法と比べた値。返した値は全体の{evalFast.interpret.coverageOfGoldLawValues}）。</dd></div>
+              <div className="dads-description-list__item"><dt>読み取りの確かさ（測定）</dt><dd>{evalText()}</dd></div>
               <div className="dads-description-list__item"><dt>千代田区の道路</dt><dd>歩道のある{num(c.screened)}区間。3D都市モデル（Project PLATEAU）の道路モデルと建物モデルから作りました。</dd></div>
               <div className="dads-description-list__item"><dt>出典</dt><dd>
                 3D都市モデル（Project PLATEAU）千代田区（2025年度）（国土交通省）を加工して作成／地理院タイル（国土地理院）／© OpenStreetMap contributors（ODbL）／e-Govの法令データ
@@ -205,27 +215,47 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
       <div className="pls-col">
         <div className="pls-btns pls-end pls-no-print">
           <Button type="solid-fill" size="lg" onClick={lab.backToLaw}>条文に戻って直す</Button>
-          <Button type="outline" size="lg" onClick={() => window.print()}>印刷・PDF</Button>
+          <Button type="outline" size="lg" onClick={() => window.print()}>印刷・PDFで保存</Button>
         </div>
       </div>
     </>
   );
 }
 
-function MetricRow({ k, v }: { k: MetricKey; v: ReturnType<typeof metricViews>[number] }) {
-  const d = METRICS[k];
-  const f = (x: number) => (d.kind === "ratio" ? `${num(x * 100)}%` : d.kind === "los" ? "ABCDEF"[Math.max(0, Math.min(5, Math.round(x) - 1))] : num(x, 2));
-  const diff = d.kind === "ratio" ? `${v.m.diff < 0 ? "−" : "＋"}${num(Math.abs(v.m.diff) * 100)}ポイント` : `${v.m.diff < 0 ? "−" : "＋"}${num(Math.abs(v.m.diff), 2)}${v.pct != null ? `（${v.pct < 0 ? "−" : "＋"}${pctAbs(v.pct)}%）` : ""}`;
-  const ci = d.kind === "ratio" ? `±${num(v.m.ci95 * 100)}ポイント` : `±${num(v.m.ci95, 2)}`;
-  const mark = v.dir === "better" ? `${v.m.diff < 0 ? "▼" : "▲"} 改善` : v.dir === "worse" ? `${v.m.diff < 0 ? "▼" : "▲"} 悪化` : "はっきりした差なし";
+/** 測定の記録（data/eval/fast-claude-cli.json）を、正直に読める文に（監査 v4 軽3） */
+function evalText(): string {
+  const who = evalFast.provider === "claude-cli" ? "Opus 5.5" : "AI";
+  const cov = /（(\d+)\/(\d+)）/.exec(String(evalFast.interpret.coverageOfGoldLawValues));
+  const acc = /（(\d+)\/(\d+)）/.exec(String(evalFast.interpret.accuracyOfLlmValues));
+  if (!cov || !acc) return `現行法の41条を${who}で読み取って、確認済みの値と比べる測定をしています。`;
+  const [n, total] = [Number(cov[1]), Number(cov[2])];
+  const match = Number(acc[1]);
+  return `現行法の41条を${who}で読み取った測定では、条文に定めのある${total}項目のうち${n}項目をAIが読み取り、${match === n ? `${n}項目すべて` : `${match}項目`}が確認済みの値と一致しました。残りの${total - n}項目は確認済みの値で補っています。既定のDeepSeekでの測定はまだありません。`;
+}
+
+function MetricRow({ v }: { v: MetricView }) {
+  const d = METRICS[v.key];
+  const count = d.kind === "count";
+  const est = (x: number) => num(x, x < 10 ? 1 : 0);
+  const cell = (x: number, isAfter: boolean) => {
+    if (d.kind === "ratio") return `${num(x * 100, 1)}%`;
+    if (d.kind === "los") return "ABCDEF"[Math.max(0, Math.min(5, Math.round(x) - 1))];
+    const main = v.idx == null ? (isAfter ? "—" : "ほぼ0") : isAfter ? idxText(v.idx) : "100";
+    return <>{main}<br /><span className="pls-muted pls-small">目安 {est(x)}</span></>;
+  };
+  const moveWord = v.move === "same" ? "はっきりした差なし" : d.kind === "ratio" ? (v.move === "down" ? "下がる" : "上がる") : v.move === "down" ? "減る" : "増える";
+  const judge = v.dir === "better" ? "改善" : v.dir === "worse" ? "悪化" : "";
+  const times = count ? timesText(v.idx) : null;
   return (
     <tr>
-      <th scope="row" className="dads-table__row-header">{d.table}<br /><span className="pls-muted">{d.unit}</span></th>
-      <td className="pls-num">{f(v.m.before)}</td>
-      <td className="pls-num">{f(v.m.after)}</td>
-      <td className="pls-num">{diff}</td>
-      <td className="pls-num">{ci}</td>
-      <td><span className="pls-delta" data-dir={v.dir}>{mark}</span></td>
+      <th scope="row" className="dads-table__row-header">{d.table}<br /><span className="pls-muted">{count ? "現行法を100とした値" : d.unit}</span></th>
+      <td className="pls-num">{cell(v.m.before, false)}</td>
+      <td className="pls-num">{cell(v.m.after, true)}</td>
+      <td>
+        <span className="pls-delta" data-dir={v.dir === "neutral" ? "same" : v.dir}>{v.move === "same" ? moveWord : `${v.move === "down" ? "▼" : "▲"} ${moveWord}${judge ? `（${judge}）` : ""}`}</span>
+        {times && v.move !== "same" && <><br /><span className="pls-muted">{times}</span></>}
+        {v.neutralNote && <><br /><span className="pls-muted">{v.neutralNote}</span></>}
+      </td>
     </tr>
   );
 }

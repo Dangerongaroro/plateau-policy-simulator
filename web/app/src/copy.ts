@@ -74,7 +74,21 @@ export const pctAbs = (p: number) => { const a = Math.abs(p); return a >= 10 ? n
 export const pctSigned = (p: number) => `${p < 0 ? "−" : "＋"}${pctAbs(p)}%`;
 export const signed = (v: number, d = 1) => `${v < 0 ? "−" : "＋"}${num(Math.abs(v), d)}`;
 export const fmtElapsed = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-export const fmtDuration = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}分${Math.round(s % 60)}秒` : `${Math.max(1, Math.round(s))}秒`);
+export const fmtDuration = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}分${Math.floor(s % 60)}秒` : `${Math.max(1, Math.round(s))}秒`);
+
+/** 「9時9分ごろ」（日が違えば「11月9日9時9分ごろ」） */
+export function clockText(iso: string, now = new Date()): string {
+  const d = new Date(iso);
+  const hm = `${d.getHours()}時${d.getMinutes() ? `${d.getMinutes()}分` : ""}ごろ`;
+  const sameDay = d.toDateString() === now.toDateString();
+  return sameDay ? hm : `${d.getMonth() + 1}月${d.getDate()}日${hm}`;
+}
+/** AI が使えない期間の文（設定と条文の画面で使う） */
+export function untilText(retryAt: string | undefined, now = new Date()): string {
+  if (!retryAt) return "今は使えません";
+  if (new Date(retryAt).getTime() <= now.getTime()) return `${clockText(retryAt, now)}を過ぎたので、使える可能性があります`;
+  return `${clockText(retryAt, now)}まで使えません`;
+}
 
 export const ATTR = {
   plateau: "3D都市モデル（Project PLATEAU）千代田区（2025年度）（国土交通省）を加工して作成",

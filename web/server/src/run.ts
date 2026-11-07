@@ -13,7 +13,7 @@ import { citySection, screenCity } from "./city.ts";
 import type { AmendOutcome, InterpretOutcome, Interpreter } from "./interpret.ts";
 import type { LlmProvider } from "./llm/provider.ts";
 import type { ArticleInput } from "./validate.ts";
-import { walkParams } from "./validate.ts";
+import { numbersIn, walkParams } from "./validate.ts";
 
 export type Stage = "base" | "amend" | "city" | "street" | "summary";
 export const STAGE_LABELS: Record<Stage, string> = {
@@ -43,6 +43,19 @@ export interface RunSummary {
   };
   assumptions: string[];
   warnings: string[];
+  /** 結果の読み方に関わるデータの限界（該当するときだけ） */
+  notes: string[];
+}
+
+/** 改正の中身に応じて、結果の読み方に関わるデータの限界を添える */
+function dataNotes(changes: RunSummary["ruleChanges"]): string[] {
+  const notes: string[] = [];
+  const text = JSON.stringify(changes);
+  if (/bicycle_sidewalk_ok|通れる条件|bicycle/.test(text))
+    notes.push("「自転車通行可」の標識は、地図データ（OpenStreetMap）で確認できた一部の区間にしか反映していません。そのため、改正前に自転車が歩道を通れる道路の長さは、実際より短く出ます。");
+  if (/requirements|絞り込み/.test(text))
+    notes.push("「〜に限る」という絞り込みは、その場所を通れるすべての場合にかかるものとして計算しています。");
+  return notes;
 }
 
 export interface RunResult {
@@ -84,9 +97,16 @@ export async function runAmendment(args: {
     base = { ok: true, cached: true, issues: [], spec: args.fixed.base };
     amended = { ok: true, cached: true, issues: [], changedPaths: args.fixed.changedPaths, autoReverted: [], spec: args.fixed.amended };
   } else {
-    const b: InterpretOutcome = await t("base", () => args.interpreter.interpret(args.provider, args.baseArticles, "current"));
-    if (!b.ok) throw new Error("改正前の条文をうまく読み取れませんでした。条文の内容を確かめて、もう一度実行してください。");
-    base = { ok: b.ok, cached: b.cached, issues: b.issues, spec: b.doc.spec };
+    // 改正前が現行法の条文のままなら、人が確認した基準線を比べる基準にする（AI で読み直さない。監査 v4 重大 1）
+    const gold = args.interpreter.baselineSpec;
+    const same = gold && args.interpreter.baselineArticles && JSON.stringify(args.baseArticles) === JSON.stringify(args.interpreter.baselineArticles);
+    if (same) {
+      base = { ok: true, cached: true, issues: [], spec: gold! };
+    } else {
+      const b: InterpretOutcome = await t("base", () => args.interpreter.interpret(args.provider, args.baseArticles, "current"));
+      if (!b.ok) throw new Error("改正前の条文をうまく読み取れませんでした。条文の内容を確かめて、もう一度実行してください。");
+      base = { ok: b.ok, cached: b.cached, issues: b.issues, spec: b.doc.spec };
+    }
     const a: AmendOutcome = await t("amend", () => args.interpreter.interpretAmendment(args.provider, args.baseArticles, args.newArticles));
     if (!a.ok) throw new Error("改正した条文をうまく読み取れませんでした。文言が条文の書き方になっているか確かめて、もう一度実行してください。");
     amended = { ok: a.ok, cached: a.cached, issues: a.issues, changedPaths: a.changedPaths, autoReverted: a.autoReverted, spec: a.doc.spec };
@@ -94,11 +114,23 @@ export async function runAmendment(args: {
 
   // 規則の変化（まとめの「何が変わるか」）
   const ruleChanges: RunSummary["ruleChanges"] = [];
+  const baseTexts = new Map(args.baseArticles.map((a) => [`${a.docId}|${a.articlePath}`, a.text]));
+  const changedArticleTexts = args.newArticles.filter((a) => baseTexts.get(`${a.docId}|${a.articlePath}`) !== a.text).map((a) => a.text.replace(/\s+/g, ""));
   for (const { path, p } of walkParams(amended.spec)) {
     const before = getAt(base.spec, path);
     if (!before || JSON.stringify(before.value) === JSON.stringify(p.value)) continue;
-    const ev = p.evidence[0];
-    ruleChanges.push({ path, label: pathLabel(path), before: before.value, after: p.value, quote: ev?.quote ?? null, articlePath: ev?.articlePath ?? null });
+    // 根拠の引用は、改正で変わった条文のものを優先する
+    const inChanged = p.evidence.filter((e) => changedArticleTexts.some((t) => t.includes(e.quote.replace(/\s+/g, ""))));
+    // 数値の変化なら、その数を含む引用を優先する
+    const withNum = typeof p.value === "number" ? inChanged.find((e) => numbersIn(e.quote).includes(p.value as number)) : undefined;
+    const ev = withNum ?? inChanged[0] ?? p.evidence[0];
+    let beforeValue: unknown = before.value;
+    // 上限速度に数値の定めがなくても「徐行」の義務がある場合は、それを改正前の値として示す
+    if (path.endsWith("/speedLimitKmh") && before.value === null) {
+      const duty = getAt(base.spec, path.replace(/speedLimitKmh$/, "pedestrianDuty"))?.value;
+      if (duty === "slow") beforeValue = "徐行";
+    }
+    ruleChanges.push({ path, label: pathLabel(path), before: beforeValue, after: p.value, quote: ev?.quote ?? null, articlePath: ev?.articlePath ?? null });
   }
   for (const [m, rule] of Object.entries(amended.spec.mobilities)) for (const [z, zr] of Object.entries(rule.zones)) {
     const b = (base.spec.mobilities as any)[m].zones[z].conditions;
@@ -131,10 +163,12 @@ export async function runAmendment(args: {
         escooter_sidewalk: { before: km(before.links, "escooterSidewalk"), after: km(cr.links, "escooterSidewalk") },
         delivery_robot: { before: km(before.links, "robotSidewalk"), after: km(cr.links, "robotSidewalk") },
       },
-      topStreets: [...cr.links].sort((a, b) => Math.abs(b.riskIndex - b.baseRiskIndex) - Math.abs(a.riskIndex - a.baseRiskIndex))
-        .filter((r) => Math.abs(r.riskIndex - r.baseRiskIndex) > 0.02).slice(0, 5).map((r) => ({
+      // 差の大きい順。同じなら歩行者の多い順、それも同じなら区間の名前の順（毎回同じ通りを選ぶ）
+      topStreets: [...cr.links].sort((a, b) => (Math.abs(b.riskIndex - b.baseRiskIndex) - Math.abs(a.riskIndex - a.baseRiskIndex)) || (b.pedPerHour - a.pedPerHour) || a.linkId.localeCompare(b.linkId))
+        // 簡易危険度の差が小さくても、通行のルールが変わる区間は候補にする（速さの上限などで差が打ち消し合う場合も通りで確かめる）
+        .filter((r) => Math.abs(r.riskIndex - r.baseRiskIndex) > 0.02 || r.accessChanged).slice(0, 5).map((r) => ({
           linkId: r.linkId, name: args.city.links.find((l) => l.id === r.linkId)?.name ?? null,
-          riskBefore: +r.baseRiskIndex.toFixed(2), riskAfter: +r.riskIndex.toFixed(2), pedPerHour: r.pedPerHour, widthM: +r.minEffectiveSidewalkM.toFixed(1),
+          riskBefore: +r.baseRiskIndex.toFixed(2), riskAfter: +r.riskIndex.toFixed(2), pedPerHour: r.pedPerHour, widthM: +r.riskSideWidthM.toFixed(1),
         })),
     });
   }
@@ -176,6 +210,7 @@ export async function runAmendment(args: {
       "交差点、逆走、時間帯による違いは扱っていません。",
     ],
     warnings: [...base.issues, ...amended.issues].filter((i) => i.level === "warning").map((i) => i.message).slice(0, 5),
+    notes: dataNotes(ruleChanges),
   };
   const cityOut: RunResult["city"] = cityRes ? {
     links: cityRes.links.map((x) => ({ id: x.linkId, r: +x.riskIndex.toFixed(3), b: +x.baseRiskIndex.toFixed(3), changed: x.changed.length > 0, bike: x.bicycleSidewalk, ped: x.pedPerHour, w: +x.minEffectiveSidewalkM.toFixed(1) })),

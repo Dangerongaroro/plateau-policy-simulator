@@ -1,44 +1,67 @@
 // まとめの定型文（D2 §3）に RunResult の数値を差し込む。LLM は使わない。
 // 順番は A2 §2-3 のとおり: 結論 → 通行ルールの変化 → 千代田区の道路 → 影響の大きい通り。
+// 監査 v4 の指摘で直したこと:
+// - 結論は「区内の集計」と「1 本の通りの結果」を分け、通りの結果には通りの名前を主語に付ける（中4）。
+// - 件数は実際の件数ではないので、現行法を 100 としたときの値で示す。誤差は「はっきりした差かどうか」の言葉だけで示す（中5・中6）。
+// - 通れる場所の変わる改正では、「ルールに反した通行の割合」の変化に良し悪しの向きを付けない（軽4）。
+// - 通れる条件が増える改正は「〜のときも通れるようになります」、絞り込みは「〜の場合に限られます」と書く（中3）。
 import type { MetricKey, RuleSpec } from "@pls/schema";
-import { MOB_LABEL, MOBS, METRICS, SIGN_LABEL, ZONE_LABEL, num, pctAbs, pctSigned, type Mob, type ZoneKey } from "../copy.ts";
+import { MOB_LABEL, MOBS, METRICS, SIGN_LABEL, ZONE_LABEL, num, pathJa, type Mob, type ZoneKey } from "../copy.ts";
 import type { RunResult, StreetMetric } from "../types.ts";
 
 type Cond = { type: string; [k: string]: unknown };
 
+/** 試行回数（サーバ main.ts の通りのシミュレーションは 20 回） */
+export const TRIALS = 20;
+/** 簡易危険度の変化を「変わる」と数える幅（サーバ city.ts と同じ） */
+const RISK_EPS = 0.02;
+
+/** 3 → 「3」、2.5 → 「2.5」 */
+const m1 = (v: number) => num(v, Number.isInteger(v) ? 0 : 1);
+/** 条件の文に出す自由記述から、内部の言葉を除く（「束に未収録」など） */
+const cleanText = (t: string) => pathJa(t.replace(/。?\s*束に未収録/g, "").replace(/（\s*）/g, "")).trim();
+
+/** 条件 1 つを「〜とき」「〜場合」の形に（D2 の用語。内部の type 名は出さない） */
 export function condText(c: Cond): string {
   switch (c.type) {
-    case "min_width": return `${ZONE_LABEL[(c.zone as ZoneKey) ?? "sidewalk"] ?? "歩道"}の幅が${num(Number(c.minWidthM), 1)}m以上のところ`;
-    case "signage": return `標識「${SIGN_LABEL[String(c.sign)] ?? String(c.sign)}」があるところ`;
+    case "min_width": return `${ZONE_LABEL[(c.zone as ZoneKey) ?? "sidewalk"] ?? "歩道"}の幅が${m1(Number(c.minWidthM))}m以上のとき`;
+    case "signage": return `標識「${SIGN_LABEL[String(c.sign)] ?? "通行を認める標識"}」があるとき`;
     case "rider_age": {
       const mn = c.minAge as number | null, mx = c.maxAge as number | null;
-      if (mn != null && mx != null) return `${mn}歳から${mx}歳までの人`;
-      if (mn != null) return `${mn}歳以上の人`;
-      if (mx != null) return `${mx}歳以下の人`;
-      return "条文に定める年齢の人";
+      if (mn != null && mx != null) return `運転する人が${mn}歳から${mx}歳までのとき`;
+      if (mn != null) return `運転する人が${mn}歳以上のとき`;
+      if (mx != null) return `運転する人が${mx}歳以下のとき`;
+      return "運転する人の年齢が条文に定める範囲のとき";
     }
     case "vehicle_mode": return c.mode === "sidewalk_6kmh" ? "時速6km以下のモードで走るとき" : "通常のモードで走るとき";
+    case "unavoidable": return "やむを得ないとき";
+    case "other": return typeof c.text === "string" && c.text.trim() ? `${cleanText(c.text)}の場合` : "条文に定める場合";
     default: return "条文に定める場合";
   }
 }
+/** conditions は「どれか 1 つを満たせばよい」ので「、または」でつなぐ */
 export function condsText(cs: Cond[] | undefined): string {
   const t = [...new Set((cs ?? []).map(condText))];
-  return t.length ? t.join("、または") : "条文に定める場合";
+  if (!t.length) return "条文に定める場合";
+  return t.length === 1 ? t[0] : `${t.slice(0, -1).join("、")}、または${t[t.length - 1]}`;
 }
+/** requirements は「すべて満たす」絞り込みなので「で、」でつなぐ */
+const reqsText = (xs: string[]) => xs.join("で、");
 
 const DUTY: Record<string, string> = { none: "定めなし", no_obstruct: "歩行者を妨げない", slow: "徐行", stop_when_obstructing: "妨げるときは一時停止" };
 const POSITION: Record<string, string> = { any: "指定なし", roadway_side: "車道寄り", left_edge: "左側端" };
 const STATUS: Record<string, string> = { permitted: "そのまま通行可", prohibited: "禁止", notification_required: "届出が必要", permit_required: "許可が必要" };
 const HELMET: Record<string, string> = { required: "義務", effort: "努力義務", none: "定めなし" };
 const FIELD: Record<string, string> = {
-  access: "通行", conditions: "通れる条件", speedLimitKmh: "上限の速さ", pedestrianDuty: "歩行者への配慮", position: "通る位置",
+  access: "通行", conditions: "通れる条件", requirements: "通れる場合の絞り込み", speedLimitKmh: "上限の速さ", pedestrianDuty: "歩行者への配慮", position: "通る位置",
   status: "制度上の扱い", vehicleMaxSpeedKmh: "車体の最高速度", minAge: "年齢", helmet: "ヘルメット",
   minLateralClearanceM: "車が追い越すときの間隔", slowWhenClose: "間隔がないときの減速",
 };
+const SLOW = "徐行（すぐ止まれる速さ）";
 
 export interface RuleDiff {
   mob: Mob | null; zone: ZoneKey | null; field: string;
-  kind: "access" | "condition" | "speed" | "other";
+  kind: "access" | "condition" | "requirement" | "speed" | "other";
   before: string; after: string; sentence: string;
   /** 表に出す「変わる点」 */
   change: string;
@@ -51,21 +74,28 @@ const getConds = (spec: RuleSpec, m: string, z: string): Cond[] =>
   ((spec.mobilities as unknown as Record<string, { zones: Record<string, { conditions: Cond[] }> }>)[m]?.zones[z]?.conditions) ?? [];
 
 function valueText(field: string, v: unknown, conds?: Cond[]): string {
-  if (v == null) return field === "minAge" ? "制限なし" : "定めなし";
+  if (field === "speedLimitKmh" && v === "徐行") return SLOW;
+  if (v == null) return field === "minAge" ? "制限なし" : field === "speedLimitKmh" || field === "vehicleMaxSpeedKmh" ? "数の定めなし" : "定めなし";
   switch (field) {
     case "access": return v === "allowed" ? "通行可" : v === "prohibited" ? "禁止" : `条件つき（${condsText(conds)}）`;
     case "conditions": return Array.isArray(v) && v.length ? condsText(v as Cond[]) : "条件なし";
-    case "speedLimitKmh": case "vehicleMaxSpeedKmh": return `時速${num(Number(v), 0)}km`;
-    case "pedestrianDuty": return DUTY[String(v)] ?? String(v);
-    case "position": return POSITION[String(v)] ?? String(v);
-    case "status": return STATUS[String(v)] ?? String(v);
-    case "helmet": return HELMET[String(v)] ?? String(v);
+    case "requirements": return Array.isArray(v) && v.length ? `${reqsText((v as Cond[]).map(condText))}に限る` : "絞り込みなし";
+    case "speedLimitKmh": case "vehicleMaxSpeedKmh": return typeof v === "number" ? `時速${num(v, 0)}km` : String(v);
+    case "pedestrianDuty": return DUTY[String(v)] ?? "条文に定めるとおり";
+    case "position": return POSITION[String(v)] ?? "条文に定めるとおり";
+    case "status": return STATUS[String(v)] ?? "条文に定めるとおり";
+    case "helmet": return HELMET[String(v)] ?? "条文に定めるとおり";
     case "minAge": return `${v}歳以上`;
     case "minLateralClearanceM": return `${num(Number(v), 1)}m`;
     case "slowWhenClose": { const o = v as { required: boolean; speedKmh: number | null }; return o.required ? (o.speedKmh ? `時速${o.speedKmh}kmまで減速` : "減速する") : "定めなし"; }
-    default: return typeof v === "object" ? JSON.stringify(v) : String(v);
+    default: return typeof v === "number" ? num(v, 1) : typeof v === "string" && !/[A-Za-z_]/.test(v) ? v : "条文に定めるとおり";
   }
 }
+
+const condSets = (b: unknown, a: unknown) => {
+  const bt = new Set(((b as Cond[]) ?? []).map(condText)), at = new Set(((a as Cond[]) ?? []).map(condText));
+  return { add: [...at].filter((x) => !bt.has(x)), rem: [...bt].filter((x) => !at.has(x)) };
+};
 
 /** 通行ルールの差を、主体・場所ごとの行と文にする（D2 3.3） */
 export function ruleDiffs(r: RunResult, changedPaths?: string[]): RuleDiff[] {
@@ -77,7 +107,7 @@ export function ruleDiffs(r: RunResult, changedPaths?: string[]): RuleDiff[] {
     if (parts[0] === "mobilities") { mob = parts[1] as Mob; if (parts[2] === "zones") zone = parts[3] as ZoneKey; }
     const bc = mob && zone ? getConds(r.base.spec, mob, zone) : undefined;
     const ac = mob && zone ? getConds(r.amended.spec, mob, zone) : undefined;
-    const kind: RuleDiff["kind"] = field === "access" ? "access" : field === "conditions" ? "condition" : field === "speedLimitKmh" ? "speed" : "other";
+    const kind: RuleDiff["kind"] = field === "access" ? "access" : field === "conditions" ? "condition" : field === "requirements" ? "requirement" : field === "speedLimitKmh" ? "speed" : "other";
     const before = valueText(field, c.before, bc), after = valueText(field, c.after, ac);
     if (before === after) continue;
     const who = mob ? MOB_LABEL[mob] : "車";
@@ -87,26 +117,46 @@ export function ruleDiffs(r: RunResult, changedPaths?: string[]): RuleDiff[] {
     if (kind === "access" && zone) {
       const b = c.before, a = c.after;
       if (a === "allowed" && b === "prohibited") s = `${who}が${where}を通れるようになります。`;
-      else if (a === "conditional" && b === "prohibited") s = `${who}が、${condsText(ac)}に限り${where}を通れるようになります。`;
+      else if (a === "conditional" && b === "prohibited") s = `${who}が、${condsText(ac)}に限り、${where}を通れるようになります。`;
       else if (a === "prohibited") s = `${who}は${where}を通れなくなります。`;
       else if (a === "conditional" && b === "allowed") s = `${who}が${where}を通れるのは、${condsText(ac)}に限られます。`;
       else if (a === "allowed" && b === "conditional") s = `${who}は、条件なしで${where}を通れるようになります。`;
-      else s = `${who}が${where}を通れる条件が、${condsText(bc)}から${condsText(ac)}に変わります。`;
+      else s = `${who}が${where}を通れる場合が、${condsText(bc)}から、${condsText(ac)}に変わります。`;
     } else if (kind === "condition" && zone) {
-      const bt = new Set(((c.before as Cond[]) ?? []).map(condText)), at = new Set(((c.after as Cond[]) ?? []).map(condText));
-      const add = [...at].filter((x) => !bt.has(x)), rem = [...bt].filter((x) => !at.has(x));
-      change = [add.length ? `加わる条件：${add.join("、")}` : "", rem.length ? `なくなる条件：${rem.join("、")}` : ""].filter(Boolean).join("。");
-      if (add.length && !rem.length) s = `${who}が${where}を通れる条件に、「${add.join("」「")}」が加わります。`;
-      else if (!add.length && rem.length) s = `${who}が${where}を通れる条件から、「${rem.join("」「")}」がなくなります。`;
-      else s = `${who}が${where}を通れる条件に「${add.join("」「")}」が加わり、「${rem.join("」「")}」がなくなります。`;
+      // conditions は「どれか 1 つを満たせば通れる」。加われば通れる場合が広がる（緩和）、なくなれば狭まる
+      const { add, rem } = condSets(c.before, c.after);
+      change = [add.length ? `新たに通れる場合：${add.join("、")}` : "", rem.length ? `通れなくなる場合：${rem.join("、")}` : ""].filter(Boolean).join("。");
+      const sAdd = add.length ? `${who}は、${add.join("や、")}も、${where}を通れるようになります。` : "";
+      const sRem = rem.length ? `${who}は、${rem.join("や、")}は、${where}を通れなくなります。` : "";
+      s = sAdd + sRem;
+    } else if (kind === "requirement" && zone) {
+      // requirements は「〜に限る」の絞り込み（すべて満たす必要がある）
+      const { add, rem } = condSets(c.before, c.after);
+      const aft = ((c.after as Cond[]) ?? []).map(condText);
+      change = aft.length ? `通れるのは、${reqsText(aft)}に限られる` : "絞り込みがなくなる";
+      if (add.length) s = `${who}が${where}を通れるのは、${reqsText(aft)}に限られます。`;
+      else if (rem.length && aft.length) s = `${who}が${where}を通れる場合の絞り込みが、${reqsText(aft)}に限るものになります。`;
+      else s = `${who}が${where}を通れる場合の絞り込み（${reqsText(rem)}に限る）がなくなります。`;
     } else if (kind === "speed" && zone) {
-      if (c.before != null && c.after != null) s = `${who}が${where}を通るときの上限が、時速${c.before}kmから時速${c.after}kmになります。`;
-      else if (c.after != null) s = `${who}が${where}を通るときの上限が、時速${c.after}kmになります。`;
-      else s = `${who}が${where}を通るときの上限の定めがなくなります。`;
+      const a = c.after, b = c.before;
+      if (typeof a === "number") {
+        change = b === "徐行" ? `${SLOW}から時速${a}kmまでに` : b == null ? `上限の数の定めなしから、時速${a}kmまでに` : `時速${b}kmから時速${a}kmまでに`;
+        s = b === "徐行" ? `${who}が${where}を通るときの速さは、${SLOW}から、時速${a}kmまでになります。`
+          : b == null ? `${who}が${where}を通るときの上限が、時速${a}kmになります。`
+          : `${who}が${where}を通るときの上限が、時速${b}kmから時速${a}kmになります。`;
+      } else {
+        s = `${who}が${where}を通るときの上限の定めがなくなります。`;
+      }
     } else {
-      s = `${who}の${FIELD[field] ?? field}が変わります。`;
+      s = `${who}の${FIELD[field] ?? "通行ルール"}が変わります。`;
     }
     let quote = c.quote, articlePath = c.articlePath;
+    if ((kind === "condition" || kind === "requirement") && mob && zone) {
+      // 条件の変化は、改正で書き換えた条（新設の号など）そのものの引用を先にする（監査 v4 中1）
+      const ev = (r.amended.spec.mobilities as unknown as Record<string, { zones: Record<string, { access: { evidence: { quote: string; articlePath: string }[] } }> }>)[mob]?.zones[zone]?.access.evidence ?? [];
+      const e = ev.find((x) => changedPaths?.includes(x.articlePath));
+      if (e) { quote = e.quote; articlePath = e.articlePath; }
+    }
     if (!quote && mob && zone) {
       // 条件の変化には引用が付かないので、改正後の通行の根拠（変わった条を指すもの）を使う
       const ev = (r.amended.spec.mobilities as unknown as Record<string, { zones: Record<string, { access: { evidence: { quote: string; articlePath: string }[] } }> }>)[mob]?.zones[zone]?.access.evidence ?? [];
@@ -124,34 +174,72 @@ export function ruleDiffs(r: RunResult, changedPaths?: string[]): RuleDiff[] {
     }
     merged.push(d);
   }
-  const order = (d: RuleDiff) => (d.kind === "access" ? 0 : d.kind === "condition" ? 1 : d.kind === "speed" ? 2 : 3) * 10 + (d.mob ? MOBS.indexOf(d.mob) : 9);
+  const rank = { access: 0, condition: 1, requirement: 1, speed: 2, other: 3 };
+  const order = (d: RuleDiff) => rank[d.kind] * 10 + (d.mob ? MOBS.indexOf(d.mob) : 9);
   return merged.sort((a, b) => order(a) - order(b));
 }
 
-export type Dir = "better" | "worse" | "same";
-export interface MetricView { key: MetricKey; m: StreetMetric; dir: Dir; pct: number | null; lo: number | null; hi: number | null; }
+// ---- 指標 ----
+
+/** neutral: 向きを付けない（通れる場所が変わって、違反の数え方そのものが変わる指標） */
+export type Dir = "better" | "worse" | "same" | "neutral";
+export interface MetricView {
+  key: MetricKey; m: StreetMetric; dir: Dir;
+  /** 値の向き（はっきりした差がなければ same） */
+  move: "up" | "down" | "same";
+  /** 現行法を 100 としたときの改正案の値（件数の指標で、現行法が 0 でないとき） */
+  idx: number | null;
+  /** 向きを付けない理由 */
+  neutralNote?: string;
+}
+
+/** 通れる場所・条件が変わる改正か（違反の数え方が変わる） */
+const accessChanges = (r: RunResult) => r.summary.ruleChanges.some((c) => /\/(access|conditions|requirements)$/.test(c.path));
+export const VIOLATION_NOTE = "歩道を通れるようになったため、違反に数えなくなった分を含みます。";
 
 export function metricViews(r: RunResult): MetricView[] {
   const ms = r.summary.street?.metrics ?? {};
+  const acc = accessChanges(r);
   return (Object.entries(ms) as [MetricKey, StreetMetric][]).map(([key, m]) => {
     const def = METRICS[key];
+    const move: MetricView["move"] = !m.significant || m.diff === 0 ? "same" : m.diff < 0 ? "down" : "up";
     const better = def.lowerIsBetter ? m.diff < 0 : m.diff > 0;
-    const dir: Dir = !m.significant || m.diff === 0 ? "same" : better ? "better" : "worse";
-    const pct = m.before !== 0 ? (m.diff / m.before) * 100 : null;
-    const lo = m.before !== 0 ? ((m.diff - m.ci95) / m.before) * 100 : null;
-    const hi = m.before !== 0 ? ((m.diff + m.ci95) / m.before) * 100 : null;
-    return { key, m, dir, pct, lo, hi };
+    let dir: Dir = move === "same" ? "same" : better ? "better" : "worse";
+    let neutralNote: string | undefined;
+    if (key === "violation_share" && acc && move !== "same") {
+      dir = "neutral";
+      neutralNote = m.diff < 0 ? VIOLATION_NOTE : "通れる場所が変わったため、違反に数える範囲も変わっています。";
+    }
+    const idx = def.kind === "count" && m.before > 1e-9 ? (m.after / m.before) * 100 : null;
+    return { key, m, dir, move, idx, neutralNote };
   });
 }
-/** 比べる大きさ（割合の指標は % の差、件数は変化率） */
-const size = (v: MetricView) => (METRICS[v.key].kind === "ratio" ? Math.abs(v.m.diff) * 100 : Math.abs(v.pct ?? (v.m.after ? 100 : 0)));
+/** 比べる大きさ（割合の指標は % の差、件数は現行法を 100 としたときの差） */
+const size = (v: MetricView) => (METRICS[v.key].kind === "ratio" ? Math.abs(v.m.diff) * 100 : v.idx != null ? Math.abs(v.idx - 100) : 100);
 
-/** 指標の述語（「{名前}{が/は}{…}」の「…」） */
-function predicate(v: MetricView): string {
-  const def = METRICS[v.key];
-  if (def.kind === "ratio") { const [b, a] = ratioPair(v.m.before, v.m.after); return `${b}%から${a}%に${v.m.diff < 0 ? "下がります" : "上がります"}`; }
-  if (v.pct == null) return `0件から${num(v.m.after, 2)}件になります`;
-  return `${pctAbs(v.pct)}%${v.m.diff < 0 ? "減ります" : "増えます"}`;
+const isRatio = (v: MetricView) => METRICS[v.key].kind === "ratio";
+const verb = (v: MetricView) => (isRatio(v) ? (v.move === "down" ? "下がります" : "上がります") : v.move === "down" ? "減ります" : "増えます");
+/** 連用形（「減り、」「増え、」） */
+const verbRen = (v: MetricView) => (isRatio(v) ? (v.move === "down" ? "下がり" : "上がり") : v.move === "down" ? "減り" : "増え");
+const nameOf = (v: MetricView) => METRICS[v.key].sentence;
+
+/** 「現行法を100とすると197」の 197 */
+export const idxText = (idx: number) => num(idx, idx < 10 ? 1 : 0);
+/** 何倍か（1.5 倍以上・2/3 以下のときだけ） */
+export function timesText(idx: number | null): string | null {
+  if (idx == null) return null;
+  const k = idx / 100;
+  if (k >= 1.5) return `約${num(k, k >= 10 ? 0 : 1)}倍`;
+  if (k < 0.1) return "10分の1未満";
+  if (k <= 2 / 3) return `約${num(k, 1)}倍`;
+  return null;
+}
+
+/** 指標の述語（「{名前}は{…}」の「…」）。件数は現行法を 100 とした値で言う */
+function predicate(v: MetricView, short = false): string {
+  if (isRatio(v)) { const [b, a] = ratioPair(v.m.before, v.m.after); return `${b}%から${a}%に${verb(v)}`; }
+  if (v.idx == null) return `現行法ではほぼ0でしたが、改正案では${verb(v)}`;
+  return `${short ? "" : "現行法を100とすると"}${idxText(v.idx)}に${verb(v)}`;
 }
 
 /** 割合の組（整数で同じになるときは小数 1 桁） */
@@ -162,9 +250,23 @@ export function ratioPair(b: number, a: number): [string, string] {
 
 export const streetName = (r: RunResult) => r.summary.street?.name ?? "影響が最も大きい通り";
 
-export interface Card { label: string; value: string; dir: Dir | "neutral"; delta: string; notes: string[]; }
+export interface Card { label: string; value: string; dir: Dir; delta: string; notes: string[]; }
 
-export interface Built { lead: string; body: string[]; diffs: RuleDiff[]; cards: Card[]; improved: MetricView[]; worsened: MetricView[]; }
+export interface Built {
+  /** 結論（区内の集計の文と、通りの結果の文。通りの結果には通りの名前を主語に付ける） */
+  lead: string[];
+  /** 段落ごとの文（1: 通行ルールと区内の道路、2: 通りの数値） */
+  paras: string[][];
+  diffs: RuleDiff[]; cards: Card[]; improved: MetricView[]; worsened: MetricView[];
+}
+
+/** 通りの結果の述部（「{通り}で確かめると、…」の「…」。句点なし） */
+function streetClause(improved: MetricView[], worsened: MetricView[]): string {
+  if (improved.length && worsened.length) return `${nameOf(improved[0])}は${verbRen(improved[0])}、${nameOf(worsened[0])}は${verb(worsened[0])}`;
+  if (improved.length) return `${nameOf(improved[0])}が${verbRen(improved[0])}、悪くなる指標はありません`;
+  if (worsened.length) return `${nameOf(worsened[0])}が${verbRen(worsened[0])}、良くなる指標はありません`;
+  return "現行法とのはっきりした差は出ませんでした";
+}
 
 export function buildSummary(r: RunResult, planName: string, changedPaths?: string[]): Built {
   const diffs = ruleDiffs(r, changedPaths);
@@ -174,97 +276,129 @@ export function buildSummary(r: RunResult, planName: string, changedPaths?: stri
   const c = r.summary.city;
   const st = r.summary.street;
   const sname = streetName(r);
+  const P = `「${planName}」では、`;
 
-  // 結論の行（3.6）
-  let lead: string;
-  if (!diffs.length) lead = `「${planName}」では、通行ルールが変わらないため、結果も現行法と同じです。`;
-  else if (improved.length && !worsened.length) lead = `「${planName}」では、安全と通りやすさの指標が良くなります。`;
-  else if (!improved.length && worsened.length) lead = `「${planName}」では、安全と通りやすさの指標が悪くなります。`;
-  else if (improved.length && worsened.length) lead = `「${planName}」では、良くなる指標と悪くなる指標の両方があります。`;
-  else lead = `「${planName}」では、現行法とはっきりした差は出ませんでした。`;
-
-  const body: string[] = [];
-  if (diffs.length) {
-    // 1 文目（3.3）
-    if (diffs.length >= 3) body.push(`「${planName}」では、通行ルールが${diffs.length}か所変わります。`);
-    body.push(...diffs.slice(0, 2).map((d) => d.sentence));
-    // 千代田区の道路（3.5）
+  // 結論（3.6 を、区内の集計と通りの結果に分けた形）
+  const lead: string[] = [];
+  if (!diffs.length) lead.push(`${P}通行ルールが変わらないため、結果も現行法と同じです。`);
+  else {
+    const sc = st ? `${sname}で確かめると、${streetClause(improved, worsened)}。` : "";
     if (c.screened > 0) {
-      body.push(c.changedLinks === 0
+      if (c.riskUp && c.riskDown) lead.push(`${P}千代田区内の簡易危険度は、${num(c.riskUp)}区間で上がり、${num(c.riskDown)}区間で下がります。`, sc);
+      else if (c.riskUp) lead.push(`${P}千代田区内の${num(c.riskUp)}区間で簡易危険度が上がり、下がる区間はありません。`, sc);
+      else if (c.riskDown) lead.push(`${P}千代田区内の${num(c.riskDown)}区間で簡易危険度が下がり、上がる区間はありません。`, sc);
+      else if (st) lead.push(`${P}千代田区内の簡易危険度はほとんど変わりませんが、${sc}`);
+      else lead.push(`${P}千代田区内の簡易危険度はほとんど変わりません。`);
+    } else if (st) lead.push(`${P}${sc}`);
+    else lead.push(`${P}通行ルールが${diffs.length}か所変わります。`);
+  }
+
+  const paras: string[][] = [];
+  if (diffs.length) {
+    // 1 段落目: 通行ルールの差（3.3）と千代田区の道路（3.5）
+    const p1: string[] = [];
+    if (diffs.length >= 3) p1.push(`通行ルールが変わるのは${diffs.length}か所で、主なものは次のとおりです。`);
+    p1.push(...diffs.slice(0, 2).map((d) => d.sentence));
+    if (c.screened > 0) {
+      p1.push(c.changedLinks === 0
         ? `千代田区で歩道のある${num(c.screened)}区間のうち、通行ルールが変わる区間はありません。`
         : `千代田区で歩道のある${num(c.screened)}区間のうち、通行ルールが変わるのは${num(c.changedLinks)}区間（合計${num(c.changedLengthKm, 1)}km）です。`);
-      if (c.riskUp && c.riskDown) body.push(`簡易危険度は${num(c.riskUp)}区間で上がり、${num(c.riskDown)}区間で下がります。`);
-      else if (c.riskUp) body.push(`簡易危険度が上がるのは${num(c.riskUp)}区間で、下がる区間はありません。`);
-      else if (c.riskDown) body.push(`簡易危険度が下がるのは${num(c.riskDown)}区間で、上がる区間はありません。`);
-      else body.push("簡易危険度が大きく変わる区間はありません。");
-      const ups = topUpNames(r);
-      if (ups.length) body.push(`最も上がるのは${ups.join("、")}です。`);
       const sk = (Object.entries(c.sidewalkKm) as [Mob, { before: number; after: number }][]).filter(([, v]) => Math.abs(v.after - v.before) >= 0.1).slice(0, 2);
-      for (const [m, v] of sk) body.push(`${MOB_LABEL[m]}が歩道を通れる道路は、${num(v.before, 1)}kmから${num(v.after, 1)}kmになります。`);
+      for (const [m, v] of sk) { const d = v.after - v.before; p1.push(`${MOB_LABEL[m]}が歩道を通れる道路は、${num(Math.abs(d), 1)}km${d > 0 ? "長く" : "短く"}なります。`); }
+      const ups = topUpNames(r);
+      if (ups.length) p1.push(`簡易危険度が最も上がるのは${ups.join("、")}です。`);
     }
-    // 通りのシミュレーション（3.4 を通りの名前で言う形に）
+    paras.push(p1);
+    // 2 段落目: 通りの数値（3.4 を通りの名前で言う形に）
     if (st) {
-      const pre = `${sname}では、現行法と比べて、`;
-      if (improved.length && !worsened.length) body.push(`${pre}${METRICS[improved[0].key].sentence}が${predicate(improved[0])}。悪くなる指標はありません。`);
-      else if (!improved.length && worsened.length) body.push(`${pre}${METRICS[worsened[0].key].sentence}が${predicate(worsened[0])}。良くなる指標はありません。`);
-      else if (improved.length && worsened.length) body.push(`${sname}では、${METRICS[improved[0].key].sentence}は${predicate(improved[0])}が、${METRICS[worsened[0].key].sentence}は${predicate(worsened[0])}。`);
-      else body.push(`${sname}では、はっきりした差は出ませんでした。`);
+      const p2: string[] = [];
+      if (improved.length && worsened.length) p2.push(`${sname}では、${nameOf(improved[0])}は${predicate(improved[0])}が、${nameOf(worsened[0])}は${predicate(worsened[0], !isRatio(improved[0]) && improved[0].idx != null)}。`);
+      else if (improved.length) p2.push(`${sname}では、${nameOf(improved[0])}は、${predicate(improved[0])}。`);
+      else if (worsened.length) p2.push(`${sname}では、${nameOf(worsened[0])}は、${predicate(worsened[0])}。`);
+      if (improved.length >= 2) p2.push(`ほかに${improved.length - 1}つの指標が良くなります。`);
+      if (worsened.length >= 2) p2.push(`ほかに${worsened.length - 1}つの指標が悪くなります。`);
+      if (p2.length) p2.push("件数は、現行法を100としたときの値で比べています。");
+      if (p2.length) paras.push(p2);
     }
   }
-  const fixed = body.slice(0, 8);
 
-  return { lead, body: fixed, diffs, cards: buildCards(r, improved, worsened), improved, worsened };
+  return { lead: lead.filter(Boolean), paras, diffs, cards: buildCards(r, improved, worsened, views), improved, worsened };
 }
 
 export function topUpNames(r: RunResult): string[] {
   const names: string[] = [];
-  for (const t of r.summary.city.topStreets) if (t.riskAfter > t.riskBefore && t.name && !names.includes(t.name)) names.push(t.name);
+  for (const t of r.summary.city.topStreets) if (t.riskAfter - t.riskBefore > RISK_EPS && t.name && !names.includes(t.name)) names.push(t.name);
   return names.slice(0, 3);
 }
+/** 一覧の通りの簡易危険度の向き */
+export const riskMove = (t: { riskBefore: number; riskAfter: number }): "up" | "down" | "same" =>
+  t.riskAfter - t.riskBefore > RISK_EPS ? "up" : t.riskBefore - t.riskAfter > RISK_EPS ? "down" : "same";
 
-function metricCard(r: RunResult, v: MetricView | undefined, fallback: MetricKey, views: MetricView[]): Card {
-  const pick = v ?? views.find((x) => x.key === fallback);
+function metricCard(r: RunResult, pick: MetricView | undefined, fallback: MetricKey): Card {
   const key = pick?.key ?? fallback;
   const def = METRICS[key];
   const sname = streetName(r);
   if (!pick) return { label: def.table, value: "—", dir: "same", delta: "通りのシミュレーションはしていません", notes: ["影響の大きい通りがないためです。"] };
-  if (pick.dir === "same") {
-    return { label: def.table, value: "はっきりした差なし", dir: "same", delta: "はっきりした差なし", notes: [ciNote(pick), sname].filter(Boolean) as string[] };
+  if (pick.move === "same") {
+    return { label: def.table, value: "はっきりした差なし", dir: "same", delta: "", notes: ["差が、試行ごとのばらつきの範囲に収まっています。", `${sname}での値です。`] };
   }
-  const arrow = pick.m.diff < 0 ? "▼" : "▲";
-  const word = pick.dir === "better" ? "改善" : "悪化";
+  const arrow = pick.move === "down" ? "▼" : "▲";
+  const word = pick.dir === "better" ? "改善" : pick.dir === "worse" ? "悪化" : "";
+  const moveWord = isRatio(pick) ? (pick.move === "down" ? "下がる" : "上がる") : pick.move === "down" ? "減る" : "増える";
   const rp = ratioPair(pick.m.before, pick.m.after);
-  const value = def.kind === "ratio" ? `${rp[1]}%` : pick.pct == null ? `${num(pick.m.after, 2)}件` : pctSigned(pick.pct);
-  const notes = [def.kind === "ratio" ? `現行法では${rp[0]}%` : ciNote(pick), sname].filter(Boolean) as string[];
-  return { label: def.table, value, dir: pick.dir, delta: `${arrow} ${word}`, notes };
-}
-function ciNote(v: MetricView): string | null {
-  if (v.lo == null || v.hi == null || METRICS[v.key].kind !== "count") return null;
-  const f = (p: number) => `${p < 0 ? "−" : p > 0 ? "＋" : ""}${pctAbs(p)}%`;
-  return `誤差を含めて${f(v.lo)}〜${f(v.hi)}`;
+  let value: string, notes: string[];
+  if (def.kind === "ratio") { value = `${rp[0]}%→${rp[1]}%`; notes = []; }
+  else if (pick.idx == null) { value = "ほぼ0から増加"; notes = ["現行法ではほぼ起きていません。"]; }
+  else { const t = timesText(pick.idx); value = `100→${idxText(pick.idx)}`; notes = [`現行法を100としたときの値${t ? `（${t}）` : ""}です。`]; }
+  if (pick.neutralNote) notes.push(pick.neutralNote);
+  notes.push(`${sname}での値です。`);
+  return { label: def.table, value, dir: pick.dir, delta: `${arrow} ${moveWord}${word ? `（${word}）` : ""}`, notes };
 }
 
-function buildCards(r: RunResult, improved: MetricView[], worsened: MetricView[]): Card[] {
+function buildCards(r: RunResult, improved: MetricView[], worsened: MetricView[], views: MetricView[]): Card[] {
   const c = r.summary.city;
-  const views = metricViews(r);
   const cards: Card[] = [];
   // 1: 歩道を通れる道路
   const sk = (Object.entries(c.sidewalkKm) as [Mob, { before: number; after: number }][])
     .filter(([, v]) => Math.abs(v.after - v.before) >= 0.1).sort((a, b) => Math.abs(b[1].after - b[1].before) - Math.abs(a[1].after - a[1].before))[0];
   if (sk) {
     const [m, v] = sk, d = v.after - v.before;
+    const notes = [`${num(v.before, 1)}kmから${num(v.after, 1)}kmになります。`];
+    if (m === "bicycle" && r.summary.notes?.some((n) => n.includes("標識"))) notes.push("現行法の値は、地図データで標識を確認できた区間だけで数えた、実際より短い値です。");
     cards.push({ label: `歩道を通れる道路（${MOB_LABEL[m]}）`, value: `${d < 0 ? "−" : "＋"}${num(Math.abs(d), 1)}km`, dir: "neutral",
-      delta: d < 0 ? "▼ 短くなります" : "▲ 長くなります", notes: [`${num(v.before, 1)}kmから${num(v.after, 1)}kmに`] });
+      delta: d < 0 ? "▼ 短くなります" : "▲ 長くなります", notes });
   } else {
     cards.push({ label: "通行ルールが変わる区間", value: `${num(c.changedLinks)}区間`, dir: "neutral", delta: c.changedLinks ? `合計${num(c.changedLengthKm, 1)}km` : "変わる区間はありません", notes: [] });
   }
-  // 2・3: 通りのシミュレーション
-  cards.push(metricCard(r, improved[0], "ped_conflict_near_miss", views));
-  cards.push(metricCard(r, worsened[0] && worsened[0].key !== improved[0]?.key ? worsened[0] : undefined, "micro_car_close_pass_same", views));
+  // 2・3: 通りのシミュレーション（同じ指標を 2 枚に出さない）
+  const third = worsened[0];
+  const thirdKey: MetricKey = third?.key ?? "micro_car_close_pass_same";
+  const second = improved[0];
+  const secondKey: MetricKey = second?.key ?? (thirdKey !== "ped_conflict_severe" ? "ped_conflict_severe" : "ped_conflict_near_miss");
+  const find = (k: MetricKey) => views.find((x) => x.key === k);
+  cards.push(metricCard(r, second ?? find(secondKey), secondKey));
+  cards.push(metricCard(r, third ?? (thirdKey !== secondKey ? find(thirdKey) : undefined), thirdKey));
   // 4: 簡易危険度が上がる区間
   const ups = topUpNames(r);
   cards.push({ label: "簡易危険度が上がる区間", value: `${num(c.riskUp)}区間`, dir: c.riskUp ? "worse" : "same",
     delta: c.riskUp ? "▲ 悪化" : "上がる区間はありません",
-    notes: [ups.length ? `最も上がるのは${ups[0]}です。` : "", c.riskDown ? `下がるのは${num(c.riskDown)}区間です。` : ""].filter(Boolean) });
+    notes: [ups.length ? `最も上がるのは${ups[0]}です。` : "", c.riskDown ? `下がるのは${num(c.riskDown)}区間です。` : c.riskUp ? "" : "下がる区間もありません。"].filter(Boolean) });
   return cards;
+}
+
+/** サーバの検査の文（validate.ts・interpret.ts）を画面の文に（D2 (4) 検査の文）。直せないもの（英語・内部の語を含むもの）は null */
+export function issueText(m: string): string | null {
+  const rules: [RegExp, (x: RegExpMatchArray) => string][] = [
+    [/LLM は baseline を使えない/, () => "AIが「確認済み」の根拠を使っています。この根拠はAIには使えません。"],
+    [/source が (\S+) なのに根拠の引用がない/, (x) => `根拠が「${x[1] === "law" ? "条文" : "解釈"}」なのに、引用がありません。`],
+    [/choiceId (\S+) が interpretationChoices にない/, (x) => `解釈が分かれる点の番号「${x[1]}」が見つかりません。`],
+    [/引用は条文にあるが、条の位置（(.+?)）が違う/, (x) => `引用した文は、${pathJa(x[1])}ではなく別の条にあります。`],
+    [/引用が入力の条文に見つからない: ?「(.+)」/, (x) => `引用した文が条文に見つかりません：「${x[1]}」`],
+    [/値 (\S+) が引用の中の数（(.*?)）と一致しない/, (x) => `値「${x[1]}」が、引用の中の数（${x[2]}）と合いません。`],
+    [/conditional なのに条件がない/, () => "条件つきの通行なのに、条件が書かれていません。"],
+  ];
+  for (const [re, f] of rules) { const x = m.match(re); if (x) return f(x); }
+  // 内部の語・英語・JSON の場所を含む文は出さない
+  if (/[A-Za-z_]{2,}|\/mobilities|束|基準線|キャッシュ/.test(m)) return null;
+  return m;
 }

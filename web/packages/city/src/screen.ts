@@ -78,6 +78,18 @@ function sidewalkFlows(r: ResolvedRules, zones: Zone[], flows: Partial<Record<Mo
   return out;
 }
 
+/** 歩道を通る量のうち、規則に反して通っている量 [台/時]（速度の上限を当てない分） */
+function illegalSidewalkFlows(r: ResolvedRules, flows: Partial<Record<Mobility, number>>, behavior: BehaviorAssumptions) {
+  const out: Partial<Record<Mobility, number>> = {};
+  for (const m of MICRO) {
+    const f = flows[m] ?? 0;
+    const R = r.mobilities[m];
+    if (!f || !R.present || R.allowed.sidewalk) continue;
+    out[m] = f * (1 - R.compliance) * (behavior.perMobility[m]?.violationZone === "sidewalk" ? 1 : 0);
+  }
+  return out;
+}
+
 export interface SideScreening {
   side: "left" | "right";
   section: RoadSection;
@@ -128,9 +140,13 @@ export function screenSide(spec: RuleSpec, link: RoadLink, sideIdx: number, d: L
   // 歩行者の密度（人/m²）× 歩道の車両系の量（台/分）× 速度（上限と典型値の小さい方）の和
   const density = pedPerHour / 3600 / 1.3 / w;
   let riskRaw = 0;
+  const illegal = illegalSidewalkFlows(r, flows, behavior);
   for (const [m, f] of Object.entries(sidewalkMicro) as [Mobility, number][]) {
-    const cap = Math.min(r.mobilities[m].zoneCapMs.sidewalk, r.mobilities[m].vehicleCapMs);
-    riskRaw += density * (f / 60) * Math.min(TYPICAL_SPEED[m] ?? 3, cap);
+    // 規則に反して歩道にいる人は、歩道の速度の上限に従わない（シミュレーションと同じ扱い）
+    const fIllegal = Math.min(f, illegal[m] ?? 0), fLegal = f - fIllegal;
+    const capLegal = Math.min(r.mobilities[m].zoneCapMs.sidewalk, r.mobilities[m].vehicleCapMs);
+    const typical = TYPICAL_SPEED[m] ?? 3;
+    riskRaw += density * (fLegal / 60) * Math.min(typical, capLegal) + density * (fIllegal / 60) * Math.min(typical, r.mobilities[m].vehicleCapMs);
   }
   const access: SideScreening["access"] = {};
   for (const m of MOBILITIES) if (r.mobilities[m].present) access[m] = { sidewalk: r.mobilities[m].allowed.sidewalk, roadway: r.mobilities[m].allowed.roadway };

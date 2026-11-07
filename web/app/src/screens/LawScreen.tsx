@@ -1,12 +1,25 @@
 // 画面 1「条文」。現行法の条文を書き換えて改正案を作る。新旧対照表は編集欄の真下。主ボタンは「シミュレーションを開始」の 1 つだけ。
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError, waitJob } from "../api.ts";
-import { articleTitle, fmtElapsed } from "../copy.ts";
+import { articleTitle, clockText, fmtElapsed, untilText } from "../copy.ts";
 import { Banner, Button, Chip, Disclosure, Progress } from "../components/dads.tsx";
 import { DiffTable, keyOf } from "../components/DiffTable.tsx";
 import { amendmentsBetween } from "../lib/amend.ts";
-import type { ArticleInput, DraftResult, KnownLaw } from "../types.ts";
+import type { ArticleInput, DraftResult, KnownLaw, Sample } from "../types.ts";
 import type { Lab } from "../App.tsx";
+
+/** 見本の並び（見本2の説明が「見本1と比べると」と言うので、開放だけの案を先にする）。知らない見本はサーバの順で後ろに */
+const SAMPLE_ORDER = ["bike-sidewalk-3m", "bike-sidewalk-3m-6kmh"];
+/** 見本の改正案の名前（D2 5.3: 「〜案」で終わる 20 字以内。監査 v4 軽6） */
+const SAMPLE_PLAN: Record<string, string> = {
+  "bike-sidewalk-3m": "幅3m以上の歩道で自転車を通す案",
+  "bike-sidewalk-3m-6kmh": "広い歩道を開放し時速6kmとする案",
+};
+export function orderSamples(ss: Sample[]): Sample[] {
+  const rank = (s: Sample) => { const i = SAMPLE_ORDER.indexOf(s.id); return i < 0 ? SAMPLE_ORDER.length : i; };
+  return ss.map((s, i) => ({ s, i })).sort((a, b) => rank(a.s) - rank(b.s) || a.i - b.i).map((x) => x.s);
+}
+const isDefaultName = (n: string, samples: Sample[]) => n === "改正案1" || !n.trim() || samples.some((s) => (SAMPLE_PLAN[s.id] ?? s.title) === n);
 
 const rowsFor = (t: string) => Math.min(14, Math.max(3, Math.ceil(t.length / 38) + (t.match(/\n/g)?.length ?? 0)));
 
@@ -33,16 +46,16 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
   };
   const remove = (k: string) => { setArticles(articles.filter((a) => keyOf(a) !== k)); setFocus(focus.filter((x) => x !== k)); };
 
-  const openSample = () => {
-    if (!samples[0]) return;
-    const s = samples[0];
+  const ordered = useMemo(() => orderSamples(samples), [samples]);
+  const sampleNo = sample ? ordered.indexOf(sample) + 1 : 0;
+  const openSample = (s: Sample) => {
     setArticles(structuredClone(s.newArticles));
     setSampleId(s.id);
-    if (lab.planName === "改正案1" || !lab.planName.trim()) lab.setPlanName(s.title);
+    if (isDefaultName(lab.planName, samples)) lab.setPlanName(SAMPLE_PLAN[s.id] ?? s.title);
     const ch = amendmentsBetween(base, s.newArticles).map(keyOf);
     setFocus([...new Set([...ch, ...focus])]);
   };
-  const closeSample = () => { setArticles(structuredClone(base)); setSampleId(null); setAiKeys(new Set()); lab.setPlanName("改正案1"); };
+  const closeSample = () => { setArticles(structuredClone(base)); setSampleId(null); setAiKeys(new Set()); if (isDefaultName(lab.planName, samples)) lab.setPlanName("改正案1"); };
 
   const start = () => {
     const errs: Record<string, string> = {};
@@ -58,11 +71,13 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
   };
 
   const help = !rows.length ? "条文を1つ以上書き換えると、押せるようになります。"
-    : sampleIntact ? "見本の改正案です。結果はすぐに表示されます。"
+    : sampleIntact ? "見本の改正案です。結果は数秒で表示されます。"
     : lab.lastAmendSec ? `書き換えた条文だけを読み直します。前回は${Math.round(lab.lastAmendSec)}秒でした。`
     : "書き換えた条文だけを読み直します。読み取りに30秒ほどかかります。";
 
   const errList = Object.entries(fieldErrors);
+  /** 書き換えた条文を AI で読み取る必要があるのに、選んでいる AI が使えない */
+  const aiBlocked = rows.length > 0 && !sampleIntact && !!lab.providerInfo && !lab.providerInfo.available;
 
   return (
     <div className="pls-col">
@@ -82,39 +97,32 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
       </hgroup>
       <p className="pls-lead">現行の道路交通法から始めます。条文をそのまま書き換えると、改正案になります。</p>
 
-      {samples[0] && !sample && !rows.length && (
-        <section className="pls-card pls-sample" aria-labelledby="sample-h">
-          <p className="pls-card__eyebrow"><Chip color="cyan">見本</Chip></p>
-          <h2 id="sample-h" className="pls-h3">見本：{samples[0].title}</h2>
-          <p>{samples[0].description}</p>
-          <p className="pls-muted">{sampleScope(base, samples[0].newArticles)}</p>
-          <Button type="outline" onClick={openSample}>見本を開く</Button>
-          <p className="pls-small">または、下の条文をそのまま書き換えて改正案を作れます。</p>
+      {ordered.length > 0 && !sample && !rows.length && (
+        <section className="pls-samples" aria-labelledby="samples-h">
+          <h2 id="samples-h" className="pls-h3">見本の改正案</h2>
+          <ul className="pls-samples__list">
+            {ordered.map((sm, i) => (
+              <li key={sm.id} className="pls-card pls-sample">
+                <p className="pls-card__eyebrow"><Chip color="cyan">見本{i + 1}</Chip></p>
+                <h3 className="pls-h4" id={`sample-${sm.id}-h`}>{sm.title}</h3>
+                <p>{sm.description}</p>
+                <Button type="outline" onClick={() => openSample(sm)} aria-describedby={`sample-${sm.id}-h`}>見本{i + 1}を開く</Button>
+              </li>
+            ))}
+          </ul>
+          <p className="pls-small">下の条文を直接書き換えることもできます。</p>
         </section>
       )}
       {sample && sampleIntact && (
-        <Banner type="info-1" chip title="見本の改正案を開いています" actions={<Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button>}>
-          <p>「シミュレーションを開始」を押すと、結果がすぐに表示されます。</p>
+        <Banner type="info-1" chip title={`見本${sampleNo}の改正案を開いています`} actions={<Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button>}>
+          <p>{sample.title}。「シミュレーションを開始」を押すと、結果が数秒で表示されます。</p>
         </Banner>
       )}
       {sample && !sampleIntact && (
-        <Banner type="info-1" chip title="見本から書き換えました">
+        <Banner type="info-1" chip title={`見本${sampleNo}から書き換えました`}>
           <p>実行すると、変えた部分をAIが読み取ります（30秒ほど）。</p>
         </Banner>
       )}
-
-      <div className="dads-form-control-label pls-field" data-size="md">
-        <label className="dads-form-control-label__label" htmlFor="plan-name">改正案の名前</label>
-        <p className="dads-form-control-label__support-text" id="plan-name-sup">まとめの見出しに表示されます。例：歩道の幅で通行を分ける案</p>
-        <div className="dads-form-control-label__field">
-          <span className="dads-input-text">
-            <input id="plan-name" className="dads-input-text__input" data-size="md" value={lab.planName} onChange={(e) => lab.setPlanName(e.target.value)}
-              aria-describedby={`plan-name-sup${fieldErrors["plan-name"] ? " plan-name-err" : ""}`} aria-invalid={!!fieldErrors["plan-name"]} />
-          </span>
-          {fieldErrors["plan-name"] && <p id="plan-name-err" className="pls-field-error">{fieldErrors["plan-name"]}</p>}
-        </div>
-      </div>
-      <p className="pls-trial"><Chip>試案</Chip> この改正案は試しに作ったもので、法的な効力はありません。</p>
 
       <h2 className="pls-h2">関係する条文（{focused.length}条）</h2>
       <p>本文を押すと書き換えられます。書き換えた部分は、下の新旧対照表に下線で示します。</p>
@@ -139,7 +147,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
             <div className="pls-article__actions">
               {changed && !isNew && <Button type="text" size="sm" onClick={() => revert(k)}>改正前に戻す</Button>}
               {isNew && <Button type="text" size="sm" onClick={() => remove(k)}>この条を外す</Button>}
-              {!changed && !isNew && <Button type="text" size="sm" onClick={() => setFocus(focus.filter((x) => x !== k))}>一覧に戻す</Button>}
+              {!changed && !isNew && <Button type="text" size="sm" onClick={() => setFocus(focus.filter((x) => x !== k))}>この条を閉じる</Button>}
             </div>
           </div>
         );
@@ -176,8 +184,28 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
         <p className="pls-empty">現行法から変えた部分はありません。条文を書き換えると、新旧対照表に表示されます。</p>
       )}
 
+      <div className="dads-form-control-label pls-field" data-size="md">
+        <label className="dads-form-control-label__label" htmlFor="plan-name">改正案の名前</label>
+        <p className="dads-form-control-label__support-text" id="plan-name-sup">まとめの見出しに表示されます。例：歩道の幅で通行を分ける案</p>
+        <div className="dads-form-control-label__field">
+          <span className="dads-input-text">
+            <input id="plan-name" className="dads-input-text__input" data-size="md" value={lab.planName} onChange={(e) => lab.setPlanName(e.target.value)}
+              aria-describedby={`plan-name-sup${fieldErrors["plan-name"] ? " plan-name-err" : ""}`} aria-invalid={!!fieldErrors["plan-name"]} />
+          </span>
+          {fieldErrors["plan-name"] && <p id="plan-name-err" className="pls-field-error">{fieldErrors["plan-name"]}</p>}
+        </div>
+      </div>
+      <p className="pls-trial"><Chip>試案</Chip> この改正案は試しに作ったもので、法的な効力はありません。</p>
+
+
       <DraftPanel lab={lab} />
 
+      {aiBlocked && lab.providerInfo && (
+        <Banner type="warning" chip title={`今は${lab.providerLabel}を使えません`} headingLevel={3}
+          actions={<Button type="outline" size="sm" onClick={lab.openSettings}>設定を開く</Button>}>
+          <p>{lab.providerLabel}は、{untilText(lab.providerInfo.retryAt)}{lab.providerInfo.detail ? `（${lab.providerInfo.detail}）` : ""}。書き換えた条文を読み取るにはAIを使うので、このまま「シミュレーションを開始」を押すと、エラーになります。設定で「Opus 5.5」に切り替えると、実行できます。自動では切り替えません。</p>
+        </Banner>
+      )}
       <div className="pls-run">
         <Button type="solid-fill" size="lg" onClick={start} disabled={!rows.length || lab.busy} aria-describedby="run-help">シミュレーションを開始</Button>
         <p id="run-help" className="pls-run__help">{help}</p>
@@ -189,14 +217,6 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
 
 const fieldId = (k: string) => `art-${k.replace(/[^A-Za-z0-9]/g, "")}-${hash(k)}`;
 function hash(s: string) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); }
-
-function sampleScope(base: ArticleInput[], next: ArticleInput[]) {
-  const rows = amendmentsBetween(base, next);
-  if (!rows.length) return "";
-  const first = next.find((a) => keyOf(a) === keyOf(rows[0])) ?? base.find((a) => keyOf(a) === keyOf(rows[0]));
-  const t = first ? articleTitle(first).replace(/第(\d+)項.*$/, "") : "";
-  return rows.length > 1 ? `${t}ほか${rows.length - 1}か所を書き換えています。` : `${t}を書き換えています。`;
-}
 
 /** 条文を追加（e-Gov から取得／貼り付け） */
 function AddArticle({ onAdd }: { onAdd: (a: ArticleInput) => string | null }) {
@@ -388,7 +408,7 @@ function DraftPanel({ lab }: { lab: Lab }) {
 
 export function aiLimitText(name: string, retryAfterMs?: number) {
   if (retryAfterMs) {
-    const t = new Date(Date.now() + retryAfterMs).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
+    const t = clockText(new Date(Date.now() + retryAfterMs).toISOString());
     return `${name}の利用枠の上限に達しました。${t}以降にもう一度実行するか、設定で別のAIを選んでください。`;
   }
   return `${name}から応答がありません。しばらくしてから、もう一度実行するか、設定で別のAIを選んでください。`;

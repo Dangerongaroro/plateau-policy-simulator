@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ruleSpecJsonSchema, type RuleSpec, type RuleSpecDoc } from "@pls/schema";
 import type { LlmProvider } from "./llm/provider.ts";
-import { type ArticleInput, type Issue, validateRuleSpec, walkParams } from "./validate.ts";
+import { type ArticleInput, type Issue, numbersIn, validateRuleSpec, walkParams } from "./validate.ts";
 import { affectedPaths, assemble, diffArticles, paramCatalog, pruneStaleEvidence, SparsePatch, SparseSpec, sparseJsonSchema, templateFromBaseline } from "./sparse.ts";
 
 export const INTERPRET_PROMPT_VERSION = "interpret-v2.2";
@@ -50,6 +50,8 @@ export class Interpreter {
   /** 人が確認した基準線の元になった条文の束（改正の土台を決めるのに使う） */
   baselineArticles: ArticleInput[] | null = null;
   inflight?: Map<string, Promise<any>>;
+  /** 人が確認した基準線（改正の土台・比較の基準） */
+  get baselineSpec(): RuleSpec | null { return this.baseline; }
   constructor(private cacheDir: string, private baseline: RuleSpec | null) {
     mkdirSync(cacheDir, { recursive: true });
   }
@@ -256,7 +258,12 @@ Interpreter.prototype.interpretAmendment = async function (this: any, provider: 
       ...(patch.removed.length ? [{ path: "", level: "error" as const, message: "removed は使わない。改正後の値を entries に書くこと" }] : []),
       ...result.issues,
     ];
-    if (result.ok && built.problems.length === 0 && stale.length === 0 && patch.removed.length === 0) break;
+    // 条件の数値（幅員など）が、改正した条文の中に単位つきで書かれているか（監査 v4）
+    const changedNums = new Set(diff.changed.flatMap((c) => (c.after ? numbersIn(c.after.text) : [])));
+    for (const zc of patch.conditions) for (const c of [...zc.conditions, ...(zc.requirements ?? [])])
+      if (c.type === "min_width" && !changedNums.has(c.minWidthM))
+        lastIssues.push({ path: zc.zonePath, level: "error", message: `幅員の条件 ${c.minWidthM}m が、改正した条文に書かれていない` });
+    if (result.ok && built.problems.length === 0 && stale.length === 0 && patch.removed.length === 0 && !lastIssues.some((i) => i.message.startsWith("幅員の条件"))) break;
   }
   if (!built || !result?.spec || !patch) throw new Error(`改正の解釈が読み取れなかった: ${lastIssues.slice(0, 3).map((i) => i.message).join(" / ")}`);
   // 根拠の文言が改正後の条文にないのに、LLM が言い直さなかった値は、古い根拠のまま残さない: 不合格にする（相談 C2 の穴 1）
@@ -265,7 +272,7 @@ Interpreter.prototype.interpretAmendment = async function (this: any, provider: 
   const unresolved = affected.filter((x) => x.stale && !built!.llmPaths.has(x.path) &&
     !(getAtPath(spec, x.path)?.evidence ?? []).every((ev: { quote: string }) => newArticles.some((a) => a.text.replace(/\s+/g, "").includes(ev.quote.replace(/\s+/g, "")))));
   for (const a of unresolved) lastIssues.push({ path: a.path, level: "error", message: `根拠の文言「${a.quote.slice(0, 30)}」が改正後の条文にないが、値が言い直されていない` });
-  const ok = result.ok && built.problems.length === 0 && unresolved.length === 0 && patch.removed.length === 0;
+  const ok = result.ok && built.problems.length === 0 && unresolved.length === 0 && patch.removed.length === 0 && !lastIssues.some((i) => i.level === "error" && i.message.startsWith("幅員の条件"));
   const out: AmendOutcome = {
     ok, issues: lastIssues, stats: result.stats, attempts, cached: false,
     filledFromBaseline: [...walkParams(spec)].map((x) => x.path).filter((p) => !built!.llmPaths.has(p)),

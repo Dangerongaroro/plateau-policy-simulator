@@ -75,7 +75,11 @@ export default function StreetDetail({ result }: { result: RunResult }) {
   const [reset, setReset] = useState(0);
   const [show3d, setShow3d] = useState(false);
   const [k3d, setK3d] = useState(0);
-  useEffect(() => { demandFor(st.pedPerHour).then(setDemand).catch(() => setDemand(null)); }, [st.pedPerHour]);
+  // サーバが数値の計算に使った交通量（配送ロボットを含む）をそのまま使う。古い結果でなければ作り直さない（監査 v4 軽11）
+  useEffect(() => {
+    if (st.demand) { setDemand(st.demand); return; }
+    demandFor(st.pedPerHour).then(setDemand).catch(() => setDemand(null));
+  }, [st.demand, st.pedPerHour]);
   const before = useSimWorker(result.base.spec, st.section, demand, playing, speed, reset);
   const after = useSimWorker(result.amended.spec, st.section, demand, playing, speed, reset);
   const name = st.name ?? "影響が最も大きい通り";
@@ -89,7 +93,7 @@ export default function StreetDetail({ result }: { result: RunResult }) {
       <p className="pls-small">歩道の幅は、PLATEAUの道路モデルから測った値です（植樹帯を含みます）。</p>
 
       <h4 className="pls-h5">横断面で見る</h4>
-      <p>「再生」を押すと、歩行者と車両が動きます。上が現行法、下が改正案で、同じ乱数で動かしています。動きは様子を見るためのもので、数値は「すべての指標」を使ってください。</p>
+      <p>「再生」を押すと、歩行者と車両が動きます。上が現行法、下が改正案で、同じ条件で動かしています。動きは様子を見るためのもので、数値は「すべての指標」を使ってください。</p>
       <div className="pls-btns" role="group" aria-label="再生の操作">
         <Button size="sm" type="outline" onClick={() => setPlaying(!playing)} disabled={!demand}>{playing ? "一時停止" : "再生"}</Button>
         <Button size="sm" type="text" onClick={() => { setReset(reset + 1); }} disabled={!demand}>最初から</Button>

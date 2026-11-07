@@ -2,7 +2,7 @@
 // 最初の画面は条文と見本だけを待って出す（AI の利用状況は待たない。C2 §3-3）。
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, getCityLinks, waitJob } from "./api.ts";
-import { APP_NAME, APP_TAGLINE, ATTR } from "./copy.ts";
+import { APP_NAME, APP_TAGLINE, ATTR, untilText } from "./copy.ts";
 import { Banner, Button, StepNav, type StepItem } from "./components/dads.tsx";
 import { keyOf } from "./components/DiffTable.tsx";
 import { LawScreen, aiLimitText } from "./screens/LawScreen.tsx";
@@ -27,6 +27,8 @@ export interface Lab {
   focus: string[]; setFocus: (f: string[]) => void;
   aiKeys: Set<string>; setAiKeys: (s: Set<string>) => void;
   provider: ProviderId; providerLabel: string;
+  /** 選んでいる AI の利用状況（まだ取れていなければ undefined） */
+  providerInfo: ProviderInfo | undefined;
   run: () => void; cancel: () => void; backToLaw: () => void; openSettings: () => void;
   busy: boolean; inlineProgress: string | null; lastAmendSec: number | null;
   running: Running | null; done: Done | null;
@@ -118,12 +120,14 @@ export function App() {
       setInlineProgress(null);
       if ((e as Error).name === "AbortError") return;
       const ae = e as ApiError;
+      // サーバの内部の文（英語の項目名・JSON の場所など）は画面に出さず、「詳細な記録」にだけ残す（監査 v4 中12）
+      const plain = isPlain(ae.message) ? ae.message : null;
       const error = ae.kind === "ai" ? { title: "AIを利用できません", body: aiLimitText(providerLabel, ae.retryAfterMs), settings: true }
         : ae.kind === "server" ? { title: "サーバに接続できません", body: "サーバが起動していない可能性があります。サーバを起動してから、もう一度実行してください。" }
-        : ae.kind === "bad" ? { title: "送った内容を処理できませんでした", body: ae.message }
-        : /読み取れ/.test(ae.message) ? { title: "条文から通行ルールを読み取れませんでした", body: ae.message }
-        : { title: "シミュレーションを完了できませんでした", body: ae.message || "途中で処理が止まりました。もう一度実行してください。" };
-      setRunning({ ...st, error });
+        : ae.kind === "bad" ? { title: "送った内容を処理できませんでした", body: plain ?? "入力した値の形式が正しくありません。" }
+        : /読み取れ/.test(ae.message) ? { title: "条文から通行ルールを読み取れませんでした", body: plain ?? "AIの出力を、条文と照らし合わせて確かめられませんでした。もう一度実行するか、条文の書き方を確かめてください。" }
+        : { title: "シミュレーションを完了できませんでした", body: plain ?? "途中で処理が止まりました。もう一度実行してください。" };
+      setRunning((r) => ({ ...(r ?? st), error, log: [...(r?.log ?? []), ...(plain || !ae.message ? [] : [`記録：${ae.message}`])] }));
       setScreen("running");
       setAnnounce(error.title);
     }
@@ -144,7 +148,7 @@ export function App() {
 
   const lab: Lab = {
     base, articles, setArticles, planName, setPlanName, samples, sampleId, setSampleId, focus, setFocus, aiKeys, setAiKeys,
-    provider, providerLabel, run, cancel, backToLaw, openSettings,
+    provider, providerLabel, providerInfo, run, cancel, backToLaw, openSettings,
     busy: !!inlineProgress || screen === "running", inlineProgress, lastAmendSec, running, done,
   };
 
@@ -207,7 +211,7 @@ export function App() {
                   <span className="dads-radio__radio"><input className="dads-radio__input" type="radio" name="provider" value={p.id} checked={provider === p.id} onChange={() => setProvider(p.id)} /></span>
                   <span className="dads-radio__label">
                     {shortName(p)}{p.isDefault && "（既定）"}<br />
-                    <span className="pls-small">{p.available ? "利用できます" : p.retryAt ? `${new Date(p.retryAt).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}まで利用できません` : "利用できません"}</span>
+                    <span className="pls-small">{p.available ? "利用できます" : untilText(p.retryAt)}</span>
                     {!p.available && p.detail && <><br /><span className="pls-small pls-muted">理由：{p.detail}</span></>}
                   </span>
                 </label>
@@ -215,6 +219,9 @@ export function App() {
             </div>
           </fieldset>
           {provider === "claude-cli" && <p className="pls-small">Opus 5.5で実行します。DeepSeekとは別の利用枠を使います。</p>}
+          {providerInfo && !providerInfo.available && (
+            <p className="pls-small">今選んでいる{providerLabel}は、{untilText(providerInfo.retryAt)}。条文を書き換えて実行すると、このままではエラーになります。実行するときは「Opus 5.5」を選んでください。</p>
+          )}
           <p className="pls-small">見本の改正案は、AIを使わずに結果を表示します。</p>
         </div>
       </dialog>
@@ -228,6 +235,11 @@ export function App() {
       </dialog>
     </>
   );
+}
+
+/** 画面にそのまま出せる文か（英語の項目名・JSON の場所・内部の語を含まない） */
+function isPlain(m: string | undefined): m is string {
+  return !!m && !/[A-Za-z_]{2,}|\/mobilities|束|基準線|キャッシュ|: /.test(m);
 }
 
 function shortName(p: ProviderInfo) {

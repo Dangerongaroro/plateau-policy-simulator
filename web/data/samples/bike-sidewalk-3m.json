@@ -5289,6 +5289,7 @@
  "meta": {
   "provider": "claude-cli",
   "model": "claude-opus-5-5",
-  "createdAt": "2026-11-07T16:57:18.020Z"
- }
+  "createdAt": "2026-11-07T17:11:10.869Z"
+ },
+ "order": 1
 }

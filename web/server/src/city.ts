@@ -75,6 +75,10 @@ export interface CityScreenResult {
   robotSidewalk: boolean;
   pedPerHour: number;
   minEffectiveSidewalkM: number;
+  /** 通行のルールが変わるか（簡易危険度だけの変化は含めない） */
+  accessChanged: boolean;
+  /** 簡易危険度がいちばん高い側の歩道の幅 [m] */
+  riskSideWidthM: number;
 }
 
 /** 基準（現行法）での当てはめは行動の仮定が同じなら毎回同じなので、覚えておく */
@@ -116,11 +120,13 @@ export function screenCity(c: CityModel, spec: RuleSpec, baseline: RuleSpec | nu
       robotSidewalk: !!r.screening.access.delivery_robot?.sidewalk,
       pedPerHour: Math.round(Math.max(...r.sides.map((s) => s.pedPerHour))),
       minEffectiveSidewalkM: Math.min(...r.sides.map((s) => s.section.zones[0].widthM)),
+      accessChanged: r.screening.changedFromBaseline.some((x) => !x.startsWith("歩道の危険の目安")),
+      riskSideWidthM: r.sides.reduce((a, b) => (b.riskRaw > a.riskRaw ? b : a)).section.zones[0].widthM,
     });
     forPick.push({ link, now: r.sides, base: b?.sides ?? r.sides });
   }
   const reps = pickRepresentatives(forPick, 5).map((x) => ({ linkId: x.link.id, name: x.link.name ?? null, delta: x.delta }));
-  const changedLinks = out.filter((x) => x.changed.length > 0);
+  const changedLinks = out.filter((x) => x.accessChanged);
   return {
     links: out,
     representatives: reps,

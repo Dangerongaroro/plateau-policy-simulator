@@ -41,6 +41,8 @@ const providers: Record<ProviderId, LlmProvider> = {
 };
 export const DEFAULT_PROVIDER: ProviderId = "deepseek-opencode";
 let city = loadCity(DATA);
+// 起動時に、現行法の当てはめを区内の全道路で作っておく（最初の実行を速くするため）
+if (city.ready && baseline) setTimeout(() => { try { screenCity(city, baseline, baseline, DEFAULT_BEHAVIOR); } catch { /* 失敗しても実行時に作り直す */ } }, 0);
 
 /** behavior / demand の上書きは感度分析のためだけに受け付ける（提案の API からは渡さない） */
 async function simulate(spec: RuleSpec, section: RoadSection, seedOffset: number, cfg?: Partial<SimConfig>,
@@ -171,7 +173,8 @@ app.post("/api/propose", async (c) => {
 const SAMPLES_DIR = join(DATA, "samples");
 const loadSamples = () => {
   if (!existsSync(SAMPLES_DIR)) return [];
-  return readdirSync(SAMPLES_DIR).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(SAMPLES_DIR, f), "utf8")));
+  return readdirSync(SAMPLES_DIR).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(SAMPLES_DIR, f), "utf8")))
+    .sort((a: any, b: any) => (a.order ?? 99) - (b.order ?? 99));
 };
 /** 見本の一覧（読み取り結果を同梱しているので、AI を呼ばずにすぐ結果が出る） */
 app.get("/api/samples", (c) => c.json(loadSamples().map((x: any) => ({ id: x.id, title: x.title, description: x.description, newArticles: x.newArticles }))));

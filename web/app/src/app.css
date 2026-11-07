@@ -234,3 +234,13 @@ del.pls-diff { text-decoration: underline 2px; }
   a { color: inherit !important; text-decoration: none !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* 見本の改正案（2 枚を横に並べる。狭い画面では縦） */
+.pls-samples { margin: 1.5rem 0; }
+.pls-samples__list { list-style: none; padding: 0; margin: .75rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; }
+.pls-samples__list .pls-card { margin: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.pls-samples__list .pls-card > p:last-of-type { flex: 1; }
+.pls-samples .pls-small { margin: .75rem 0 0; }
+
+/* 3D の左下の Cesium ion のロゴ（ion は使っていない。出典は地図の下の欄に出す。監査 v4 軽12） */
+.cesium-credit-logoContainer { display: none !important; }

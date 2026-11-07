@@ -24,19 +24,24 @@ const samples = [
     edit: (a: any[]) => { const i = a.findIndex((x) => x.articlePath === "第六十三条の四第一項第一号"); a.splice(i + 1, 0, { ...a[i], articlePath: "第六十三条の四第一項第一号の二", text: "当該歩道の有効幅員が三メートル以上であるとき。" }); },
   },
   {
-    id: "bike-sidewalk-6kmh",
-    title: "歩道を走る自転車は、時速6キロメートルまでにする",
-    description: "道路交通法第63条の4第2項の「徐行」に「時速6キロメートル以下で」を加え、歩道を走る自転車の速さの上限を数値で決める改正の試案です。",
-    edit: (a: any[]) => { const i = a.findIndex((x) => x.articlePath === "第六十三条の四第二項"); a[i] = { ...a[i], text: a[i].text.replace("を徐行しなければならず", "を時速六キロメートル以下で徐行しなければならず") }; },
+    id: "bike-sidewalk-3m-6kmh",
+    title: "広い歩道は自転車が通れるようにし、歩道では時速6キロメートルまでにする",
+    description: "見本1と同じく有効幅員3メートル以上の歩道では標識がなくても自転車が通れるようにし、あわせて第63条の4第2項の「徐行」に「時速6キロメートル以下で」を加える改正の試案です。見本1と比べると、速さの上限の効き目が分かります。",
+    edit: (a: any[]) => {
+      const i = a.findIndex((x) => x.articlePath === "第六十三条の四第一項第一号");
+      a.splice(i + 1, 0, { ...a[i], articlePath: "第六十三条の四第一項第一号の二", text: "当該歩道の有効幅員が三メートル以上であるとき。" });
+      const j = a.findIndex((x) => x.articlePath === "第六十三条の四第二項");
+      a[j] = { ...a[j], text: a[j].text.replace("を徐行しなければならず", "を時速六キロメートル以下で徐行しなければならず") };
+    },
   },
 ];
 mkdirSync(join(WEB, "data/samples"), { recursive: true });
-for (const s of samples) {
+for (const [n, s] of samples.entries()) {
   const after = structuredClone(articles); s.edit(after);
   const r = await interp.interpretAmendment(provider, articles, after);
   if (!r.ok) throw new Error(`${s.id}: 読み取りが検査に通らなかった`);
   writeFileSync(join(WEB, `data/samples/${s.id}.json`), JSON.stringify({
-    id: s.id, title: s.title, description: s.description, newArticles: after,
+    id: s.id, order: n + 1, title: s.title, description: s.description, newArticles: after,
     fixed: { base: gold, amended: r.doc.spec, changedPaths: r.changedPaths },
     meta: { provider: provider.id, model: r.doc.meta.model, createdAt: new Date().toISOString() },
   }, null, 1));

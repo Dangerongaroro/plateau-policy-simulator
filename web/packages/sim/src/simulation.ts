@@ -340,6 +340,8 @@ export class Simulation {
   private capNow(a: Agent): number {
     if (!a.obeysSpeed) return Infinity;
     const R = this.R[a.m];
+    // その区画を通ってはいけない人（規則に反して走っている人）は、その区画の速度の規則にも従わないとみなす（監査 v4 重大 2）
+    if (!R.allowed[a.zone]) return R.vehicleCapMs;
     return Math.min(R.vehicleCapMs, R.zoneCapMs[a.zone]);
   }
 
