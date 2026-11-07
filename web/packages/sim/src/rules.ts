@@ -190,6 +190,12 @@ export function resolveRules(spec: RuleSpec, section: RoadSection, behavior: Beh
         const met = zr.conditions.map((c) => conditionMet(c, m, signs, where, ignoredRules, section));
         out.allowed[z] = met.some(Boolean);
       }
+      // 「〜に限る」の絞り込み: 通れる場合でも、requirements をすべて満たさなければ通れない
+      const reqs = zr.requirements ?? [];
+      if (out.allowed[z] && reqs.length) {
+        const ok = reqs.map((c) => conditionMet(c, m, signs, `${where}（絞り込み）`, ignoredRules, section));
+        out.allowed[z] = ok.every(Boolean);
+      }
       let cap = toMs(zr.speedLimitKmh.value);
       const duty = zr.pedestrianDuty.value;
       if (duty === "slow") cap = Math.min(cap, SLOW_CAP_MS);

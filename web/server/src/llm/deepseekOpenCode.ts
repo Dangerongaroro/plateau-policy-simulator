@@ -3,7 +3,7 @@
 // - 呼び出しごとに一時領域を作り、そこだけを作業場所にする。ツール権限はすべて拒否。PWD と cwd を一時領域に揃える。
 // - 費用記録が 0 でなければ失敗として扱う。
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { extractJson, GenerateRequest, GenerateResult, LlmProvider, ProviderCallError, ProviderUnavailableError } from "./provider.ts";
@@ -30,13 +30,20 @@ export class DeepSeekOpenCodeProvider implements LlmProvider {
   id = "deepseek-opencode" as const;
   model = DEEPSEEK_MODEL;
   label = "DeepSeek V4.1 Flash（OpenCode 無料枠）";
-  /** 利用枠切れを覚えておき、その間は呼ばない */
+  /** 利用枠切れを覚えておき、その間は呼ばない（サーバを再起動しても覚えておけるよう、ファイルにも書く） */
   private blockedUntil = 0;
+  constructor(private stateFile?: string) {
+    try { if (stateFile && existsSync(stateFile)) this.blockedUntil = Number(JSON.parse(readFileSync(stateFile, "utf8")).blockedUntil) || 0; } catch { /* 読めなければ覚えていないものとする */ }
+  }
+  private remember() {
+    if (!this.stateFile) return;
+    try { mkdirSync(join(this.stateFile, ".."), { recursive: true }); writeFileSync(this.stateFile, JSON.stringify({ blockedUntil: this.blockedUntil })); } catch { /* 書けなくても動作は続ける */ }
+  }
   private modelsCheckedAt = 0;
 
   async status() {
     if (Date.now() < this.blockedUntil)
-      return { available: false, detail: "無料の利用枠が上限に達している", retryAt: new Date(this.blockedUntil).toISOString() };
+      return { available: false, detail: "無料の利用枠の上限に達しています", retryAt: new Date(this.blockedUntil).toISOString() };
     try {
       await this.ensureModel();
       return { available: true, detail: `${DEEPSEEK_MODEL} が一覧にある（利用枠は呼び出すまでわからない）` };
@@ -84,6 +91,7 @@ export class DeepSeekOpenCodeProvider implements LlmProvider {
         if (type === "provider.free-limit" || err.error?.status === 429) {
           const retry = Number(err.error?.retryAfterMs ?? 3600000);
           this.blockedUntil = Date.now() + retry;
+          this.remember();
           throw new ProviderUnavailableError(this.id, "free_limit", err.error?.message ?? "free limit", retry);
         }
         throw new ProviderCallError(this.id, `${type}: ${err.error?.message ?? ""}`, r.out);

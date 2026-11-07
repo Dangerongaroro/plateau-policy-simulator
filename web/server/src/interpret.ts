@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { ruleSpecJsonSchema, type RuleSpec, type RuleSpecDoc } from "@pls/schema";
 import type { LlmProvider } from "./llm/provider.ts";
 import { type ArticleInput, type Issue, validateRuleSpec, walkParams } from "./validate.ts";
+import { affectedPaths, assemble, diffArticles, paramCatalog, pruneStaleEvidence, SparsePatch, SparseSpec, sparseJsonSchema, templateFromBaseline } from "./sparse.ts";
 
 export const INTERPRET_PROMPT_VERSION = "interpret-v2.2";
 
@@ -46,11 +47,21 @@ export interface InterpretOutcome {
 }
 
 export class Interpreter {
+  /** 人が確認した基準線の元になった条文の束（改正の土台を決めるのに使う） */
+  baselineArticles: ArticleInput[] | null = null;
+  inflight?: Map<string, Promise<any>>;
   constructor(private cacheDir: string, private baseline: RuleSpec | null) {
     mkdirSync(cacheDir, { recursive: true });
   }
 
-  async interpret(provider: LlmProvider, articles: ArticleInput[], basis: "current" | "proposal" | "user", opts: { noCache?: boolean } = {}): Promise<InterpretOutcome> {
+  /** 条文の束を解釈する。基準線があれば速い方式（定めのある値だけを返させる）を使う */
+  async interpret(provider: LlmProvider, articles: ArticleInput[], basis: "current" | "proposal" | "user", opts: { noCache?: boolean; full?: boolean } = {}): Promise<InterpretOutcome> {
+    if (this.baseline && !opts.full) return this.interpretSparse(provider, articles, basis, opts);
+    return this.interpretFull(provider, articles, basis, opts);
+  }
+
+  /** 旧方式: RuleSpec の全体を LLM に書かせる（基準線がないとき・比較の測定用） */
+  async interpretFull(provider: LlmProvider, articles: ArticleInput[], basis: "current" | "proposal" | "user", opts: { noCache?: boolean } = {}): Promise<InterpretOutcome> {
     const inputHash = hashOf(JSON.stringify(articles));
     const key = hashOf(provider.id, provider.model, INTERPRET_PROMPT_VERSION, inputHash);
     const file = join(this.cacheDir, `${key}.json`);
@@ -117,3 +128,156 @@ export function fillFromBaseline(spec: RuleSpec, baseline: RuleSpec | null): { s
   }
   return { spec: out, filled };
 }
+
+
+export const SPARSE_PROMPT_VERSION = "sparse-v5";
+
+const SPARSE_RULES = `値の出どころ source:
+- "law": 引用した文言から直接読める。
+- "interpretation": 条文に根拠はあるが解釈を含む（ただし書きの射程、準用、区画への当てはめなど）。choiceId を付け、interpretationChoices に別の読み方を書く。
+引用 evidence.quote は入力の条文の文言を一字一句そのまま 6 文字以上で書く（要約・言い換え・省略記号は禁止）。docId と articlePath は入力の見出しのものを使う。
+source が "law" の数値は、引用の中に同じ数が単位つきで含まれていなければならない。
+通行が標識・年齢・車体のモード・幅員などの条件つきなら、その区画の access を "conditional" にし、conditions に条件を書く（いずれか 1 つを満たせば通れる）。「〜に限る」「〜の場合に限り」「〜であるものを除く」のように、通れる場合をさらに絞る条件は requirements に書く（すべて満たす必要がある）。幅員の条件は min_width で表す。
+遵守率など人の行動は書かない。罰則・手続など横断面の動きに効かない規定は outOfScope に書く。曖昧な点は黙って補わず interpretationChoices か openQuestions に書く。`;
+
+const SPARSE_SYSTEM = `あなたは日本の交通法令を、道路 1 区間の交通シミュレーション用の規則に変換する担当です。
+入力された条文に定めのある値だけを、値の場所と値の一覧（entries）で返します。定めのない値は書きません（人が確認した現行法の基準線で埋めます）。
+値の場所は、入力の最後にある一覧から選びます。一覧の右側は基準線の値で、型の例です。
+${SPARSE_RULES}`;
+
+const PATCH_SYSTEM = `あなたは日本の交通法令の改正案を読み、交通シミュレーション用の規則のうち、改正で変わる値だけを返す担当です。
+入力には、改正前と改正後の条文（変わった条だけ）と、改正前の条文を根拠にしていた値の一覧があります。
+- 改正で値が変わる場所、または根拠の文言が変わった場所は、改正後の条文の文言を引用して entries に書く。
+- 改正で根拠がなくなった値は removed に場所を書く（定めなしに戻す）。
+- 変わらない値は書かない。改正前の条文を根拠にしていた値の一覧は、すべて見直して、entries か removed のどちらかに入れるか、変わらないなら何もしない。\n- 一覧で「必ず言い直す」と印のある値は、根拠の文言が改正後の条文から消えている。値が変わらなくても必ず entries に書き、改正後の条文に残っている別の文言（例: 同じ条の柱書き、残った号）を根拠として引用する。\n- 区画の条件（conditions）を書くときは、その区画の改正後の条件をすべて書く。改正前からある条件で、改正後も残るもの（一覧の「今の条件」）も必ず含める。
+値の場所は、入力の最後にある一覧から選ぶ。
+${SPARSE_RULES}`;
+
+export interface AmendOutcome extends InterpretOutcome {
+  /** 改正で変わった値の場所 */
+  changedPaths: string[];
+  /** 根拠の文言が改正でなくなったため、自動で定めなしに戻した値 */
+  autoReverted: string[];
+}
+
+export interface Interpreter {
+  interpretSparse(provider: LlmProvider, articles: ArticleInput[], basis: "current" | "proposal" | "user", opts?: { noCache?: boolean }): Promise<InterpretOutcome>;
+  interpretAmendment(provider: LlmProvider, baseArticles: ArticleInput[], newArticles: ArticleInput[], opts?: { noCache?: boolean }): Promise<AmendOutcome>;
+}
+
+Interpreter.prototype.interpretSparse = async function (this: any, provider: LlmProvider, articles: ArticleInput[], basis: "current" | "proposal" | "user", opts: { noCache?: boolean } = {}) {
+  const baseline: RuleSpec = this.baseline;
+  const inputHash = hashOf(JSON.stringify(articles));
+  const key = hashOf(provider.id, provider.model, SPARSE_PROMPT_VERSION, hashOf(SPARSE_SYSTEM), hashOf(JSON.stringify(baseline)), inputHash);
+  const file = join(this.cacheDir, `sparse-${key}.json`);
+  if (!opts.noCache && existsSync(file)) return { ...JSON.parse(readFileSync(file, "utf8")), cached: true };
+  const template = templateFromBaseline(baseline);
+  const user = `${formatArticles(articles)}\n\n【値の場所の一覧（右は基準線の値）】\n${paramCatalog(template)}`;
+  const schema = sparseJsonSchema("spec");
+  let attempts = 0, lastIssues: Issue[] = [], model = provider.model;
+  let built: ReturnType<typeof assemble> | null = null, result: ReturnType<typeof validateRuleSpec> | null = null;
+  while (attempts < 2) {
+    attempts++;
+    const retryNote = attempts > 1 ? `\n\n前回の出力には次の問題があった。直して全部出し直すこと:\n${lastIssues.filter((i) => i.level === "error").slice(0, 30).map((i) => `- ${i.path}: ${i.message}`).join("\n")}` : "";
+    const r = await provider.generate({ system: SPARSE_SYSTEM, user: user + retryNote, schema, label: "interpret-sparse", timeoutMs: 300000 });
+    model = r.model;
+    const parsed = SparseSpec.safeParse(r.json);
+    if (!parsed.success) { lastIssues = parsed.error.issues.slice(0, 20).map((i) => ({ path: "/" + i.path.join("/"), level: "error" as const, message: i.message })); continue; }
+    built = assemble(template, parsed.data, template);
+    result = validateRuleSpec(built.spec, articles, { onlyPaths: built.llmPaths });
+    lastIssues = [...built.problems.map((m) => ({ path: "", level: "error" as const, message: m })), ...result.issues];
+    if (result.ok && built.problems.length === 0) break;
+  }
+  if (!built || !result?.spec) throw new Error(`解釈の結果が読み取れなかった: ${lastIssues.slice(0, 3).map((i) => i.message).join(" / ")}`);
+  const ok = result.ok && built.problems.length === 0;
+  const filled = [...walkParams(built.spec)].map((x) => x.path).filter((p) => !built!.llmPaths.has(p));
+  const out: InterpretOutcome = {
+    ok, issues: lastIssues, stats: result.stats, attempts, cached: false, filledFromBaseline: filled,
+    doc: { spec: result.spec, meta: { specVersion: 2, promptVersion: SPARSE_PROMPT_VERSION, provider: provider.id, model, inputHash, basis, createdAt: new Date().toISOString() } },
+  };
+  if (ok) writeFileSync(file, JSON.stringify(out, null, 1));
+  return out;
+};
+
+Interpreter.prototype.interpretAmendment = async function (this: any, provider: LlmProvider, baseArticles: ArticleInput[], newArticles: ArticleInput[], opts: { noCache?: boolean } = {}) {
+  const baseline: RuleSpec = this.baseline;
+  // 改正前の束が現行法の束と同じなら、人が確認した基準線そのものを改正の土台にする（相談 C2: 改正した所以外は差が出ない。改正前の解釈の待ちもない）
+  const isCurrentLaw = this.baselineArticles && hashOf(JSON.stringify(baseArticles)) === hashOf(JSON.stringify(this.baselineArticles));
+  const baseOut: InterpretOutcome = isCurrentLaw
+    ? { ok: true, cached: true, issues: [], stats: {}, attempts: 0, filledFromBaseline: [], doc: { spec: structuredClone(baseline), meta: { specVersion: 2, promptVersion: "baseline", provider: "human", model: "human", inputHash: hashOf(JSON.stringify(baseArticles)), basis: "current", createdAt: "" } } }
+    : await this.interpret(provider, baseArticles, "current");
+  if (!baseOut.ok) throw new Error("改正前の条文の解釈が検査に通らなかったため、改正を解釈できない");
+  const diff = diffArticles(baseArticles, newArticles);
+  if (diff.changed.length === 0) return { ...baseOut, changedPaths: [], autoReverted: [] };
+  // 鍵には、提供元・モデル・プロンプトの版と中身・土台の規則・改正前後の束を入れる
+  const key = hashOf(provider.id, provider.model, SPARSE_PROMPT_VERSION, hashOf(PATCH_SYSTEM), "amend", hashOf(JSON.stringify(baseOut.doc.spec)), hashOf(JSON.stringify(baseArticles)), hashOf(JSON.stringify(newArticles)));
+  const file = join(this.cacheDir, `amend-${key}.json`);
+  if (!opts.noCache && existsSync(file)) return { ...JSON.parse(readFileSync(file, "utf8")), cached: true };
+  // 同じ依頼が重なったら、LLM は 1 回だけ呼ぶ
+  const inflight: Map<string, Promise<AmendOutcome>> = (this.inflight ??= new Map());
+  if (inflight.has(key)) return inflight.get(key)!;
+  const p = (async (): Promise<AmendOutcome> => {
+  const template = templateFromBaseline(baseline);
+  const affected = affectedPaths(baseOut.doc.spec, diff, newArticles);
+  const changedText = diff.changed.map((c) => {
+    const a = c.after ?? c.before!;
+    return `【${a.lawTitle} ${a.articlePath}】docId: ${a.docId} / articlePath: ${a.articlePath}\n改正前: ${c.before?.text ?? "（新設）"}\n改正後: ${c.after?.text ?? "（削除）"}`;
+  }).join("\n\n");
+  const affectedText = affected.length
+    ? affected.map((a) => `${a.stale ? "【必ず言い直す】" : ""}${a.path} = ${JSON.stringify(a.value)}（根拠: 「${a.quote.slice(0, 50)}」${a.stale ? "。この文言は改正後の条文にない" : ""}）`).join("\n")
+    : "（なし）";
+  // 引用に使えるよう、変わった条と同じ条の、変わっていない項・号の本文も渡す（柱書きなどを根拠にできるように）
+  const articleRoot = (p: string) => p.replace(/第[〇一二三四五六七八九十百]+項.*$/, "");
+  const roots = new Set(diff.changed.map((c) => `${(c.after ?? c.before!).docId}|${articleRoot((c.after ?? c.before!).articlePath)}`));
+  const changedKeys = new Set(diff.changed.map((c) => `${(c.after ?? c.before!).docId}|${(c.after ?? c.before!).articlePath}`));
+  const siblings = newArticles.filter((a) => roots.has(`${a.docId}|${articleRoot(a.articlePath)}`) && !changedKeys.has(`${a.docId}|${a.articlePath}`));
+  const siblingText = siblings.length ? siblings.map((a) => `【${a.lawTitle} ${a.articlePath}】docId: ${a.docId} / articlePath: ${a.articlePath}\n${a.text}`).join("\n\n") : "（なし）";
+  const user = `【変わった条文】\n${changedText}\n\n【同じ条の、変わっていない項・号（改正後もそのまま。引用してよい）】\n${siblingText}\n\n【改正前の条文を根拠にしていた値（必ず見直す）】\n${affectedText}\n\n【値の場所の一覧（右は改正前の値）】\n${paramCatalog(baseOut.doc.spec)}\n\n引用（evidence.quote）は、上の「変わった条文」の改正後の本文か「同じ条の、変わっていない項・号」の本文から、一字一句そのまま取ること。値の一覧の中の条件の文（text）は条文ではないので引用しない。`;
+  const schema = sparseJsonSchema("patch");
+  let attempts = 0, lastIssues: Issue[] = [], model = provider.model;
+  let built: ReturnType<typeof assemble> | null = null, result: ReturnType<typeof validateRuleSpec> | null = null;
+  let patch: SparsePatch | null = null;
+  while (attempts < 2) {
+    attempts++;
+    const retryNote = attempts > 1 ? `\n\n前回の出力には次の問題があった。直して全部出し直すこと:\n${lastIssues.filter((i) => i.level === "error").slice(0, 30).map((i) => `- ${i.path}: ${i.message}`).join("\n")}` : "";
+    const r = await provider.generate({ system: PATCH_SYSTEM, user: user + retryNote, schema, label: "interpret-amend", timeoutMs: 240000 });
+    model = r.model;
+    const parsed = SparsePatch.safeParse(r.json);
+    if (!parsed.success) { lastIssues = parsed.error.issues.slice(0, 20).map((i) => ({ path: "/" + i.path.join("/"), level: "error" as const, message: i.message })); continue; }
+    patch = parsed.data;
+    built = assemble(baseOut.doc.spec, { ...patch, removed: [] }, template);
+    result = validateRuleSpec(built.spec, newArticles, { onlyPaths: built.llmPaths });
+    // 根拠の一部だけがなくなった値は、残った根拠で値を保つ。1 つも残らない値だけを言い直させる
+    const pr = pruneStaleEvidence(built.spec, affected.filter((x) => x.stale && !built!.llmPaths.has(x.path)).map((x) => x.path), newArticles);
+    const stale = affected.filter((x) => pr.unresolved.includes(x.path));
+    lastIssues = [
+      ...built.problems.map((m) => ({ path: "", level: "error" as const, message: m })),
+      ...stale.map((x) => ({ path: x.path, level: "error" as const, message: `根拠の文言「${x.quote.slice(0, 30)}」が改正後の条文にない。改正後の条文から読める値を entries に書くこと` })),
+      ...(patch.removed.length ? [{ path: "", level: "error" as const, message: "removed は使わない。改正後の値を entries に書くこと" }] : []),
+      ...result.issues,
+    ];
+    if (result.ok && built.problems.length === 0 && stale.length === 0 && patch.removed.length === 0) break;
+  }
+  if (!built || !result?.spec || !patch) throw new Error(`改正の解釈が読み取れなかった: ${lastIssues.slice(0, 3).map((i) => i.message).join(" / ")}`);
+  // 根拠の文言が改正後の条文にないのに、LLM が言い直さなかった値は、古い根拠のまま残さない: 不合格にする（相談 C2 の穴 1）
+  const autoReverted: string[] = [];
+  const spec = result.spec;
+  const unresolved = affected.filter((x) => x.stale && !built!.llmPaths.has(x.path) &&
+    !(getAtPath(spec, x.path)?.evidence ?? []).every((ev: { quote: string }) => newArticles.some((a) => a.text.replace(/\s+/g, "").includes(ev.quote.replace(/\s+/g, "")))));
+  for (const a of unresolved) lastIssues.push({ path: a.path, level: "error", message: `根拠の文言「${a.quote.slice(0, 30)}」が改正後の条文にないが、値が言い直されていない` });
+  const ok = result.ok && built.problems.length === 0 && unresolved.length === 0 && patch.removed.length === 0;
+  const out: AmendOutcome = {
+    ok, issues: lastIssues, stats: result.stats, attempts, cached: false,
+    filledFromBaseline: [...walkParams(spec)].map((x) => x.path).filter((p) => !built!.llmPaths.has(p)),
+    changedPaths: [...built.llmPaths],
+    autoReverted,
+    doc: { spec, meta: { specVersion: 2, promptVersion: SPARSE_PROMPT_VERSION + "+amend", provider: provider.id, model, inputHash: hashOf(JSON.stringify(newArticles)), basis: "proposal", createdAt: new Date().toISOString() } },
+  };
+  if (ok) writeFileSync(file, JSON.stringify(out, null, 1));
+  return out;
+  })();
+  inflight.set(key, p);
+  try { return await p; } finally { inflight.delete(key); }
+};
+
+function getAtPath(o: any, path: string): any { return path.split("/").filter(Boolean).reduce((x, k) => x?.[k], o); }

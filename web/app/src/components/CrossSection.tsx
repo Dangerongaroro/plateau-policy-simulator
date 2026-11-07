@@ -20,7 +20,7 @@ export function CrossSectionSvg({ section, height = 150 }: { section: RoadSectio
             {z.zone === "roadway" && Array.from({ length: section.lanes - 1 }, (_, k) => (
               <line key={k} x1={x + (w * (k + 1)) / section.lanes} x2={x + (w * (k + 1)) / section.lanes} y1={32} y2={78} stroke="#fff" strokeDasharray="6 5" strokeWidth={1.5} />
             ))}
-            <text x={x + w / 2} y={60} fontSize={13} fontWeight={700} textAnchor="middle" fill={z.zone === "roadway" ? "#fff" : "#222"}>{z.widthM.toFixed(2)}m</text>
+            <text x={x + w / 2} y={60} fontSize={13} fontWeight={700} textAnchor="middle" fill={z.zone === "roadway" ? "#fff" : "#222"}>{z.widthM.toFixed(1)}m</text>
             <text x={x + w / 2} y={96} fontSize={12} textAnchor="middle" fill="#444">{ZONE_LABELS[z.zone].replace("歩道上の自転車通行部分", "自転車通行部分")}</text>
           </g>
         );
@@ -28,8 +28,8 @@ export function CrossSectionSvg({ section, height = 150 }: { section: RoadSectio
         return g;
       })}
       <line x1={pad} x2={vw - pad} y1={110} y2={110} stroke="#888" />
-      <text x={vw / 2} y={124} fontSize={12} textAnchor="middle" fill="#555">全幅 {W.toFixed(2)}m（片側）{rw ? `・車線 ${section.lanes}・規制速度 ${section.speedLimitKmh}km/h` : ""}</text>
-      <text x={pad} y={142} fontSize={12} fill="#555">標識: {section.signs.length ? section.signs.map((s) => SIGN_LABELS[s]).join("、") : "なし"}</text>
+      <text x={vw / 2} y={124} fontSize={12} textAnchor="middle" fill="#555">片側の全幅{W.toFixed(1)}m{rw ? `、車線${section.lanes}、規制速度 時速${section.speedLimitKmh}km` : ""}</text>
+      <text x={pad} y={142} fontSize={12} fill="#555">標識：{section.signs.length ? section.signs.map((s) => SIGN_LABELS[s]).join("、") : "なし"}</text>
     </svg>
   );
 }

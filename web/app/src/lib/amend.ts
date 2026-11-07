@@ -1,6 +1,6 @@
-// 改正の当てはめ（server/src/propose.ts の applyAmendments と同じ規則）。提案を比較シナリオにするとき、条文の束を作るのに使う。
+// 改正の当てはめ（server/src/propose.ts の applyAmendments と同じ規則）と、新旧対照表の行づくり。
 import type { Amendment } from "@pls/schema";
-import type { ArticleInput, ArticleSet } from "../types.ts";
+import type { ArticleInput } from "../types.ts";
 
 export function applyAmendments(articles: ArticleInput[], amendments: Amendment[]): ArticleInput[] {
   const out = structuredClone(articles);
@@ -30,9 +30,4 @@ export function amendmentsBetween(base: ArticleInput[], next: ArticleInput[]): A
   const ob = new Set(base.map(key));
   for (const b of next) if (!ob.has(key(b))) rows.push({ docId: b.docId, articlePath: b.articlePath, oldText: "", newText: b.text, reason: "" });
   return rows;
-}
-
-export function setAmendments(sets: ArticleSet[], s: ArticleSet): Amendment[] {
-  const base = sets.find((x) => x.id === s.baseId);
-  return base ? amendmentsBetween(base.articles, s.articles) : [];
 }

@@ -1,32 +1,22 @@
-// 2D 横断面ライブ表示。選んだ区間を真上から見た図（区画の色帯）に、Worker のシミュレーションの主体をそのまま描く。
+// 2D 横断面ライブ表示（通りの詳細の中だけで使う）。選んだ区間を真上から見た図（区画の色帯）に、Worker のシミュレーションの主体をそのまま描く。
 // 上が建物側、下が道路中央（地図で区間に寄ったときの見え方と同じ向き）。右へ進むほど区間の先。
 // 横（区間長）と縦（幅）は縮尺が違う（幅を見やすく広げている）。
 import { useEffect, useRef, type MutableRefObject } from "react";
-import { MOBILITIES, ZONE_LABELS, sectionTotalWidth, type RoadSection } from "@pls/schema";
+import { MOBILITIES, sectionTotalWidth, type RoadSection } from "@pls/schema";
+import { ZONE_LABEL } from "../copy.ts";
 import { MOBILITY_COLORS, VIOLATION_COLOR, ZONE_COLORS } from "../colors.ts";
 import { STRIDE } from "./simWorker.ts";
 
 export interface SimFrame { t: number; n: number; data: Float32Array; L: number; }
 
-interface Props {
-  section: RoadSection | null;
-  frameRef: MutableRefObject<SimFrame | null>;
-  open: boolean;
-  onToggle: () => void;
-  info: { t: number; n: number; viol: number; counts: number[] } | null;
-  playing: boolean;
-  scenarioName: string | null;
-}
-
 const PAD = { l: 124, r: 16, t: 18, b: 22 };
 const MIN_ZONE_PX = 16;
 
-export function LiveStrip({ section, frameRef, open, onToggle, info, playing, scenarioName }: Props) {
+/** 1 つの規則の主体を、真上から見た横断面に描く canvas（再生中は毎フレーム描き直す） */
+export function LiveCanvas({ section, frameRef, label, height = 170 }: { section: RoadSection; frameRef: MutableRefObject<SimFrame | null>; label: string; height?: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
-    if (!open) return;
     let raf = 0;
     const draw = () => {
       raf = requestAnimationFrame(draw);
@@ -42,36 +32,18 @@ export function LiveStrip({ section, frameRef, open, onToggle, info, playing, sc
       if (!g) return;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, cw, ch);
-      g.fillStyle = "#fbfcfd";
+      g.fillStyle = "#ffffff";
       g.fillRect(0, 0, cw, ch);
       g.font = "14px 'Noto Sans JP', system-ui, sans-serif";
       g.textBaseline = "middle";
-      if (!section) {
-        g.fillStyle = "#5F6875";
-        g.fillText("区間を選ぶと、ここに真上から見た横断面で主体が動く。", 16, ch / 2);
-        return;
-      }
       drawSection(g, section, frameRef.current, cw, ch);
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [open, section, frameRef]);
-
+  }, [section, frameRef]);
   return (
-    <div className={`strip ${open ? "" : "closed"}`}>
-      <div className="strip-head">
-        <button className="strip-toggle" onClick={onToggle} aria-expanded={open}>{open ? "▾" : "▸"} 2D 横断面ライブ（真上から）</button>
-        {section && <span className="strip-meta">{section.name}・{section.lengthM.toFixed(0)}m・幅 {sectionTotalWidth(section).toFixed(1)}m</span>}
-        {scenarioName && <span className="strip-meta strip-scen" title={scenarioName}>規則: {scenarioName}</span>}
-        <span className="strip-right tnum">
-          {info ? <>{playing ? "再生中" : "停止中"}・{info.n} 主体・違反 <b className={info.viol ? "viol-text" : ""}>{info.viol}</b></> : "—"}
-        </span>
-      </div>
-      {open && (
-        <div className="strip-body" ref={wrapRef}>
-          <canvas ref={canvasRef} role="img" aria-label="選んだ区間を真上から見た横断面に、主体の位置を描いた図" />
-        </div>
-      )}
+    <div className="pls-live" ref={wrapRef} style={{ height }}>
+      <canvas ref={canvasRef} role="img" aria-label={`${label}：${section.name}を真上から見た横断面に、歩行者と車両の位置を描いた図`} />
     </div>
   );
 }
@@ -113,7 +85,7 @@ function drawSection(g: CanvasRenderingContext2D, s: RoadSection, f: SimFrame | 
     if (i > 0) { g.strokeStyle = "#ffffff"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, tops[i]); g.lineTo(x1, tops[i]); g.stroke(); }
     // 左の見出し
     g.fillStyle = "#1C232B";
-    const label = ZONE_LABELS[z.zone].replace("歩道上の自転車通行部分", "自転車通行部分");
+    const label = ZONE_LABEL[z.zone].replace("歩道上の自転車通行部分", "自転車通行部分");
     g.font = "600 14px 'Noto Sans JP', system-ui, sans-serif";
     g.fillText(label, 8, tops[i] + hs[i] / 2 - (hs[i] > 30 ? 7 : 0));
     if (hs[i] > 30) { g.font = "14px 'Noto Sans JP', system-ui, sans-serif"; g.fillStyle = "#5F6875"; g.fillText(`${z.widthM.toFixed(1)}m`, 8, tops[i] + hs[i] / 2 + 9); }
@@ -144,7 +116,7 @@ function drawSection(g: CanvasRenderingContext2D, s: RoadSection, f: SimFrame | 
 
   if (!f) {
     g.fillStyle = "rgba(28,35,43,.75)";
-    g.fillText("▶ 再生 を押すと主体が動く", x0 + 12, y0 + 14);
+    g.fillText("「再生」を押すと、歩行者と車両が動きます。", x0 + 12, y0 + 14);
     return;
   }
   // 主体（違反は最後に重ねる）

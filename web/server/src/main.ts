@@ -3,21 +3,25 @@
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { existsSync, readFileSync } from "node:fs";
+import { compress } from "hono/compress";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BehaviorAssumptions, Demand, Goal, RoadSection, RuleSpec, SimConfig, type ScenarioResult } from "@pls/schema";
 import { z } from "zod";
 import { DEFAULT_BEHAVIOR, DEFAULT_DEMAND, DEFAULT_METRIC_CONFIG } from "./defaults.ts";
 import { EGovClient, KNOWN_LAWS } from "./egov.ts";
-import { Interpreter } from "./interpret.ts";
+import { formatArticles, Interpreter } from "./interpret.ts";
 import { ClaudeCliProvider } from "./llm/claudeCli.ts";
 import { DeepSeekOpenCodeProvider } from "./llm/deepseekOpenCode.ts";
 import { type LlmProvider, type ProviderId, ProviderUnavailableError } from "./llm/provider.ts";
-import { propose } from "./propose.ts";
+import { applyAmendments, propose } from "./propose.ts";
+import { runAmendment, STAGE_LABELS, type Stage } from "./run.ts";
+import { Amendment } from "@pls/schema";
 import { citySection, cityLinksForMap, loadCity, screenCity } from "./city.ts";
 import { robotFlowPerHour } from "@pls/city";
 import { SimPool } from "./simPool.ts";
+import { aggregate, seedFor, withDefaults } from "@pls/sim";
 
 const simPool = new SimPool();
 import type { ArticleInput } from "./validate.ts";
@@ -29,9 +33,10 @@ const readJson = (p: string) => (existsSync(p) ? JSON.parse(readFileSync(p, "utf
 const baselineSpec = readJson(join(DATA, "baseline", "current-law.rulespec.json"));
 const baseline: RuleSpec | null = baselineSpec ? RuleSpec.parse(baselineSpec) : null;
 const interpreter = new Interpreter(join(DATA, "cache", "interpret"), baseline);
+interpreter.baselineArticles = readJson(join(DATA, "baseline", "current-law.articles.json"));
 const egov = new EGovClient(join(DATA, "cache", "egov"));
 const providers: Record<ProviderId, LlmProvider> = {
-  "deepseek-opencode": new DeepSeekOpenCodeProvider(),
+  "deepseek-opencode": new DeepSeekOpenCodeProvider(join(DATA, "cache", "deepseek-state.json")),
   "claude-cli": new ClaudeCliProvider(),
 };
 export const DEFAULT_PROVIDER: ProviderId = "deepseek-opencode";
@@ -40,18 +45,23 @@ let city = loadCity(DATA);
 /** behavior / demand の上書きは感度分析のためだけに受け付ける（提案の API からは渡さない） */
 async function simulate(spec: RuleSpec, section: RoadSection, seedOffset: number, cfg?: Partial<SimConfig>,
   over?: { behavior?: BehaviorAssumptions; demand?: Demand }): Promise<ScenarioResult> {
-  const simCfg = SimConfig.parse({ ...cfg, seedOffset });
-  // 別スレッドで回す（サーバの応答を止めない）
-  return simPool.run([spec, section, over?.demand ?? DEFAULT_DEMAND, over?.behavior ?? DEFAULT_BEHAVIOR, DEFAULT_METRIC_CONFIG, simCfg]) as Promise<ScenarioResult>;
+  const simCfg = withDefaults(SimConfig.parse({ ...cfg, seedOffset }));
+  // シードごとに別スレッドで回し、集計は 1 か所で（直列と同じ数値になる）
+  const seeds = Array.from({ length: simCfg.seeds }, (_, i) => seedFor(i, simCfg.seedOffset));
+  const runs = await Promise.all(seeds.map((seed) => simPool.run({
+    rules: spec, section, demand: over?.demand ?? DEFAULT_DEMAND, behavior: over?.behavior ?? DEFAULT_BEHAVIOR,
+    metricCfg: DEFAULT_METRIC_CONFIG, simCfg, seed,
+  })));
+  return aggregate(runs, simCfg, seeds) as ScenarioResult;
 }
 
 // ---- 長い処理はジョブにして、画面は進み具合を取りに来る ----
-interface Job { id: string; kind: string; state: "running" | "done" | "error"; progress: string[]; result?: unknown; error?: { message: string; unavailable?: boolean; provider?: string; retryAfterMs?: number }; startedAt: number; }
+interface Job { id: string; kind: string; state: "running" | "done" | "error"; progress: string[]; stage?: string; stages?: string[]; result?: unknown; error?: { message: string; unavailable?: boolean; provider?: string; retryAfterMs?: number }; startedAt: number; }
 const jobs = new Map<string, Job>();
-function startJob(kind: string, fn: (log: (m: string) => void) => Promise<unknown>): Job {
-  const job: Job = { id: crypto.randomUUID(), kind, state: "running", progress: [], startedAt: Date.now() };
+function startJob(kind: string, fn: (log: (m: string) => void, job: Job) => Promise<unknown>, init?: Partial<Job>): Job {
+  const job: Job = { id: crypto.randomUUID(), kind, state: "running", progress: [], startedAt: Date.now(), ...init };
   jobs.set(job.id, job);
-  fn((m) => job.progress.push(`${new Date().toLocaleTimeString("ja-JP")} ${m}`))
+  fn((m) => job.progress.push(`${new Date().toLocaleTimeString("ja-JP")} ${m}`), job)
     .then((r) => { job.result = r; job.state = "done"; })
     .catch((e) => {
       job.state = "error";
@@ -69,6 +79,7 @@ app.onError((e, c) => {
   console.error(e);
   return c.json({ error: (e as Error).message }, 500);
 });
+app.use("/api/*", compress());
 app.use("/api/*", cors({ origin: (o) => (o && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o) ? o : null) }));
 
 app.get("/api/health", (c) => c.json({ ok: true, sim: simPool.stats }));
@@ -150,8 +161,64 @@ app.post("/api/propose", async (c) => {
     provider, interpreter, articles, section, goal,
     // 候補選び（シード 1〜）は 10 本、最終評価（シード 1001〜）は 20 本で回す
     evaluate: (spec, sec, seedOffset) => simulate(spec, sec, seedOffset, { seeds: seedOffset >= 1001 ? 20 : 10 }),
-    maxRounds: body.maxRounds ?? 3, onProgress: log,
+    // 施主の決定（2026-11-08）: 自動で何回も作り直す機能は捨てる。起草は 1 回だけ
+    maxRounds: 1, onProgress: log,
   }));
+  return c.json({ jobId: job.id });
+});
+
+// ---- 作り直し（2026-11-08）: 条文 → シミュレーション → まとめ ----
+const SAMPLES_DIR = join(DATA, "samples");
+const loadSamples = () => {
+  if (!existsSync(SAMPLES_DIR)) return [];
+  return readdirSync(SAMPLES_DIR).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(SAMPLES_DIR, f), "utf8")));
+};
+/** 見本の一覧（読み取り結果を同梱しているので、AI を呼ばずにすぐ結果が出る） */
+app.get("/api/samples", (c) => c.json(loadSamples().map((x: any) => ({ id: x.id, title: x.title, description: x.description, newArticles: x.newArticles }))));
+
+/** シミュレーション実行。改正前と改正後の条文を受け取り、読み取り → 区内への当てはめ → 通りのシミュレーション → まとめ */
+app.post("/api/run", async (c) => {
+  const body = await c.req.json();
+  const baseArticles = ArticleInputs.parse(body.baseArticles) as ArticleInput[];
+  const newArticles = ArticleInputs.parse(body.newArticles) as ArticleInput[];
+  const sample = body.sampleId ? loadSamples().find((x: any) => x.id === body.sampleId) : null;
+  // 見本は、条文が見本のままのときだけ同梱の読み取り結果を使う
+  const fixed = sample && JSON.stringify(sample.newArticles) === JSON.stringify(newArticles) ? sample.fixed : undefined;
+  const provider = pickProvider(body.provider);
+  const job = startJob("run", async (log, self) => runAmendment({
+    provider, interpreter, city, baseArticles, newArticles, behavior: DEFAULT_BEHAVIOR, baseDemand: DEFAULT_DEMAND, fixed,
+    simulate: (spec, section, demand) => simulate(spec, section, 1, { seeds: 20 }, { demand }),
+    onStage: (st: Stage) => { self.stage = st; log(STAGE_LABELS[st]); },
+  }), { stages: fixed ? ["city", "street", "summary"] : ["base", "amend", "city", "street", "summary"] });
+  return c.json({ jobId: job.id, fixed: !!fixed });
+});
+
+/** AI に改正案の文案を作らせる（1 回だけ。シミュレーションはしない。取り込むかは人が決める） */
+const DraftOnly = z.object({
+  title: z.string(),
+  rationale: z.string().describe("この改正で何を変えたいかを 2 文以内で"),
+  amendments: z.array(Amendment).min(1).max(5),
+});
+const DRAFT_SYSTEM = `あなたは交通法令の改正の文案を書く担当です。利用者の目的と現行の条文を読み、目的に合う改正の文案を書きます。
+- amendments は新旧対照表の 1 行ずつ。oldText は現行の条文の文言を一字一句そのまま（新設なら空文字）。docId と articlePath は入力の見出しのものを使う（新設なら新しい articlePath）。
+- 日本の法令の書き方（「〜しなければならない」「〜することができる」など）で、短く明確に書く。
+- 幅員や場所で通行を分けたいときは「有効幅員○メートル以上の歩道」のように数値で書く。
+- 主体を禁止する案は最後の手段にする。`;
+app.post("/api/draft", async (c) => {
+  const body = await c.req.json();
+  const articles = ArticleInputs.parse(body.articles) as ArticleInput[];
+  const goal = z.string().min(2).max(400).parse(body.goal);
+  const provider = pickProvider(body.provider);
+  const job = startJob("draft", async (log) => {
+    log("AI が改正の文案を作っています");
+    const r = await provider.generate({
+      system: DRAFT_SYSTEM, user: `【目的】${goal}\n\n【現行の条文】\n${formatArticles(articles)}`,
+      schema: z.toJSONSchema(DraftOnly, { target: "draft-7", reused: "ref" }) as Record<string, unknown>, label: "draft", timeoutMs: 180000,
+    });
+    const draft = DraftOnly.parse(r.json);
+    const applied = applyAmendments(articles, draft.amendments);
+    return { draft, newArticles: applied.articles, errors: applied.errors, model: r.model };
+  });
   return c.json({ jobId: job.id });
 });
 

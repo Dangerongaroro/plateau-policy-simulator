@@ -92,6 +92,11 @@ export interface SideScreening {
 /** 危険の目安の正規化の基準。値の大小の比較だけに使う（0〜1 に写す） */
 export const RISK_SCALE = 2.0;
 
+/** 区間の両側を基準の規則で当てはめる（基準の結果を使い回すため） */
+export function screenSides(spec: RuleSpec, link: RoadLink, d: LinkDemand | undefined, behavior: BehaviorAssumptions, a: ScreenAssumptions = DEFAULT_SCREEN_ASSUMPTIONS): SideScreening[] {
+  return link.sides.map((_, i) => screenSide(spec, link, i, d, behavior, a)).filter((x): x is SideScreening => !!x);
+}
+
 export function screenSide(spec: RuleSpec, link: RoadLink, sideIdx: number, d: LinkDemand | undefined, behavior: BehaviorAssumptions, a: ScreenAssumptions = DEFAULT_SCREEN_ASSUMPTIONS): SideScreening | null {
   const section = linkToSection(link, sideIdx, a);
   if (!section) return null;
@@ -133,7 +138,9 @@ export function screenSide(spec: RuleSpec, link: RoadLink, sideIdx: number, d: L
 }
 
 /** 区間（両側）をまとめたスクリーニング。基準（現行法）との差も出す */
-export function screenLink(spec: RuleSpec, baseline: RuleSpec | null, link: RoadLink, d: LinkDemand | undefined, behavior: BehaviorAssumptions, a: ScreenAssumptions = DEFAULT_SCREEN_ASSUMPTIONS): { screening: LinkScreening; sides: SideScreening[] } | null {
+export function screenLink(spec: RuleSpec, baseline: RuleSpec | null, link: RoadLink, d: LinkDemand | undefined, behavior: BehaviorAssumptions, a: ScreenAssumptions = DEFAULT_SCREEN_ASSUMPTIONS,
+  /** 基準（現行法）での当てはめを先に計算してあれば渡す（同じ計算を何度もしない） */
+  baseSides?: SideScreening[]): { screening: LinkScreening; sides: SideScreening[] } | null {
   if (link.elevated) return null;
   const sides = link.sides.map((_, i) => screenSide(spec, link, i, d, behavior, a)).filter((x): x is SideScreening => !!x);
   if (!sides.length) return null;
@@ -146,7 +153,7 @@ export function screenLink(spec: RuleSpec, baseline: RuleSpec | null, link: Road
   }
   const changed: string[] = [];
   if (baseline) {
-    const base = link.sides.map((_, i) => screenSide(baseline, link, i, d, behavior, a)).filter((x): x is SideScreening => !!x);
+    const base = baseSides ?? link.sides.map((_, i) => screenSide(baseline, link, i, d, behavior, a)).filter((x): x is SideScreening => !!x);
     for (const m of MOBILITIES) {
       for (const z of ["sidewalk", "roadway"] as const) {
         const now = sides.some((x) => x.access[m]?.[z]);

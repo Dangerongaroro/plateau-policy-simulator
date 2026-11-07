@@ -1,104 +1,237 @@
-import { useEffect, useState } from "react";
-import { api } from "./api.ts";
-import { ErrorBoundary } from "./components/common.tsx";
-import { ProviderPicker } from "./components/ProviderPicker.tsx";
-import { Ticker } from "./components/Ticker.tsx";
-import { MapView } from "./map/MapView.tsx";
-import { STEPS, stepDone } from "./steps.ts";
-import { useApp, type AppState } from "./store.ts";
-import { CityTab } from "./tabs/CityTab.tsx";
-import { CompareTab } from "./tabs/CompareTab.tsx";
-import { InterpretTab } from "./tabs/InterpretTab.tsx";
-import { LawTab } from "./tabs/LawTab.tsx";
-import { ProposeTab } from "./tabs/ProposeTab.tsx";
-import { ReportTab } from "./tabs/ReportTab.tsx";
-import { RoadTab } from "./tabs/RoadTab.tsx";
+// 道の条文ラボ。手順は 3 つ（① 条文 ② シミュレーション ③ まとめ）。画面は「条文」と「まとめ」の 2 枚＋開閉する詳細（web/docs/REDESIGN.md）。
+// 最初の画面は条文と見本だけを待って出す（AI の利用状況は待たない。C2 §3-3）。
+import { useCallback, useEffect, useRef, useState } from "react";
+import { api, ApiError, getCityLinks, waitJob } from "./api.ts";
+import { APP_NAME, APP_TAGLINE, ATTR } from "./copy.ts";
+import { Banner, Button, StepNav, type StepItem } from "./components/dads.tsx";
+import { keyOf } from "./components/DiffTable.tsx";
+import { LawScreen, aiLimitText } from "./screens/LawScreen.tsx";
+import { RunningScreen } from "./screens/RunningScreen.tsx";
+import { SummaryScreen } from "./screens/SummaryScreen.tsx";
+import type { ArticleInput, ProviderId, ProviderInfo, RunResult, Sample } from "./types.ts";
 
-function Stepper() {
-  const tab = useApp((s) => s.tab);
-  const set = useApp((s) => s.set);
-  const st = useApp() as AppState;
+/** 最初に開いておく条（論点に関係する条。A2 §2-1） */
+const DEFAULT_FOCUS = ["335AC0000000105|第十七条の二第一項", "335AC0000000105|第六十三条の四第一項", "335AC0000000105|第十七条第一項"];
+const PROVIDER_FALLBACK: Record<ProviderId, string> = { "deepseek-opencode": "DeepSeek", "claude-cli": "Opus 5.5" };
+
+export interface Running {
+  articles: ArticleInput[]; startedAt: number; stage: string | null; stages: string[]; log: string[];
+  error: { title: string; body: string; settings?: boolean } | null;
+}
+export interface Done { result: RunResult; articles: ArticleInput[]; planName: string; aiKeys: Set<string>; seconds: number; fixed: boolean; providerLabel: string; }
+
+export interface Lab {
+  base: ArticleInput[]; articles: ArticleInput[]; setArticles: (a: ArticleInput[]) => void;
+  planName: string; setPlanName: (s: string) => void;
+  samples: Sample[]; sampleId: string | null; setSampleId: (s: string | null) => void;
+  focus: string[]; setFocus: (f: string[]) => void;
+  aiKeys: Set<string>; setAiKeys: (s: Set<string>) => void;
+  provider: ProviderId; providerLabel: string;
+  run: () => void; cancel: () => void; backToLaw: () => void; openSettings: () => void;
+  busy: boolean; inlineProgress: string | null; lastAmendSec: number | null;
+  running: Running | null; done: Done | null;
+}
+
+type Screen = "law" | "running" | "summary";
+
+export function App() {
+  const [boot, setBoot] = useState<"loading" | "ok" | { title: string; body: string }>("loading");
+  const [base, setBase] = useState<ArticleInput[]>([]);
+  const [articles, setArticles] = useState<ArticleInput[]>([]);
+  const [planName, setPlanName] = useState("改正案1");
+  const [samples, setSamples] = useState<Sample[]>([]);
+  const [sampleId, setSampleId] = useState<string | null>(null);
+  const [focus, setFocus] = useState<string[]>([]);
+  const [aiKeys, setAiKeys] = useState<Set<string>>(new Set());
+  const [providers, setProviders] = useState<ProviderInfo[] | null>(null);
+  const [provider, setProvider] = useState<ProviderId>("deepseek-opencode");
+  const [screen, setScreen] = useState<Screen>("law");
+  const [running, setRunning] = useState<Running | null>(null);
+  const [done, setDone] = useState<Done | null>(null);
+  const [inlineProgress, setInlineProgress] = useState<string | null>(null);
+  const [lastAmendSec, setLastAmendSec] = useState<number | null>(null);
+  const [announce, setAnnounce] = useState("");
+  const abortRef = useRef<AbortController | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const settingsRef = useRef<HTMLDialogElement>(null);
+  const licenseRef = useRef<HTMLDialogElement>(null);
+  const [notices, setNotices] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    setBoot("loading");
+    Promise.all([api.baseline(), api.samples().catch(() => [] as Sample[])]).then(([b, s]) => {
+      setBase(b.articles); setArticles(structuredClone(b.articles)); setSamples(s);
+      setFocus(DEFAULT_FOCUS.filter((k) => b.articles.some((a) => keyOf(a) === k)));
+      setBoot("ok");
+    }).catch((e) => {
+      setBoot(e instanceof ApiError && e.kind !== "server" ? { title: "条文を読み込めませんでした", body: e.message }
+        : { title: "サーバに接続できません", body: "サーバが起動していない可能性があります。ターミナルで npm run dev -w @pls/server を実行してから、ページを再読み込みしてください。" });
+    });
+  }, []);
+  useEffect(load, [load]);
+  // AI の利用状況は後から取る（画面の表示を待たせない）
+  const loadProviders = useCallback(() => { api.providers().then(setProviders).catch(() => setProviders([])); }, []);
+  useEffect(() => { const t = setTimeout(loadProviders, 300); return () => clearTimeout(t); }, [loadProviders]);
+
+  const providerInfo = providers?.find((p) => p.id === provider);
+  const providerLabel = providerInfo ? shortName(providerInfo) : PROVIDER_FALLBACK[provider];
+
+  // 画面が変わったら見出しへ移る
+  const firstRef = useRef(true);
+  useEffect(() => {
+    if (boot !== "ok") return;
+    if (firstRef.current) { firstRef.current = false; return; } // 開いた直後は動かさない
+    headingRef.current?.focus(); window.scrollTo(0, 0);
+  }, [screen, boot]);
+
+  const run = useCallback(async () => {
+    const snapshot = structuredClone(articles);
+    const name = planName.trim() || "改正案1";
+    const keys = new Set(aiKeys);
+    abortRef.current?.abort();
+    const ac = new AbortController();
+    abortRef.current = ac;
+    const t0 = Date.now();
+    const sample = samples.find((s) => s.id === sampleId);
+    const quick = !!sample && JSON.stringify(sample.newArticles) === JSON.stringify(snapshot);
+    void getCityLinks().catch(() => undefined); // 地図の道路を先に取っておく
+    const st: Running = { articles: snapshot, startedAt: t0, stage: null, stages: [], log: [], error: null };
+    setAnnounce("シミュレーションを開始しました。");
+    if (quick) setInlineProgress("結果を作成しています");
+    else { setRunning(st); setScreen("running"); }
+    try {
+      const { jobId, fixed } = await api.run({ baseArticles: base, newArticles: snapshot, provider, sampleId: sampleId ?? undefined });
+      if (!fixed && quick) { setInlineProgress(null); setRunning(st); setScreen("running"); }
+      let lastStage: string | null = null;
+      const result = await waitJob<RunResult>(jobId, (j) => {
+        if (j.stage !== lastStage) { lastStage = j.stage ?? null; }
+        setRunning((r) => (r ? { ...r, stage: j.stage ?? null, stages: j.stages ?? [], log: j.progress } : r));
+        if (quick && fixed) setInlineProgress(j.stage === "street" ? "影響の大きい通りをシミュレーションしています" : "千代田区の道路で試算しています");
+      }, ac.signal);
+      const seconds = (Date.now() - t0) / 1000;
+      if (result.timings.amend) setLastAmendSec(result.timings.amend);
+      setDone({ result, articles: snapshot, planName: name, aiKeys: keys, seconds, fixed, providerLabel });
+      setInlineProgress(null); setRunning(null);
+      setScreen("summary");
+      setAnnounce("シミュレーションが完了しました。まとめを表示しました。");
+    } catch (e) {
+      setInlineProgress(null);
+      if ((e as Error).name === "AbortError") return;
+      const ae = e as ApiError;
+      const error = ae.kind === "ai" ? { title: "AIを利用できません", body: aiLimitText(providerLabel, ae.retryAfterMs), settings: true }
+        : ae.kind === "server" ? { title: "サーバに接続できません", body: "サーバが起動していない可能性があります。サーバを起動してから、もう一度実行してください。" }
+        : ae.kind === "bad" ? { title: "送った内容を処理できませんでした", body: ae.message }
+        : /読み取れ/.test(ae.message) ? { title: "条文から通行ルールを読み取れませんでした", body: ae.message }
+        : { title: "シミュレーションを完了できませんでした", body: ae.message || "途中で処理が止まりました。もう一度実行してください。" };
+      setRunning({ ...st, error });
+      setScreen("running");
+      setAnnounce(error.title);
+    }
+  }, [articles, planName, aiKeys, samples, sampleId, base, provider, providerLabel]);
+
+  const cancel = useCallback(() => {
+    abortRef.current?.abort();
+    setRunning(null); setScreen("law");
+    setAnnounce("シミュレーションを中止しました。");
+  }, []);
+  const backToLaw = useCallback(() => { setRunning(null); setScreen("law"); }, []);
+  const openSettings = useCallback(() => { loadProviders(); settingsRef.current?.showModal(); }, [loadProviders]);
+  const openLicense = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!notices) setNotices((await import("../../THIRD_PARTY_NOTICES.md?raw")).default);
+    licenseRef.current?.showModal();
+  };
+
+  const lab: Lab = {
+    base, articles, setArticles, planName, setPlanName, samples, sampleId, setSampleId, focus, setFocus, aiKeys, setAiKeys,
+    provider, providerLabel, run, cancel, backToLaw, openSettings,
+    busy: !!inlineProgress || screen === "running", inlineProgress, lastAmendSec, running, done,
+  };
+
+  const steps: StepItem[] = [
+    { title: "条文", state: screen === "law" ? "reached" : "completed", current: screen === "law", onClick: screen !== "running" ? backToLaw : undefined },
+    { title: "シミュレーション", state: screen === "running" ? "reached" : screen === "summary" ? "completed" : "default", current: screen === "running" },
+    { title: "まとめ", state: screen === "summary" ? "reached" : done ? "completed" : "default", current: screen === "summary", onClick: done && screen === "law" ? () => setScreen("summary") : undefined },
+  ];
+
   return (
-    <nav className="stepper" aria-label="作品の手順">
-      {STEPS.map((s, i) => {
-        const done = stepDone(s.id, st);
-        const on = tab === s.id;
-        return (
-          <button key={s.id} data-tab={s.id} className={`step ${on ? "on" : ""} ${done ? "done" : ""}`} onClick={() => set({ tab: s.id })}
-            aria-current={on ? "step" : undefined} title={s.hint}>
-            <span className="step-badge" aria-hidden>{done && !on ? "✓" : s.n}</span>
-            <span className="step-label">{s.label}</span>
-            {i < STEPS.length - 1 && <span className="step-sep" aria-hidden />}
-          </button>
-        );
-      })}
-    </nav>
+    <>
+      <a className="pls-skip" href="#main">本文へ移動</a>
+      <header className="pls-header">
+        <div className="pls-header__inner">
+          <p className="pls-header__name"><span className="pls-header__app">{APP_NAME}</span><span className="pls-header__tag">{APP_TAGLINE}</span></p>
+          <Button type="text" size="sm" onClick={openSettings} aria-haspopup="dialog">設定</Button>
+        </div>
+      </header>
+      <div className="pls-print-head" aria-hidden="true">{APP_NAME}　試案（政府の資料ではありません）</div>
+      <div className="pls-steps"><StepNav steps={steps} label="手順" /></div>
+      <main id="main" className="pls-page">
+        {boot === "loading" && <p role="status" className="pls-col">読み込んでいます</p>}
+        {typeof boot === "object" && (
+          <div className="pls-col">
+            <Banner type="error" title={boot.title} role="alert" actions={<Button type="outline" onClick={() => location.reload()}>再読み込み</Button>}><p>{boot.body}</p></Banner>
+          </div>
+        )}
+        {boot === "ok" && screen === "law" && <LawScreen lab={lab} headingRef={headingRef} />}
+        {boot === "ok" && screen === "running" && running && <RunningScreen lab={lab} headingRef={headingRef} />}
+        {boot === "ok" && screen === "summary" && done && <SummaryScreen lab={lab} headingRef={headingRef} />}
+      </main>
+      <div className="dads-u-visually-hidden" aria-live="polite" role="status">{announce}</div>
+      <footer className="pls-footer">
+        <div className="pls-footer__inner">
+          <p><strong>{APP_NAME}</strong>は、政府の提供するサービスではありません。</p>
+          <ul>
+            <li>3D都市モデル：<a href={ATTR.plateauUrl} target="_blank" rel="noopener">{ATTR.plateau}</a></li>
+            <li>地図：<a href={ATTR.gsiUrl} target="_blank" rel="noopener">{ATTR.gsi}</a></li>
+            <li>道路の属性：<a href={ATTR.osmUrl} target="_blank" rel="noopener">{ATTR.osm}</a></li>
+            <li>法令：<a href={ATTR.egovUrl} target="_blank" rel="noopener">e-Gov法令検索</a>。{ATTR.egov.replace("e-Govの法令データを利用。", "")}</li>
+            <li>画面のデザイン：<a href="https://design.digital.go.jp/dads/" target="_blank" rel="noopener">デジタル庁デザインシステム</a>のトークンと部品のコード（MITライセンス）を基に加工して作成</li>
+          </ul>
+          <p><a href="#licenses" onClick={openLicense}>ライセンス</a></p>
+        </div>
+      </footer>
+
+      <dialog ref={settingsRef} className="dads-drawer pls-drawer" data-placement="right" aria-labelledby="settings-h">
+        <div className="dads-drawer__header">
+          <h2 id="settings-h" className="pls-h3">設定</h2>
+          <Button type="text" size="sm" onClick={() => settingsRef.current?.close()}>閉じる</Button>
+        </div>
+        <div className="dads-drawer__body pls-drawer__body">
+          <fieldset className="dads-form-control-label" data-size="sm" aria-describedby="ai-sup">
+            <legend className="dads-form-control-label__legend"><span className="dads-form-control-label__label">条文の読み取りに使うAI</span></legend>
+            <p id="ai-sup" className="dads-form-control-label__support-text">既定はDeepSeekです。Opus 5.5は、ここで選んだときだけ使います。使えないときも、自動では切り替えません。</p>
+            <div className="dads-form-control-label__field">
+              {!providers && <p role="status">利用状況を確かめています</p>}
+              {(providers ?? []).map((p) => (
+                <label key={p.id} className="dads-radio" data-size="sm">
+                  <span className="dads-radio__radio"><input className="dads-radio__input" type="radio" name="provider" value={p.id} checked={provider === p.id} onChange={() => setProvider(p.id)} /></span>
+                  <span className="dads-radio__label">
+                    {shortName(p)}{p.isDefault && "（既定）"}<br />
+                    <span className="pls-small">{p.available ? "利用できます" : p.retryAt ? `${new Date(p.retryAt).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}まで利用できません` : "利用できません"}</span>
+                    {!p.available && p.detail && <><br /><span className="pls-small pls-muted">理由：{p.detail}</span></>}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {provider === "claude-cli" && <p className="pls-small">Opus 5.5で実行します。DeepSeekとは別の利用枠を使います。</p>}
+          <p className="pls-small">見本の改正案は、AIを使わずに結果を表示します。</p>
+        </div>
+      </dialog>
+
+      <dialog ref={licenseRef} className="dads-drawer pls-drawer pls-drawer--wide" data-placement="right" aria-labelledby="license-h" id="licenses">
+        <div className="dads-drawer__header">
+          <h2 id="license-h" className="pls-h3">ライセンス</h2>
+          <Button type="text" size="sm" onClick={() => licenseRef.current?.close()}>閉じる</Button>
+        </div>
+        <div className="dads-drawer__body pls-drawer__body"><pre className="pls-notices">{notices ?? "読み込んでいます"}</pre></div>
+      </dialog>
+    </>
   );
 }
 
-export function App() {
-  const tab = useApp((s) => s.tab);
-  const set = useApp((s) => s.set);
-  const [serverErr, setServerErr] = useState<string | null>(null);
-  const [mapKey, setMapKey] = useState(0);
-
-  useEffect(() => {
-    (async () => {
-      try { await api.health(); } catch { setServerErr("サーバ（127.0.0.1:8787）に繋がらない。別のターミナルで npm run dev -w @pls/server を起動する。"); return; }
-      const [providers, defaults, sections, baseline] = await Promise.all([
-        api.providers().catch(() => []), api.defaults(), api.sections(), api.baseline(),
-      ]);
-      const def = providers.find((p) => p.isDefault)?.id ?? "deepseek-opencode";
-      const scenarios = baseline.spec ? [{
-        id: "baseline", name: "現行法の正解（基準線）", kind: "baseline" as const, spec: baseline.spec, articles: baseline.articles,
-        note: "人が確認した現行法の規則（LLM は使っていない）", createdAt: new Date().toISOString(),
-      }] : [];
-      set({
-        providers, provider: def, defaults, sections, sectionId: sections[0]?.id ?? null, baseline,
-        articleSets: [{ id: "current", name: "現行法（基準線の条文）", kind: "current", articles: baseline.articles }],
-        activeSetId: "current", scenarios, mapScenarioId: scenarios[0]?.id ?? null, proposeBaseScenarioId: scenarios[0]?.id ?? null,
-      });
-      if (!sections.length) setServerErr("区間データ（data/sections/marunouchi.json）がサーバにない。");
-      else if (!baseline.spec) setServerErr("現行法の基準線（data/baseline/current-law.rulespec.json）がサーバにない。");
-    })().catch((e) => setServerErr(`読み込みに失敗した: ${(e as Error).message}`));
-  }, [set]);
-
-  // 手順を変えたら右パネルを先頭へ
-  useEffect(() => { document.querySelector(".tab-scroll")?.scrollTo({ top: 0 }); }, [tab]);
-
-  return (
-    <div className="app">
-      <header className="app-header no-print">
-        <div className="brand">
-          <h1>PLATEAU 法令シミュレーター</h1>
-          <div className="tagline">新しいモビリティの条文を LLM が読み、丸の内の実在の道路で回し、改正案まで返す</div>
-        </div>
-        <Stepper />
-        <ProviderPicker />
-      </header>
-      <Ticker />
-      {serverErr && <div className="banner no-print" role="alert">{serverErr}</div>}
-      <main className="app-main">
-        <section className="left no-print" aria-label="地図">
-          <ErrorBoundary label="地図" onReset={() => setMapKey((k) => k + 1)}>
-            <MapView key={mapKey} />
-          </ErrorBoundary>
-        </section>
-        <section className="side-panel" aria-label="手順のパネル">
-          <div className="tab-scroll">
-            <ErrorBoundary label="右のパネル" key={tab}>
-              {tab === "road" && <RoadTab />}
-              {tab === "law" && <LawTab />}
-              {tab === "interpret" && <InterpretTab />}
-              {tab === "compare" && <CompareTab />}
-              {tab === "city" && <CityTab />}
-              {tab === "propose" && <ProposeTab />}
-              {tab === "report" && <ReportTab />}
-            </ErrorBoundary>
-          </div>
-          <div id="drawer-slot" className="no-print" />
-        </section>
-      </main>
-    </div>
-  );
+function shortName(p: ProviderInfo) {
+  if (p.id === "deepseek-opencode") return "DeepSeek";
+  if (p.id === "claude-cli") return "Opus 5.5";
+  return p.label;
 }

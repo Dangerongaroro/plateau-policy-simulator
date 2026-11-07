@@ -28,3 +28,16 @@ describe("流量の保存（台数の補正）", () => {
     expect(r.warnings.some((w) => w.includes("禁止と同じ"))).toBe(true);
   });
 });
+
+describe("絞り込みの条件（requirements、「〜に限る」）", () => {
+  it("通れる場合でも、絞り込みをすべて満たさなければ通れない", async () => {
+    const { resolveRules, defaultBehavior } = await import("../src/index.ts");
+    const { readFileSync } = await import("node:fs");
+    const spec = JSON.parse(readFileSync(new URL("../../../data/baseline/current-law.rulespec.json", import.meta.url), "utf8"));
+    const z = spec.mobilities.bicycle.zones.sidewalk;
+    z.requirements = [{ type: "min_width", zone: "sidewalk", minWidthM: 3 }];
+    const sec = (w: number) => ({ id: "t", name: "t", lengthM: 100, zones: [{ zone: "sidewalk", widthM: w }, { zone: "roadway", widthM: 6 }], lanes: 2, signs: ["bicycle_sidewalk_ok"], speedLimitKmh: 40, source: "t" }) as any;
+    expect(resolveRules(spec, sec(4), defaultBehavior()).mobilities.bicycle.allowed.sidewalk).toBe(true);  // 標識あり・幅 4m
+    expect(resolveRules(spec, sec(2.5), defaultBehavior()).mobilities.bicycle.allowed.sidewalk).toBe(false); // 標識あり・幅 2.5m → 絞り込みで不可
+  });
+});

@@ -1,10 +1,11 @@
 // 都市スケール: PLATEAU の千代田区の全道路に条文（RuleSpec）を当てる。
 // データ: data/city/roads.json（PLATEAU 道路モデルから）、buildings-demand.json（PLATEAU 建物から推計）、
 //         road-attrs.json（OSM 等の規制速度・一方通行・標識）、data/calibration/targets.json（実測の交通量）
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  assignBuildings, attachAttrs, calibratePedestrianScale, DEFAULT_SCREEN_ASSUMPTIONS, linkToSection, pickRepresentatives, screenLink, toIndex,
+  assignBuildings, attachAttrs, calibratePedestrianScale, DEFAULT_SCREEN_ASSUMPTIONS, linkToSection, pickRepresentatives, screenLink, screenSides, toIndex,
   type CalibrationTarget, type LinkDemand, type RoadAttr, type ScreenAssumptions, type SideScreening,
 } from "@pls/city";
 import { RoadLink, BuildingDemand, type BehaviorAssumptions, type RoadSection, type RuleSpec } from "@pls/schema";
@@ -21,6 +22,7 @@ export interface CityModel {
 const readJson = (p: string) => (existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null);
 
 export function loadCity(dataDir: string): CityModel {
+  baseCache.clear();
   const rawRoads = readJson(join(dataDir, "city", "roads.json"));
   if (!rawRoads) return { ready: false, links: [], demand: new Map(), assumptions: DEFAULT_SCREEN_ASSUMPTIONS, summary: { ready: false, reason: "data/city/roads.json がまだない" } };
   let links = z.array(RoadLink).parse(rawRoads);
@@ -57,7 +59,7 @@ export function cityLinksForMap(c: CityModel) {
     return {
       id: l.id, name: l.name ?? null, centerline: l.centerline, lengthM: l.lengthM, elevated: l.elevated,
       roadwayWidthM: l.roadwayWidthM, sides: l.sides.map((s) => ({ side: s.side, w: s.sidewalkWidthM, eff: s.effectiveSidewalkWidthM, ped: d ? Math.round((s.side === "left" ? d.pedLeft : d.pedRight) * c.assumptions.pedScale) : 0 })),
-      speedLimitKmh: l.speedLimitKmh, oneWay: l.oneWay, signs: l.signs, source: l.source,
+      speedLimitKmh: l.speedLimitKmh, oneWay: l.oneWay, signs: l.signs,
       pedPerHour: d ? Math.round((d.pedLeft + d.pedRight) * c.assumptions.pedScale) : 0,
     };
   });
@@ -75,14 +77,35 @@ export interface CityScreenResult {
   minEffectiveSidewalkM: number;
 }
 
+/** 基準（現行法）での当てはめは行動の仮定が同じなら毎回同じなので、覚えておく */
+const baseCache = new Map<string, Map<string, { sides: SideScreening[]; risk: number }>>();
+function baseScreening(c: CityModel, baseline: RuleSpec, behavior: BehaviorAssumptions) {
+  // 基準の規則（人の基準線か、LLM が読んだ改正前の条文か）と行動の仮定の組ごとに覚える
+  const key = createHash("sha256").update(JSON.stringify([baseline, behavior])).digest("hex").slice(0, 24);
+  let m = baseCache.get(key);
+  if (!m) {
+    m = new Map();
+    for (const link of c.links) {
+      if (link.elevated) continue;
+      const sides = screenSides(baseline, link, c.demand.get(link.id), behavior, c.assumptions);
+      if (sides.length) m.set(link.id, { sides, risk: toIndex(Math.max(0, ...sides.map((x) => x.riskRaw))) });
+    }
+    if (baseCache.size > 20) baseCache.clear();
+    baseCache.set(key, m);
+  }
+  return m;
+}
+
 export function screenCity(c: CityModel, spec: RuleSpec, baseline: RuleSpec | null, behavior: BehaviorAssumptions) {
   const out: CityScreenResult[] = [];
   const forPick: { link: RoadLink; now: SideScreening[]; base: SideScreening[] }[] = [];
+  const baseMap = baseline ? baseScreening(c, baseline, behavior) : null;
   for (const link of c.links) {
     const d = c.demand.get(link.id);
-    const r = screenLink(spec, baseline, link, d, behavior, c.assumptions);
+    const bs = baseMap?.get(link.id);
+    const r = screenLink(spec, baseline, link, d, behavior, c.assumptions, bs?.sides);
     if (!r) continue;
-    const b = baseline ? screenLink(baseline, null, link, d, behavior, c.assumptions) : null;
+    const b = bs ? { screening: { riskIndex: bs.risk }, sides: bs.sides } : null;
     out.push({
       linkId: link.id,
       riskIndex: r.screening.riskIndex,

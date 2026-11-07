@@ -59,7 +59,11 @@ export function* walkParams(o: unknown, path = ""): Generator<{ path: string; p:
 
 export interface ValidationResult { ok: boolean; spec?: RuleSpec; issues: Issue[]; stats: Record<string, number>; }
 
-export function validateRuleSpec(raw: unknown, articles: ArticleInput[]): ValidationResult {
+/**
+ * opts.onlyPaths を渡すと、その場所の値（LLM が返した値）だけを検査する。
+ * ほかの値は基準線から埋めたものなので、引用の検査や baseline の禁止の対象にしない。
+ */
+export function validateRuleSpec(raw: unknown, articles: ArticleInput[], opts: { onlyPaths?: Set<string> } = {}): ValidationResult {
   const parsed = RuleSpec.safeParse(raw);
   if (!parsed.success) {
     return {
@@ -76,6 +80,7 @@ export function validateRuleSpec(raw: unknown, articles: ArticleInput[]): Valida
   for (const { path, p } of walkParams(spec)) {
     stats.params++;
     stats[p.source]++;
+    if (opts.onlyPaths && !opts.onlyPaths.has(path)) continue;
     if (p.source === "baseline") issues.push({ path, level: "error", message: "LLM は baseline を使えない（人が確認した基準線だけが使う）" });
     if ((p.source === "law" || p.source === "interpretation") && p.evidence.length === 0)
       issues.push({ path, level: "error", message: `source が ${p.source} なのに根拠の引用がない` });
@@ -110,6 +115,7 @@ export function validateRuleSpec(raw: unknown, articles: ArticleInput[]): Valida
   // 区画の条件つき許可には条件が必要
   for (const [m, rule] of Object.entries(spec.mobilities)) {
     for (const [z, zr] of Object.entries(rule.zones)) {
+      if (opts.onlyPaths && !opts.onlyPaths.has(`/mobilities/${m}/zones/${z}/access`)) continue;
       if (zr.access.value === "conditional" && zr.conditions.length === 0)
         issues.push({ path: `/mobilities/${m}/zones/${z}`, level: "error", message: "conditional なのに条件がない" });
     }

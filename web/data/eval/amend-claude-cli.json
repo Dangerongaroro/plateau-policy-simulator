@@ -1,0 +1,44 @@
+[
+ {
+  "case": "号に絞り込みを付ける（標識があっても有効幅員 3m 以上の歩道に限る）",
+  "seconds": 39.207,
+  "ok": true,
+  "attempts": 1,
+  "expected": true,
+  "changedPaths": [
+   "/mobilities/bicycle/zones/sidewalk/access",
+   "/mobilities/bicycle/zones/sidewalk_bike/access"
+  ],
+  "bicycleSidewalk": [
+   {
+    "type": "signage",
+    "sign": "bicycle_sidewalk_ok"
+   },
+   {
+    "type": "rider_age",
+    "minAge": null,
+    "maxAge": 12
+   },
+   {
+    "type": "rider_age",
+    "minAge": 70,
+    "maxAge": null
+   },
+   {
+    "type": "other",
+    "text": "運転者が内閣府令で定める身体の障害を有する者（施行令第二十六条第三号。束に未収録）"
+   },
+   {
+    "type": "unavoidable"
+   }
+  ],
+  "requirements": [
+   {
+    "type": "min_width",
+    "zone": "sidewalk",
+    "minWidthM": 3
+   }
+  ],
+  "errors": []
+ }
+]

@@ -1,0 +1,19 @@
+/* 使う部品の CSS をまとめて読む */
+@import "./button.css";
+@import "./form-control-label.css";
+@import "./textarea.css";
+@import "./input-text.css";
+@import "./select.css";
+@import "./checkbox.css";
+@import "./radio.css";
+@import "./step-navigation.css";
+@import "./notification-banner.css";
+@import "./progress-indicator.css";
+@import "./disclosure.css";
+@import "./table.css";
+@import "./heading.css";
+@import "./link.css";
+@import "./chip-label.css";
+@import "./description-list.css";
+@import "./divider.css";
+@import "./drawer.css";

@@ -113,6 +113,8 @@ export type Condition = z.infer<typeof Condition>;
 export const ZoneRule = z.object({
   access: param(z.enum(["allowed", "prohibited", "conditional"]), "この区画を通れるか。条件つきなら conditional にして conditions を書く"),
   conditions: z.array(Condition).describe("access が conditional のとき 1 件以上。いずれか 1 つを満たせば通れる"),
+  requirements: z.array(Condition).default([])
+    .describe("通れる場合でも、すべて満たす必要がある条件（「〜に限る」「〜の場合に限り」のような絞り込み）。なければ空"),
   speedLimitKmh: param(z.number().nullable(), "この区画での法定の上限速度[km/h]。徐行義務は pedestrianDuty で表し、ここには書かない。定めがなければ null"),
   pedestrianDuty: param(z.enum(["none", "no_obstruct", "slow", "stop_when_obstructing"]),
     "歩行者に対する義務: なし / 妨げてはならない / 徐行 / 妨げるときは一時停止"),

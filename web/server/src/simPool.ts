@@ -1,10 +1,11 @@
 // シミュレーション用のスレッドの池。同時に回す数を制限し、時間切れのスレッドは止めて作り直す。
 import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
-import type { runScenario } from "@pls/sim";
+import type { RawMetrics } from "@pls/sim";
+import type { SeedTask } from "./simWorker.ts";
 
-type Args = Parameters<typeof runScenario>;
-type Result = ReturnType<typeof runScenario>;
+type Args = SeedTask;
+type Result = RawMetrics;
 
 interface Task { args: Args; resolve: (r: Result) => void; reject: (e: Error) => void; timeoutMs: number; }
 
@@ -13,7 +14,7 @@ export class SimPool {
   private busy = 0;
   private queue: Task[] = [];
   private seq = 0;
-  constructor(private size = Math.max(1, Math.min(4, availableParallelism() - 1))) {}
+  constructor(private size = Math.max(1, Math.min(8, availableParallelism() - 2))) {}
 
   private spawn(): Worker {
     // 子スレッドの入口（simWorker.mjs）で tsx を登録してから TypeScript を読む
@@ -23,7 +24,7 @@ export class SimPool {
   get stats() { return { size: this.size, busy: this.busy, queued: this.queue.length }; }
 
   run(args: Args, timeoutMs = 300000): Promise<Result> {
-    if (this.queue.length >= 50) return Promise.reject(new Error("シミュレーションの待ち行列が満杯（50 件）"));
+    if (this.queue.length >= 400) return Promise.reject(new Error("シミュレーションの待ち行列が満杯です。しばらく待ってからやり直してください"));
     return new Promise((resolve, reject) => { this.queue.push({ args, resolve, reject, timeoutMs }); this.pump(); });
   }
 
@@ -49,7 +50,7 @@ export class SimPool {
         if (m.error) task.reject(new Error(m.error)); else task.resolve(m.result!);
       });
       w.once("error", (e) => { finish(false); task.reject(e); });
-      w.postMessage({ id, args: task.args });
+      w.postMessage({ id, task: task.args });
     }
   }
 
