@@ -1,0 +1,139 @@
+/*
+ * 画面の土台のトークン。
+ * 色の段階・文字サイズ・行間・角丸・影の値は、デジタル庁デザインシステム（β版 v2.18.2）の作法と、
+ * 公開されているデザイントークン @digital-go-jp/design-tokens 2.1.0（MIT License）の値を参考に写した。
+ *   出典: デジタル庁デザインシステムウェブサイト https://design.digital.go.jp/dads/ を加工して作成
+ *   （この画面はデジタル庁が作成したものではない。ロゴ・名称は使っていない）
+ * 余白は 8px を基準単位とする（4・8・16・24・32・40・48・64）。
+ * 数値のボード（比較・提案）は、日本の株価ボードの作法（濃紺の地・等幅の数字・▲▼）に倣う。
+ */
+:root {
+  /* --- 色の段階（primitive）。使う段だけ写す --- */
+  --blue-50: #e8f1fe; --blue-100: #d9e6ff; --blue-200: #c5d7fb; --blue-300: #9db7f9; --blue-600: #3460fb;
+  --blue-800: #0031d8; --blue-900: #0017c1; --blue-1000: #00118f; --blue-1100: #000071; --blue-1200: #000060;
+  --lightblue-50: #f0f9ff; --lightblue-100: #dcf0ff; --lightblue-300: #97d3ff; --lightblue-400: #57b8ff; --lightblue-900: #0055ad; --lightblue-1000: #00428c; --lightblue-1100: #00316a; --lightblue-1200: #00234b;
+  --red-50: #fdeeee; --red-100: #ffdada; --red-400: #ff7171; --red-800: #ec0000; --red-900: #ce0000; --red-1000: #a90000;
+  --green-50: #e6f5ec; --green-100: #c2e5d1; --green-300: #71c598; --green-600: #259d63; --green-800: #197a4b; --green-900: #115a36;
+  --yellow-50: #fbf5e0; --yellow-100: #fff0b3; --yellow-300: #ffd43d; --yellow-400: #ffc700; --yellow-700: #b78f00; --yellow-900: #927200; --yellow-1000: #806300; --yellow-1100: #6e5600;
+  --orange-50: #ffeee2; --orange-600: #fb5b01; --orange-800: #c74700; --orange-900: #ac3e00;
+  --gray-50: #f2f2f2; --gray-100: #e6e6e6; --gray-200: #cccccc; --gray-300: #b3b3b3; --gray-420: #949494; --gray-536: #767676;
+  --gray-600: #666666; --gray-700: #4d4d4d; --gray-800: #333333; --gray-900: #1a1a1a;
+
+  /* --- 意味の色（semantic） --- */
+  --c-key: var(--blue-900);            /* キーカラー（主ボタン・現在の手順・リンク） */
+  --c-key-hover: var(--blue-1000);
+  --c-key-active: var(--blue-1200);
+  --c-key-weak: var(--blue-50);
+  --c-text: var(--gray-900);
+  --c-text-sub: var(--gray-700);       /* 補足（白地で 8.4:1） */
+  --c-text-muted: var(--gray-600);     /* さらに弱い文字（白地で 5.7:1） */
+  --c-border: var(--gray-420);         /* 入力欄など UI の枠（白地で 3:1 以上） */
+  --c-divider: var(--gray-200);        /* 区切り線（装飾） */
+  --c-bg: #ffffff; --c-bg-sub: #f8f8fb; --c-bg-mute: var(--gray-50);
+  --c-success: var(--green-800); --c-success-bg: var(--green-50);
+  --c-error: var(--red-900); --c-error-bg: var(--red-50);
+  --c-warn: var(--yellow-1000); --c-warn-line: var(--yellow-700); --c-warn-bg: var(--yellow-50);
+  --c-info: var(--blue-900); --c-info-bg: var(--blue-50);
+  --c-focus: var(--yellow-300);
+
+  /* --- 文字 --- */
+  --font: "Noto Sans JP", system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-law: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --fs-14: 0.875rem; --fs-16: 1rem; --fs-17: 1.0625rem; --fs-18: 1.125rem; --fs-20: 1.25rem; --fs-22: 1.375rem; --fs-24: 1.5rem; --fs-28: 1.75rem; --fs-32: 2rem;
+  --lh-120: 1.2; --lh-130: 1.3; --lh-140: 1.4; --lh-150: 1.5; --lh-160: 1.6; --lh-170: 1.7; --lh-175: 1.75;
+
+  /* --- 角・影・余白 --- */
+  --r-4: 4px; --r-6: 6px; --r-8: 8px; --r-12: 12px; --r-full: 9999px;
+  --elev-1: 0 2px 8px 1px rgba(0,0,0,.1), 0 1px 5px 0 rgba(0,0,0,.3);
+  --elev-soft: 0 1px 3px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.08);
+  --sp-4: 4px; --sp-8: 8px; --sp-12: 12px; --sp-16: 16px; --sp-24: 24px; --sp-32: 32px; --sp-40: 40px; --sp-48: 48px; --sp-64: 64px;
+
+  /* --- 数値のボード（濃紺の地） --- */
+  --board-bg: #0b1f3f; --board-tile: #102a52; --board-line: rgba(255,255,255,.14); --board-text: #ffffff; --board-sub: #b9c6d8; --board-dim: #8796ab;
+  --board-up-bad: var(--red-400);      /* 悪化 ▲（赤） */
+  --board-down-good: var(--lightblue-400); /* 改善 ▼（青） */
+  --board-neutral: #8796ab;            /* 乱数のゆらぎの範囲（灰） */
+}
+
+/* --- 土台 --- */
+html { font-size: 16px; }
+body { font-family: var(--font); color: var(--c-text); background: var(--c-bg); font-size: var(--fs-16); line-height: var(--lh-170); letter-spacing: .02em; -webkit-font-smoothing: antialiased; }
+.tnum, .num, td.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); letter-spacing: 0; }
+a { color: var(--c-key); text-underline-offset: 3px; }
+a:hover { color: var(--c-key-hover); text-decoration-thickness: 3px; }
+
+/* フォーカスリング: 黒の線＋黄色の縁の二重（変えない） */
+:where(a, button, select, input, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #000; outline-offset: 2px; box-shadow: 0 0 0 4px var(--c-focus); border-radius: var(--r-4);
+}
+
+/* --- ボタン: 塗り（主）・枠線（副）・テキスト --- */
+button, .btn { font: inherit; font-size: var(--fs-16); line-height: var(--lh-130); letter-spacing: .02em; min-height: 40px; padding: 8px 16px;
+  border-radius: var(--r-8); border: 1px solid var(--c-key); background: #fff; color: var(--c-key); cursor: pointer; font-weight: 700; }
+button:hover:not(:disabled) { background: var(--c-key-weak); color: var(--c-key-hover); border-color: var(--c-key-hover); text-decoration: underline; text-underline-offset: 3px; }
+button:active:not(:disabled) { background: var(--blue-100); color: var(--c-key-active); }
+button:disabled { color: var(--gray-536); border-color: var(--gray-300); background: var(--gray-50); cursor: not-allowed; opacity: 1; }
+button.primary { background: var(--c-key); color: #fff; border-color: var(--c-key); }
+button.primary:hover:not(:disabled) { background: var(--c-key-hover); border-color: var(--c-key-hover); color: #fff; }
+button.primary:active:not(:disabled) { background: var(--c-key-active); }
+button.primary:disabled { background: var(--gray-300); border-color: var(--gray-300); color: #fff; }
+button.ghost, button.text { background: transparent; border-color: transparent; text-decoration: underline; text-underline-offset: 3px; padding-left: 8px; padding-right: 8px; }
+button.ghost:hover:not(:disabled), button.text:hover:not(:disabled) { background: var(--c-key-weak); border-color: transparent; text-decoration-thickness: 3px; }
+button.xs { min-height: 32px; padding: 4px 10px; font-size: var(--fs-14); }
+button.link { border: none; background: none; padding: 0; min-height: 0; color: var(--c-key); text-decoration: underline; text-underline-offset: 3px; font-weight: 400; text-align: left; }
+button.link:hover:not(:disabled) { background: none; text-decoration-thickness: 3px; }
+
+/* --- フォーム部品 --- */
+select, input, textarea { font: inherit; font-size: var(--fs-16); color: var(--c-text); border: 1px solid var(--c-border); border-radius: var(--r-8); background: #fff; min-height: 40px; padding: 6px 12px; max-width: 100%; letter-spacing: .02em; }
+select { padding-right: 8px; }
+input[type="checkbox"], input[type="radio"] { min-height: 0; width: 20px; height: 20px; accent-color: var(--c-key); margin: 0; }
+select:hover, input:hover, textarea:hover { border-color: var(--gray-900); }
+textarea { line-height: var(--lh-170); }
+
+/* --- お知らせのバナー: 情報・注意・エラー --- */
+.banner-n { display: grid; grid-template-columns: 24px 1fr; gap: 4px 12px; padding: 16px; border: 3px solid; border-radius: var(--r-12); margin: 16px 0; background: #fff; font-size: var(--fs-16); }
+.banner-n::before { content: "i"; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; font-size: 15px; grid-row: 1 / span 2; }
+.banner-n.info { border-color: var(--c-info); } .banner-n.info::before { background: var(--c-info); }
+.banner-n.warn { border-color: var(--c-warn-line); background: var(--c-warn-bg); } .banner-n.warn::before { content: "!"; background: var(--c-warn); }
+.banner-n.error { border-color: var(--c-error); background: var(--c-error-bg); } .banner-n.error::before { content: "!"; background: var(--c-error); }
+.banner-n.success { border-color: var(--c-success); } .banner-n.success::before { content: "✓"; background: var(--c-success); }
+.banner-n-title { font-weight: 700; }
+.banner-n-body { font-size: var(--fs-16); grid-column: 2; }
+
+/* --- 表 --- */
+table { border-collapse: collapse; }
+.tbl { width: 100%; font-size: var(--fs-16); }
+.tbl th, .tbl td { border-bottom: 1px solid var(--c-divider); padding: 8px 12px; text-align: left; vertical-align: top; }
+.tbl thead th { border-bottom: 2px solid var(--gray-800); font-weight: 700; }
+
+/* --- 数値のボード --- */
+.board { background: var(--board-bg); color: var(--board-text); border-radius: var(--r-12); padding: 16px; margin: 16px 0; }
+.board * { letter-spacing: 0; }
+.board-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+.board-title { font-weight: 700; font-size: var(--fs-17); }
+.board-sub { color: var(--board-sub); font-size: var(--fs-14); }
+.board .num, .board .tnum { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.board .up-bad { color: var(--board-up-bad); }
+.board .down-good, .board .up-good { color: var(--board-down-good); }
+.board .down-bad { color: var(--board-up-bad); }
+.board .flat { color: var(--board-neutral); }
+.board a, .board button.link { color: var(--lightblue-300); }
+
+/* --- ティッカー（ヘッダの下を流れる帯） --- */
+.ticker { height: 36px; flex: 0 0 36px; background: var(--board-bg); color: #fff; display: flex; align-items: center; overflow: hidden; position: relative; font-size: var(--fs-14); }
+.ticker-label { flex: 0 0 auto; height: 100%; display: flex; align-items: center; padding: 0 12px; background: var(--c-key); font-weight: 700; z-index: 1; white-space: nowrap; }
+.ticker-viewport { flex: 1; overflow: hidden; height: 100%; display: flex; align-items: center; mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%); }
+.ticker-track { display: inline-flex; white-space: nowrap; animation: ticker-move var(--ticker-dur, 60s) linear infinite; }
+.ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
+.ticker-item { display: inline-flex; align-items: baseline; gap: 8px; padding: 0 24px; border-right: 1px solid var(--board-line); }
+.ticker-name { color: var(--board-sub); }
+.ticker-val { font-family: var(--font-mono); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ticker-chg { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.ticker-tag { font-size: 13px; color: #1a1a1a; background: var(--yellow-300); border-radius: var(--r-4); padding: 0 6px; font-weight: 700; }
+@keyframes ticker-move { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+  .ticker-viewport { overflow-x: auto; mask-image: none; }
+}

@@ -13,3 +13,32 @@ UnityProject/*.slnx
 
 # PLATEAU SDK の tgz（761MB）は各自でダウンロードする
 LocalPackages/
+
+# ---- Web アプリ（web/） ----
+# 依存とビルド成果物
+web/node_modules/
+web/**/node_modules/
+web/**/dist/
+*.tsbuildinfo
+# LLM の解釈・e-Gov 応答のキャッシュ（再実行で作り直せる。利用枠を使った結果なので共有しない）
+web/data/cache/
+# 大きい都市データ（1MB 超）はコミットしない。web/tools/city/*/README.md の手順で再生成する
+#   roads.json（PLATEAU 道路モデルから約 7MB）、buildings-demand.json（PLATEAU 建物から約 2MB）、
+#   road-attrs.json（OSM から約 1.2MB、ODbL）
+web/data/city/roads.json
+web/data/city/buildings-demand.json
+web/data/city/road-attrs.json
+# ローカルの設定・秘密・ログ
+.env
+.env.*
+!.env.example
+web/.claude/
+*.log
+# Python のキャッシュ・仮想環境
+__pycache__/
+*.pyc
+.venv/
+# 生データ（CityGML など）を誤って置いた場合の保険
+*.gml
+*.osm.pbf
+*.tgz

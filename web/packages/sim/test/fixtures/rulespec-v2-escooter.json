@@ -1,0 +1,1313 @@
+{
+ "title": "テスト条文 v2（特定小型原動機付自転車・架空）",
+ "summary": "テスト用に手書きした v2 形式の規則。キックボードは車道と自転車専用通行帯を時速20kmまで、歩道モードは標識のある歩道を時速6kmまで走れる。",
+ "lawRefs": [
+  "テスト条文 第一条",
+  "テスト条文 第二条"
+ ],
+ "mobilities": {
+  "pedestrian": {
+   "status": {
+    "value": "permitted",
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "vehicleMaxSpeedKmh": {
+    "value": null,
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "minAge": {
+    "value": null,
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "helmet": {
+    "value": "none",
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "zones": {
+    "sidewalk": {
+     "access": {
+      "value": "allowed",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "sidewalk_bike": {
+     "access": {
+      "value": "allowed",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "bike_lane": {
+     "access": {
+      "value": "prohibited",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "roadway": {
+     "access": {
+      "value": "prohibited",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    }
+   }
+  },
+  "bicycle": {
+   "status": {
+    "value": "permitted",
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "vehicleMaxSpeedKmh": {
+    "value": null,
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "minAge": {
+    "value": null,
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "helmet": {
+    "value": "none",
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "zones": {
+    "sidewalk": {
+     "access": {
+      "value": "conditional",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [
+      {
+       "type": "signage",
+       "sign": "bicycle_sidewalk_ok"
+      },
+      {
+       "type": "rider_age",
+       "minAge": null,
+       "maxAge": 12
+      },
+      {
+       "type": "unavoidable"
+      }
+     ],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "slow",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "roadway_side",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "sidewalk_bike": {
+     "access": {
+      "value": "conditional",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [
+      {
+       "type": "signage",
+       "sign": "sidewalk_bike_part"
+      }
+     ],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "no_obstruct",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "bike_lane": {
+     "access": {
+      "value": "allowed",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "roadway": {
+     "access": {
+      "value": "allowed",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "left_edge",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    }
+   }
+  },
+  "escooter": {
+   "status": {
+    "value": "permitted",
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "vehicleMaxSpeedKmh": {
+    "value": 20,
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "minAge": {
+    "value": null,
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "helmet": {
+    "value": "none",
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "zones": {
+    "sidewalk": {
+     "access": {
+      "value": "prohibited",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "sidewalk_bike": {
+     "access": {
+      "value": "prohibited",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "bike_lane": {
+     "access": {
+      "value": "allowed",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "roadway": {
+     "access": {
+      "value": "allowed",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "left_edge",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    }
+   }
+  },
+  "escooter_sidewalk": {
+   "status": {
+    "value": "permitted",
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "vehicleMaxSpeedKmh": {
+    "value": 6,
+    "source": "law",
+    "note": "",
+    "confidence": "high",
+    "choiceId": null,
+    "evidence": [
+     {
+      "docId": "input",
+      "articlePath": "テスト条文 第二条",
+      "quote": "最高速度が時速六キロメートルを超えない",
+      "supports": "引用の文言から読んだ"
+     }
+    ]
+   },
+   "minAge": {
+    "value": null,
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "helmet": {
+    "value": "none",
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "zones": {
+    "sidewalk": {
+     "access": {
+      "value": "conditional",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [
+      {
+       "type": "signage",
+       "sign": "bicycle_sidewalk_ok"
+      }
+     ],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "stop_when_obstructing",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "roadway_side",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "sidewalk_bike": {
+     "access": {
+      "value": "conditional",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [
+      {
+       "type": "vehicle_mode",
+       "mode": "sidewalk_6kmh"
+      }
+     ],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "no_obstruct",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "bike_lane": {
+     "access": {
+      "value": "allowed",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "roadway": {
+     "access": {
+      "value": "allowed",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "left_edge",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    }
+   }
+  },
+  "delivery_robot": {
+   "status": {
+    "value": "notification_required",
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "vehicleMaxSpeedKmh": {
+    "value": 6,
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "minAge": {
+    "value": null,
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "helmet": {
+    "value": "none",
+    "source": "unspecified",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "zones": {
+    "sidewalk": {
+     "access": {
+      "value": "allowed",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "stop_when_obstructing",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "sidewalk_bike": {
+     "access": {
+      "value": "allowed",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "stop_when_obstructing",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "bike_lane": {
+     "access": {
+      "value": "prohibited",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "roadway": {
+     "access": {
+      "value": "conditional",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [
+      {
+       "type": "other",
+       "text": "歩道と車道の区別のない道路"
+      }
+     ],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    }
+   }
+  },
+  "car": {
+   "status": {
+    "value": "permitted",
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "vehicleMaxSpeedKmh": {
+    "value": null,
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "minAge": {
+    "value": null,
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "helmet": {
+    "value": "none",
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "zones": {
+    "sidewalk": {
+     "access": {
+      "value": "prohibited",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "sidewalk_bike": {
+     "access": {
+      "value": "prohibited",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "bike_lane": {
+     "access": {
+      "value": "prohibited",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "roadway": {
+     "access": {
+      "value": "allowed",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    }
+   }
+  },
+  "av_l4": {
+   "status": {
+    "value": "permit_required",
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "vehicleMaxSpeedKmh": {
+    "value": null,
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "minAge": {
+    "value": null,
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "helmet": {
+    "value": "none",
+    "source": "baseline",
+    "evidence": [],
+    "note": "",
+    "confidence": "high",
+    "choiceId": null
+   },
+   "zones": {
+    "sidewalk": {
+     "access": {
+      "value": "prohibited",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "sidewalk_bike": {
+     "access": {
+      "value": "prohibited",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "bike_lane": {
+     "access": {
+      "value": "prohibited",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    },
+    "roadway": {
+     "access": {
+      "value": "allowed",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "conditions": [],
+     "speedLimitKmh": {
+      "value": null,
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "pedestrianDuty": {
+      "value": "none",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "position": {
+      "value": "any",
+      "source": "baseline",
+      "evidence": [],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     }
+    }
+   }
+  }
+ },
+ "carPassing": {
+  "appliesTo": [
+   "bicycle",
+   "escooter",
+   "escooter_sidewalk"
+  ],
+  "minLateralClearanceM": {
+   "value": null,
+   "source": "baseline",
+   "evidence": [],
+   "note": "",
+   "confidence": "high",
+   "choiceId": null
+  },
+  "slowWhenClose": {
+   "value": {
+    "required": true,
+    "speedKmh": null
+   },
+   "source": "baseline",
+   "evidence": [],
+   "note": "",
+   "confidence": "high",
+   "choiceId": null
+  }
+ },
+ "interpretationChoices": [],
+ "outOfScope": [
+  "罰則"
+ ],
+ "openQuestions": []
+}

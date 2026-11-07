@@ -1,0 +1,10 @@
+{
+  "name": "plateau-law-sim",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "server", "app"],
+  "scripts": {
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

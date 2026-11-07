@@ -1,0 +1,122 @@
+// 都市スケール: PLATEAU の千代田区の全道路に条文（RuleSpec）を当てる。
+// データ: data/city/roads.json（PLATEAU 道路モデルから）、buildings-demand.json（PLATEAU 建物から推計）、
+//         road-attrs.json（OSM 等の規制速度・一方通行・標識）、data/calibration/targets.json（実測の交通量）
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  assignBuildings, attachAttrs, calibratePedestrianScale, DEFAULT_SCREEN_ASSUMPTIONS, linkToSection, pickRepresentatives, screenLink, toIndex,
+  type CalibrationTarget, type LinkDemand, type RoadAttr, type ScreenAssumptions, type SideScreening,
+} from "@pls/city";
+import { RoadLink, BuildingDemand, type BehaviorAssumptions, type RoadSection, type RuleSpec } from "@pls/schema";
+import { z } from "zod";
+
+export interface CityModel {
+  ready: boolean;
+  links: RoadLink[];
+  demand: Map<string, LinkDemand>;
+  assumptions: ScreenAssumptions;
+  summary: Record<string, unknown>;
+}
+
+const readJson = (p: string) => (existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null);
+
+export function loadCity(dataDir: string): CityModel {
+  const rawRoads = readJson(join(dataDir, "city", "roads.json"));
+  if (!rawRoads) return { ready: false, links: [], demand: new Map(), assumptions: DEFAULT_SCREEN_ASSUMPTIONS, summary: { ready: false, reason: "data/city/roads.json がまだない" } };
+  let links = z.array(RoadLink).parse(rawRoads);
+  const attrs: RoadAttr[] = readJson(join(dataDir, "city", "road-attrs.json")) ?? [];
+  const att = attachAttrs(links, attrs);
+  links = att.links;
+  const buildings = z.array(BuildingDemand).parse(readJson(join(dataDir, "city", "buildings-demand.json")) ?? []);
+  const { demand, assigned, unassignedTrips } = assignBuildings(links, buildings);
+  const rawTargets = readJson(join(dataDir, "calibration", "targets.json"));
+  const targets: CalibrationTarget[] = Array.isArray(rawTargets) ? rawTargets : rawTargets?.targets ?? [];
+  const cal = calibratePedestrianScale(links, demand, targets);
+  const assumptions: ScreenAssumptions = { ...DEFAULT_SCREEN_ASSUMPTIONS, pedScale: cal.calibrated ? cal.scale : 1 };
+  return {
+    ready: true, links, demand, assumptions,
+    summary: {
+      ready: true,
+      links: links.length,
+      elevated: links.filter((l) => l.elevated).length,
+      totalLengthKm: +(links.reduce((s, l) => s + l.lengthM, 0) / 1000).toFixed(1),
+      attrsMatched: att.matched, attrsAvailable: attrs.length,
+      buildings: buildings.length, buildingsAssigned: assigned.filter((b) => b.nearestLinkId).length,
+      pedTripsUnassignedPerHour: Math.round(unassignedTrips),
+      pedTripsTotalPerHour: Math.round(buildings.reduce((a, b) => a + b.pedTripsPeakPerHour, 0)),
+      calibration: { calibrated: cal.calibrated, pedScale: assumptions.pedScale, points: cal.points },
+      assumptions,
+    },
+  };
+}
+
+/** 地図用の軽い道路データ */
+export function cityLinksForMap(c: CityModel) {
+  return c.links.map((l) => {
+    const d = c.demand.get(l.id);
+    return {
+      id: l.id, name: l.name ?? null, centerline: l.centerline, lengthM: l.lengthM, elevated: l.elevated,
+      roadwayWidthM: l.roadwayWidthM, sides: l.sides.map((s) => ({ side: s.side, w: s.sidewalkWidthM, eff: s.effectiveSidewalkWidthM, ped: d ? Math.round((s.side === "left" ? d.pedLeft : d.pedRight) * c.assumptions.pedScale) : 0 })),
+      speedLimitKmh: l.speedLimitKmh, oneWay: l.oneWay, signs: l.signs, source: l.source,
+      pedPerHour: d ? Math.round((d.pedLeft + d.pedRight) * c.assumptions.pedScale) : 0,
+    };
+  });
+}
+
+export interface CityScreenResult {
+  linkId: string;
+  riskIndex: number;
+  baseRiskIndex: number;
+  changed: string[];
+  bicycleSidewalk: boolean;
+  escooterSidewalk: boolean;
+  robotSidewalk: boolean;
+  pedPerHour: number;
+  minEffectiveSidewalkM: number;
+}
+
+export function screenCity(c: CityModel, spec: RuleSpec, baseline: RuleSpec | null, behavior: BehaviorAssumptions) {
+  const out: CityScreenResult[] = [];
+  const forPick: { link: RoadLink; now: SideScreening[]; base: SideScreening[] }[] = [];
+  for (const link of c.links) {
+    const d = c.demand.get(link.id);
+    const r = screenLink(spec, baseline, link, d, behavior, c.assumptions);
+    if (!r) continue;
+    const b = baseline ? screenLink(baseline, null, link, d, behavior, c.assumptions) : null;
+    out.push({
+      linkId: link.id,
+      riskIndex: r.screening.riskIndex,
+      baseRiskIndex: b?.screening.riskIndex ?? r.screening.riskIndex,
+      changed: r.screening.changedFromBaseline,
+      bicycleSidewalk: !!r.screening.access.bicycle?.sidewalk,
+      escooterSidewalk: !!r.screening.access.escooter_sidewalk?.sidewalk,
+      robotSidewalk: !!r.screening.access.delivery_robot?.sidewalk,
+      pedPerHour: Math.round(Math.max(...r.sides.map((s) => s.pedPerHour))),
+      minEffectiveSidewalkM: Math.min(...r.sides.map((s) => s.section.zones[0].widthM)),
+    });
+    forPick.push({ link, now: r.sides, base: b?.sides ?? r.sides });
+  }
+  const reps = pickRepresentatives(forPick, 5).map((x) => ({ linkId: x.link.id, name: x.link.name ?? null, delta: x.delta }));
+  const changedLinks = out.filter((x) => x.changed.length > 0);
+  return {
+    links: out,
+    representatives: reps,
+    summary: {
+      screened: out.length,
+      changedLinks: changedLinks.length,
+      changedLengthKm: +(changedLinks.reduce((s, x) => s + (c.links.find((l) => l.id === x.linkId)?.lengthM ?? 0), 0) / 1000).toFixed(2),
+      riskUp: out.filter((x) => x.riskIndex - x.baseRiskIndex > 0.02).length,
+      riskDown: out.filter((x) => x.baseRiskIndex - x.riskIndex > 0.02).length,
+      note: "危険の目安はスクリーニング用の相対指標（シミュレーションではない）。代表区間はシミュレーションで確かめる",
+    },
+  };
+}
+
+export function citySection(c: CityModel, linkId: string, side: "left" | "right"): RoadSection | null {
+  const link = c.links.find((l) => l.id === linkId);
+  if (!link) return null;
+  const i = link.sides.findIndex((s) => s.side === side);
+  return i < 0 ? null : linkToSection(link, i, c.assumptions);
+}
+
+export { toIndex };

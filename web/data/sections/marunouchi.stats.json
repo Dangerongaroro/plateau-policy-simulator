@@ -1,0 +1,327 @@
+{
+  "generatedBy": "web/tools/sections/compute_sections.py",
+  "dataset": "3D 都市モデル（Project PLATEAU）千代田区（2025 年度）CityGML tran",
+  "meshes": [
+    "53394611",
+    "53394621",
+    "53394610"
+  ],
+  "lods": [2, 3],
+  "excludedPolygonsLod2": {
+    "sectionType 2 高架橋 / 7 橋・高架": 3,
+    "名称に首都高速": 160
+  },
+  "sections": [
+    {
+      "id": "marunouchi-nakadori",
+      "anchor": [35.678975, 139.762481],
+      "roadNames": [
+        "（名称なし）"
+      ],
+      "roadBearingDeg": 15.1,
+      "travelBearingDeg": 195.1,
+      "side": "east",
+      "straightRunM": 118.0,
+      "runStops": {
+        "backward": "-63m で u=0 付近に車道部がない",
+        "forward": "+66m で u=0 付近に車道部がない"
+      },
+      "lengthM": 110,
+      "cuts": 12,
+      "validCuts": 12,
+      "invalidCuts": [],
+      "patterns": [
+        "S R S"
+      ],
+      "roadwayRule": [
+        "half"
+      ],
+      "lod2": {
+        "sidewalkM": {
+          "min": 5.99,
+          "median": 6.0,
+          "max": 6.01,
+          "n": 12
+        },
+        "roadwaySideM": {
+          "min": 4.6,
+          "median": 4.6,
+          "max": 4.6,
+          "n": 12
+        },
+        "roadwayCarriageM": {
+          "min": 9.19,
+          "median": 9.2,
+          "max": 9.21,
+          "n": 12
+        },
+        "islandM": null,
+        "totalM": {
+          "min": 21.2,
+          "median": 21.2,
+          "max": 21.2,
+          "n": 12
+        }
+      },
+      "lod3": {
+        "validCuts": 12,
+        "sidewalkM": {
+          "min": 5.99,
+          "median": 6.0,
+          "max": 6.01,
+          "n": 12
+        },
+        "roadwaySideM": {
+          "min": 4.6,
+          "median": 4.6,
+          "max": 4.6,
+          "n": 12
+        },
+        "totalM": {
+          "min": 21.2,
+          "median": 21.2,
+          "max": 21.2,
+          "n": 12
+        }
+      },
+      "lanesRange": [1.42, 1.53]
+    },
+    {
+      "id": "otemachi-route1-ns",
+      "anchor": [35.684378, 139.762916],
+      "roadNames": [
+        "国道1号"
+      ],
+      "roadBearingDeg": 13.3,
+      "travelBearingDeg": 193.3,
+      "side": "east",
+      "straightRunM": 156.0,
+      "runStops": {
+        "backward": "-78m で 車道交差部を含む",
+        "forward": "+88m で u=0 付近に車道部がない"
+      },
+      "lengthM": 150,
+      "cuts": 16,
+      "validCuts": 16,
+      "invalidCuts": [],
+      "patterns": [
+        "S R I R S"
+      ],
+      "roadwayRule": [
+        "island"
+      ],
+      "lod2": {
+        "sidewalkM": {
+          "min": 5.5,
+          "median": 5.5,
+          "max": 5.5,
+          "n": 16
+        },
+        "roadwaySideM": {
+          "min": 12.8,
+          "median": 12.8,
+          "max": 13.45,
+          "n": 16
+        },
+        "roadwayCarriageM": {
+          "min": 12.8,
+          "median": 12.8,
+          "max": 13.45,
+          "n": 16
+        },
+        "islandM": {
+          "min": 1.33,
+          "median": 2.32,
+          "max": 3.34,
+          "n": 16
+        },
+        "totalM": {
+          "min": 35.38,
+          "median": 36.74,
+          "max": 37.0,
+          "n": 16
+        }
+      },
+      "lod3": {
+        "validCuts": 16,
+        "sidewalkM": {
+          "min": 5.5,
+          "median": 5.5,
+          "max": 5.5,
+          "n": 16
+        },
+        "roadwaySideM": {
+          "min": 12.8,
+          "median": 12.8,
+          "max": 13.45,
+          "n": 16
+        },
+        "totalM": {
+          "min": 35.38,
+          "median": 36.74,
+          "max": 37.0,
+          "n": 16
+        }
+      },
+      "lanesRange": [3.94, 4.27]
+    },
+    {
+      "id": "marunouchi-route406",
+      "anchor": [35.67779, 139.764154],
+      "roadNames": [
+        "都道406号"
+      ],
+      "roadBearingDeg": 104.5,
+      "travelBearingDeg": 104.5,
+      "side": "north",
+      "straightRunM": 111.0,
+      "runStops": {
+        "backward": "-63m で 車道交差部を含む",
+        "forward": "+58m で u=0 付近に車道部がない"
+      },
+      "lengthM": 110,
+      "cuts": 12,
+      "validCuts": 11,
+      "invalidCuts": [
+        {
+          "s": 53.0,
+          "reason": "分離帯の有無が他の断面と違う（S R S）"
+        }
+      ],
+      "patterns": [
+        "S R I R S"
+      ],
+      "roadwayRule": [
+        "island"
+      ],
+      "lod2": {
+        "sidewalkM": {
+          "min": 5.49,
+          "median": 5.5,
+          "max": 5.5,
+          "n": 11
+        },
+        "roadwaySideM": {
+          "min": 11.98,
+          "median": 12.13,
+          "max": 12.28,
+          "n": 11
+        },
+        "roadwayCarriageM": {
+          "min": 11.98,
+          "median": 12.13,
+          "max": 12.28,
+          "n": 11
+        },
+        "islandM": {
+          "min": 2.8,
+          "median": 2.81,
+          "max": 2.81,
+          "n": 11
+        },
+        "totalM": {
+          "min": 37.11,
+          "median": 37.11,
+          "max": 37.11,
+          "n": 11
+        }
+      },
+      "lod3": {
+        "validCuts": 11,
+        "sidewalkM": {
+          "min": 5.49,
+          "median": 5.5,
+          "max": 5.5,
+          "n": 11
+        },
+        "roadwaySideM": {
+          "min": 11.98,
+          "median": 12.13,
+          "max": 12.28,
+          "n": 11
+        },
+        "totalM": {
+          "min": 37.11,
+          "median": 37.11,
+          "max": 37.11,
+          "n": 11
+        }
+      },
+      "lanesRange": [3.73, 4.04]
+    },
+    {
+      "id": "marunouchi-route402",
+      "anchor": [35.678919, 139.763742],
+      "roadNames": [
+        "都道402号"
+      ],
+      "roadBearingDeg": 14.5,
+      "travelBearingDeg": 194.5,
+      "side": "east",
+      "straightRunM": 118.0,
+      "runStops": {
+        "backward": "-41m で u=0 付近に車道部がない",
+        "forward": "+88m で u=0 付近に車道部がない"
+      },
+      "lengthM": 110,
+      "cuts": 12,
+      "validCuts": 12,
+      "invalidCuts": [],
+      "patterns": [
+        "S R S"
+      ],
+      "roadwayRule": [
+        "half"
+      ],
+      "lod2": {
+        "sidewalkM": {
+          "min": 4.19,
+          "median": 4.21,
+          "max": 4.4,
+          "n": 12
+        },
+        "roadwaySideM": {
+          "min": 7.6,
+          "median": 7.6,
+          "max": 7.72,
+          "n": 12
+        },
+        "roadwayCarriageM": {
+          "min": 15.2,
+          "median": 15.2,
+          "max": 15.44,
+          "n": 12
+        },
+        "islandM": null,
+        "totalM": {
+          "min": 23.49,
+          "median": 23.51,
+          "max": 23.95,
+          "n": 12
+        }
+      },
+      "lod3": {
+        "validCuts": 12,
+        "sidewalkM": {
+          "min": 4.19,
+          "median": 4.21,
+          "max": 4.4,
+          "n": 12
+        },
+        "roadwaySideM": {
+          "min": 7.6,
+          "median": 7.6,
+          "max": 7.72,
+          "n": 12
+        },
+        "totalM": {
+          "min": 23.5,
+          "median": 23.51,
+          "max": 23.95,
+          "n": 12
+        }
+      },
+      "lanesRange": [2.34, 2.53]
+    }
+  ]
+}
