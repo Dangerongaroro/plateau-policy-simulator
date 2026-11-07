@@ -766,3 +766,9 @@ button.link.on-board { color: var(--lightblue-300); font-size: 13px; }
 .ticker-go { color: #fff; min-height: 0; padding: 0 6px; font-size: var(--fs-14); border: none; background: none; text-decoration: underline; }
 .ticker-go:hover:not(:disabled) { background: rgba(255,255,255,.12) !important; color: #fff !important; }
 .city-km .chg { flex-wrap: nowrap !important; white-space: nowrap; }
+
+/* 提案タブの目標フォームが右にはみ出す不具合（長い選択肢で列が広がる）を防ぐ */
+.gf-row { grid-template-columns: 8em minmax(0, 1fr); }
+.gf-row > * { min-width: 0; }
+.goal-form select, .goal-form textarea, .goal-form input[type="text"] { max-width: 100%; }
+.gf-inline select { flex: 1 1 0; min-width: 8em; max-width: 100%; }

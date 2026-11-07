@@ -65,6 +65,7 @@ export class ClaudeCliProvider implements LlmProvider {
       throw new ProviderCallError(this.id, `想定外のモデルが応答した: ${models.join(",")}`);
     const json = d.structured_output;
     if (json == null) throw new ProviderCallError(this.id, "structured_output が空", String(d.result ?? ""));
-    return { json, rawText: JSON.stringify(json), provider: this.id, model: models[0] ?? MODEL, ms: Date.now() - t0 };
+    // claude CLI は内部の補助処理に別のモデルを使うことがあるので、記録するのは指定した Opus（応答に含まれていることは上で確認済み）
+    return { json, rawText: JSON.stringify(json), provider: this.id, model: models.includes(MODEL) ? MODEL : (models[0] ?? MODEL), ms: Date.now() - t0 };
   }
 }
