@@ -71,7 +71,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
   };
 
   const help = !rows.length ? "条文を1つ以上書き換えると、押せるようになります。"
-    : sampleIntact ? "見本の改正案です。結果は数秒で表示されます。"
+    : sampleIntact ? "見本の改正案です。結果は10秒ほどで表示されます。"
     : lab.lastAmendSec ? `書き換えた条文だけを読み直します。前回は${Math.round(lab.lastAmendSec)}秒でした。`
     : "書き換えた条文だけを読み直します。読み取りに30秒ほどかかります。";
 
@@ -115,7 +115,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
       )}
       {sample && sampleIntact && (
         <Banner type="info-1" chip title={`見本${sampleNo}の改正案を開いています`} actions={<Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button>}>
-          <p>{sample.title}。「シミュレーションを開始」を押すと、結果が数秒で表示されます。</p>
+          <p>{sample.title}。「シミュレーションを開始」を押すと、10秒ほどで結果が表示されます。</p>
         </Banner>
       )}
       {sample && !sampleIntact && (

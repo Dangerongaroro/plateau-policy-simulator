@@ -131,7 +131,7 @@ export default function CityMap2D({ rows, top, selected, onSelect }: {
   useEffect(() => {
     const map = mapRef.current, pl = selected ? lineRef.current.get(selected) : null;
     if (!map || !pl) return;
-    map.fitBounds(pl.getBounds(), { maxZoom: 17, padding: [80, 80] });
+    map.fitBounds(pl.getBounds(), { maxZoom: 15, padding: [80, 80] }); // 通りの周りの街並みも見えるよう、寄りすぎない
     pl.openPopup(pl.getCenter());
   }, [selected, links]);
 
