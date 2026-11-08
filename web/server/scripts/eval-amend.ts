@@ -25,7 +25,13 @@ const cases0: { name: string; edit: (a: any[]) => void; expect: (s: RuleSpec) =>
     expect: (s) => !s.mobilities.bicycle.zones.sidewalk.conditions.some((c) => c.type === "signage") },
   { name: "号に絞り込みを付ける（標識があっても有効幅員 3m 以上の歩道に限る）",
     edit: (a) => { const i = a.findIndex((x) => x.articlePath === "第六十三条の四第一項第一号"); a[i] = { ...a[i], text: "道路標識等により普通自転車が当該歩道を通行することができることとされているとき（当該歩道の有効幅員が三メートル以上のものに限る。）。" }; },
-    expect: (s) => (s.mobilities.bicycle.zones.sidewalk.requirements ?? []).some((c) => c.type === "min_width") || s.mobilities.bicycle.zones.sidewalk.conditions.some((c: any) => c.type === "min_width") },
+    // 絞り込みは第一号（標識）にだけかかる: 標識と幅の all_of があり、年齢などの別の場合は残り、区画全体の requirements は空
+    expect: (s) => {
+      const z = s.mobilities.bicycle.zones.sidewalk;
+      const group = z.conditions.find((c: any) => c.type === "all_of") as any;
+      return !!group && group.conditions.some((c: any) => c.type === "signage") && group.conditions.some((c: any) => c.type === "min_width")
+        && z.conditions.some((c: any) => c.type === "rider_age") && (z.requirements ?? []).length === 0;
+    } },
 ];
 const cases = ONLY ? cases0.filter((c) => c.name.includes(ONLY)) : cases0;
 const report: any[] = [];

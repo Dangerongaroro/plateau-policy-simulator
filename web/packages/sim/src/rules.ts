@@ -116,6 +116,9 @@ function conditionMet(c: Condition, m: Mobility, signs: SignType[], where: strin
       );
       return ok;
     }
+    case "all_of":
+      // すべてを同時に満たすときだけ（中の条件を全部評価して、扱わない条件の記録を漏らさない）
+      return c.conditions.map((x) => conditionMet(x, m, signs, where, ignored, section)).every(Boolean);
     case "min_width": {
       // 同じ種類の区画が複数あれば合計の幅で見る（歩道は横断面の歩行に使える幅）
       const w = section.zones.filter((z) => z.zone === c.zone).reduce((a, z) => a + z.widthM, 0);

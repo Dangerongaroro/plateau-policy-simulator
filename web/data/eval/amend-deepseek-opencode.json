@@ -1,0 +1,17 @@
+[
+ {
+  "case": "号の新設（有効幅員 3m 以上の歩道は自転車通行可）",
+  "error": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+  "seconds": 1.082
+ },
+ {
+  "case": "号の削除（標識による歩道通行の許可をやめる）",
+  "error": "無料の利用枠が上限に達している",
+  "seconds": 0.003
+ },
+ {
+  "case": "号に絞り込みを付ける（標識があっても有効幅員 3m 以上の歩道に限る）",
+  "error": "無料の利用枠が上限に達している",
+  "seconds": 0.002
+ }
+]

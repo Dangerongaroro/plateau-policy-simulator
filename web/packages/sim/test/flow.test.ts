@@ -41,3 +41,20 @@ describe("絞り込みの条件（requirements、「〜に限る」）", () => {
     expect(resolveRules(spec, sec(2.5), defaultBehavior()).mobilities.bicycle.allowed.sidewalk).toBe(false); // 標識あり・幅 2.5m → 絞り込みで不可
   });
 });
+
+describe("号ごとの絞り込み（all_of）", () => {
+  it("標識があり、かつ幅 3m 以上のときだけ通れる。ほかの条件（やむを得ないとき等）とは別の選択肢", async () => {
+    const { resolveRules, defaultBehavior } = await import("../src/index.ts");
+    const { readFileSync } = await import("node:fs");
+    const spec = JSON.parse(readFileSync(new URL("../../../data/baseline/current-law.rulespec.json", import.meta.url), "utf8"));
+    const z = spec.mobilities.bicycle.zones.sidewalk;
+    z.conditions = [
+      { type: "all_of", conditions: [{ type: "signage", sign: "bicycle_sidewalk_ok" }, { type: "min_width", zone: "sidewalk", minWidthM: 3 }] },
+      { type: "rider_age", minAge: null, maxAge: 12 },
+    ];
+    const sec = (w: number, signs: string[]) => ({ id: "t", name: "t", lengthM: 100, zones: [{ zone: "sidewalk", widthM: w }, { zone: "roadway", widthM: 6 }], lanes: 2, signs, speedLimitKmh: 40, source: "t" }) as any;
+    expect(resolveRules(spec, sec(4, ["bicycle_sidewalk_ok"]), defaultBehavior()).mobilities.bicycle.allowed.sidewalk).toBe(true);
+    expect(resolveRules(spec, sec(2.5, ["bicycle_sidewalk_ok"]), defaultBehavior()).mobilities.bicycle.allowed.sidewalk).toBe(false);
+    expect(resolveRules(spec, sec(4, []), defaultBehavior()).mobilities.bicycle.allowed.sidewalk).toBe(false);
+  });
+});

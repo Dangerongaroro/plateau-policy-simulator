@@ -132,14 +132,14 @@ export function fillFromBaseline(spec: RuleSpec, baseline: RuleSpec | null): { s
 }
 
 
-export const SPARSE_PROMPT_VERSION = "sparse-v5";
+export const SPARSE_PROMPT_VERSION = "sparse-v6";
 
 const SPARSE_RULES = `値の出どころ source:
 - "law": 引用した文言から直接読める。
 - "interpretation": 条文に根拠はあるが解釈を含む（ただし書きの射程、準用、区画への当てはめなど）。choiceId を付け、interpretationChoices に別の読み方を書く。
 引用 evidence.quote は入力の条文の文言を一字一句そのまま 6 文字以上で書く（要約・言い換え・省略記号は禁止）。docId と articlePath は入力の見出しのものを使う。
 source が "law" の数値は、引用の中に同じ数が単位つきで含まれていなければならない。
-通行が標識・年齢・車体のモード・幅員などの条件つきなら、その区画の access を "conditional" にし、conditions に条件を書く（いずれか 1 つを満たせば通れる）。「〜に限る」「〜の場合に限り」「〜であるものを除く」のように、通れる場合をさらに絞る条件は requirements に書く（すべて満たす必要がある）。幅員の条件は min_width で表す。
+通行が標識・年齢・車体のモード・幅員などの条件つきなら、その区画の access を "conditional" にし、conditions に条件を書く（いずれか 1 つを満たせば通れる）。「〜に限る」「〜の場合に限り」のような絞り込みが、ある号（ある場合）にだけかかるときは、その号の条件と絞り込みを all_of（すべてを同時に満たす組）にまとめて conditions に入れる。区画を通れるすべての場合にかかる絞り込みだけを requirements に書く。幅員の条件は min_width で表す。
 遵守率など人の行動は書かない。罰則・手続など横断面の動きに効かない規定は outOfScope に書く。曖昧な点は黙って補わず interpretationChoices か openQuestions に書く。`;
 
 const SPARSE_SYSTEM = `あなたは日本の交通法令を、道路 1 区間の交通シミュレーション用の規則に変換する担当です。
@@ -260,7 +260,8 @@ Interpreter.prototype.interpretAmendment = async function (this: any, provider: 
     ];
     // 条件の数値（幅員など）が、改正した条文の中に単位つきで書かれているか（監査 v4）
     const changedNums = new Set(diff.changed.flatMap((c) => (c.after ? numbersIn(c.after.text) : [])));
-    for (const zc of patch.conditions) for (const c of [...zc.conditions, ...(zc.requirements ?? [])])
+    const flat = (cs: any[]): any[] => cs.flatMap((c) => (c.type === "all_of" ? flat(c.conditions) : [c]));
+    for (const zc of patch.conditions) for (const c of flat([...zc.conditions, ...(zc.requirements ?? [])]))
       if (c.type === "min_width" && !changedNums.has(c.minWidthM))
         lastIssues.push({ path: zc.zonePath, level: "error", message: `幅員の条件 ${c.minWidthM}m が、改正した条文に書かれていない` });
     if (result.ok && built.problems.length === 0 && stale.length === 0 && patch.removed.length === 0 && !lastIssues.some((i) => i.message.startsWith("幅員の条件"))) break;

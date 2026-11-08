@@ -36,6 +36,11 @@ export function condText(c: Cond): string {
     case "vehicle_mode": return c.mode === "sidewalk_6kmh" ? "時速6km以下のモードで走るとき" : "通常のモードで走るとき";
     case "unavoidable": return "やむを得ないとき";
     case "other": return typeof c.text === "string" && c.text.trim() ? `${cleanText(c.text)}の場合` : "条文に定める場合";
+    case "all_of": {
+      // すべてを同時に満たす組: 「標識があり、歩道の幅が3m以上のとき」
+      const parts = ((c.conditions as Cond[] | undefined) ?? []).map((x) => condText(x).replace(/(とき|の場合|場合)$/, ""));
+      return parts.length ? `${parts.join("、かつ")}のとき` : "条文に定める場合";
+    }
     default: return "条文に定める場合";
   }
 }

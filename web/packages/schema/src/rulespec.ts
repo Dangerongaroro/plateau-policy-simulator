@@ -99,7 +99,8 @@ export type Param<T> = {
 };
 
 /** 区画を通るための条件（access が conditional のとき） */
-export const Condition = z.discriminatedUnion("type", [
+/** 単独の条件 */
+const SIMPLE_CONDITIONS = [
   z.object({ type: z.literal("signage"), sign: SignType }),
   z.object({ type: z.literal("rider_age"), minAge: z.number().nullable(), maxAge: z.number().nullable() }),
   z.object({ type: z.literal("vehicle_mode"), mode: z.enum(["normal", "sidewalk_6kmh"]) }),
@@ -107,6 +108,18 @@ export const Condition = z.discriminatedUnion("type", [
     .describe("その区画（歩道なら歩行に使える有効幅）が minWidthM 以上のときだけ通れる。幅員の条件を表す"),
   z.object({ type: z.literal("unavoidable") }).describe("やむを得ないとき。シミュレーションでは扱わない"),
   z.object({ type: z.literal("other"), text: z.string() }).describe("上のどれにも当たらない条件。シミュレーションでは扱わない"),
+] as const;
+export const SimpleCondition = z.discriminatedUnion("type", [...SIMPLE_CONDITIONS]);
+export type SimpleCondition = z.infer<typeof SimpleCondition>;
+
+/**
+ * 区画を通るための条件。conditions の中ではいずれか 1 つを満たせば通れる。
+ * all_of は「すべてを同時に満たす」組（例: 標識があり、かつ幅員 3m 以上）。号ごとの絞り込み（「第一号の場合は〜に限る」）を表す。
+ */
+export const Condition = z.discriminatedUnion("type", [
+  ...SIMPLE_CONDITIONS,
+  z.object({ type: z.literal("all_of"), conditions: z.array(SimpleCondition).min(2) })
+    .describe("すべてを同時に満たすときだけ通れる条件の組。「〜の場合（〜に限る）」のように、ある号にだけかかる絞り込みに使う"),
 ]);
 export type Condition = z.infer<typeof Condition>;
 
