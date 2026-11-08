@@ -23,7 +23,7 @@ button { font-family: inherit; }
 .pls-skip:focus { left: 1rem; top: .5rem; }
 
 /* ---- ヘッダー（全幅・上に固定）・手順（ヘッダーの中に 1 行）・フッター ---- */
-.pls-header { position: sticky; top: 0; z-index: 500; height: var(--pls-header-h); border-bottom: 1px solid var(--color-neutral-solid-gray-200); background: var(--color-neutral-white); }
+.pls-header { position: sticky; top: 0; z-index: 1100; /* 地図（Leaflet）の操作ボタン（z-index 1000）より上に */ height: var(--pls-header-h); border-bottom: 1px solid var(--color-neutral-solid-gray-200); background: var(--color-neutral-white); }
 .pls-header__inner, .pls-footer__inner, .pls-page {
   max-width: var(--pls-max); margin: 0 auto; padding-left: var(--pls-gutter); padding-right: var(--pls-gutter);
 }
