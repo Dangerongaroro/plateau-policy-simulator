@@ -47,6 +47,16 @@ npm run start -w @pls/server   # http://127.0.0.1:8787
 npm run dev -w @pls/app        # http://127.0.0.1:5173
 ```
 
+## 公開版（見本だけ動く静的版）
+サーバと AI を使わず、見本の改正案 2 件のシミュレーション・まとめ・PLATEAU の 3D 表示を試せる版。審査や紹介で URL を渡すために使う。
+```bash
+npm run start -w @pls/server                                  # 見本の結果を作るために一度だけ起動
+node --experimental-strip-types tools/demo/build-static-data.ts  # app/demo-public/demo/*.json を作る
+npm run build:static -w @pls/app                              # app/dist-static/ に出る（相対パスなので下位パスに置ける）
+```
+- `app/dist-static/` と `app/demo-public/` は都市データ（約 1.8MB）を含むので **Git に入れない**（.gitignore 済み）。置き場所は、ファイルをそのまま上げられる静的ホスティング（Cloudflare Pages・Netlify のドラッグ＆ドロップなど）を使う。GitHub Pages に置く場合は gh-pages ブランチへのコミットになるので避ける。
+- 公開版で条文を書き換えると「公開版では見本だけを試せます」と出る。AI の文案と e-Gov からの取り込みも使えない。
+
 ## テスト
 ```bash
 npm test -w @pls/sim

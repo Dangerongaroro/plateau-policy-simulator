@@ -7,6 +7,7 @@ import { MOB_LABEL, METRICS, ZONE_LABEL, fmtDuration, num, pathJa } from "../cop
 import { Banner, Button, Chip, Disclosure } from "../components/dads.tsx";
 import { DiffTable, keyOf } from "../components/DiffTable.tsx";
 import { RulesTable } from "../components/RulesTable.tsx";
+import { WebGLBoundary } from "../components/WebGLBoundary.tsx";
 import { amendmentsBetween } from "../lib/amend.ts";
 import { TRIALS, buildSummary, idxText, issueText, metricViews, riskMove, streetName, timesText, type MetricView } from "../lib/summary.ts";
 import evalFast from "../../../data/eval/fast-claude-cli.json";
@@ -14,6 +15,7 @@ import type { Lab } from "../App.tsx";
 
 const CityMap2D = lazy(() => import("../map/CityMap2D.tsx"));
 const StreetDetail = lazy(() => import("../details/StreetDetail.tsx"));
+const Map3D = lazy(() => import("../map/Map3D.tsx"));
 
 export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React.RefObject<HTMLHeadingElement> }) {
   const done = lab.done!;
@@ -22,6 +24,9 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
   const s = useMemo(() => buildSummary(r, done.planName, rows.map((x) => x.articlePath)), [r, done.planName, rows]);
   const [sel, setSel] = useState<string | null>(null);
   const [streetOpen, setStreetOpen] = useState(false);
+  // 地図の表示: 区内の 2D（軽い）か、影響が最も大きい通りの PLATEAU 3D（建物 LOD2・道路 LOD3）
+  const [view, setView] = useState<"2d" | "3d">("2d");
+  const [k3d, setK3d] = useState(0);
   const hasAi = rows.some((x) => done.aiKeys.has(keyOf(x)));
   const stale = JSON.stringify(done.articles) !== JSON.stringify(lab.articles);
   const c = r.summary.city;
@@ -126,12 +131,24 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
         <div className="pls-city__map">
           <h2 className="pls-h2" id="city-h">千代田区の道路</h2>
           <p className="pls-city__about">歩道の幅はPLATEAUの道路モデルから、歩行者の量は建物モデルから求めています。簡易危険度は、歩行者の混み具合と、歩道を通る車両の量と速さから出した値です。</p>
-          {cityRows.length ? (
+          {st && (
+            <div className="pls-seg pls-no-print" role="group" aria-label="地図の表示">
+              <button type="button" className="pls-seg__btn" aria-pressed={view === "2d"} onClick={() => setView("2d")}>千代田区の全体（2D）</button>
+              <button type="button" className="pls-seg__btn" aria-pressed={view === "3d"} onClick={() => setView("3d")}>{streetName(r)}を3Dで（PLATEAU）</button>
+            </div>
+          )}
+          {view === "3d" && st ? (
+            <WebGLBoundary onRetry={() => setK3d(k3d + 1)}>
+              <Suspense fallback={<p role="status" className="pls-map-loading">3D地図を読み込んでいます</p>}>
+                <Map3D key={k3d} section={st.section} spec={r.amended.spec} demand={st.demand ?? null} />
+              </Suspense>
+            </WebGLBoundary>
+          ) : cityRows.length ? (
             <Suspense fallback={<p role="status" className="pls-map-loading">読み込んでいます</p>}>
               <CityMap2D rows={cityRows} top={top} selected={sel} onSelect={setSel} />
             </Suspense>
           ) : <p className="pls-empty">千代田区の道路データがありません。</p>}
-          <p className="pls-small">地図の道路を押すと、その区間の値が表示されます。</p>
+          <p className="pls-small">{view === "3d" ? "PLATEAUの建物（LOD2）と道路（LOD3）の上で、改正案のルールで歩行者と車両を動かします。「再生」を押してください。" : "地図の道路を押すと、その区間の値が表示されます。"}</p>
         </div>
         <div className="pls-city__list">
           <div className="pls-print-hide">

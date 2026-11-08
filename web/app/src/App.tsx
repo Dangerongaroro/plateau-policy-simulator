@@ -1,9 +1,9 @@
 // 道の条文ラボ。手順は 3 つ（① 条文 ② シミュレーション ③ まとめ）。画面は「条文」と「まとめ」の 2 枚＋開閉する詳細（web/docs/REDESIGN.md）。
 // 最初の画面は条文と見本だけを待って出す（AI の利用状況は待たない。C2 §3-3）。
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, ApiError, getCityLinks, waitJob } from "./api.ts";
+import { api, ApiError, getCityLinks, IS_STATIC, waitJob } from "./api.ts";
 import { APP_NAME, APP_TAGLINE, ATTR, untilText } from "./copy.ts";
-import { Banner, Button, StepNav, type StepItem } from "./components/dads.tsx";
+import { Banner, Button, Chip, StepNav, type StepItem } from "./components/dads.tsx";
 import { keyOf } from "./components/DiffTable.tsx";
 import { LawScreen, aiLimitText } from "./screens/LawScreen.tsx";
 import { SummaryScreen } from "./screens/SummaryScreen.tsx";
@@ -119,7 +119,8 @@ export function App() {
       const ae = e as ApiError;
       // サーバの内部の文（英語の項目名・JSON の場所など）は画面に出さず、「詳細な記録」にだけ残す（監査 v4 中12）
       const plain = isPlain(ae.message) ? ae.message : null;
-      const error = ae.kind === "ai" ? { title: "AIを利用できません", body: aiLimitText(providerLabel, ae.retryAfterMs), settings: true }
+      const error = ae.kind === "static" ? { title: "公開版では見本だけを試せます", body: ae.message }
+        : ae.kind === "ai" ? { title: "AIを利用できません", body: aiLimitText(providerLabel, ae.retryAfterMs), settings: true }
         : ae.kind === "server" ? { title: "サーバに接続できません", body: "サーバが起動していない可能性があります。サーバを起動してから、もう一度実行してください。" }
         : ae.kind === "bad" ? { title: "送った内容を処理できませんでした", body: plain ?? "入力した値の形式が正しくありません。" }
         : /読み取れ/.test(ae.message) ? { title: "条文から通行ルールを読み取れませんでした", body: plain ?? "AIの出力を、条文と照らし合わせて確かめられませんでした。もう一度実行するか、条文の書き方を確かめてください。" }
@@ -162,7 +163,7 @@ export function App() {
         <div className="pls-header__inner">
           <p className="pls-header__name"><span className="pls-header__app">{APP_NAME}</span><span className="pls-header__tag">{APP_TAGLINE}</span></p>
           <div className="pls-steps"><StepNav steps={steps} label="手順" /></div>
-          <Button type="text" size="sm" onClick={openSettings} aria-haspopup="dialog">設定</Button>
+          {IS_STATIC ? <Chip color="cyan">公開版（見本のみ）</Chip> : <Button type="text" size="sm" onClick={openSettings} aria-haspopup="dialog">設定</Button>}
         </div>
       </header>
       <div className="pls-print-head" aria-hidden="true">{APP_NAME}　試案（政府の資料ではありません）</div>

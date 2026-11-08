@@ -19,6 +19,9 @@ LocalPackages/
 web/node_modules/
 web/**/node_modules/
 web/**/dist/
+# 公開版（見本だけ動く静的版）のビルドと、その元の JSON（都市データを含むので 1MB を超える）
+web/**/dist-static/
+web/app/demo-public/
 *.tsbuildinfo
 # LLM の解釈・e-Gov 応答のキャッシュ（再実行で作り直せる。利用枠を使った結果なので共有しない）
 web/data/cache/

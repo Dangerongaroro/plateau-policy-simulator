@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:static": "tsc --noEmit && VITE_STATIC=1 vite build"
   },
   "dependencies": {
     "@digital-go-jp/design-tokens": "2.1.0",

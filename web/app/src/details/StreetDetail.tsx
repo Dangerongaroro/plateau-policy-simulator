@@ -1,6 +1,7 @@
 // 詳細「通りのシミュレーション」。横断面ライブを現行法と改正案の上下 2 段で同時に再生する（同じ乱数）。
 // 「通りを3Dで見る」を押したときだけ Cesium（PLATEAU の建物・道路）を読む。この塊も まとめの詳細を開いたときだけ読む。
-import { lazy, Suspense, useEffect, useRef, useState, Component, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { WebGLBoundary } from "../components/WebGLBoundary.tsx";
 import type { Demand, RoadSection, RuleSpec } from "@pls/schema";
 import { CrossSectionSvg } from "../components/CrossSection.tsx";
 import { LiveCanvas, type SimFrame } from "../map/LiveStrip.tsx";
@@ -52,19 +53,6 @@ function useSimWorker(spec: RuleSpec, section: RoadSection, demand: Demand | nul
   useEffect(() => { wRef.current?.postMessage({ type: playing ? "play" : "pause" } satisfies WorkerIn); }, [playing, demand, reset]);
   useEffect(() => { wRef.current?.postMessage({ type: "speed", value: speed } satisfies WorkerIn); }, [speed, demand, reset]);
   return { frameRef, info, err };
-}
-
-class Boundary extends Component<{ children: ReactNode; onRetry: () => void }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  render() {
-    if (this.state.failed) return (
-      <Banner type="error" title="地図を表示できません" headingLevel={3} actions={<Button size="sm" onClick={() => { this.setState({ failed: false }); this.props.onRetry(); }}>地図を再読み込み</Button>}>
-        <p>このブラウザではWebGLを使えない可能性があります。条文の編集とまとめは、そのまま使えます。</p>
-      </Banner>
-    );
-    return this.props.children;
-  }
 }
 
 export default function StreetDetail({ result }: { result: RunResult }) {
@@ -129,11 +117,11 @@ export default function StreetDetail({ result }: { result: RunResult }) {
       {!show3d ? (
         <Button type="outline" onClick={() => setShow3d(true)}>3Dで見る</Button>
       ) : (
-        <Boundary onRetry={() => setK3d(k3d + 1)}>
+        <WebGLBoundary onRetry={() => setK3d(k3d + 1)}>
           <Suspense fallback={<p role="status">読み込んでいます</p>}>
             <Map3D key={k3d} section={st.section} spec={result.amended.spec} demand={demand} />
           </Suspense>
-        </Boundary>
+        </WebGLBoundary>
       )}
     </div>
   );

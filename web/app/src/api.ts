@@ -3,7 +3,7 @@ import type { ArticleInput, CityLink, DraftResult, Job, KnownLaw, ProviderId, Pr
 import type { RuleSpec } from "@pls/schema";
 
 export class ApiError extends Error {
-  constructor(message: string, public kind: "server" | "ai" | "bad" | "other" = "other", public provider?: string, public retryAfterMs?: number) { super(message); }
+  constructor(message: string, public kind: "server" | "ai" | "bad" | "static" | "other" = "other", public provider?: string, public retryAfterMs?: number) { super(message); }
 }
 
 async function req<T>(url: string, init?: RequestInit): Promise<T> {
@@ -31,7 +31,7 @@ function serverMessage(m: string): string {
   return m;
 }
 
-export const api = {
+const liveApi = {
   baseline: () => getJson<{ articles: ArticleInput[]; spec: RuleSpec | null }>("/api/baseline"),
   samples: () => getJson<Sample[]>("/api/samples"),
   providers: () => getJson<ProviderInfo[]>("/api/llm/providers"),
@@ -50,6 +50,44 @@ export const api = {
   draft: (body: { articles: ArticleInput[]; goal: string; provider: ProviderId }) => postJson<{ jobId: string }>("/api/draft", body),
   job: <T>(id: string) => getJson<Job<T>>(`/api/jobs/${id}`),
 };
+
+/** 公開版（静的配信、VITE_STATIC=1 で build）。サーバを持たず、見本の結果を前もって作った JSON から返す。
+ *  条文を書き換えた案・AI の文案・e-Gov の取り込みはローカル版だけで使える。 */
+export const IS_STATIC = import.meta.env.VITE_STATIC === "1";
+const STATIC_ONLY = "公開版では、見本の改正案だけを試せます。条文を書き換えて試すには、ローカル版を使ってください。";
+const demo = <T>(name: string) => req<T>(`${import.meta.env.BASE_URL}demo/${name}.json`);
+const staticJobs = new Map<string, { sampleId: string; startedAt: number }>();
+const STATIC_STAGES = ["city", "street", "summary"];
+const STATIC_LABELS: Record<string, string> = { city: "千代田区の道路に当てはめています", street: "通りのシミュレーションをしています", summary: "まとめを作っています" };
+const staticApi: typeof liveApi = {
+  baseline: () => demo("baseline"),
+  samples: () => demo("samples"),
+  providers: async () => [],
+  knownLaws: async () => [{ id: "335AC0000000105", title: "道路交通法" }],
+  article: async () => { throw new ApiError("公開版では、e-Govから条を取り込めません。ローカル版を使ってください。", "static"); },
+  cityLinks: () => demo("city-links"),
+  defaults: () => demo("defaults"),
+  run: async (body) => {
+    const samples = await demo<Sample[]>("samples");
+    const s = samples.find((x) => x.id === body.sampleId);
+    if (!s || JSON.stringify(s.newArticles) !== JSON.stringify(body.newArticles)) throw new ApiError(STATIC_ONLY, "static");
+    const id = `static-${s.id}-${Date.now()}`;
+    staticJobs.set(id, { sampleId: s.id, startedAt: Date.now() });
+    return { jobId: id, fixed: true };
+  },
+  draft: async () => { throw new ApiError("公開版では、AIの文案は使えません。ローカル版を使ってください。", "static"); },
+  job: async <T>(id: string): Promise<Job<T>> => {
+    const j = staticJobs.get(id);
+    if (!j) throw new ApiError("途中で処理が止まりました。");
+    // 見本は結果を前もって作ってあるので、段階の表示だけ短く見せる
+    const k = Math.min(STATIC_STAGES.length, Math.floor((Date.now() - j.startedAt) / 450));
+    const base = { id, kind: "run", startedAt: j.startedAt, stages: STATIC_STAGES, progress: STATIC_STAGES.slice(0, Math.min(k + 1, 3)).map((x) => STATIC_LABELS[x]!) };
+    if (k < STATIC_STAGES.length) return { ...base, state: "running", stage: STATIC_STAGES[k] };
+    const result = await demo<T>(`run-${j.sampleId}`);
+    return { ...base, state: "done", stage: "summary", result };
+  },
+};
+export const api = IS_STATIC ? staticApi : liveApi;
 
 /** ジョブを 500ms おきに見に行き、終わったら結果を返す */
 export async function waitJob<T>(jobId: string, onUpdate?: (j: Job<T>) => void, signal?: AbortSignal): Promise<T> {

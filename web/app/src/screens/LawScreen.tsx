@@ -2,7 +2,7 @@
 // PC の配置: 左（約 60%）に見本と条文の編集欄、右（約 40%・画面の高さに固定）に改正案の名前・新旧対照表・AI の文案・主ボタン。
 // 実行中は左を薄くして操作できなくし、右に段階と経過時間を出す（画面は切り替えない）。
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { api, ApiError, waitJob } from "../api.ts";
+import { api, ApiError, IS_STATIC, waitJob } from "../api.ts";
 import { articleTitle, clockText, fmtElapsed, untilText } from "../copy.ts";
 import { Banner, Button, Chip, Disclosure, Progress } from "../components/dads.tsx";
 import { RunningPanel } from "./RunningScreen.tsx";
@@ -81,7 +81,8 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
   };
 
   const help = !rows.length ? "条文を1つ以上書き換えると、押せるようになります。"
-    : sampleIntact ? "見本の改正案です。結果は10秒ほどで表示されます。"
+    : sampleIntact ? (IS_STATIC ? "見本の改正案です。結果はすぐに表示されます。" : "見本の改正案です。結果は10秒ほどで表示されます。")
+    : IS_STATIC ? "公開版では、見本の改正案だけを試せます。書き換えた案は、ローカル版で試せます。"
     : lab.lastAmendSec ? `書き換えた条文だけを読み直します。前回は${Math.round(lab.lastAmendSec)}秒でした。`
     : "書き換えた条文だけを読み直します。読み取りに30秒ほどかかります。";
 
@@ -112,6 +113,11 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
           <p className="pls-lead">現行の道路交通法から始めます。条文をそのまま書き換えると、改正案になります。</p>
         </div>
 
+        {IS_STATIC && (
+          <Banner type="info-1" chip title="公開版です">
+            <p>サーバとAIを使わない版です。見本の2件を開いて、シミュレーションとまとめを試せます。条文を書き換えて試すとき（AIが読み取ります）は、ローカル版を使ってください。</p>
+          </Banner>
+        )}
         {ordered.length > 0 && !sample && !rows.length && (
           <section className="pls-samples" aria-labelledby="samples-h">
             <h2 id="samples-h" className="pls-h3">見本の改正案</h2>
@@ -130,12 +136,12 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
         )}
         {sample && sampleIntact && (
           <Banner type="info-1" chip title={`見本${sampleNo}の改正案を開いています`} actions={<Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button>}>
-            <p>{sample.title}。「シミュレーションを開始」を押すと、10秒ほどで結果が表示されます。</p>
+            <p>{sample.title}。「シミュレーションを開始」を押すと、{IS_STATIC ? "すぐに" : "10秒ほどで"}結果が表示されます。</p>
           </Banner>
         )}
         {sample && !sampleIntact && (
           <Banner type="info-1" chip title={`見本${sampleNo}から書き換えました`}>
-            <p>実行すると、変えた部分をAIが読み取ります（30秒ほど）。</p>
+            <p>{IS_STATIC ? "公開版では、書き換えた案は試せません。「現行法に戻す」か、見本を開き直してください。" : "実行すると、変えた部分をAIが読み取ります（30秒ほど）。"}</p>
           </Banner>
         )}
 

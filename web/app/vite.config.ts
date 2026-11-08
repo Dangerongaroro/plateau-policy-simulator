@@ -34,7 +34,13 @@ function cesiumAssets(): Plugin {
   };
 }
 
+// 公開版（VITE_STATIC=1）: サーバなしで見本だけ動く。相対パスで出すので、GitHub Pages などの下位パスにそのまま置ける。
+// 見本の結果などの JSON は tools/demo/build-static-data.ts が demo-public/demo/ に作る（Git に入れない）。
+const STATIC = process.env.VITE_STATIC === "1";
+
 export default defineConfig({
+  base: STATIC ? "./" : "/",
+  publicDir: STATIC ? "demo-public" : "public",
   plugins: [react(), cesiumAssets()],
   server: {
     host: "127.0.0.1",
@@ -43,5 +49,5 @@ export default defineConfig({
   },
   preview: { host: "127.0.0.1", proxy: { "/api": { target: "http://127.0.0.1:8787" } } },
   worker: { format: "es" },
-  build: { chunkSizeWarningLimit: 6000, target: "es2022" },
+  build: { chunkSizeWarningLimit: 6000, target: "es2022", outDir: STATIC ? "dist-static" : "dist" },
 });

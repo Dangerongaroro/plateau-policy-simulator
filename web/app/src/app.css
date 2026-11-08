@@ -339,3 +339,10 @@ textarea.pls-law-text { resize: none; overflow: hidden; min-height: 3.5rem; }
 .pls-street__top > div > .pls-h5:first-child { margin-top: 0; }
 .pls-dash summary, .pls-dash [id] { scroll-margin-top: calc(var(--pls-header-h) + 1rem); }
 }
+
+/* 地図の表示の切り替え（2D／3D）。DADS のセグメントの見た目に合わせた 2 つ並びのボタン */
+.pls-seg { display: inline-flex; margin: 0 0 .5rem; border: 1px solid var(--color-key-900, #00788a); border-radius: 8px; overflow: hidden; }
+.pls-seg__btn { font: inherit; font-size: var(--font-size-16); padding: .375rem .875rem; border: 0; background: var(--color-neutral-white, #fff); color: var(--color-key-900, #00788a); cursor: pointer; }
+.pls-seg__btn + .pls-seg__btn { border-left: 1px solid var(--color-key-900, #00788a); }
+.pls-seg__btn[aria-pressed="true"] { background: var(--color-key-900, #00788a); color: #fff; font-weight: 700; }
+.pls-seg__btn:focus-visible { outline: 4px solid var(--color-primitive-yellow-300, #ffd43d); outline-offset: -4px; }
