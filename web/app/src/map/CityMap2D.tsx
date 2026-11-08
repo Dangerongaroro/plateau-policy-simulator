@@ -153,7 +153,7 @@ export default function CityMap2D({ rows, top, selected, onSelect }: {
           const s = MAP_STYLE[k];
           return (
             <li key={k}>
-              <svg width="28" height="10" aria-hidden="true"><line x1="0" y1="5" x2="28" y2="5" stroke={s.color} strokeWidth={Math.min(6, s.weight)} strokeDasharray={s.dashArray} /></svg>
+              <svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke={s.color} strokeWidth={Math.min(6, s.weight)} strokeDasharray={s.dashArray} /></svg>
               {s.label}
             </li>
           );

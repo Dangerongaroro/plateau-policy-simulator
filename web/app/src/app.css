@@ -1,38 +1,56 @@
 /* 画面の配置・新旧対照の傍線・数値カード・地図の枠・印刷。部品の見た目は DADS の CSS（vendor/dads）に任せる。
-   本文は 1 カラム 46rem、表と地図だけ外枠いっぱい（最大 77.375rem）。 */
+   PC 向け（幅 1280〜1920px）: ヘッダーは全幅、本文の外枠は最大 100rem（1600px）で中央寄せ。
+   条文は 2 ペイン（左 60%：編集／右 40%：改正案・新旧対照・主ボタン。右は画面の高さに固定）、まとめはダッシュボード型。
+   余白は DADS の 8px 単位（8・16・24・32・40）で取る。 */
+:root {
+  --pls-header-h: 4rem;   /* 64px */
+  --pls-gutter: 2.5rem;   /* 40px（外枠の左右） */
+  --pls-gap: 2rem;        /* 32px（ペインの間） */
+  --pls-max: 100rem;      /* 1600px */
+}
 *, *::before, *::after { box-sizing: border-box; }
 html { color: var(--color-neutral-solid-gray-800); background: var(--color-neutral-white); }
 body {
   margin: 0; font-size: var(--font-size-16); line-height: 1.7; letter-spacing: 0.02em;
-  font-family: var(--font-family-sans);
+  font-family: var(--font-family-sans); min-width: 1280px;
 }
 p { margin: 0 0 1rem; }
 ul, ol { margin: 0 0 1rem; padding-left: 1.5rem; }
 h1, h2, h3, h4, h5 { margin: 0; }
 button { font-family: inherit; }
 
-.pls-skip { position: absolute; left: -9999px; top: 0; z-index: 10; background: var(--color-neutral-white); padding: .5rem 1rem; }
+.pls-skip { position: absolute; left: -9999px; top: 0; z-index: 1000; background: var(--color-neutral-white); padding: .5rem 1rem; }
 .pls-skip:focus { left: 1rem; top: .5rem; }
 
-/* ---- ヘッダー・手順・フッター ---- */
-.pls-header { border-bottom: 1px solid var(--color-neutral-solid-gray-200); background: var(--color-neutral-white); }
-.pls-header__inner, .pls-footer__inner, .pls-page, .pls-steps {
-  max-width: 77.375rem; margin: 0 auto; padding-left: clamp(1rem, 3vw, 2rem); padding-right: clamp(1rem, 3vw, 2rem);
+/* ---- ヘッダー（全幅・上に固定）・手順（ヘッダーの中に 1 行）・フッター ---- */
+.pls-header { position: sticky; top: 0; z-index: 500; height: var(--pls-header-h); border-bottom: 1px solid var(--color-neutral-solid-gray-200); background: var(--color-neutral-white); }
+.pls-header__inner, .pls-footer__inner, .pls-page {
+  max-width: var(--pls-max); margin: 0 auto; padding-left: var(--pls-gutter); padding-right: var(--pls-gutter);
 }
-.pls-header__inner { min-height: 4rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.pls-header__name { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
+.pls-header__inner { height: 100%; display: flex; align-items: center; gap: 1.5rem; }
+.pls-header__name { margin: 0; display: flex; align-items: baseline; gap: 1rem; min-width: 0; white-space: nowrap; }
 .pls-header__app { font-size: var(--font-size-20); font-weight: 700; line-height: 1.5; color: var(--color-neutral-solid-gray-900); }
-.pls-header__tag { font-size: var(--font-size-16); color: var(--color-neutral-solid-gray-600); }
-.pls-steps { padding-top: 1.5rem; padding-bottom: .5rem; }
-.pls-steps .dads-step-navigation { max-width: 46rem; }
+.pls-header__tag { font-size: var(--font-size-16); color: var(--color-neutral-solid-gray-600); overflow: hidden; text-overflow: ellipsis; }
+.pls-header__inner > .dads-button { flex-shrink: 0; }
+.pls-steps { margin-left: auto; flex-shrink: 0; }
+/* DADS のステップナビゲーション（小・横）を 1 行に詰める: 番号と名前を横に並べ、段の間は短い線でつなぐ */
+.pls-steps .dads-step-navigation { padding: 0; overflow: visible; }
+.pls-steps .dads-step-navigation > ul { align-items: center; }
+.pls-steps .dads-step-navigation__step { width: auto !important; min-width: 0 !important; padding: 0 !important; display: flex; align-items: center; }
+.pls-steps .dads-step-navigation__step::before { display: none; }
+.pls-steps .dads-step-navigation__step::after { position: static !important; display: block; width: 1.5rem !important; margin: 0 .75rem; border-bottom: 1px solid var(--color-neutral-solid-gray-420); }
+.pls-steps .dads-step-navigation__step[data-last]::after { display: none; }
+.pls-steps .dads-step-navigation__header { display: inline-flex !important; align-items: center; gap: .5rem; width: auto !important; white-space: nowrap; }
+.pls-steps .dads-step-navigation__number { margin: 0 !important; }
+.pls-steps .dads-step-navigation__title { margin: 0 !important; }
 .pls-print-head { display: none; }
 
 .pls-footer { margin-top: 5rem; background: var(--color-neutral-solid-gray-50); border-top: 1px solid var(--color-neutral-solid-gray-200); }
 .pls-footer__inner { padding-top: 2rem; padding-bottom: 2.5rem; font-size: var(--font-size-16); line-height: 1.7; }
-.pls-footer__inner ul { padding-left: 1.25rem; }
+.pls-footer__inner ul { padding-left: 1.25rem; columns: 2; column-gap: var(--pls-gap); }
 
 /* ---- 本文 ---- */
-.pls-page { padding-top: 1rem; }
+.pls-page { padding-top: 1.5rem; }
 .pls-col { max-width: 46rem; }
 .pls-col--flush { padding: 0; }
 .pls-h1 { margin: 1.5rem 0 1rem; }
@@ -94,8 +112,8 @@ del.pls-diff { text-decoration: underline 2px; }
 .pls-draft__result { margin-top: 1.5rem; border-top: 1px solid var(--color-neutral-solid-gray-200); }
 .pls-draft .dads-textarea, .pls-draft .dads-textarea__textarea { width: 100%; }
 
-.pls-run { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--color-neutral-solid-gray-420); display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
-.pls-run__help { margin: 0; color: var(--color-neutral-solid-gray-700); }
+.pls-run { padding: 1rem 1.5rem 1.25rem; border-top: 1px solid var(--color-neutral-solid-gray-420); background: var(--color-neutral-white); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
+.pls-run__help { margin: 0; flex: 1 1 14rem; font-size: var(--font-size-16); line-height: 1.6; color: var(--color-neutral-solid-gray-700); }
 .pls-inline-progress { margin-top: 1rem; }
 .pls-progress .dads-progress-indicator__linear { width: min(100%, 30rem); }
 .pls-progress-row { margin: 1rem 0 2rem; }
@@ -112,8 +130,6 @@ del.pls-diff { text-decoration: underline 2px; }
 .pls-conclusion { font-size: var(--font-size-24); font-weight: 700; line-height: 1.5; margin: 2rem 0 1rem; color: var(--color-neutral-solid-gray-900); }
 .pls-body { font-size: var(--font-size-18); line-height: 1.8; }
 .pls-scroll { overflow-x: auto; }
-.pls-wide-table { width: min(64rem, calc(100vw - 4rem)); }
-.pls-wide-table td:nth-child(2) { white-space: nowrap; }
 .pls-progress { align-items: flex-start !important; text-align: left; }
 .pls-col > .dads-step-navigation[data-orientation="vertical"] { margin-bottom: 2rem; }
 .pls-scroll .dads-table__table { min-width: 36rem; }
@@ -132,7 +148,7 @@ del.pls-diff { text-decoration: underline 2px; }
 .pls-stat:has(.pls-stat__delta[data-dir="better"]) { border-top: 4px solid var(--pls-delta-better); }
 .pls-delta { font-weight: 700; white-space: nowrap; }
 
-.pls-city { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 1.5rem 2rem; align-items: start; }
+.pls-city { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--pls-gap); align-items: start; margin-top: 2.5rem; }
 .pls-city__list .dads-table__table { width: 100%; }
 .pls-city__list th[scope="row"], .pls-city__list .pls-link-btn { white-space: nowrap; }
 .pls-col .dads-table__row-header { white-space: nowrap; }
@@ -140,13 +156,13 @@ del.pls-diff { text-decoration: underline 2px; }
 .pls-link-btn { background: none; border: 0; padding: 0; color: var(--color-key-1000); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font: inherit; font-weight: 700; text-align: left; }
 .pls-link-btn:hover { text-decoration-thickness: 3px; }
 .pls-map-toolbar { display: flex; gap: .75rem; align-items: center; margin-bottom: .5rem; flex-wrap: wrap; }
-.pls-map2d__map { height: min(70vh, 34rem); border: 1px solid var(--color-neutral-solid-gray-420); border-radius: var(--border-radius-8); overflow: hidden; background: var(--color-neutral-solid-gray-50); }
+.pls-map2d__map { height: max(26rem, 62vh); border: 1px solid var(--color-neutral-solid-gray-420); border-radius: var(--border-radius-8); overflow: hidden; background: var(--color-neutral-solid-gray-50); }
 .pls-map2d__map .leaflet-container { font-family: var(--font-family-sans); }
 .leaflet-popup-content { font-size: 15px; line-height: 1.6; margin: 12px 16px; }
 .pls-map-print { display: none; }
 .pls-map-loading { padding: 2rem; color: var(--color-neutral-solid-gray-700); }
 .pls-map-err { color: var(--color-semantic-error-2); }
-.pls-legend { list-style: none; padding: 0; margin: .75rem 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: var(--font-size-16); }
+.pls-legend { list-style: none; padding: 0; margin: .5rem 0; display: flex; flex-wrap: wrap; gap: .25rem .75rem; font-size: var(--font-size-14); line-height: 1.6; }
 .pls-legend li { display: inline-flex; align-items: center; gap: .5rem; }
 .pls-map-pin { display: flex !important; align-items: center; justify-content: center; }
 .pls-map-pin span { display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 50%;
@@ -155,10 +171,8 @@ del.pls-diff { text-decoration: underline 2px; }
 .pls-map-pin--legend span { width: 22px; height: 22px; font-size: 12px; }
 .pls-limits { margin: 0; }
 .pls-details { margin-top: .5rem; }
-.pls-details p, .pls-details .dads-description-list, .pls-details h4, .pls-details .pls-btns, .pls-details .pls-live-pair, .pls-details .pls-legend { max-width: 46rem; }
-.pls-details .pls-diff-table { max-width: 60rem; }
+.pls-details p, .pls-details .dads-description-list { max-width: 60rem; }
 .pls-num-table td, .pls-num-table th { white-space: nowrap; }
-.pls-xsec svg { max-width: 32rem !important; }
 .pls-num, .pls-num-table td { font-variant-numeric: tabular-nums; }
 .pls-dl dd { margin-left: 0; }
 .pls-rules td { white-space: nowrap; }
@@ -169,7 +183,7 @@ del.pls-diff { text-decoration: underline 2px; }
 .pls-quotes { list-style: none; padding: 0; }
 .pls-quotes li { padding: .5rem .75rem; border-left: 4px solid var(--color-key-800); background: var(--color-neutral-solid-gray-50); margin-bottom: .5rem; }
 
-.pls-xsec svg { width: 100%; max-width: 40rem; height: auto; }
+.pls-xsec svg { width: 100%; max-width: 48rem; height: auto; }
 .pls-speed { display: inline-flex; align-items: center; gap: .5rem; }
 .pls-live-pair { margin: 1rem 0; }
 .pls-live-label { font-weight: 700; margin: .75rem 0 .25rem; }
@@ -179,7 +193,7 @@ del.pls-diff { text-decoration: underline 2px; }
 .pls-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
 .pls-dot--viol { background: #fff; border: 2.5px solid #E0102B; }
 .pls-map3d { margin: 1rem 0; }
-.pls-map3d__view { height: min(70vh, 32rem); border: 1px solid var(--color-neutral-solid-gray-420); border-radius: var(--border-radius-8); overflow: hidden; }
+.pls-map3d__view { height: max(28rem, 70vh); border: 1px solid var(--color-neutral-solid-gray-420); border-radius: var(--border-radius-8); overflow: hidden; }
 
 .pls-drawer { width: min(100vw, 26rem); }
 .pls-drawer--wide { width: min(100vw, 46rem); }
@@ -188,22 +202,22 @@ del.pls-diff { text-decoration: underline 2px; }
 .pls-drawer .dads-radio { margin-bottom: 1rem; align-items: flex-start; }
 .pls-notices { white-space: pre-wrap; font-family: var(--font-family-sans); font-size: var(--font-size-16); line-height: 1.7; margin: 0; }
 
-@media (max-width: 64rem) {
-  .pls-city { grid-template-columns: 1fr; }
-}
-@media (max-width: 40rem) {
-  .pls-add__row { grid-template-columns: 1fr; }
-  .pls-others li { flex-direction: column; align-items: flex-start; }
-}
 
 /* ---- 印刷（A4・まとめ）---- */
 @page { size: A4; margin: 14mm 14mm 16mm; }
 @media print {
-  .pls-header, .pls-steps, .pls-skip, .pls-no-print, .pls-map-toolbar, .dads-disclosure, .pls-details,
+  .pls-header, .pls-steps, .pls-skip, .pls-no-print, .pls-print-hide, .pls-banner--slim, .pls-map-toolbar, .dads-disclosure, .pls-details,
   .dads-notification-banner[data-type="success"], .leaflet-control-zoom, dialog { display: none !important; }
   .pls-print-head { display: block; font-size: 10pt; color: #333; border-bottom: 1px solid #999; padding-bottom: 2mm; margin-bottom: 4mm; }
   body { font-size: 10.5pt; line-height: 1.6; }
+  body { min-width: 0; }
   .pls-page { padding: 0; max-width: none; }
+  .pls-print-only { display: block !important; }
+  .pls-dash__head { display: block; }
+  .pls-dash__lead { max-width: none; }
+  .pls-city { margin-top: 0; }
+  .pls-city__about { display: none; }
+  .pls-rule-changes th[scope="row"] { white-space: nowrap; }
   .pls-col { max-width: none; }
   .pls-h1 { margin: 0 0 3mm; }
   .pls-h2 { font-size: 14pt; margin: 6mm 0 2mm; break-after: avoid; }
@@ -244,3 +258,84 @@ del.pls-diff { text-decoration: underline 2px; }
 
 /* 3D の左下の Cesium ion のロゴ（ion は使っていない。出典は地図の下の欄に出す。監査 v4 軽12） */
 .cesium-credit-logoContainer { display: none !important; }
+
+/* ================= PC の配置 ================= */
+.pls-print-only { display: none; }
+
+@media screen {
+/* ---- 条文: 2 ペイン ---- */
+.pls-law { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--pls-gap); align-items: start; }
+.pls-law__main { min-width: 0; transition: opacity .2s; }
+.pls-law[data-busy] .pls-law__main { opacity: .4; }
+.pls-law__intro { margin-bottom: .5rem; }
+.pls-law__intro .pls-h1 { margin: 0 0 .25rem; }
+.pls-law__intro .pls-lead { margin: 0; }
+.pls-law .pls-h2 { font-size: var(--font-size-24); margin: 2rem 0 .5rem; }
+.pls-law .pls-samples { margin: 1.25rem 0 0; }
+.pls-law .pls-article { margin-bottom: 1rem; }
+.pls-law .pls-field { margin: 1rem 0; }
+.pls-law .pls-article .pls-field { margin: .75rem 0 .25rem; }
+textarea.pls-law-text { resize: none; overflow: hidden; min-height: 3.5rem; }
+/* 右: 画面の高さに固定し、中だけスクロール。主ボタンは右の下端に常に見える */
+.pls-law__side {
+  position: sticky; top: calc(var(--pls-header-h) + 1.5rem);
+  height: calc(100vh - var(--pls-header-h) - 3rem);
+  display: flex; flex-direction: column; min-width: 0;
+  border: 1px solid var(--color-neutral-solid-gray-420); border-radius: var(--border-radius-8); background: var(--color-neutral-white); overflow: hidden;
+}
+.pls-side__scroll { flex: 1 1 auto; overflow-y: auto; padding: .5rem 1.5rem 1.5rem; overscroll-behavior: contain; }
+.pls-side__name { margin-top: .75rem !important; }
+.pls-side__name #plan-name, #plan-name { width: 100%; }
+.pls-side__name .dads-input-text { display: block; }
+.pls-law__side .pls-side__h { font-size: var(--font-size-22); margin: 1.25rem 0 .5rem; }
+.pls-law__side .pls-diff-table td, .pls-law__side .pls-diff-table th { font-size: var(--font-size-16); }
+.pls-law__side .pls-law-text { font-size: var(--font-size-16); line-height: 1.7; }
+.pls-law__side .pls-draft { margin-top: 1.5rem; }
+.pls-law__side .pls-card { padding: 1.25rem; }
+.pls-law__side .pls-trial { margin-bottom: 0; }
+/* 進行中（右の中） */
+.pls-running__head { margin: 1rem 0 .75rem !important; }
+.pls-running .pls-now { font-size: var(--font-size-20); }
+.pls-running .pls-progress-row { margin: .75rem 0 1.5rem; }
+.pls-running .dads-step-navigation[data-orientation="vertical"] { margin-bottom: 1.5rem; }
+
+/* ---- まとめ: ダッシュボード ---- */
+.pls-banner--slim .dads-notification-banner { padding: .5rem 1.25rem; row-gap: 0; margin: 0 0 1rem; grid-template-columns: 1.75rem auto 1fr; column-gap: .75rem; align-items: center; }
+.pls-banner--slim .dads-notification-banner__heading { grid-column: 1 / 3; }
+.pls-banner--slim .dads-notification-banner__body { grid-column: 3 / 4 !important; grid-row: 1; margin: 0; padding: 0 !important; }
+.pls-banner--slim .dads-notification-banner__body p { margin: 0; }
+.pls-dash__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem 2rem; }
+.pls-dash__head .pls-h1 { margin: 0; }
+.pls-dash__head .pls-compare { margin-bottom: .25rem; }
+.pls-dash__actions { margin: 1rem 0 0; flex-shrink: 0; }
+.pls-dash__lead { max-width: 72rem; }
+.pls-dash .pls-conclusion { font-size: var(--font-size-22); margin: 1rem 0 .5rem; }
+.pls-dash .pls-body { font-size: var(--font-size-16); line-height: 1.75; margin-bottom: .25rem; }
+.pls-dash .pls-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; margin: 1.5rem 0 0; }
+.pls-dash .pls-stat__label { min-height: 0; margin-bottom: .25rem; }
+.pls-dash .pls-stat { padding: 1rem 1.25rem; }
+.pls-dash .pls-stat__value { font-size: var(--font-size-32); }
+.pls-dash .pls-stat__value[data-dir="same"] { font-size: var(--font-size-22); line-height: 1.6; }
+.pls-dash .pls-stat__note { font-size: var(--font-size-14); line-height: 1.6; }
+.pls-dash .pls-city .pls-h2 { font-size: var(--font-size-24); margin: 0 0 .25rem; }
+.pls-city__about { margin-bottom: .5rem; color: var(--color-neutral-solid-gray-700); }
+.pls-city__list { min-width: 0; }
+.pls-city__list .pls-h3 { font-size: var(--font-size-20); margin: 0 0 .5rem; }
+.pls-city__list .pls-print-hide { margin-bottom: 1.75rem; }
+.pls-city__list .dads-table { margin: 0 0 .5rem; }
+.pls-city__list .dads-table__table :is(th, td) { padding-top: .5rem; padding-bottom: .5rem; line-height: 1.55; }
+.pls-rule-changes { width: 100%; }
+.pls-rule-changes th[scope="row"] { white-space: nowrap; }
+.pls-rule-changes td:nth-child(2) { width: 34%; }
+.pls-rule-quote { margin: .25rem 0 0; font-size: var(--font-size-14); line-height: 1.6; color: var(--color-neutral-solid-gray-700); }
+.pls-dash__limits .pls-h2, .pls-dash .pls-details .pls-h2 { font-size: var(--font-size-24); margin: 2.5rem 0 .75rem; }
+.pls-dash__limits .dads-notification-banner { margin: 0; }
+.pls-dash__limits .pls-limits { columns: 2; column-gap: 2.5rem; }
+.pls-dash__limits .pls-limits li { break-inside: avoid; }
+.pls-dash .pls-details .dads-table__table { width: 100%; }
+.pls-dash .pls-end { justify-content: flex-start; }
+.pls-street__top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--pls-gap); align-items: start; }
+.pls-street__top .pls-xsec svg { max-width: 36rem; }
+.pls-street__top > div > .pls-h5:first-child { margin-top: 0; }
+.pls-dash summary, .pls-dash [id] { scroll-margin-top: calc(var(--pls-header-h) + 1rem); }
+}

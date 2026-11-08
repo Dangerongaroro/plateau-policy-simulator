@@ -88,10 +88,13 @@ export default function StreetDetail({ result }: { result: RunResult }) {
   return (
     <div className="pls-street">
       <p>{name}の歩道の幅と交通量で、現行法と改正案を比べます。歩行者は1時間に{num(st.pedPerHour)}人と見積もっています（建物の用途と床面積から）。</p>
+      <div className="pls-street__top">
+      <div>
       <h4 className="pls-h5">横断面</h4>
       <div className="pls-xsec"><CrossSectionSvg section={st.section} /></div>
       <p className="pls-small">歩道の幅は、PLATEAUの道路モデルから測った値です（植樹帯を含みます）。</p>
-
+      </div>
+      <div>
       <h4 className="pls-h5">横断面で見る</h4>
       <p>「再生」を押すと、歩行者と車両が動きます。上が現行法、下が改正案で、同じ条件で動かしています。動きは様子を見るためのもので、数値は「すべての指標」を使ってください。</p>
       <div className="pls-btns" role="group" aria-label="再生の操作">
@@ -107,12 +110,14 @@ export default function StreetDetail({ result }: { result: RunResult }) {
           </span></span>
         </span>
       </div>
+      </div>
+      </div>
       {err && <p className="pls-field-error" role="alert">{err}</p>}
       <div className="pls-live-pair">
         <p className="pls-live-label">現行法{before.info && <span>　{before.info.n}人・台　ルール違反{before.info.viol}</span>}</p>
-        <LiveCanvas section={st.section} frameRef={before.frameRef} label="現行法" />
+        <LiveCanvas section={st.section} frameRef={before.frameRef} label="現行法" height={210} />
         <p className="pls-live-label">改正案{after.info && <span>　{after.info.n}人・台　ルール違反{after.info.viol}</span>}</p>
-        <LiveCanvas section={st.section} frameRef={after.frameRef} label="改正案" />
+        <LiveCanvas section={st.section} frameRef={after.frameRef} label="改正案" height={210} />
       </div>
       <ul className="pls-legend" aria-label="主体の凡例">
         {MOBS.map((m) => <li key={m}><span className="pls-dot" style={{ background: MOBILITY_COLORS[m] }} aria-hidden="true" />{MOB_LABEL[m]}</li>)}

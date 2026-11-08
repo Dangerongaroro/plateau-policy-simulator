@@ -1,4 +1,4 @@
-// 手順 2「シミュレーション」。実行中だけ出る。終われば自動でまとめへ移る。
+// 手順 2「シミュレーション」。実行中だけ、条文の画面の右側（改正案の欄）に出す。画面は切り替えない。終われば自動でまとめへ移る。
 import { useEffect, useState } from "react";
 import { articleTitle, fmtElapsed } from "../copy.ts";
 import { Banner, Button, Disclosure, Progress, StepNav, type StepItem } from "../components/dads.tsx";
@@ -15,7 +15,8 @@ const STAGE_TEXT: Record<string, { title: string; now: string }> = {
   summary: { title: "結果のまとめ", now: "結果をまとめています" },
 };
 
-export function RunningScreen({ lab, headingRef }: { lab: Lab; headingRef: React.RefObject<HTMLHeadingElement> }) {
+/** 本文（段階・経過時間・読み取っている条文）。下端の「中止」は LawScreen の右側の下端に置く */
+export function RunningPanel({ lab, headingRef }: { lab: Lab; headingRef: React.RefObject<HTMLHeadingElement> }) {
   const r = lab.running!;
   const [now, setNow] = useState(Date.now());
   useEffect(() => { if (r.error) return; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [r.error]);
@@ -32,10 +33,10 @@ export function RunningScreen({ lab, headingRef }: { lab: Lab; headingRef: React
   const nowText = STAGE_TEXT[stages[idx]]?.now ?? "処理しています";
 
   return (
-    <div className="pls-col">
-      <hgroup className="dads-heading pls-h1" data-size="32">
+    <div className="pls-running" role="region" aria-labelledby="running-h">
+      <hgroup className="dads-heading pls-h1 pls-running__head" data-size="24">
         <p className="dads-heading__shoulder">手順2／3</p>
-        <h1 className="dads-heading__heading" ref={headingRef} tabIndex={-1}>シミュレーション中</h1>
+        <h2 className="dads-heading__heading" id="running-h" ref={headingRef} tabIndex={-1}>シミュレーション中</h2>
       </hgroup>
       {r.error ? (
         <Banner type="error" title={r.error.title} role="alert"
@@ -65,7 +66,6 @@ export function RunningScreen({ lab, headingRef }: { lab: Lab; headingRef: React
               </ul>
             </section>
           )}
-          <div className="pls-btns"><Button type="outline" onClick={lab.cancel}>中止</Button></div>
         </>
       )}
       {r.log.length > 0 && (

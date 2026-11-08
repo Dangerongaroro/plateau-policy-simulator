@@ -1,4 +1,6 @@
 // 画面 2「まとめ」。結論（定型文）・通行ルールの変化・数値 4 枚・2D 地図・仮定と限界。その下に開閉する詳細。
+// PC の配置（ダッシュボード型）: 上段は全幅（完了の帯・見出し・結論・数値 4 枚）、中段は左に地図（約 60%）・右に通行ルールの変化と変化の大きい通り、
+// 下段は仮定と限界と開閉する詳細（全幅）。印刷では 1 カラムに戻し、通行ルールの変化は結論の直後に出す（A4 の作りを保つ）。
 import { lazy, Suspense, useMemo, useState } from "react";
 import type { MetricKey } from "@pls/schema";
 import { MOB_LABEL, METRICS, ZONE_LABEL, fmtDuration, num, pathJa } from "../copy.ts";
@@ -33,118 +35,143 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
     return { shown, hidden: t.filter((x) => !x).length, length: r.summary.warnings.length };
   }, [r]);
 
+  const rulesTable = (variant: "side" | "print") => s.diffs.length ? (
+    <div className={variant === "print" ? "pls-scroll" : undefined}>
+      <figure className="dads-table">
+        <table className="dads-table__table pls-rule-changes" data-cell-border="bottom" data-size="dense">
+          <caption className="dads-u-visually-hidden">改正で変わる通行ルール</caption>
+          <thead><tr>
+            <th className="dads-table__col-header" scope="col">種類</th>
+            <th className="dads-table__col-header" scope="col">場所</th>
+            <th className="dads-table__col-header" scope="col">変わる点</th>
+            {variant === "print" && <th className="dads-table__col-header" scope="col">根拠になった条文</th>}
+          </tr></thead>
+          <tbody>
+            {s.diffs.map((d, i) => {
+              const quote = d.quote ? <>「{d.quote}」{d.articlePath && <span className="pls-muted">（{pathJa(d.articlePath)}）</span>}</> : <span className="pls-muted">—</span>;
+              return (
+                <tr key={i}>
+                  <th scope="row" className="dads-table__row-header">{d.mob ? MOB_LABEL[d.mob] : "車"}</th>
+                  <td>{d.zone ? `${ZONE_LABEL[d.zone]}${d.mergedBike ? "（自転車通行部分を含む）" : ""}` : "—"}</td>
+                  {variant === "print" ? <><td>{d.change}</td><td>{quote}</td></> : (
+                    <td>{d.change}{d.quote && <p className="pls-rule-quote"><span className="dads-u-visually-hidden">根拠になった条文：</span>{quote}</p>}</td>
+                  )}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </figure>
+    </div>
+  ) : <p className="pls-empty">通行ルールが変わる所はありません。</p>;
+
+  const actions = (where: "top" | "end") => (
+    <div className={`pls-btns pls-no-print ${where === "top" ? "pls-dash__actions" : "pls-end"}`}>
+      <Button type={where === "top" ? "solid-fill" : "outline"} size={where === "top" ? "md" : "lg"} onClick={lab.backToLaw}>条文に戻って直す</Button>
+      <Button type="outline" size={where === "top" ? "md" : "lg"} onClick={() => window.print()}>印刷・PDFで保存</Button>
+    </div>
+  );
+
   return (
-    <>
-      <div className="pls-col">
-        {stale && (
-          <Banner type="warning" chip title="条文が変わりました">
-            <p>今のまとめは、変える前の条文の結果です。条文に戻って、もう一度「シミュレーションを開始」を押してください。</p>
-          </Banner>
-        )}
-        {!stale && (
+    <div className="pls-dash">
+      {stale && (
+        <Banner type="warning" chip title="条文が変わりました">
+          <p>今のまとめは、変える前の条文の結果です。条文に戻って、もう一度「シミュレーションを開始」を押してください。</p>
+        </Banner>
+      )}
+      {!stale && (
+        <div className="pls-banner--slim">
           <Banner type="success" title="シミュレーションが完了しました">
             <p>{st ? `${streetName(r)}で、現行法と改正案をそれぞれ${num(TRIALS)}回試しました。` : "千代田区の道路に当てはめました。"}かかった時間は{fmtDuration(done.seconds)}です。</p>
           </Banner>
-        )}
-        <hgroup className="dads-heading pls-h1" data-size="32">
-          <p className="dads-heading__shoulder">手順3／3</p>
-          <h1 className="dads-heading__heading" ref={headingRef} tabIndex={-1}>まとめ</h1>
-        </hgroup>
-        <p className="pls-compare">「{done.planName}」と現行法の比較　<Chip>試案</Chip></p>
-        {hasAi && <p className="pls-small"><Chip color="purple" style="filled-1">AI起草</Chip> この改正案には、AIが起草した条文が含まれます。</p>}
+        </div>
+      )}
 
-        <p className="pls-conclusion">{s.lead.join("")}</p>
-        {s.paras.map((p, i) => <p key={i} className="pls-body">{p.join("")}</p>)}
+      <section className="pls-dash__top" aria-labelledby="summary-h">
+        <div className="pls-dash__head">
+          <div>
+            <hgroup className="dads-heading pls-h1" data-size="32">
+              <p className="dads-heading__shoulder">手順3／3</p>
+              <h1 className="dads-heading__heading" id="summary-h" ref={headingRef} tabIndex={-1}>まとめ</h1>
+            </hgroup>
+            <p className="pls-compare">「{done.planName}」と現行法の比較　<Chip>試案</Chip></p>
+            {hasAi && <p className="pls-small"><Chip color="purple" style="filled-1">AI起草</Chip> この改正案には、AIが起草した条文が含まれます。</p>}
+          </div>
+          {actions("top")}
+        </div>
 
-        <h2 className="pls-h2">通行ルールの変化</h2>
-        {s.diffs.length ? (
-          <div className="pls-scroll pls-wide-table">
+        <div className="pls-dash__lead">
+          <p className="pls-conclusion">{s.lead.join("")}</p>
+          {s.paras.map((p, i) => <p key={i} className="pls-body">{p.join("")}</p>)}
+        </div>
+
+        <div className="pls-print-only">
+          <h2 className="pls-h2">通行ルールの変化</h2>
+          {rulesTable("print")}
+        </div>
+
+        <ul className="pls-stats" aria-label="主な数値">
+          {s.cards.map((cd, i) => (
+            <li key={i} className="pls-stat">
+              <p className="pls-stat__label">{cd.label}</p>
+              <p className="pls-stat__value" data-dir={cd.dir}>{cd.value}</p>
+              <p className="pls-stat__delta" data-dir={cd.dir}>{cd.delta}</p>
+              {cd.notes.map((n, j) => <p key={j} className="pls-stat__note">{n}</p>)}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="pls-city" aria-labelledby="city-h">
+        <div className="pls-city__map">
+          <h2 className="pls-h2" id="city-h">千代田区の道路</h2>
+          <p className="pls-city__about">歩道の幅はPLATEAUの道路モデルから、歩行者の量は建物モデルから求めています。簡易危険度は、歩行者の混み具合と、歩道を通る車両の量と速さから出した値です。</p>
+          {cityRows.length ? (
+            <Suspense fallback={<p role="status" className="pls-map-loading">読み込んでいます</p>}>
+              <CityMap2D rows={cityRows} top={top} selected={sel} onSelect={setSel} />
+            </Suspense>
+          ) : <p className="pls-empty">千代田区の道路データがありません。</p>}
+          <p className="pls-small">地図の道路を押すと、その区間の値が表示されます。</p>
+        </div>
+        <div className="pls-city__list">
+          <div className="pls-print-hide">
+            <h2 className="pls-h3">通行ルールの変化</h2>
+            {rulesTable("side")}
+          </div>
+          <h3 className="pls-h3">{top.some((t) => riskMove(t) !== "same") ? "変化の大きい通り" : "通行ルールが変わる主な通り"}</h3>
+          {top.length ? (
             <figure className="dads-table">
               <table className="dads-table__table" data-cell-border="bottom" data-size="dense">
-                <caption className="dads-u-visually-hidden">改正で変わる通行ルール</caption>
+                <caption className="dads-u-visually-hidden">簡易危険度の変化の大きい通り</caption>
                 <thead><tr>
-                  <th className="dads-table__col-header" scope="col">種類</th>
-                  <th className="dads-table__col-header" scope="col">場所</th>
-                  <th className="dads-table__col-header" scope="col">変わる点</th>
-                  <th className="dads-table__col-header" scope="col">根拠になった条文</th>
+                  <th className="dads-table__col-header" scope="col">通り</th>
+                  <th className="dads-table__col-header" scope="col">歩道の幅</th>
+                  <th className="dads-table__col-header" scope="col">簡易危険度</th>
                 </tr></thead>
                 <tbody>
-                  {s.diffs.map((d, i) => (
-                    <tr key={i}>
-                      <th scope="row" className="dads-table__row-header">{d.mob ? MOB_LABEL[d.mob] : "車"}</th>
-                      <td>{d.zone ? `${ZONE_LABEL[d.zone]}${d.mergedBike ? "（自転車通行部分を含む）" : ""}` : "—"}</td>
-                      <td>{d.change}</td>
-                      <td>{d.quote ? <>「{d.quote}」{d.articlePath && <span className="pls-muted">（{pathJa(d.articlePath)}）</span>}</> : <span className="pls-muted">—</span>}</td>
-                    </tr>
-                  ))}
+                  {top.map((t, i) => {
+                    const mv = riskMove(t);
+                    return (
+                      <tr key={t.linkId} aria-selected={sel === t.linkId}>
+                        <th scope="row" className="dads-table__row-header">
+                          <button type="button" className="pls-link-btn" data-street={i + 1} onClick={() => setSel(t.linkId)}>{i + 1}　{t.name ?? "名前のない道路"}</button>
+                        </th>
+                        <td>{num(t.widthM, 1)}m</td>
+                        <td><span className="pls-delta" data-dir={mv === "up" ? "worse" : mv === "down" ? "better" : "same"}>{mv === "up" ? "▲ 上がる" : mv === "down" ? "▼ 下がる" : "ほとんど変わらない"}</span><br /><span className="pls-muted">{mv === "same" ? `${num(t.riskBefore, 2)}のまま` : `${num(t.riskBefore, 2)}から${num(t.riskAfter, 2)}に`}</span></td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </figure>
-          </div>
-        ) : <p className="pls-empty">通行ルールが変わる所はありません。</p>}
-      </div>
-
-      <ul className="pls-stats" aria-label="主な数値">
-        {s.cards.map((cd, i) => (
-          <li key={i} className="pls-stat">
-            <p className="pls-stat__label">{cd.label}</p>
-            <p className="pls-stat__value" data-dir={cd.dir}>{cd.value}</p>
-            <p className="pls-stat__delta" data-dir={cd.dir}>{cd.delta}</p>
-            {cd.notes.map((n, j) => <p key={j} className="pls-stat__note">{n}</p>)}
-          </li>
-        ))}
-      </ul>
-
-      <section className="pls-wide" aria-labelledby="city-h">
-        <div className="pls-col pls-col--flush">
-          <h2 className="pls-h2" id="city-h">千代田区の道路</h2>
-          <p>歩道の幅はPLATEAUの道路モデルから、歩行者の量は建物モデルから求めています。簡易危険度は、歩行者の混み具合と、歩道を通る車両の量と速さから出した値です。</p>
-        </div>
-        <div className="pls-city">
-          <div className="pls-city__map">
-            {cityRows.length ? (
-              <Suspense fallback={<p role="status" className="pls-map-loading">読み込んでいます</p>}>
-                <CityMap2D rows={cityRows} top={top} selected={sel} onSelect={setSel} />
-              </Suspense>
-            ) : <p className="pls-empty">千代田区の道路データがありません。</p>}
-            <p className="pls-small">地図の道路を押すと、その区間の値が表示されます。</p>
-          </div>
-          <div className="pls-city__list">
-            <h3 className="pls-h3">{top.some((t) => riskMove(t) !== "same") ? "変化の大きい通り" : "通行ルールが変わる主な通り"}</h3>
-            {top.length ? (
-              <figure className="dads-table">
-                <table className="dads-table__table" data-cell-border="bottom" data-size="dense">
-                  <caption className="dads-u-visually-hidden">簡易危険度の変化の大きい通り</caption>
-                  <thead><tr>
-                    <th className="dads-table__col-header" scope="col">通り</th>
-                    <th className="dads-table__col-header" scope="col">歩道の幅</th>
-                    <th className="dads-table__col-header" scope="col">簡易危険度</th>
-                  </tr></thead>
-                  <tbody>
-                    {top.map((t, i) => {
-                      const mv = riskMove(t);
-                      return (
-                        <tr key={t.linkId} aria-selected={sel === t.linkId}>
-                          <th scope="row" className="dads-table__row-header">
-                            <button type="button" className="pls-link-btn" onClick={() => setSel(t.linkId)}>{i + 1}　{t.name ?? "名前のない道路"}</button>
-                          </th>
-                          <td>{num(t.widthM, 1)}m</td>
-                          <td><span className="pls-delta" data-dir={mv === "up" ? "worse" : mv === "down" ? "better" : "same"}>{mv === "up" ? "▲ 上がる" : mv === "down" ? "▼ 下がる" : "ほとんど変わらない"}</span><br /><span className="pls-muted">{mv === "same" ? `${num(t.riskBefore, 2)}のまま` : `${num(t.riskBefore, 2)}から${num(t.riskAfter, 2)}に`}</span></td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </figure>
-            ) : <p className="pls-empty">簡易危険度が大きく変わる通りはありません。</p>}
-            {top.length > 0 && <p className="pls-small">歩道の幅は、通りの両側のうち、簡易危険度がいちばん変わった側の幅です（植樹帯を含みます）。</p>}
-            {st && <Button type="text" size="sm" onClick={() => { setStreetOpen(true); setTimeout(() => document.getElementById("street-sum")?.scrollIntoView({ block: "start" }), 50); }}>{streetName(r)}の詳細を見る</Button>}
-          </div>
+          ) : <p className="pls-empty">簡易危険度が大きく変わる通りはありません。</p>}
+          {top.length > 0 && <p className="pls-small">歩道の幅は、通りの両側のうち、簡易危険度がいちばん変わった側の幅です（植樹帯を含みます）。</p>}
+          {st && <Button type="text" size="sm" onClick={() => { setStreetOpen(true); setTimeout(() => document.getElementById("street-sum")?.scrollIntoView({ block: "start" }), 50); }}>{streetName(r)}の詳細を見る</Button>}
         </div>
       </section>
 
-      <div className="pls-col">
-        <h2 className="pls-h2">仮定と限界</h2>
+      <section className="pls-dash__limits" aria-labelledby="limits-h">
+        <h2 className="pls-h2" id="limits-h">仮定と限界</h2>
         <Banner type="warning" chip title="数値は、案どうしを比べるための目安です" headingLevel={3}>
           <ul className="pls-limits">
             <li>交通量は、建物の用途と床面積から見積もった値で、実測ではありません。</li>
@@ -153,8 +180,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
             {(r.summary.notes ?? []).map((n, i) => <li key={`n${i}`}>{n}</li>)}
           </ul>
         </Banner>
-
-      </div>
+      </section>
       <section className="pls-details" aria-labelledby="details-h">
           <h2 className="pls-h2 pls-no-print" id="details-h">詳細</h2>
           <Disclosure summary="読み取った通行ルール">
@@ -212,13 +238,8 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
             </dl>
           </Disclosure>
       </section>
-      <div className="pls-col">
-        <div className="pls-btns pls-end pls-no-print">
-          <Button type="solid-fill" size="lg" onClick={lab.backToLaw}>条文に戻って直す</Button>
-          <Button type="outline" size="lg" onClick={() => window.print()}>印刷・PDFで保存</Button>
-        </div>
-      </div>
-    </>
+      {actions("end")}
+    </div>
   );
 }
 

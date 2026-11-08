@@ -6,7 +6,6 @@ import { APP_NAME, APP_TAGLINE, ATTR, untilText } from "./copy.ts";
 import { Banner, Button, StepNav, type StepItem } from "./components/dads.tsx";
 import { keyOf } from "./components/DiffTable.tsx";
 import { LawScreen, aiLimitText } from "./screens/LawScreen.tsx";
-import { RunningScreen } from "./screens/RunningScreen.tsx";
 import { SummaryScreen } from "./screens/SummaryScreen.tsx";
 import type { ArticleInput, ProviderId, ProviderInfo, RunResult, Sample } from "./types.ts";
 
@@ -83,6 +82,8 @@ export function App() {
   useEffect(() => {
     if (boot !== "ok") return;
     if (firstRef.current) { firstRef.current = false; return; } // 開いた直後は動かさない
+    // 進行中は条文の画面の右側に出すので、読み進めた位置は動かさない
+    if (screen === "running") { headingRef.current?.focus({ preventScroll: true }); return; }
     headingRef.current?.focus(); window.scrollTo(0, 0);
   }, [screen, boot]);
 
@@ -94,21 +95,17 @@ export function App() {
     const ac = new AbortController();
     abortRef.current = ac;
     const t0 = Date.now();
-    const sample = samples.find((s) => s.id === sampleId);
-    const quick = !!sample && JSON.stringify(sample.newArticles) === JSON.stringify(snapshot);
     void getCityLinks().catch(() => undefined); // 地図の道路を先に取っておく
     const st: Running = { articles: snapshot, startedAt: t0, stage: null, stages: [], log: [], error: null };
     setAnnounce("シミュレーションを開始しました。");
-    if (quick) setInlineProgress("結果を作成しています");
-    else { setRunning(st); setScreen("running"); }
+    // PC の配置では、見本でも条文の画面の右側に段階と経過時間を出す（画面は切り替えない）
+    setRunning(st); setScreen("running");
     try {
       const { jobId, fixed } = await api.run({ baseArticles: base, newArticles: snapshot, provider, sampleId: sampleId ?? undefined });
-      if (!fixed && quick) { setInlineProgress(null); setRunning(st); setScreen("running"); }
       let lastStage: string | null = null;
       const result = await waitJob<RunResult>(jobId, (j) => {
         if (j.stage !== lastStage) { lastStage = j.stage ?? null; }
         setRunning((r) => (r ? { ...r, stage: j.stage ?? null, stages: j.stages ?? [], log: j.progress } : r));
-        if (quick && fixed) setInlineProgress(j.stage === "street" ? "影響の大きい通りをシミュレーションしています" : "千代田区の道路で試算しています");
       }, ac.signal);
       const seconds = (Date.now() - t0) / 1000;
       if (result.timings.amend) setLastAmendSec(result.timings.amend);
@@ -164,11 +161,11 @@ export function App() {
       <header className="pls-header">
         <div className="pls-header__inner">
           <p className="pls-header__name"><span className="pls-header__app">{APP_NAME}</span><span className="pls-header__tag">{APP_TAGLINE}</span></p>
+          <div className="pls-steps"><StepNav steps={steps} label="手順" /></div>
           <Button type="text" size="sm" onClick={openSettings} aria-haspopup="dialog">設定</Button>
         </div>
       </header>
       <div className="pls-print-head" aria-hidden="true">{APP_NAME}　試案（政府の資料ではありません）</div>
-      <div className="pls-steps"><StepNav steps={steps} label="手順" /></div>
       <main id="main" className="pls-page">
         {boot === "loading" && <p role="status" className="pls-col">読み込んでいます</p>}
         {typeof boot === "object" && (
@@ -176,8 +173,7 @@ export function App() {
             <Banner type="error" title={boot.title} role="alert" actions={<Button type="outline" onClick={() => location.reload()}>再読み込み</Button>}><p>{boot.body}</p></Banner>
           </div>
         )}
-        {boot === "ok" && screen === "law" && <LawScreen lab={lab} headingRef={headingRef} />}
-        {boot === "ok" && screen === "running" && running && <RunningScreen lab={lab} headingRef={headingRef} />}
+        {boot === "ok" && (screen === "law" || (screen === "running" && running)) && <LawScreen lab={lab} headingRef={headingRef} />}
         {boot === "ok" && screen === "summary" && done && <SummaryScreen lab={lab} headingRef={headingRef} />}
       </main>
       <div className="dads-u-visually-hidden" aria-live="polite" role="status">{announce}</div>

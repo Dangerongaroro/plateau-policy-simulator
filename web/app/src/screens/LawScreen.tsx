@@ -1,8 +1,11 @@
-// 画面 1「条文」。現行法の条文を書き換えて改正案を作る。新旧対照表は編集欄の真下。主ボタンは「シミュレーションを開始」の 1 つだけ。
-import { useEffect, useMemo, useRef, useState } from "react";
+// 画面 1「条文」。現行法の条文を書き換えて改正案を作る。主ボタンは「シミュレーションを開始」の 1 つだけ。
+// PC の配置: 左（約 60%）に見本と条文の編集欄、右（約 40%・画面の高さに固定）に改正案の名前・新旧対照表・AI の文案・主ボタン。
+// 実行中は左を薄くして操作できなくし、右に段階と経過時間を出す（画面は切り替えない）。
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError, waitJob } from "../api.ts";
 import { articleTitle, clockText, fmtElapsed, untilText } from "../copy.ts";
 import { Banner, Button, Chip, Disclosure, Progress } from "../components/dads.tsx";
+import { RunningPanel } from "./RunningScreen.tsx";
 import { DiffTable, keyOf } from "../components/DiffTable.tsx";
 import { amendmentsBetween } from "../lib/amend.ts";
 import type { ArticleInput, DraftResult, KnownLaw, Sample } from "../types.ts";
@@ -21,7 +24,14 @@ export function orderSamples(ss: Sample[]): Sample[] {
 }
 const isDefaultName = (n: string, samples: Sample[]) => n === "改正案1" || !n.trim() || samples.some((s) => (SAMPLE_PLAN[s.id] ?? s.title) === n);
 
-const rowsFor = (t: string) => Math.min(14, Math.max(3, Math.ceil(t.length / 38) + (t.match(/\n/g)?.length ?? 0)));
+/** 高さを本文に合わせる textarea（PC では編集欄の中でスクロールさせない） */
+function AutoTextarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const fit = () => { const t = ref.current; if (!t) return; t.style.height = "auto"; t.style.height = `${t.scrollHeight + 2}px`; };
+  useLayoutEffect(fit, [props.value]);
+  useEffect(() => { const ro = new ResizeObserver(fit); if (ref.current) ro.observe(ref.current.parentElement!); return () => ro.disconnect(); }, []);
+  return <textarea ref={ref} rows={2} {...props} />;
+}
 
 export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.RefObject<HTMLHeadingElement> }) {
   const { base, articles, setArticles, samples, sampleId, setSampleId, focus, setFocus, aiKeys, setAiKeys } = lab;
@@ -79,138 +89,159 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
   /** 書き換えた条文を AI で読み取る必要があるのに、選んでいる AI が使えない */
   const aiBlocked = rows.length > 0 && !sampleIntact && !!lab.providerInfo && !lab.providerInfo.available;
 
+  const r = lab.running;
+  const busy = !!r;
   return (
-    <div className="pls-col">
-      {errList.length > 0 && (
-        <Banner ref={errRef} type="error" title="入力内容を確かめてください" role="alert">
-          <ul>
-            {errList.map(([k, m]) => {
-              const a = articles.find((x) => keyOf(x) === k);
-              return <li key={k}><a href={`#${fieldId(k)}`}>{a ? articleTitle(a) : "改正案の名前"}：{m.replace("＊", "")}</a></li>;
-            })}
-          </ul>
-        </Banner>
-      )}
-      <hgroup className="dads-heading pls-h1" data-size="32">
-        <p className="dads-heading__shoulder">手順1／3</p>
-        <h1 className="dads-heading__heading" ref={headingRef} tabIndex={-1}>条文</h1>
-      </hgroup>
-      <p className="pls-lead">現行の道路交通法から始めます。条文をそのまま書き換えると、改正案になります。</p>
+    <div className="pls-law" data-busy={busy ? "" : undefined}>
+      <div className="pls-law__main" {...(busy ? { inert: "" } : {})}>
+        {errList.length > 0 && (
+          <Banner ref={errRef} type="error" title="入力内容を確かめてください" role="alert">
+            <ul>
+              {errList.map(([k, m]) => {
+                const a = articles.find((x) => keyOf(x) === k);
+                return <li key={k}><a href={`#${fieldId(k)}`}>{a ? articleTitle(a) : "改正案の名前"}：{m.replace("＊", "")}</a></li>;
+              })}
+            </ul>
+          </Banner>
+        )}
+        <div className="pls-law__intro">
+          <hgroup className="dads-heading pls-h1" data-size="32">
+            <p className="dads-heading__shoulder">手順1／3</p>
+            <h1 className="dads-heading__heading" ref={busy ? undefined : headingRef} tabIndex={-1}>条文</h1>
+          </hgroup>
+          <p className="pls-lead">現行の道路交通法から始めます。条文をそのまま書き換えると、改正案になります。</p>
+        </div>
 
-      {ordered.length > 0 && !sample && !rows.length && (
-        <section className="pls-samples" aria-labelledby="samples-h">
-          <h2 id="samples-h" className="pls-h3">見本の改正案</h2>
-          <ul className="pls-samples__list">
-            {ordered.map((sm, i) => (
-              <li key={sm.id} className="pls-card pls-sample">
-                <p className="pls-card__eyebrow"><Chip color="cyan">見本{i + 1}</Chip></p>
-                <h3 className="pls-h4" id={`sample-${sm.id}-h`}>{sm.title}</h3>
-                <p>{sm.description}</p>
-                <Button type="outline" onClick={() => openSample(sm)} aria-describedby={`sample-${sm.id}-h`}>見本{i + 1}を開く</Button>
+        {ordered.length > 0 && !sample && !rows.length && (
+          <section className="pls-samples" aria-labelledby="samples-h">
+            <h2 id="samples-h" className="pls-h3">見本の改正案</h2>
+            <ul className="pls-samples__list">
+              {ordered.map((sm, i) => (
+                <li key={sm.id} className="pls-card pls-sample" data-sample={sm.id}>
+                  <p className="pls-card__eyebrow"><Chip color="cyan">見本{i + 1}</Chip></p>
+                  <h3 className="pls-h4" id={`sample-${sm.id}-h`}>{sm.title}</h3>
+                  <p>{sm.description}</p>
+                  <Button type="outline" onClick={() => openSample(sm)} aria-describedby={`sample-${sm.id}-h`}>見本{i + 1}を開く</Button>
+                </li>
+              ))}
+            </ul>
+            <p className="pls-small">下の条文を直接書き換えることもできます。</p>
+          </section>
+        )}
+        {sample && sampleIntact && (
+          <Banner type="info-1" chip title={`見本${sampleNo}の改正案を開いています`} actions={<Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button>}>
+            <p>{sample.title}。「シミュレーションを開始」を押すと、10秒ほどで結果が表示されます。</p>
+          </Banner>
+        )}
+        {sample && !sampleIntact && (
+          <Banner type="info-1" chip title={`見本${sampleNo}から書き換えました`}>
+            <p>実行すると、変えた部分をAIが読み取ります（30秒ほど）。</p>
+          </Banner>
+        )}
+
+        <h2 className="pls-h2">関係する条文（{focused.length}条）</h2>
+        <p>本文を押すと書き換えられます。書き換えた部分は、右の新旧対照表に下線で示します。</p>
+        {focused.map((a) => {
+          const k = keyOf(a), id = fieldId(k), err = fieldErrors[k];
+          const isNew = !baseKeys.has(k), changed = changedKeys.has(k);
+          return (
+            <div key={k} className="pls-article"><div className="dads-form-control-label pls-field" data-size="md">
+              <label className="dads-form-control-label__label" htmlFor={id}>
+                {articleTitle(a)}{" "}
+                {isNew ? <Chip>新設</Chip> : changed ? <Chip color="cyan">改正あり</Chip> : <Chip style="text">現行のまま</Chip>}{" "}
+                {aiKeys.has(k) && <Chip color="purple" style="filled-1">AI起草</Chip>}
+              </label>
+              <div className="dads-form-control-label__field">
+                <span className="dads-textarea">
+                  <AutoTextarea id={id} className="dads-textarea__textarea pls-law-text" value={a.text}
+                    aria-invalid={!!err} aria-describedby={err ? `${id}-err` : undefined} onChange={(e) => setText(k, e.target.value)} />
+                  {err && <span id={`${id}-err`} className="dads-textarea__error-text">{err}</span>}
+                </span>
+              </div>
+              </div>
+              <div className="pls-article__actions">
+                {changed && !isNew && <Button type="text" size="sm" onClick={() => revert(k)}>改正前に戻す</Button>}
+                {isNew && <Button type="text" size="sm" onClick={() => remove(k)}>この条を外す</Button>}
+                {!changed && !isNew && <Button type="text" size="sm" onClick={() => setFocus(focus.filter((x) => x !== k))}>この条を閉じる</Button>}
+              </div>
+            </div>
+          );
+        })}
+
+        <Disclosure summary={`ほかの関係する条文（${others.length}条）`}>
+          <ul className="pls-others">
+            {others.map((a) => (
+              <li key={keyOf(a)}>
+                <div>
+                  <p className="pls-others__title">{articleTitle(a)}</p>
+                  <p className="pls-others__text">{a.text.length > 60 ? `${a.text.slice(0, 60)}…` : a.text}</p>
+                </div>
+                <Button type="outline" size="sm" onClick={() => setFocus([...focus, keyOf(a)])} aria-label={`${articleTitle(a)}を書き換える`}>書き換える</Button>
               </li>
             ))}
           </ul>
-          <p className="pls-small">下の条文を直接書き換えることもできます。</p>
-        </section>
-      )}
-      {sample && sampleIntact && (
-        <Banner type="info-1" chip title={`見本${sampleNo}の改正案を開いています`} actions={<Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button>}>
-          <p>{sample.title}。「シミュレーションを開始」を押すと、10秒ほどで結果が表示されます。</p>
-        </Banner>
-      )}
-      {sample && !sampleIntact && (
-        <Banner type="info-1" chip title={`見本${sampleNo}から書き換えました`}>
-          <p>実行すると、変えた部分をAIが読み取ります（30秒ほど）。</p>
-        </Banner>
-      )}
+        </Disclosure>
+        <Disclosure summary="条文を追加">
+          <AddArticle onAdd={(a) => {
+            const k = keyOf(a);
+            if (articles.some((x) => keyOf(x) === k)) { if (!focus.includes(k)) setFocus([...focus, k]); return "この条文はすでにあります。上の一覧に表示しました。"; }
+            setArticles([...articles, a]); setFocus([...focus, k]); return null;
+          }} />
+        </Disclosure>
+      </div>
 
-      <h2 className="pls-h2">関係する条文（{focused.length}条）</h2>
-      <p>本文を押すと書き換えられます。書き換えた部分は、下の新旧対照表に下線で示します。</p>
-      {focused.map((a) => {
-        const k = keyOf(a), id = fieldId(k), err = fieldErrors[k];
-        const isNew = !baseKeys.has(k), changed = changedKeys.has(k);
-        return (
-          <div key={k} className="pls-article"><div className="dads-form-control-label pls-field" data-size="md">
-            <label className="dads-form-control-label__label" htmlFor={id}>
-              {articleTitle(a)}{" "}
-              {isNew ? <Chip>新設</Chip> : changed ? <Chip color="cyan">改正あり</Chip> : <Chip style="text">現行のまま</Chip>}{" "}
-              {aiKeys.has(k) && <Chip color="purple" style="filled-1">AI起草</Chip>}
-            </label>
-            <div className="dads-form-control-label__field">
-              <span className="dads-textarea">
-                <textarea id={id} className="dads-textarea__textarea pls-law-text" rows={rowsFor(a.text)} value={a.text}
-                  aria-invalid={!!err} aria-describedby={err ? `${id}-err` : undefined} onChange={(e) => setText(k, e.target.value)} />
-                {err && <span id={`${id}-err`} className="dads-textarea__error-text">{err}</span>}
-              </span>
-            </div>
-            </div>
-            <div className="pls-article__actions">
-              {changed && !isNew && <Button type="text" size="sm" onClick={() => revert(k)}>改正前に戻す</Button>}
-              {isNew && <Button type="text" size="sm" onClick={() => remove(k)}>この条を外す</Button>}
-              {!changed && !isNew && <Button type="text" size="sm" onClick={() => setFocus(focus.filter((x) => x !== k))}>この条を閉じる</Button>}
-            </div>
-          </div>
-        );
-      })}
-
-      <Disclosure summary={`ほかの関係する条文（${others.length}条）`}>
-        <ul className="pls-others">
-          {others.map((a) => (
-            <li key={keyOf(a)}>
-              <div>
-                <p className="pls-others__title">{articleTitle(a)}</p>
-                <p className="pls-others__text">{a.text.length > 60 ? `${a.text.slice(0, 60)}…` : a.text}</p>
+      <aside className="pls-law__side" aria-label={busy ? "シミュレーションの進み具合" : "改正案"}>
+        <div className="pls-side__scroll">
+          {r ? <RunningPanel lab={lab} headingRef={headingRef} /> : (
+            <>
+              <div className="dads-form-control-label pls-field pls-side__name" data-size="md">
+                <label className="dads-form-control-label__label" htmlFor="plan-name">改正案の名前</label>
+                <p className="dads-form-control-label__support-text" id="plan-name-sup">まとめの見出しに表示されます。例：歩道の幅で通行を分ける案</p>
+                <div className="dads-form-control-label__field">
+                  <span className="dads-input-text">
+                    <input id="plan-name" className="dads-input-text__input" data-size="md" value={lab.planName} onChange={(e) => lab.setPlanName(e.target.value)}
+                      aria-describedby={`plan-name-sup${fieldErrors["plan-name"] ? " plan-name-err" : ""}`} aria-invalid={!!fieldErrors["plan-name"]} />
+                  </span>
+                  {fieldErrors["plan-name"] && <p id="plan-name-err" className="pls-field-error">{fieldErrors["plan-name"]}</p>}
+                </div>
               </div>
-              <Button type="outline" size="sm" onClick={() => setFocus([...focus, keyOf(a)])} aria-label={`${articleTitle(a)}を書き換える`}>書き換える</Button>
-            </li>
-          ))}
-        </ul>
-      </Disclosure>
-      <Disclosure summary="条文を追加">
-        <AddArticle onAdd={(a) => {
-          const k = keyOf(a);
-          if (articles.some((x) => keyOf(x) === k)) { if (!focus.includes(k)) setFocus([...focus, k]); return "この条文はすでにあります。上の一覧に表示しました。"; }
-          setArticles([...articles, a]); setFocus([...focus, k]); return null;
-        }} />
-      </Disclosure>
+              <p className="pls-trial"><Chip>試案</Chip> この改正案は試しに作ったもので、法的な効力はありません。</p>
 
-      <h2 className="pls-h2" id="diff-h">新旧対照表 {rows.length > 0 && <Chip>変更{rows.length}か所</Chip>}</h2>
-      {rows.length ? (
-        <>
-          <DiffTable rows={rows} articles={articles} aiKeys={aiKeys} />
-          <p className="pls-small">下線の部分が改正する部分です。</p>
-        </>
-      ) : (
-        <p className="pls-empty">現行法から変えた部分はありません。条文を書き換えると、新旧対照表に表示されます。</p>
-      )}
+              <h2 className="pls-h2 pls-side__h" id="diff-h">新旧対照表 {rows.length > 0 && <Chip>変更{rows.length}か所</Chip>}</h2>
+              {rows.length ? (
+                <>
+                  <DiffTable rows={rows} articles={articles} aiKeys={aiKeys} />
+                  <p className="pls-small">下線の部分が改正する部分です。</p>
+                </>
+              ) : (
+                <p className="pls-empty">現行法から変えた部分はありません。条文を書き換えると、新旧対照表に表示されます。</p>
+              )}
 
-      <div className="dads-form-control-label pls-field" data-size="md">
-        <label className="dads-form-control-label__label" htmlFor="plan-name">改正案の名前</label>
-        <p className="dads-form-control-label__support-text" id="plan-name-sup">まとめの見出しに表示されます。例：歩道の幅で通行を分ける案</p>
-        <div className="dads-form-control-label__field">
-          <span className="dads-input-text">
-            <input id="plan-name" className="dads-input-text__input" data-size="md" value={lab.planName} onChange={(e) => lab.setPlanName(e.target.value)}
-              aria-describedby={`plan-name-sup${fieldErrors["plan-name"] ? " plan-name-err" : ""}`} aria-invalid={!!fieldErrors["plan-name"]} />
-          </span>
-          {fieldErrors["plan-name"] && <p id="plan-name-err" className="pls-field-error">{fieldErrors["plan-name"]}</p>}
+              <DraftPanel lab={lab} />
+
+              {aiBlocked && lab.providerInfo && (
+                <Banner type="warning" chip title={`今は${lab.providerLabel}を使えません`} headingLevel={3}
+                  actions={<Button type="outline" size="sm" onClick={lab.openSettings}>設定を開く</Button>}>
+                  <p>{lab.providerLabel}は、{untilText(lab.providerInfo.retryAt)}{lab.providerInfo.detail ? `（${lab.providerInfo.detail}）` : ""}。書き換えた条文を読み取るにはAIを使うので、このまま「シミュレーションを開始」を押すと、エラーになります。設定で「Opus 5.5」に切り替えると、実行できます。自動では切り替えません。</p>
+                </Banner>
+              )}
+            </>
+          )}
         </div>
-      </div>
-      <p className="pls-trial"><Chip>試案</Chip> この改正案は試しに作ったもので、法的な効力はありません。</p>
-
-
-      <DraftPanel lab={lab} />
-
-      {aiBlocked && lab.providerInfo && (
-        <Banner type="warning" chip title={`今は${lab.providerLabel}を使えません`} headingLevel={3}
-          actions={<Button type="outline" size="sm" onClick={lab.openSettings}>設定を開く</Button>}>
-          <p>{lab.providerLabel}は、{untilText(lab.providerInfo.retryAt)}{lab.providerInfo.detail ? `（${lab.providerInfo.detail}）` : ""}。書き換えた条文を読み取るにはAIを使うので、このまま「シミュレーションを開始」を押すと、エラーになります。設定で「Opus 5.5」に切り替えると、実行できます。自動では切り替えません。</p>
-        </Banner>
-      )}
-      <div className="pls-run">
-        <Button type="solid-fill" size="lg" onClick={start} disabled={!rows.length || lab.busy} aria-describedby="run-help">シミュレーションを開始</Button>
-        <p id="run-help" className="pls-run__help">{help}</p>
-      </div>
-      {lab.inlineProgress && <div className="pls-inline-progress" role="status"><Progress value={null} label={lab.inlineProgress} /></div>}
+        {(!r || !r.error) && (
+          <div className="pls-run">
+            {r ? (
+              <Button type="outline" size="lg" onClick={lab.cancel}>中止</Button>
+            ) : (
+              <>
+                <Button type="solid-fill" size="lg" onClick={start} disabled={!rows.length || lab.busy} aria-describedby="run-help">シミュレーションを開始</Button>
+                <p id="run-help" className="pls-run__help">{help}</p>
+              </>
+            )}
+            {lab.inlineProgress && <div className="pls-inline-progress" role="status"><Progress value={null} label={lab.inlineProgress} /></div>}
+          </div>
+        )}
+      </aside>
     </div>
   );
 }
