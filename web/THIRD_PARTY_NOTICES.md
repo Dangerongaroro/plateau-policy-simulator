@@ -58,6 +58,16 @@ SOFTWARE.
 - 使い方: 型の定義（packages/schema）。シミュレーションの塊でだけ読み込みます。
 - ライセンス: MIT License（Copyright (c) 2025 Colin McDonnell）
 
+### Hono 4.13.17
+- 使い方: ローカル版のサーバ（server/）
+- 出典: https://hono.dev/
+- ライセンス: MIT License（Copyright (c) 2021 - present, Yusuke Wada and Hono contributors。全文は node_modules/hono/LICENSE）
+
+### Vite 7.3.7
+- 使い方: 画面の開発サーバとビルド（公開版の静的ファイルもこれで作る）
+- 出典: https://vite.dev/
+- ライセンス: MIT License（全文と、Vite が同梱する依存の一覧は node_modules/vite/LICENSE.md）
+
 ## フォント
 
 ### Noto Sans JP

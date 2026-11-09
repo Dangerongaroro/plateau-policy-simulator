@@ -53,7 +53,7 @@ export function linkToSection(link: RoadLink, sideIdx: number, a: ScreenAssumpti
     signs: link.signs,
     speedLimitKmh: link.speedLimitKmh ?? a.fallbackSpeedLimitKmh,
     centerline,
-    source: `PLATEAU 道路区間 ${link.id}（歩道は植樹帯等を除く有効幅 ${side.effectiveSidewalkWidthM.toFixed(2)}m）` +
+    source: `PLATEAU 道路区間 ${link.id}（歩道の幅 ${side.effectiveSidewalkWidthM.toFixed(2)}m。道路モデルでは植樹帯が分かれていないため植樹帯を含む。植生モデルで植栽が分かる一部の区間だけ差し引いた）` +
       (link.speedLimitKmh == null ? `。規制速度は不明のため ${a.fallbackSpeedLimitKmh}km/h（仮）` : "") +
       (link.oneWay == null ? "。一方通行かは不明のため対面通行とみなした" : ""),
   };

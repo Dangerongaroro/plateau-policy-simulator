@@ -80,7 +80,7 @@ export default function StreetDetail({ result }: { result: RunResult }) {
       <div>
       <h4 className="pls-h5">横断面</h4>
       <div className="pls-xsec"><CrossSectionSvg section={st.section} /></div>
-      <p className="pls-small">歩道の幅は、PLATEAUの道路モデルから測った値です（植樹帯を含みます）。</p>
+      <p className="pls-small">歩道の幅は、PLATEAUの道路モデルから測った値です。道路モデルでは植樹帯が分かれていないため、植樹帯を含みます。</p>
       </div>
       <div>
       <h4 className="pls-h5">横断面で見る</h4>
