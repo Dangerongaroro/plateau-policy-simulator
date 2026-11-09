@@ -84,7 +84,7 @@ export default function StreetDetail({ result }: { result: RunResult }) {
       </div>
       <div>
       <h4 className="pls-h5">横断面で見る</h4>
-      <p>「再生」を押すと、歩行者と車両が動きます。上が現行法、下が改正案で、同じ条件で動かしています。動きは様子を見るためのもので、詳しい数値は「すべての指標」で確かめてください。</p>
+      <p>「再生」を押すと、上の現行法と下の改正案が、同じ条件で動き出します。動きは様子を見るためのものなので、詳しい数値は「すべての指標」で確かめてください。</p>
       <div className="pls-btns" role="group" aria-label="再生の操作">
         <Button size="sm" type="outline" onClick={() => setPlaying(!playing)} disabled={!demand}>{playing ? "一時停止" : "再生"}</Button>
         <Button size="sm" type="text" onClick={() => { setReset(reset + 1); }} disabled={!demand}>最初から</Button>
@@ -113,7 +113,7 @@ export default function StreetDetail({ result }: { result: RunResult }) {
       </ul>
 
       <h4 className="pls-h5">通りを3Dで見る</h4>
-      <p>PLATEAUの建物と道路を、選んだ通りの周りだけ読み込みます。データが大きいため、表示まで数秒かかります。</p>
+      <p>選んだ通りのまわりだけ、PLATEAUの建物と道路を読み込みます。データが大きいので、表示まで数秒かかります。</p>
       {!show3d ? (
         <Button type="outline" onClick={() => setShow3d(true)}>3Dで見る</Button>
       ) : (

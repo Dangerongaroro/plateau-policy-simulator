@@ -148,7 +148,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
               <CityMap2D rows={cityRows} top={top} selected={sel} onSelect={setSel} />
             </Suspense>
           ) : <p className="pls-empty">千代田区の道路データがありません。</p>}
-          <p className="pls-small">{view === "3d" ? "PLATEAUの建物（LOD2）と道路（LOD3）の上で、改正案のルールで歩行者と車両を動かします。「再生」を押してください。" : "地図の道路を押すと、その区間の値が表示されます。"}</p>
+          <p className="pls-small">{view === "3d" ? "PLATEAUの建物（LOD2）と道路（LOD3）の上で、改正案のルールに合わせて歩行者と車両を動かします。「再生」を押してください。" : "地図の道路を押すと、その区間の値が表示されます。"}</p>
         </div>
         <div className="pls-city__list">
           <div className="pls-print-hide">
@@ -192,7 +192,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
         <Banner type="warning" chip title="数値は、案どうしを比べるための目安です" headingLevel={3}>
           <ul className="pls-limits">
             <li>交通量は、建物の用途と床面積から見積もった値で、実測ではありません。</li>
-            <li>ルールを守る人の割合などは仮の値で、現行法と改正案で同じです。</li>
+            <li>ルールを守る人の割合なども仮の値にして、現行法と改正案でそろえています。</li>
             <li>交差点と信号は扱っていません。件数は、増えたか減ったかの向きを見てください。</li>
             {(r.summary.notes ?? []).map((n, i) => <li key={`n${i}`}>{n}</li>)}
           </ul>
@@ -219,7 +219,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
           )}
           {st && (
             <Disclosure summary={`すべての指標（${views.length}）`}>
-              <p>{streetName(r)}での値です。件数は、案どうしを比べるための目安で、実際の件数ではありません。そのため、件数の指標は現行法を100としたときの値で示し、件数（100m・1時間あたり）は目安として添えています。</p>
+              <p>{streetName(r)}での値です。件数は実際の数ではなく、案どうしを比べるための目安です。そのため、件数の指標は現行法を100としたときの値で示し、件数（100m・1時間あたり）は目安として添えています。</p>
               <p>現行法と改正案は、同じ条件で{num(TRIALS)}回ずつ試して比べています。差が試行ごとのばらつきより小さいときは「はっきりした差なし」としています。</p>
               <div className="pls-scroll">
                 <figure className="dads-table">

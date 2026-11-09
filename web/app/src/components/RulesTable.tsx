@@ -20,7 +20,7 @@ export function RulesTable({ spec, before }: { spec: RuleSpec; before: RuleSpec 
   const pickedBefore = sel ? zr(before, sel.m, sel.z) : null;
   return (
     <>
-      <p>値を押すと、根拠の条文が表示されます。「改正」の印は、現行法から変わった値です。</p>
+      <p>値を押すと、根拠の条文が出ます。「改正」の印が付いているのは、現行法から変わった値です。</p>
       <div className="pls-scroll">
         <figure className="dads-table">
           <table className="dads-table__table pls-rules" data-cell-border="bottom" data-size="dense">
@@ -68,7 +68,7 @@ export function RulesTable({ spec, before }: { spec: RuleSpec; before: RuleSpec 
                 {picked.access.evidence.map((e, i) => <li key={i}>「{e.quote}」（{pathJa(e.articlePath)}）</li>)}
               </ul>
             ) : (
-              <p className="pls-muted">{picked.access.source === "baseline" || picked.access.source === "unspecified" ? "この値には、入力した条文の根拠がありません。確認済みの現行法の値を使っています。" : "引用はありません。"}</p>
+              <p className="pls-muted">{picked.access.source === "baseline" || picked.access.source === "unspecified" ? "この値には入力した条文の根拠がないので、確認済みの現行法の値を使っています。" : "引用はありません。"}</p>
             )}
           </>
         )}

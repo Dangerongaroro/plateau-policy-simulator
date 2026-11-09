@@ -110,7 +110,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
             <p className="dads-heading__shoulder">手順1／3</p>
             <h1 className="dads-heading__heading" ref={busy ? undefined : headingRef} tabIndex={-1}>条文</h1>
           </hgroup>
-          <p className="pls-lead">現行の道路交通法から始めます。条文をそのまま書き換えると、改正案になります。</p>
+          <p className="pls-lead">今の道路交通法が出発点です。条文をそのまま書き換えると、それが改正案になります。</p>
         </div>
 
         {IS_STATIC && (
@@ -228,7 +228,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
               {aiBlocked && lab.providerInfo && (
                 <Banner type="warning" chip title={`今は${lab.providerLabel}を使えません`} headingLevel={3}
                   actions={<Button type="outline" size="sm" onClick={lab.openSettings}>設定を開く</Button>}>
-                  <p>{lab.providerLabel}は、{untilText(lab.providerInfo.retryAt)}{lab.providerInfo.detail ? `（${lab.providerInfo.detail}）` : ""}。書き換えた条文を読み取るにはAIを使うので、このまま「シミュレーションを開始」を押すと、エラーになります。設定で「Opus 5.5」に切り替えると、実行できます。自動では切り替えません。</p>
+                  <p>{lab.providerLabel}は、{untilText(lab.providerInfo.retryAt)}{lab.providerInfo.detail ? `（${lab.providerInfo.detail}）` : ""}。書き換えた条文の読み取りにはAIを使うので、このままではエラーになります。設定で「Opus 5.5」に切り替えてから実行してください（自動では切り替わりません）。</p>
                 </Banner>
               )}
             </>

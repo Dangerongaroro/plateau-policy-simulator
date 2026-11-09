@@ -200,7 +200,7 @@ export function App() {
         <div className="dads-drawer__body pls-drawer__body">
           <fieldset className="dads-form-control-label" data-size="sm" aria-describedby="ai-sup">
             <legend className="dads-form-control-label__legend"><span className="dads-form-control-label__label">条文の読み取りに使うAI</span></legend>
-            <p id="ai-sup" className="dads-form-control-label__support-text">既定はDeepSeekです。Opus 5.5は、ここで選んだときだけ使います。使えないときも、自動では切り替えません。</p>
+            <p id="ai-sup" className="dads-form-control-label__support-text">ふだんはDeepSeekを使い、Opus 5.5はここで選んだときだけ使います。使えないときも、自動で切り替わることはありません。</p>
             <div className="dads-form-control-label__field">
               {!providers && <p role="status">利用状況を確かめています</p>}
               {(providers ?? []).map((p) => (
@@ -217,7 +217,7 @@ export function App() {
           </fieldset>
           {provider === "claude-cli" && <p className="pls-small">Opus 5.5で実行します。DeepSeekとは別の利用枠を使います。</p>}
           {providerInfo && !providerInfo.available && (
-            <p className="pls-small">今選んでいる{providerLabel}は、{untilText(providerInfo.retryAt)}。条文を書き換えて実行すると、このままではエラーになります。実行するときは「Opus 5.5」を選んでください。</p>
+            <p className="pls-small">今選んでいる{providerLabel}は、{untilText(providerInfo.retryAt)}。このまま条文を書き換えて実行するとエラーになるので、「Opus 5.5」を選んでから実行してください。</p>
           )}
           <p className="pls-small">見本の改正案は、AIを使わずに結果を表示します。</p>
         </div>

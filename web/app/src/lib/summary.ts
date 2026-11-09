@@ -200,7 +200,7 @@ export interface MetricView {
 
 /** 通れる場所・条件が変わる改正か（違反の数え方が変わる） */
 const accessChanges = (r: RunResult) => r.summary.ruleChanges.some((c) => /\/(access|conditions|requirements)$/.test(c.path));
-export const VIOLATION_NOTE = "歩道を通れるようになったため、違反に数えなくなった分を含みます。";
+export const VIOLATION_NOTE = "歩道を通れるようになったため、違反から外れた分も含みます。";
 
 export function metricViews(r: RunResult): MetricView[] {
   const ms = r.summary.street?.metrics ?? {};
@@ -285,7 +285,7 @@ export function buildSummary(r: RunResult, planName: string, changedPaths?: stri
 
   // 結論（3.6 を、区内の集計と通りの結果に分けた形）
   const lead: string[] = [];
-  if (!diffs.length) lead.push(`${P}通行ルールが変わらないため、結果も現行法と同じです。`);
+  if (!diffs.length) lead.push(`${P}通行ルールが変わらないため、結果も現行法のままです。`);
   else {
     const sc = st ? `${sname}で確かめると、${streetClause(improved, worsened)}。` : "";
     if (c.screened > 0) {
@@ -369,7 +369,7 @@ function buildCards(r: RunResult, improved: MetricView[], worsened: MetricView[]
   if (sk) {
     const [m, v] = sk, d = v.after - v.before;
     const notes = [`${num(v.before, 1)}kmから${num(v.after, 1)}kmになります。`];
-    if (m === "bicycle" && r.summary.notes?.some((n) => n.includes("標識"))) notes.push("現行法の値は、地図データで標識を確認できた区間だけで数えた、実際より短い値です。");
+    if (m === "bicycle" && r.summary.notes?.some((n) => n.includes("標識"))) notes.push("現行法の値は、地図データで標識を確認できた区間だけを数えているので、実際より短くなっています。");
     cards.push({ label: `歩道を通れる道路（${MOB_LABEL[m]}）`, value: `${d < 0 ? "−" : "＋"}${num(Math.abs(d), 1)}km`, dir: "neutral",
       delta: d < 0 ? "▼ 短くなります" : "▲ 長くなります", notes });
   } else {
