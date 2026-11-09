@@ -265,10 +265,10 @@ function evalText(): string {
   const who = evalFast.provider === "claude-cli" ? "Opus 5.5" : "AI";
   const cov = /（(\d+)\/(\d+)）/.exec(String(evalFast.interpret.coverageOfGoldLawValues));
   const acc = /（(\d+)\/(\d+)）/.exec(String(evalFast.interpret.accuracyOfLlmValues));
-  if (!cov || !acc) return `現行法の41条を${who}で読み取って、確認済みの値と比べる測定をしています。`;
+  if (!cov || !acc) return `現行法の20条（41の規定）を${who}で読み取って、確認済みの値と比べる測定をしています。`;
   const [n, total] = [Number(cov[1]), Number(cov[2])];
   const match = Number(acc[1]);
-  return `現行法の41条を${who}で読み取った測定では、条文に定めのある${total}項目のうち${n}項目をAIが読み取り、${match === n ? `${n}項目すべて` : `${match}項目`}が確認済みの値と一致しました。残りの${total - n}項目は確認済みの値で補っています。既定のDeepSeekでの測定はまだありません。`;
+  return `現行法の20条（41の規定）を${who}で読み取った測定では、条文に定めのある${total}項目のうち${n}項目をAIが読み取り、${match === n ? `${n}項目すべて` : `${match}項目`}が確認済みの値と一致しました。残りの${total - n}項目は確認済みの値で補っています。既定のDeepSeekでの測定はまだありません。`;
 }
 
 function MetricRow({ v }: { v: MetricView }) {
