@@ -52,7 +52,7 @@ function dataNotes(changes: RunSummary["ruleChanges"]): string[] {
   const notes: string[] = [];
   const text = JSON.stringify(changes);
   if (/bicycle_sidewalk_ok|通れる条件|bicycle/.test(text))
-    notes.push("「自転車通行可」の標識は、地図データ（OpenStreetMap）で確認できた一部の区間にしか反映していません。そのため、改正前に自転車が歩道を通れる道路の長さは、実際より短く出ます。");
+    notes.push("「自転車通行可」の標識は、地図データ（OpenStreetMap）で確認できた一部の区間にしか反映していません。そのため、改正前に自転車が歩道を通れる道路の長さは、実際より短く表示されます。");
   if (/requirements|絞り込み/.test(text))
     notes.push("「〜に限る」という絞り込みは、その場所を通れるすべての場合にかかるものとして計算しています。");
   return notes;

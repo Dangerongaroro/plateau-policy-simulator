@@ -126,7 +126,7 @@ export function ruleDiffs(r: RunResult, changedPaths?: string[]): RuleDiff[] {
       else if (a === "prohibited") s = `${who}は${where}を通れなくなります。`;
       else if (a === "conditional" && b === "allowed") s = `${who}が${where}を通れるのは、${condsText(ac)}に限られます。`;
       else if (a === "allowed" && b === "conditional") s = `${who}は、条件なしで${where}を通れるようになります。`;
-      else s = `${who}が${where}を通れる場合が、${condsText(bc)}から、${condsText(ac)}に変わります。`;
+      else s = `${who}が${where}を通れる条件が、${condsText(bc)}から、${condsText(ac)}に変わります。`;
     } else if (kind === "condition" && zone) {
       // conditions は「どれか 1 つを満たせば通れる」。加われば通れる場合が広がる（緩和）、なくなれば狭まる
       const { add, rem } = condSets(c.before, c.after);
@@ -140,7 +140,7 @@ export function ruleDiffs(r: RunResult, changedPaths?: string[]): RuleDiff[] {
       const aft = ((c.after as Cond[]) ?? []).map(condText);
       change = aft.length ? `通れるのは、${reqsText(aft)}に限られる` : "絞り込みがなくなる";
       if (add.length) s = `${who}が${where}を通れるのは、${reqsText(aft)}に限られます。`;
-      else if (rem.length && aft.length) s = `${who}が${where}を通れる場合の絞り込みが、${reqsText(aft)}に限るものになります。`;
+      else if (rem.length && aft.length) s = `${who}が${where}を通れるのは、${reqsText(aft)}に限られるようになります。`;
       else s = `${who}が${where}を通れる場合の絞り込み（${reqsText(rem)}に限る）がなくなります。`;
     } else if (kind === "speed" && zone) {
       const a = c.after, b = c.before;

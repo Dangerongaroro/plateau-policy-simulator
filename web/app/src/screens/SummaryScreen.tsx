@@ -81,7 +81,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
     <div className="pls-dash">
       {stale && (
         <Banner type="warning" chip title="条文が変わりました">
-          <p>今のまとめは、変える前の条文の結果です。条文に戻って、もう一度「シミュレーションを開始」を押してください。</p>
+          <p>今のまとめは、書き換える前の条文の結果です。条文に戻って、もう一度「シミュレーションを開始」を押してください。</p>
         </Banner>
       )}
       {!stale && (

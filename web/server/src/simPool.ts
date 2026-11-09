@@ -24,7 +24,7 @@ export class SimPool {
   get stats() { return { size: this.size, busy: this.busy, queued: this.queue.length }; }
 
   run(args: Args, timeoutMs = 300000): Promise<Result> {
-    if (this.queue.length >= 400) return Promise.reject(new Error("シミュレーションの待ち行列が満杯です。しばらく待ってからやり直してください"));
+    if (this.queue.length >= 400) return Promise.reject(new Error("シミュレーションの順番待ちがいっぱいです。しばらく待ってから、もう一度実行してください。"));
     return new Promise((resolve, reject) => { this.queue.push({ args, resolve, reject, timeoutMs }); this.pump(); });
   }
 

@@ -84,7 +84,7 @@ export default function StreetDetail({ result }: { result: RunResult }) {
       </div>
       <div>
       <h4 className="pls-h5">横断面で見る</h4>
-      <p>「再生」を押すと、歩行者と車両が動きます。上が現行法、下が改正案で、同じ条件で動かしています。動きは様子を見るためのもので、数値は「すべての指標」を使ってください。</p>
+      <p>「再生」を押すと、歩行者と車両が動きます。上が現行法、下が改正案で、同じ条件で動かしています。動きは様子を見るためのもので、詳しい数値は「すべての指標」で確かめてください。</p>
       <div className="pls-btns" role="group" aria-label="再生の操作">
         <Button size="sm" type="outline" onClick={() => setPlaying(!playing)} disabled={!demand}>{playing ? "一時停止" : "再生"}</Button>
         <Button size="sm" type="text" onClick={() => { setReset(reset + 1); }} disabled={!demand}>最初から</Button>
