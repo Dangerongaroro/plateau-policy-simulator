@@ -68,7 +68,7 @@ export function RulesTable({ spec, before }: { spec: RuleSpec; before: RuleSpec 
                 {picked.access.evidence.map((e, i) => <li key={i}>「{e.quote}」（{pathJa(e.articlePath)}）</li>)}
               </ul>
             ) : (
-              <p className="pls-muted">{picked.access.source === "baseline" || picked.access.source === "unspecified" ? "この値には入力した条文の根拠がないので、確認済みの現行法の値を使っています。" : "引用はありません。"}</p>
+              <p className="pls-muted">{picked.access.source === "baseline" || picked.access.source === "unspecified" ? "この値には入力した条文の根拠がないので、現行法の基準線の値を使っています。" : "引用はありません。"}</p>
             )}
           </>
         )}

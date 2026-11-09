@@ -30,7 +30,7 @@ export const SIGN_LABEL: Record<string, string> = {
   bike_lane_designated: "自転車専用通行帯",
 };
 export const ACCESS_LABEL: Record<string, string> = { allowed: "通行可", conditional: "条件つき", prohibited: "禁止" };
-export const SOURCE_LABEL: Record<string, string> = { law: "条文", interpretation: "解釈", baseline: "確認済み", unspecified: "定めなし" };
+export const SOURCE_LABEL: Record<string, string> = { law: "条文", interpretation: "解釈", baseline: "基準線", unspecified: "定めなし" };
 
 /** 指標（D2 (2) 指標の名前） */
 export interface MetricDef { table: string; sentence: string; lowerIsBetter: boolean; unit: string; kind: "count" | "ratio" | "los"; }

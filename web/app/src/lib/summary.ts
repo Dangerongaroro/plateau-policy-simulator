@@ -394,7 +394,7 @@ function buildCards(r: RunResult, improved: MetricView[], worsened: MetricView[]
 /** サーバの検査の文（validate.ts・interpret.ts）を画面の文に（D2 (4) 検査の文）。直せないもの（英語・内部の語を含むもの）は null */
 export function issueText(m: string): string | null {
   const rules: [RegExp, (x: RegExpMatchArray) => string][] = [
-    [/LLM は baseline を使えない/, () => "AIが「確認済み」の根拠を使っています。この根拠はAIには使えません。"],
+    [/LLM は baseline を使えない/, () => "AIが「基準線」の根拠を使っています。この根拠はAIには使えません。"],
     [/source が (\S+) なのに根拠の引用がない/, (x) => `根拠が「${x[1] === "law" ? "条文" : "解釈"}」なのに、引用がありません。`],
     [/choiceId (\S+) が interpretationChoices にない/, (x) => `解釈が分かれる点の番号「${x[1]}」が見つかりません。`],
     [/引用は条文にあるが、条の位置（(.+?)）が違う/, (x) => `引用した文は、${pathJa(x[1])}ではなく別の条にあります。`],

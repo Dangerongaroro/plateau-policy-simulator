@@ -16,7 +16,7 @@ export const INTERPRET_SYSTEM = `あなたは日本の交通法令を、道路 1
 2. 値の出どころ source:
    - "law": 引用した文言から直接読める。
    - "interpretation": 条文に根拠はあるが解釈を含む（ただし書きの射程、準用、区画の当てはめなど）。choiceId を付け、interpretationChoices に別の読み方を書く。
-   - "unspecified": 入力の条文に定めがない。evidence は空。value には仮に一般的な扱いを入れてよいが、後で人の確認済みの基準線に置き換えられる。
+   - "unspecified": 入力の条文に定めがない。evidence は空。value には仮に一般的な扱いを入れてよいが、後で現行法の基準線に置き換えられる。
    - "baseline" は使わない。
 3. evidence.quote は入力の条文の文言を一字一句そのまま、6 文字以上で書く。要約・言い換え・省略記号は禁止。docId と articlePath は入力の見出しに書かれたものをそのまま使う。
 4. source が "law" の数値は、quote の中にその数（漢数字でよい）が含まれていなければならない。
@@ -117,7 +117,7 @@ export function fillFromBaseline(spec: RuleSpec, baseline: RuleSpec | null): { s
     } else {
       p.source = "baseline";
       p.evidence = structuredClone(b.evidence);
-      p.note = `入力の条文に定めがないため、現行法の基準線（人が確認した解釈）の値を使用。${b.note ? "（基準線の注: " + b.note + "）" : ""}`;
+      p.note = `入力の条文に定めがないため、現行法の基準線の値を使用。${b.note ? "（基準線の注: " + b.note + "）" : ""}`;
     }
     filled.push(path);
   }
@@ -143,7 +143,7 @@ source が "law" の数値は、引用の中に同じ数が単位つきで含ま
 遵守率など人の行動は書かない。罰則・手続など横断面の動きに効かない規定は outOfScope に書く。曖昧な点は黙って補わず interpretationChoices か openQuestions に書く。`;
 
 const SPARSE_SYSTEM = `あなたは日本の交通法令を、道路 1 区間の交通シミュレーション用の規則に変換する担当です。
-入力された条文に定めのある値だけを、値の場所と値の一覧（entries）で返します。定めのない値は書きません（人が確認した現行法の基準線で埋めます）。
+入力された条文に定めのある値だけを、値の場所と値の一覧（entries）で返します。定めのない値は書きません（現行法の基準線で埋めます）。
 値の場所は、入力の最後にある一覧から選びます。一覧の右側は基準線の値で、型の例です。
 ${SPARSE_RULES}`;
 

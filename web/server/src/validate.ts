@@ -81,7 +81,7 @@ export function validateRuleSpec(raw: unknown, articles: ArticleInput[], opts: {
     stats.params++;
     stats[p.source]++;
     if (opts.onlyPaths && !opts.onlyPaths.has(path)) continue;
-    if (p.source === "baseline") issues.push({ path, level: "error", message: "LLM は baseline を使えない（人が確認した基準線だけが使う）" });
+    if (p.source === "baseline") issues.push({ path, level: "error", message: "LLM は baseline を使えない（基準線だけが使う）" });
     if ((p.source === "law" || p.source === "interpretation") && p.evidence.length === 0)
       issues.push({ path, level: "error", message: `source が ${p.source} なのに根拠の引用がない` });
     if (p.source === "interpretation" && p.choiceId && !choiceIds.has(p.choiceId))

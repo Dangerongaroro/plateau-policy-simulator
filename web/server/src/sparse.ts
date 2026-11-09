@@ -63,7 +63,7 @@ export function templateFromBaseline(baseline: RuleSpec): RuleSpec {
   for (const { p } of walkParams(t)) {
     if (p.source === "law" || p.source === "interpretation") {
       p.source = "baseline";
-      p.note = `入力の条文に定めがないため、現行法の基準線（人が確認した解釈）の値を使用。${p.note ? "（基準線の注: " + p.note + "）" : ""}`;
+      p.note = `入力の条文に定めがないため、現行法の基準線の値を使用。${p.note ? "（基準線の注: " + p.note + "）" : ""}`;
     } else {
       p.source = "unspecified";
       p.evidence = [];
