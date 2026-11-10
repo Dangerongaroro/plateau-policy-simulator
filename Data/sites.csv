@@ -1,0 +1,4 @@
+id,name,source,lat,lon,sidewalk_width_m,roadway_half_width_m
+bunkyo_437,文京区 都道437号,PLATEAU 文京区 2025 tran 53394651 tran_2ca20b97-1a30-4bc4-bbae-42e3af1849ad,35.711483,139.768654,3.59,8.29
+bunkyo_305,文京区 都道305号,PLATEAU 文京区 2025 tran 53394577 tran_eaa3da74-5d54-46d0-bf0f-2d6c2e461479,35.732024,139.716784,3.99,12.80
+bunkyo_453,文京区 都道453号,PLATEAU 文京区 2025 tran 53394641 tran_377cfcc2-81d9-4218-aacf-ee4448215db6,35.708288,139.769487,2.71,3.79

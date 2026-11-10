@@ -1,0 +1,21 @@
+# Unity
+UnityProject/[Ll]ibrary/
+UnityProject/[Tt]emp/
+UnityProject/[Oo]bj/
+UnityProject/[Bb]uild/
+UnityProject/[Bb]uilds/
+UnityProject/[Ll]ogs/
+UnityProject/[Uu]ser[Ss]ettings/
+UnityProject/*.csproj
+UnityProject/*.sln
+UnityProject/*.slnx
+.DS_Store
+
+# PLATEAU SDK の tgz（761MB）は各自でダウンロードする
+LocalPackages/
+
+# PLATEAU の CityGML 原データ（約 90MB）は Tools/ の手順で各自ダウンロードする
+Data/plateau_bunkyo/
+
+# 江戸切絵図のタイルのキャッシュ（Tools/build_edo_overlay.py が作る）
+Data/edo_tiles/
