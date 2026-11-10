@@ -8,4 +8,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/PolicySim/Scenes/BikeLaneDemo.unity
     guid: 0ed637ad0ce4b42ee9ac16f55065bbc2
+  - enabled: 1
+    path: Assets/EdoMap/Scenes/EdoOverlay.unity
+    guid: 01e04f76848b74e59acc3f9af39b3663
   m_configObjects: {}
+  m_UseUCBPForAssetBundles: 0

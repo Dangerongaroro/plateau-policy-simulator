@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 
 namespace PolicySim
@@ -9,12 +10,14 @@ namespace PolicySim
     /// </summary>
     public class SimulationView : MonoBehaviour
     {
+        public int siteIndex;
         public int scenarioIndex;
         public int seed = 1;
         [Range(0.1f, 10f)] public float timeScale = 1f;
         public SimConfig config = new SimConfig();
 
         Simulation sim;
+        List<Site> sites;
         List<Scenario> scenarios;
         readonly List<Transform> visuals = new List<Transform>();
         readonly List<Renderer> renderers = new List<Renderer>();
@@ -32,7 +35,7 @@ namespace PolicySim
 
         void Start()
         {
-            scenarios = Scenario.Defaults();
+            sites = Site.All(Path.Combine(Application.dataPath, "..", "..", "Data", "sites.csv"));
             pedMat = MakeMaterial(new Color(0.95f, 0.65f, 0.2f));
             bikeMat = MakeMaterial(new Color(0.2f, 0.75f, 0.35f));
             bikeSidewalkMat = MakeMaterial(new Color(0.9f, 0.2f, 0.2f));
@@ -48,6 +51,9 @@ namespace PolicySim
 
         public void Restart()
         {
+            siteIndex = Mathf.Clamp(siteIndex, 0, sites.Count - 1);
+            scenarios = sites[siteIndex].Scenarios();
+            config.Cars = sites[siteIndex].CarsFor(scenarios[0].CarLanes);
             scenarioIndex = Mathf.Clamp(scenarioIndex, 0, scenarios.Count - 1);
             sim = new Simulation(scenarios[scenarioIndex], config, seed);
             accumulator = 0f;
@@ -140,6 +146,17 @@ namespace PolicySim
             if (sim == null) return;
             GUILayout.BeginArea(new Rect(10, 10, 420, Screen.height - 20), GUI.skin.box);
             GUILayout.Label("自転車の通行空間 政策シミュレーション");
+            GUILayout.Label("地点");
+            for (int i = 0; i < sites.Count; i++)
+            {
+                if (GUILayout.Toggle(i == siteIndex, sites[i].Name, "Button") && i != siteIndex)
+                {
+                    siteIndex = i;
+                    Restart();
+                }
+            }
+            GUILayout.Label($"歩道 {sites[siteIndex].SidewalkWidth:0.0}m・片側の車道 {sites[siteIndex].RoadwayWidth:0.0}m");
+            GUILayout.Label("シナリオ");
             for (int i = 0; i < scenarios.Count; i++)
             {
                 if (GUILayout.Toggle(i == scenarioIndex, scenarios[i].Name, "Button") && i != scenarioIndex)

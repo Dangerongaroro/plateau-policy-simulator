@@ -53,7 +53,7 @@ namespace PolicySim
             pedWallY = bikePart?.YMax ?? sidewalk.YMax;
             bikeCompliantY = bikeLane?.Center ?? bikePart?.Center ?? roadway.YMin + 0.5f;
             bikeSidewalkY = sidewalk.YMax - 0.6f;
-            laneWidth = roadway.Width / 2f;   // 片側2車線
+            laneWidth = roadway.Width / Math.Max(1, scenario.CarLanes);
 
             Metrics.StreetLength = config.StreetLength;
             int nBins = (int)Math.Ceiling(config.StreetLength / BinSize);
@@ -114,7 +114,7 @@ namespace PolicySim
 
             for (int i = 0; i < Config.Cars; i++)
             {
-                int lane = i % 2;
+                int lane = i % Math.Max(1, Scenario.CarLanes);
                 var a = new Agent
                 {
                     Id = id++, Kind = AgentKind.Car, Radius = 0.85f, Length = 4.5f, Dir = 1f,

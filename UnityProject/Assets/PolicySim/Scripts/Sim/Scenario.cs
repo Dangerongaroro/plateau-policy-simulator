@@ -48,6 +48,9 @@ namespace PolicySim
         /// <summary>歩行者が自転車用の部分にはみ出して歩く割合（BikePart がある場合のみ）。</summary>
         public float PedIntrusionShare;
 
+        /// <summary>片側の車線数。シナリオを変えても車線数は変えず、車線の幅を狭める。</summary>
+        public int CarLanes = 2;
+
         public Zone Find(ZoneType type)
         {
             foreach (var z in Zones)
@@ -56,8 +59,8 @@ namespace PolicySim
         }
 
         /// <summary>
-        /// 東京の幹線道路の片側を想定した横断面（歩道 3.5m＋車道 6.5m）をもとにした基本シナリオ。
-        /// 将来は PLATEAU の交通（道路）モデル LOD3 の歩道部・車道部の幅から作る。
+        /// 道路の片側の横断面（歩道幅・車道幅）から 4 つのシナリオを作る。
+        /// 幅は <see cref="Site"/>（PLATEAU の交通（道路）モデルから取り出した値など）で与える。
         /// </summary>
         public static List<Scenario> Defaults(float sidewalkWidth = 3.5f, float roadwayWidth = 6.5f)
         {
@@ -65,7 +68,8 @@ namespace PolicySim
             float edge = curb + roadwayWidth;
             const float laneWidth = 1.5f;
 
-            return new List<Scenario>
+            int lanes = Math.Max(1, (int)(roadwayWidth / 3.25f));
+            var list = new List<Scenario>
             {
                 new Scenario
                 {
@@ -124,6 +128,8 @@ namespace PolicySim
                     BikeModeSwitchRate = 1f / 300f,
                 },
             };
+            foreach (var sc in list) sc.CarLanes = lanes;
+            return list;
         }
     }
 
