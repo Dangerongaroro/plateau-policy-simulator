@@ -171,7 +171,9 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
                     return (
                       <tr key={t.linkId} aria-selected={sel === t.linkId}>
                         <th scope="row" className="dads-table__row-header">
-                          <button type="button" className="pls-link-btn" data-street={i + 1} onClick={() => setSel(t.linkId)}>{i + 1}　{t.name ?? "名前のない道路"}</button>
+                          <button type="button" className="pls-link-btn" data-street={i + 1} onClick={() => setSel(t.linkId)}>
+                            <span className="pls-map-pin pls-map-pin--legend"><span>{i + 1}</span></span>{t.name ?? "名前のない道路"}
+                          </button>
                         </th>
                         <td>{num(t.widthM, 1)}m</td>
                         <td><span className="pls-delta" data-dir={mv === "up" ? "worse" : mv === "down" ? "better" : "same"}>{mv === "up" ? "▲ 上がる" : mv === "down" ? "▼ 下がる" : "ほとんど変わらない"}</span><br /><span className="pls-muted">{mv === "same" ? `${num(t.riskBefore, 2)}のまま` : `${num(t.riskBefore, 2)}から${num(t.riskAfter, 2)}に`}</span></td>
