@@ -1,27 +1,70 @@
 // 通りの 3D 表示。CesiumJS 1.146.0（Cesium ion は使わない）＋ PLATEAU 3D Tiles（道路 LOD3 → 建物 LOD2 の順）＋ 地理院タイル。
 // 「3Dで見る」を押したときだけ動的 import で読む。requestRenderMode で、再生中だけ描き直す（C2 §3-2）。
+// 2026-11-11: 通りの両端の角の見通しを描く。見通しの線（建物にさえぎられずに見える所どうし）と、歩道を走る車両が止まるのに要る距離の所どうしの線、
+// その線をさえぎる建物を色で示す（見通しの計算は tools/city/intersections、建物 LOD2 の壁を目の高さで切った線から）。
 import { useEffect, useRef, useState } from "react";
 import {
-  ArcType, BoundingSphere, Cartesian3, Color, Credit, Cesium3DTileset, Cesium3DTileStyle, Ellipsoid, HeadingPitchRange, HeightReference,
-  ImageryLayer, JulianDate, Math as CMath, Matrix4, NearFarScalar, PointPrimitiveCollection, PolygonHierarchy, UrlTemplateImageryProvider, Viewer,
+  ArcType, BoundingSphere, Cartesian2, Cartesian3, Cartographic, Color, Credit, Cesium3DTileFeature, Cesium3DTileset, Cesium3DTileStyle, Ellipsoid, Entity,
+  HeadingPitchRange, HeightReference, HorizontalOrigin, ImageryLayer, JulianDate, LabelStyle, Math as CMath, Matrix4, NearFarScalar, PointPrimitiveCollection,
+  PolygonHierarchy, PolylineDashMaterialProperty, Ray, UrlTemplateImageryProvider, VerticalOrigin, Viewer,
 } from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import { MOBILITIES, sectionTotalWidth, type Demand, type RoadSection, type RuleSpec } from "@pls/schema";
 import { MOBILITY_COLORS, VIOLATION_COLOR, ZONE_COLORS } from "../colors.ts";
-import { ATTR } from "../copy.ts";
+import { ATTR, MOB_LABEL, num, type Mob } from "../copy.ts";
 import { bandPolygon, makeTrack, toLonLat } from "../lib/geo.ts";
+import { cornerViews, type CornerView } from "../lib/corners.ts";
+import type { StreetEnd } from "../types.ts";
 import { BLDG_LOD2, GEOID_OFFSET_M, GSI_PALE, ROAD_HEIGHT_FALLBACK_M, TRAN_LOD3 } from "./plateau.ts";
 import { STRIDE, type WorkerIn, type WorkerOut } from "./simWorker.ts";
 
 const MOB_C = MOBILITIES.map((m) => Color.fromCssColorString(MOBILITY_COLORS[m]));
 const VIOL = Color.fromCssColorString(VIOLATION_COLOR);
+/** 色はデザインのトークンから（Cesium には実際の色の値が要るので、読み込んだ時点の値を読む） */
+const tok = (name: string, fallback: string) => {
+  try { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback; } catch { return fallback; }
+};
+const EYE_M = 1.5;
+const R_EARTH = 6378137;
 
-export default function Map3D({ section, spec, demand }: { section: RoadSection; spec: RuleSpec; demand: Demand | null }) {
+/** 経緯度 p から、向き bearing（北から時計回り）に d [m] 進んだ点 */
+function offset(p: [number, number], bearingDeg: number, d: number): [number, number] {
+  const ky = (Math.PI / 180) * R_EARTH, kx = ky * Math.cos((p[1] * Math.PI) / 180);
+  const b = (bearingDeg * Math.PI) / 180;
+  return [p[0] + (d * Math.sin(b)) / kx, p[1] + (d * Math.cos(b)) / ky];
+}
+/** 2 本の通り道の向きの間（角の建物の側）の向き */
+function bisector(b: [number, number]): number {
+  const r = b.map((x) => (x * Math.PI) / 180);
+  return (Math.atan2(Math.sin(r[0]) + Math.sin(r[1]), Math.cos(r[0]) + Math.cos(r[1])) * 180) / Math.PI;
+}
+
+/** 角の見通しの説明（3D の下に出す文） */
+export function cornerCaption(cv: CornerView): string {
+  const where = cv.ahead ? "通りの先の角" : "通りの手前の角";
+  const other = cv.otherName ? `（${cv.otherName}との角）` : "";
+  const sight = cv.capped ? `${num(cv.sightM, 0)}m以上` : `${num(cv.sightM, 1)}m`;
+  if (!cv.mob || cv.stopAfter == null) return `${where}${other}：見通し${sight}。改正案では、この側の歩道を走れる車両はありません。`;
+  const who = MOB_LABEL[cv.mob as Mob];
+  return cv.dangerAfter
+    ? `${where}${other}：見通し${sight}（青い線）。改正案で歩道を走る${who}は、止まるまでに約${num(cv.stopAfter, 1)}m要ります。その所どうしを結ぶ赤い点線は、建物（赤）にさえぎられて見えません。`
+    : `${where}${other}：見通し${sight}（青い線）。改正案で歩道を走る${who}が止まるまでの約${num(cv.stopAfter, 1)}m（緑の点）は、見通しの中に収まります。`;
+}
+
+export default function Map3D({ section, spec, demand, ends, focus = "street" }: {
+  section: RoadSection; spec: RuleSpec; demand: Demand | null;
+  /** 通りの両端の角（見通しと停止距離） */
+  ends?: StreetEnd[];
+  /** 初めに見せる所（通り全体か、通りの先の角） */
+  focus?: "street" | "corner";
+}) {
   const el = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState("道路を読み込んでいます");
   const [err, setErr] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const workerRef = useRef<Worker | null>(null);
+  const flyRef = useRef<(target: "street" | number) => void>(() => {});
+  const views = cornerViews(ends);
 
   useEffect(() => {
     if (!el.current) return;
@@ -44,14 +87,31 @@ export default function Map3D({ section, spec, demand }: { section: RoadSection;
 
     const track = makeTrack(section);
     const L = section.lengthM, W = sectionTotalWidth(section);
-    const gh = ROAD_HEIGHT_FALLBACK_M;
-    if (track) {
-      const [lon, lat] = toLonLat(track, L / 2, W / 2, L);
-      const a = track.pts[0], b = track.pts[track.pts.length - 1];
-      const heading = Math.atan2(b.e - a.e, b.n - a.n) - Math.PI / 2;
-      viewer.camera.flyToBoundingSphere(new BoundingSphere(Cartesian3.fromDegrees(lon, lat, gh), 0), {
-        offset: new HeadingPitchRange(heading, CMath.toRadians(-38), Math.max(140, L * 1.3)), duration: 0,
+    let gh = ROAD_HEIGHT_FALLBACK_M; // 路面の高さ（道路 LOD3 から測れたら置き換える）
+    const mid = track ? toLonLat(track, L / 2, W / 2, L) : null;
+    const heading0 = track ? (() => { const a = track.pts[0], b = track.pts[track.pts.length - 1]; return Math.atan2(b.e - a.e, b.n - a.n) - Math.PI / 2; })() : 0;
+    const flyStreet = (duration = 0.8) => {
+      if (!mid) return;
+      viewer.camera.flyToBoundingSphere(new BoundingSphere(Cartesian3.fromDegrees(mid[0], mid[1], gh), 0), {
+        offset: new HeadingPitchRange(heading0, CMath.toRadians(-38), Math.max(140, L * 1.3)), duration,
       });
+    };
+    const cornerH = new Map<string, number>();
+    const flyCorner = (i: number, duration = 0.8) => {
+      const cv = views[i];
+      if (!cv) return;
+      const h = cornerH.get(cv.id) ?? gh;
+      const reach = Math.max(cv.sightM, cv.stopAfter ?? 0, 8);
+      viewer.camera.flyToBoundingSphere(new BoundingSphere(Cartesian3.fromDegrees(cv.p[0], cv.p[1], h + EYE_M), 0), {
+        // 角の建物の側を、交差点の上から斜めに見下ろす（建物で視界がふさがらないよう、高めに・少し引いて）
+        offset: new HeadingPitchRange(CMath.toRadians(bisector(cv.bearings) + 25), CMath.toRadians(-52), Math.max(70, reach * 5)), duration,
+      });
+    };
+    flyRef.current = (t) => { if (t === "street") flyStreet(); else flyCorner(t); viewer.scene.requestRender(); };
+    flyStreet(0);
+
+    const addBands = () => {
+      if (!track) return;
       let y = 0;
       for (const z of section.zones) {
         const ring = bandPolygon(track, y, y + z.widthM, L);
@@ -62,6 +122,72 @@ export default function Map3D({ section, spec, demand }: { section: RoadSection;
         const pts: number[] = [];
         for (let k = 0; k <= 40; k++) { const [x1, y1] = toLonLat(track, (L * k) / 40 - (k === 40 ? 1e-6 : 0), yy, L); pts.push(x1, y1, gh + 0.25); }
         viewer.entities.add({ polyline: { positions: Cartesian3.fromDegreesArrayHeights(pts), width: 2, material: Color.fromCssColorString("#004c59"), arcType: ArcType.NONE } });
+      }
+    };
+
+    // 角の見通しの線。h は交点の路面の高さ
+    const SEE = Color.fromCssColorString(tok("--color-primitive-blue-900", "#0031d8"));
+    const BAD = Color.fromCssColorString(tok("--pls-delta-worse", "#ce0000"));
+    const OK = Color.fromCssColorString(tok("--pls-delta-better", "#197a4b"));
+    const sightEntities: Entity[] = [];
+    const label = (pos: Cartesian3, text: string, color: Color) => sightEntities.push(viewer.entities.add({
+      position: pos,
+      label: {
+        text, font: "bold 15px sans-serif", fillColor: color, outlineColor: Color.WHITE, outlineWidth: 4, style: LabelStyle.FILL_AND_OUTLINE,
+        horizontalOrigin: HorizontalOrigin.CENTER, verticalOrigin: VerticalOrigin.BOTTOM, pixelOffset: new Cartesian2(0, -8),
+        disableDepthTestDistance: Number.POSITIVE_INFINITY, scaleByDistance: new NearFarScalar(30, 1.0, 400, 0.6),
+      },
+    }));
+    const line = (a: [number, number], b: [number, number], h: number, color: Color | PolylineDashMaterialProperty, width: number) =>
+      sightEntities.push(viewer.entities.add({ polyline: { positions: Cartesian3.fromDegreesArrayHeights([a[0], a[1], h, b[0], b[1], h]), width, material: color, arcType: ArcType.NONE } }));
+    const dot = (p: [number, number], h: number, color: Color) =>
+      sightEntities.push(viewer.entities.add({ position: Cartesian3.fromDegrees(p[0], p[1], h), point: { pixelSize: 11, color, outlineColor: Color.WHITE, outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY } }));
+    const addSight = (cv: CornerView, h: number) => {
+      const eye = h + EYE_M;
+      const reach = Math.max(cv.sightM, cv.stopAfter ?? 0) + 4;
+      // 2 本の通り道（歩道の真ん中。歩道のない側は車道の端）
+      for (const b of cv.bearings) line(cv.p, offset(cv.p, b, reach), h + 0.3, Color.fromCssColorString("#595959").withAlpha(0.8), 2);
+      // 見える所どうし（見通しの距離 d）
+      const A = offset(cv.p, cv.bearings[0], cv.sightM), B = offset(cv.p, cv.bearings[1], cv.sightM);
+      line(A, B, eye, SEE, 4);
+      dot(A, eye, SEE); dot(B, eye, SEE);
+      const mAB = offset(cv.p, bisector(cv.bearings), 0);
+      label(Cartesian3.fromDegrees((A[0] + B[0] + mAB[0]) / 3, (A[1] + B[1] + mAB[1]) / 3, eye), `見通し ${cv.capped ? `${num(cv.sightM, 0)}m以上` : `${num(cv.sightM, 1)}m`}`, SEE);
+      // 止まるのに要る距離 s の所どうし（改正案）
+      if (cv.mob && cv.stopAfter != null) {
+        const s = cv.stopAfter;
+        const As = offset(cv.p, cv.bearings[0], s), Bs = offset(cv.p, cv.bearings[1], s);
+        const col = cv.dangerAfter ? BAD : OK;
+        if (cv.dangerAfter) line(As, Bs, eye, new PolylineDashMaterialProperty({ color: BAD, dashLength: 12 }), 4);
+        dot(As, eye, Color.fromCssColorString(MOBILITY_COLORS[cv.mob])); dot(Bs, eye, Color.fromCssColorString(MOBILITY_COLORS.pedestrian));
+        label(Cartesian3.fromDegrees(As[0], As[1], eye + 0.6), `${MOB_LABEL[cv.mob as Mob]}が止まるのに ${num(s, 1)}m${cv.dangerAfter ? "（▲ 見えない）" : "（止まれる）"}`, col);
+      }
+    };
+
+    /** 見通しをさえぎる建物を、見通しのすぐ外の線（d + 0.5m）で探して色を付ける */
+    const blockers: { id: string; prop: string; danger: boolean }[] = [];
+    const bldgStyle = () => new Cesium3DTileStyle({ color: { conditions: [
+      ...blockers.map((b) => [`\${feature['${b.prop}']} === '${b.id.replace(/'/g, "\\'")}'`, b.danger ? "color('#ff3b3b', 0.9)" : "color('#e0b000', 0.9)"] as [string, string]),
+      ["true", "color('#ffffff', 0.55)"],
+    ] } });
+    async function findBlocker(cv: CornerView, h: number, exclude: object[]): Promise<void> {
+      const pick = (viewer.scene as unknown as { pickFromRayMostDetailed?: (r: Ray, ex: object[], w?: number) => Promise<{ object?: unknown; position?: Cartesian3 } | undefined> }).pickFromRayMostDetailed;
+      if (!pick) return;
+      if (cv.capped) return; // 40m まで見通せた角には、さえぎる建物がない
+      const d = cv.sightM + 0.5;
+      const a = offset(cv.p, cv.bearings[0], d), b = offset(cv.p, cv.bearings[1], d);
+      const A = Cartesian3.fromDegrees(a[0], a[1], h + EYE_M), B = Cartesian3.fromDegrees(b[0], b[1], h + EYE_M);
+      const dir = Cartesian3.normalize(Cartesian3.subtract(B, A, new Cartesian3()), new Cartesian3());
+      const len = Cartesian3.distance(A, B);
+      for (const [from, v] of [[A, dir], [B, Cartesian3.negate(dir, new Cartesian3())]] as const) {
+        const hit = await pick.call(viewer.scene, new Ray(from, v), exclude, 0.1).catch(() => undefined);
+        if (!hit?.position || Cartesian3.distance(from, hit.position) > len) continue;
+        const f = hit.object;
+        if (!(f instanceof Cesium3DTileFeature)) continue;
+        const prop = ["gml_id", "id", "_gml_id"].find((k) => f.getProperty(k) != null);
+        if (!prop) continue;
+        blockers.push({ id: String(f.getProperty(prop)), prop, danger: cv.dangerAfter });
+        return;
       }
     }
 
@@ -79,14 +205,34 @@ export default function Map3D({ section, spec, demand }: { section: RoadSection;
           ["true", "color('#cfdcc6')"],
         ] } });
         viewer.scene.primitives.add(road);
+        // 路面の高さを道路 LOD3 から測る（坂の上の通りでも、帯と主体と見通しの線を路面に合わせる）
+        setStatus("路面の高さを測っています");
+        const spots: [number, number][] = [...(mid ? [mid] : []), ...views.map((v) => v.p)];
+        const hs = viewer.scene.sampleHeightSupported
+          ? await viewer.scene.sampleHeightMostDetailed(spots.map(([lon, lat]) => Cartographic.fromDegrees(lon, lat)), [], 0.5).catch(() => [])
+          : [];
+        if (!live || viewer.isDestroyed()) return;
+        const okH = (c: Cartographic | undefined) => (c && Number.isFinite(c.height) && Math.abs(c.height) < 80 ? c.height : null);
+        if (mid) gh = okH(hs[0]) ?? gh;
+        views.forEach((v, i) => cornerH.set(v.id, okH(hs[(mid ? 1 : 0) + i]) ?? gh));
+        addBands();
+        views.forEach((v) => addSight(v, cornerH.get(v.id)!));
+        if (focus === "corner" && views.length) flyCorner(0, 0); else flyStreet(0);
         setStatus("建物を読み込んでいます");
         viewer.scene.requestRender();
         await new Promise((r) => (window.requestIdleCallback ?? setTimeout)(r as () => void));
         const bldg = await Cesium3DTileset.fromUrl(BLDG_LOD2, { maximumScreenSpaceError: 24, dynamicScreenSpaceError: true, skipLevelOfDetail: true, cullRequestsWhileMoving: true });
         if (!live || viewer.isDestroyed()) { bldg.destroy(); return; }
         bldg.modelMatrix = down;
-        bldg.style = new Cesium3DTileStyle({ color: "color('#ffffff', 0.55)" });
+        bldg.style = bldgStyle();
         viewer.scene.primitives.add(bldg);
+        viewer.scene.requestRender();
+        if (views.length) {
+          setStatus("見通しをさえぎる建物を探しています");
+          for (const v of views) await findBlocker(v, cornerH.get(v.id)!, [road, ...sightEntities]);
+          if (!live || viewer.isDestroyed()) return;
+          if (blockers.length) bldg.style = bldgStyle();
+        }
         setStatus("");
         viewer.scene.requestRender();
       } catch {
@@ -119,19 +265,29 @@ export default function Map3D({ section, spec, demand }: { section: RoadSection;
       workerRef.current?.terminate(); workerRef.current = null;
       if (!viewer.isDestroyed()) viewer.destroy();
     };
-  }, [section, spec, demand]);
+    // views は ends から作るので、ends を依存にする
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [section, spec, demand, ends, focus]);
 
   useEffect(() => { workerRef.current?.postMessage({ type: playing ? "play" : "pause" } satisfies WorkerIn); }, [playing]);
 
   return (
     <figure className="pls-map3d">
       <div className="pls-map-toolbar" role="toolbar" aria-label="3D地図の操作">
+        {views.map((v, i) => (
+          <button key={v.id} type="button" className="dads-button" data-size="sm" data-type="outline" onClick={() => flyRef.current(i)}>{v.ahead ? "先の角を見る" : "手前の角を見る"}</button>
+        ))}
+        {views.length > 0 && <button type="button" className="dads-button" data-size="sm" data-type="outline" onClick={() => flyRef.current("street")}>通り全体</button>}
         <button type="button" className="dads-button" data-size="sm" data-type="outline" onClick={() => setPlaying(!playing)} disabled={!demand}>{playing ? "一時停止" : "再生"}</button>
         {status && <span role="status" className="pls-small">{status}</span>}
       </div>
       {err && <p className="pls-field-error" role="alert">{err}</p>}
-      <div ref={el} className="pls-map3d__view" role="region" aria-label="通りの3D表示。改正案のルールで歩行者と車両を動かします。" />
-      <figcaption className="pls-small">改正案のルールで動かしています。{ATTR.plateau}</figcaption>
+      <div ref={el} className="pls-map3d__view" role="region" aria-label="通りの3D表示。通りの両端の角の見通しと、改正案のルールで動く歩行者と車両を示します。" />
+      <figcaption className="pls-small">
+        {views.length > 0 && <ul className="pls-sight-notes">{views.map((v) => <li key={v.id}>{cornerCaption(v)}</li>)}</ul>}
+        {views.length > 0 && <span>見通しは、PLATEAUの建物（LOD2）の壁を目の高さで切った線から計算した値です。塀・街路樹・駐車車両は入っていません。黄色の建物は、見通しをさえぎっている建物です（止まりきれない角では赤）。</span>}
+        改正案のルールで動かしています。{ATTR.plateau}
+      </figcaption>
     </figure>
   );
 }

@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { getCityLinks } from "../api.ts";
-import { ATTR, num } from "../copy.ts";
-import type { CityLink, CityRow } from "../types.ts";
+import { ATTR, MOB_LABEL, num, type Mob } from "../copy.ts";
+import { gradeText } from "../lib/corners.ts";
+import type { ChangedCorner, CityLink, CityRow } from "../types.ts";
 
 /** 色はデザインのトークンから取る（canvas と Leaflet には実際の色の値が要るので、読み込んだ時点の値を読む。監査 v4 軽12） */
 const tok = (name: string, fallback: string) => {
@@ -32,12 +33,32 @@ export function popupText(l: CityLink | undefined, r: CityRow | undefined): stri
   if (!r) return `<strong>${esc(name)}</strong><br>歩道がないため、試算の対象外です。`;
   const d = r.r - r.b;
   const move = d > 0.02 ? "上がります" : d < -0.02 ? "下がります" : "ほとんど変わりません";
-  return `<strong>${esc(name)}</strong><br>簡易危険度：${num(r.b, 2)}から${num(r.r, 2)}に${move}。<br>通行ルール：${r.changed ? "変わります" : "変わりません"}。<br>歩道の幅：${num(r.w, 1)}m（狭い側。植樹帯を含みます）<br>歩行者：${num(r.ped)}人/時（建物から見積もった値）`;
+  // 狭い側の幅をどの面で測ったか（LOD3 / LOD2）
+  const narrow = l?.sides.filter((s) => s.eff > 0.5).sort((a, b) => a.eff - b.eff)[0];
+  const src = narrow?.src === "lod3" ? "LOD3で測定" : narrow?.src === "lod2" ? "LOD2で測定" : "";
+  const grade = l?.g != null ? `<br>勾配：${gradeText(l.g)}（始点から終点へ。LOD3の標高から）` : "";
+  const cb = r.cb ?? 0, ca = r.ca ?? 0;
+  const corner = ca || cb ? `<br>両端の止まりきれない角：${cb === ca ? `${num(ca)}か所のまま` : `${num(cb)}か所から${num(ca)}か所に${ca > cb ? "増えます（▲）" : "減ります（▼）"}`}` : "";
+  return `<strong>${esc(name)}</strong><br>簡易危険度：${num(r.b, 2)}から${num(r.r, 2)}に${move}。<br>通行ルール：${r.changed ? "変わります" : "変わりません"}。<br>歩道の幅：${num(r.w, 1)}m（狭い側。${src ? `${src}、` : ""}植樹帯を含みます）${grade}${corner}<br>歩行者：${num(r.ped)}人/時（建物から見積もった値）`;
 }
+
+/** 止まりきれない角の印の説明 */
+export function cornerPopup(c: ChangedCorner): string {
+  const who = c.by.length ? c.by.map((m) => MOB_LABEL[m as Mob]).join("・") : "歩道を走る車両";
+  return c.s === "new"
+    ? `<strong>▲ 止まりきれない角になります</strong><br>建物で見通しが${num(c.d, 1)}mの角です（PLATEAUの建物から計算）。改正案では、歩道を走る${esc(who)}が、人に気づいてから止まりきれません。`
+    : `<strong>▼ 止まりきれない角ではなくなります</strong><br>建物で見通しが${num(c.d, 1)}mの角です（PLATEAUの建物から計算）。改正案では、歩道を走る${esc(who)}が、見通しの中で止まれるようになります。`;
+}
+/** 角の印を出すズーム（区全体では印が多すぎるため） */
+const CORNER_MIN_ZOOM = 15;
+const CORNER_ICON = {
+  new: () => L.divIcon({ className: "pls-corner-mark", html: '<span data-s="new" aria-hidden="true">▲</span>', iconSize: [14, 14], iconAnchor: [7, 7] }),
+  resolved: () => L.divIcon({ className: "pls-corner-mark", html: '<span data-s="resolved" aria-hidden="true">▼</span>', iconSize: [14, 14], iconAnchor: [7, 7] }),
+};
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 /** 印刷用の静止画（背景の地図なし。道路の線だけを同じ色で描く。Leaflet の枠は印刷で崩れやすいため） */
-function drawPrint(cv: HTMLCanvasElement, links: CityLink[], rows: CityRow[], top: { linkId: string }[]) {
+function drawPrint(cv: HTMLCanvasElement, links: CityLink[], rows: CityRow[], top: { linkId: string }[], corners: ChangedCorner[]) {
   const W = 1600, H = 1000;
   cv.width = W; cv.height = H;
   const g = cv.getContext("2d");
@@ -62,6 +83,13 @@ function drawPrint(cv: HTMLCanvasElement, links: CityLink[], rows: CityRow[], to
     }
   }
   g.setLineDash([]);
+  for (const c of corners) {
+    const [px, py] = P(c.p[0], c.p[1]);
+    g.fillStyle = c.s === "new" ? MAP_STYLE.up.color : MAP_STYLE.down.color;
+    g.beginPath();
+    if (c.s === "new") { g.moveTo(px, py - 5); g.lineTo(px + 5, py + 4); g.lineTo(px - 5, py + 4); } else { g.moveTo(px, py + 5); g.lineTo(px + 5, py - 4); g.lineTo(px - 5, py - 4); }
+    g.closePath(); g.fill();
+  }
   top.forEach((t, i) => {
     const l = links.find((x) => x.id === t.linkId); if (!l) return;
     const [px, py] = P(...l.centerline[Math.floor(l.centerline.length / 2)]);
@@ -71,8 +99,10 @@ function drawPrint(cv: HTMLCanvasElement, links: CityLink[], rows: CityRow[], to
   });
 }
 
-export default function CityMap2D({ rows, top, selected, onSelect }: {
+export default function CityMap2D({ rows, top, selected, onSelect, corners = [] }: {
   rows: CityRow[]; top: { linkId: string; name: string | null }[]; selected: string | null; onSelect: (id: string) => void;
+  /** 改正の前後で、止まりきれない角かどうかが変わる角 */
+  corners?: ChangedCorner[];
 }) {
   const el = useRef<HTMLDivElement>(null);
   const printRef = useRef<HTMLCanvasElement>(null);
@@ -80,6 +110,10 @@ export default function CityMap2D({ rows, top, selected, onSelect }: {
   const lineRef = useRef(new Map<string, L.Polyline>());
   const [links, setLinks] = useState<CityLink[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [showCorners, setShowCorners] = useState(true);
+  const showRef = useRef(true);
+  const [far, setFar] = useState(true);
+  const cornerLayer = useRef<L.LayerGroup | null>(null);
   const onSelectRef = useRef(onSelect); onSelectRef.current = onSelect;
 
   useEffect(() => { getCityLinks().then(setLinks).catch(() => setErr("千代田区の道路データを読み込めませんでした。")); }, []);
@@ -122,11 +156,30 @@ export default function CityMap2D({ rows, top, selected, onSelect }: {
         title: `${i + 1} ${t.name ?? "名前のない道路"}`, alt: `${i + 1} ${t.name ?? "名前のない道路"}`, keyboard: true,
       }).on("click", () => onSelectRef.current(t.linkId)).addTo(map);
     });
+    // 止まりきれない角の印（▲ 改正案で危険になる・▼ 危険でなくなる）。道路の線の上、通りの番号の下に置く
+    const cl = L.layerGroup();
+    for (const c of corners) {
+      L.marker([c.p[1], c.p[0]], { icon: CORNER_ICON[c.s](), keyboard: false, title: c.s === "new" ? "止まりきれない角になる" : "止まりきれない角ではなくなる", zIndexOffset: -100 })
+        .bindPopup(() => cornerPopup(c)).addTo(cl);
+    }
+    cornerLayer.current = cl;
+    // 区全体では印が多すぎて道路の色が見えないので、拡大したとき（ズーム 15 以上）だけ出す
+    const sync = () => { if (showRef.current && map.getZoom() >= CORNER_MIN_ZOOM) cl.addTo(map); else cl.remove(); setFar(map.getZoom() < CORNER_MIN_ZOOM); };
+    map.on("zoomend", sync);
     map.fitBounds(bounds, { padding: [8, 8] });
+    sync();
     (map as unknown as { _plsHome: L.LatLngBounds })._plsHome = bounds;
-    if (printRef.current) drawPrint(printRef.current, links, rows, top);
-    return () => { map.remove(); mapRef.current = null; lineRef.current.clear(); };
-  }, [links, rows, top]);
+    if (printRef.current) drawPrint(printRef.current, links, rows, top, corners);
+    return () => { map.remove(); mapRef.current = null; lineRef.current.clear(); cornerLayer.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [links, rows, top, corners]);
+
+  useEffect(() => {
+    showRef.current = showCorners;
+    const m = mapRef.current, cl = cornerLayer.current;
+    if (!m || !cl) return;
+    if (showCorners && m.getZoom() >= CORNER_MIN_ZOOM) cl.addTo(m); else cl.remove();
+  }, [showCorners]);
 
   useEffect(() => {
     const map = mapRef.current, pl = selected ? lineRef.current.get(selected) : null;
@@ -140,6 +193,11 @@ export default function CityMap2D({ rows, top, selected, onSelect }: {
   return (
     <div className="pls-map2d">
       <div className="pls-map-toolbar" role="toolbar" aria-label="地図の操作">
+        {corners.length > 0 && (
+          <button type="button" className="dads-button" data-size="sm" data-type="outline" aria-pressed={showCorners} onClick={() => setShowCorners(!showCorners)}>
+            {showCorners ? "角の印を隠す" : "角の印を表示"}
+          </button>
+        )}
         <button type="button" className="dads-button" data-size="sm" data-type="outline" onClick={home}>区全体を表示</button>
       </div>
       {err ? <p className="pls-map-err" role="alert">{err}</p> : (
@@ -158,8 +216,11 @@ export default function CityMap2D({ rows, top, selected, onSelect }: {
             </li>
           );
         })}
+        {corners.some((c) => c.s === "new") && <li><span className="pls-corner-mark pls-corner-mark--legend" aria-hidden="true"><span data-s="new">▲</span></span>止まりきれない角になる（改正案）</li>}
+        {corners.some((c) => c.s === "resolved") && <li><span className="pls-corner-mark pls-corner-mark--legend" aria-hidden="true"><span data-s="resolved">▼</span></span>止まりきれない角ではなくなる</li>}
         <li><span className="pls-map-pin pls-map-pin--legend" aria-hidden="true"><span>1</span></span>影響の大きい通り</li>
       </ul>
+      {corners.length > 0 && <p className="pls-small">{far && showCorners ? `止まりきれない角の印（${num(corners.length)}か所）は、地図を拡大すると表示されます。` : ""}角の印は、建物で見通しが悪く、歩道を走る車両が人に気づいてから止まりきれない角です。見通しはPLATEAUの建物（LOD2）の壁から計算した値で、塀・街路樹・駐車車両は入っていません。</p>}
     </div>
   );
 }

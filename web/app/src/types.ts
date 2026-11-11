@@ -1,6 +1,6 @@
 // サーバ（web/server/src/main.ts・run.ts）の応答の型を写したもの。サーバはアプリの依存にしない。
 // @pls/schema からは型だけを読む（値を読むと zod が最初の JS に入るため）。
-import type { Amendment, Demand, MetricKey, RoadSection, RuleSpec } from "@pls/schema";
+import type { Amendment, Demand, MetricKey, Mobility, RoadSection, RuleSpec } from "@pls/schema";
 
 export interface ArticleInput { docId: string; lawTitle: string; articlePath: string; text: string; }
 export interface Issue { path: string; level: "error" | "warning"; message: string; }
@@ -23,12 +23,24 @@ export interface RunSummary {
     screened: number; changedLinks: number; changedLengthKm: number; riskUp: number; riskDown: number;
     sidewalkKm: Record<"bicycle" | "escooter_sidewalk" | "delivery_robot", { before: number; after: number }>;
     topStreets: { linkId: string; name: string | null; riskBefore: number; riskAfter: number; pedPerHour: number; /** 簡易危険度がいちばん変わった側の歩道の幅 m */ widthM: number }[];
+    /** 出会い頭の危険な角（規則どおりに歩道を走っても、建物で見えない角で止まりきれない角）。古い結果にはない */
+    corners?: null | {
+      assessed: number; dangerBefore: number; dangerAfter: number; newlyDanger: number; resolved: number;
+      byMobility: Partial<Record<Mobility, { before: number; after: number }>>;
+    };
+    /** 坂の区間（勾配の大きさが thresholdPct% 以上） */
+    slope?: { thresholdPct: number; links: number; riskUp: number; riskDown: number; dangerCornersBefore: number; dangerCornersAfter: number };
   };
   street: null | {
     linkId: string; name: string | null; side: "left" | "right"; section: RoadSection; pedPerHour: number;
     /** サーバが通りのシミュレーションに使った交通量（配送ロボットを含む） */
     demand?: Demand;
     metrics: Partial<Record<MetricKey, StreetMetric>>;
+    /** 歩道の幅の出典（LOD3 / LOD2） */
+    width?: { effectiveM: number; source: "lod3" | "lod2"; lod2EffectiveM: number | null };
+    /** 勾配 [%]（centerline の始点→終点で上りが正）。LOD3 がなければ null */
+    grade?: { pct: number; maxPct: number | null } | null;
+    ends?: StreetEnd[];
   };
   assumptions: string[];
   warnings: string[];
@@ -36,13 +48,24 @@ export interface RunSummary {
   notes?: string[];
 }
 
-/** 区内の 1 区間の当てはめ結果（r: 改正後の簡易危険度、b: 改正前、w: 歩道の幅 m（狭い側）、ped: 歩行者 人/時） */
-export interface CityRow { id: string; r: number; b: number; changed: boolean; bike: boolean; ped: number; w: number; }
+/** 通りの端の角（サーバ run.ts の StreetEnd） */
+export interface StreetEnd {
+  end: "start" | "end"; ahead: boolean; cornerId: string; sightM: number; capped: boolean; crossPedPerHour: number; approachGradePct: number;
+  before: Partial<Record<Mobility, { speedKmh: number; stopM: number }>>; after: Partial<Record<Mobility, { speedKmh: number; stopM: number }>>;
+  dangerBefore: Mobility[]; dangerAfter: Mobility[];
+  geom: { p: [number, number]; bearings: [number, number]; paths: [string, string]; otherLinkId: string; otherName: string | null };
+}
+
+/** 改正の前後で、出会い頭の危険な角かどうかが変わった角（p: 交点、s: new=危険になる・resolved=危険でなくなる、d: 見通し m） */
+export interface ChangedCorner { id: string; p: [number, number]; s: "new" | "resolved"; d: number; by: Mobility[]; }
+
+/** 区内の 1 区間の当てはめ結果（r: 改正後の簡易危険度、b: 改正前、w: 歩道の幅 m（狭い側）、ped: 歩行者 人/時、ca/cb: 両端の出会い頭の危険な角の数 改正後/改正前） */
+export interface CityRow { id: string; r: number; b: number; changed: boolean; bike: boolean; ped: number; w: number; ca?: number; cb?: number; }
 
 export interface RunResult {
   base: { ok: boolean; cached: boolean; issues: Issue[]; spec: RuleSpec };
   amended: { ok: boolean; cached: boolean; issues: Issue[]; changedPaths: string[]; autoReverted: string[]; spec: RuleSpec };
-  city: null | { links: CityRow[]; representatives: { linkId: string; name: string | null; delta: number }[] };
+  city: null | { links: CityRow[]; representatives: { linkId: string; name: string | null; delta: number }[]; corners?: ChangedCorner[] };
   summary: RunSummary;
   timings: Partial<Record<Stage, number>>;
 }
@@ -65,8 +88,10 @@ export interface ProviderInfo {
 /** /api/city/links の 1 区間（地図用） */
 export interface CityLink {
   id: string; name: string | null; centerline: [number, number][]; lengthM: number; elevated: boolean;
-  roadwayWidthM: number; sides: { side: "left" | "right"; w: number; eff: number; ped: number }[];
+  roadwayWidthM: number; sides: { side: "left" | "right"; w: number; eff: number; ped: number; /** 幅を測った面（LOD3 / LOD2） */ src?: "lod3" | "lod2" }[];
   pedPerHour: number;
+  /** 勾配 [%]（centerline の始点→終点で上りが正）と最大勾配。LOD3 の標高から。ない区間もある */
+  g?: number; gMax?: number | null;
 }
 
 export interface KnownLaw { id: string; title: string; }

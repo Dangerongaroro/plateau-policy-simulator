@@ -8,6 +8,7 @@
 import type { MetricKey, RuleSpec } from "@pls/schema";
 import { MOB_LABEL, MOBS, METRICS, SIGN_LABEL, ZONE_LABEL, num, pathJa, type Mob, type ZoneKey } from "../copy.ts";
 import type { RunResult, StreetMetric } from "../types.ts";
+import { cornerViews } from "./corners.ts";
 
 type Cond = { type: string; [k: string]: unknown };
 
@@ -312,6 +313,7 @@ export function buildSummary(r: RunResult, planName: string, changedPaths?: stri
       for (const [m, v] of sk) { const d = v.after - v.before; p1.push(`${MOB_LABEL[m]}が歩道を通れる道路は、${num(Math.abs(d), 1)}km${d > 0 ? "長く" : "短く"}なります。`); }
       const ups = topUpNames(r);
       if (ups.length) p1.push(`簡易危険度が最も上がるのは${ups.join("、")}です。`);
+      p1.push(...cornerSentences(r));
     }
     paras.push(p1);
     // 2 段落目: 通りの数値（3.4 を通りの名前で言う形に）
@@ -322,12 +324,58 @@ export function buildSummary(r: RunResult, planName: string, changedPaths?: stri
       else if (worsened.length) p2.push(`${sname}では、${nameOf(worsened[0])}は、${predicate(worsened[0])}。`);
       if (improved.length >= 2) p2.push(`ほかに${improved.length - 1}つの指標が良くなります。`);
       if (worsened.length >= 2) p2.push(`ほかに${worsened.length - 1}つの指標が悪くなります。`);
-      if (p2.length) p2.push("件数は、現行法を100としたときの値で比べています。");
+      p2.push(...streetCornerSentences(r, views, improved[0], worsened[0]));
+      if (p2.some((x) => /現行法を100とすると/.test(x))) p2.push("件数は、現行法を100としたときの値で比べています。");
       if (p2.length) paras.push(p2);
     }
   }
 
   return { lead: lead.filter(Boolean), paras, diffs, cards: buildCards(r, improved, worsened, views), improved, worsened };
+}
+
+/** 主体ごとの増減のうち、いちばん大きく変わった主体 */
+function mainMobOf(by: Partial<Record<Mob, { before: number; after: number }>>): Mob | null {
+  const e = (Object.entries(by) as [Mob, { before: number; after: number }][]).filter(([, v]) => v.after !== v.before)
+    .sort((a, b) => Math.abs(b[1].after - b[1].before) - Math.abs(a[1].after - a[1].before));
+  return e[0]?.[0] ?? null;
+}
+
+/** 区内の角と坂の文（PLATEAU の建物 LOD2 で計算した見通しと、道路 LOD3 の勾配から） */
+export function cornerSentences(r: RunResult): string[] {
+  const out: string[] = [];
+  const cs = r.summary.city.corners, sl = r.summary.city.slope;
+  if (cs && cs.dangerAfter !== cs.dangerBefore) {
+    const m = mainMobOf(cs.byMobility);
+    const who = m ? `歩道を走る${MOB_LABEL[m]}` : "歩道を走る車両";
+    out.push(`建物で見通しが悪く、${who}が人に気づいてから止まりきれない角は、${num(cs.dangerBefore)}か所から${num(cs.dangerAfter)}か所に${cs.dangerAfter > cs.dangerBefore ? "増えます" : "減ります"}。`);
+  }
+  if (sl && sl.links > 0 && (sl.riskUp || sl.riskDown)) {
+    const head = `坂道（勾配${num(sl.thresholdPct)}%以上の${num(sl.links)}区間）`;
+    if (sl.riskUp && sl.riskDown) out.push(`${head}では、${num(sl.riskUp)}区間で簡易危険度が上がり、${num(sl.riskDown)}区間で下がります。`);
+    else if (sl.riskUp) out.push(`${head}のうち、${num(sl.riskUp)}区間で簡易危険度が上がります。`);
+    else out.push(`${head}のうち、${num(sl.riskDown)}区間で簡易危険度が下がります。`);
+    if (sl.dangerCornersAfter !== sl.dangerCornersBefore) out.push(`坂道の端で止まりきれない角は、${num(sl.dangerCornersBefore)}か所から${num(sl.dangerCornersAfter)}か所に${sl.dangerCornersAfter > sl.dangerCornersBefore ? "増えます" : "減ります"}（下り坂では、止まるまでの距離が延びます）。`);
+  }
+  return out;
+}
+
+/** 通りの先の角の文（見通し・停止距離・角での出会い頭） */
+function streetCornerSentences(r: RunResult, views: MetricView[], imp?: MetricView, wor?: MetricView): string[] {
+  const out: string[] = [];
+  const st = r.summary.street;
+  const cv = cornerViews(st?.ends).find((x) => x.ahead);
+  if (st && cv && cv.mob && cv.stopAfter != null) {
+    const sight = cv.capped ? `${num(cv.sightM, 0)}m以上` : `${m1(cv.sightM)}m`;
+    const who = `歩道を走る${MOB_LABEL[cv.mob as Mob]}`;
+    if (cv.dangerAfter) out.push(`この通りの先の角は、建物で見通しが${sight}しかありません。改正案では、${who}が止まるまでに約${num(cv.stopAfter, 1)}m要るので、人が見えてからでは止まりきれません。`);
+    else out.push(`この通りの先の角は見通しが${sight}あり、${who}は止まるまでの約${num(cv.stopAfter, 1)}mの間に人に気づけます。`);
+  }
+  const v = views.find((x) => x.key === "corner_conflict");
+  if (v && v !== imp && v !== wor) {
+    if (v.move === "same") { if (cv) out.push("角での出会い頭の数には、はっきりした差が出ませんでした。"); }
+    else out.push(`${nameOf(v)}は、${predicate(v)}。`);
+  }
+  return out;
 }
 
 export function topUpNames(r: RunResult): string[] {
@@ -388,6 +436,17 @@ function buildCards(r: RunResult, improved: MetricView[], worsened: MetricView[]
   cards.push({ label: "簡易危険度が上がる区間", value: `${num(c.riskUp)}区間`, dir: c.riskUp ? "worse" : "same",
     delta: c.riskUp ? "▲ 悪化" : "上がる区間はありません",
     notes: [ups.length ? `最も上がるのは${ups[0]}です。` : "", c.riskDown ? `下がるのは${num(c.riskDown)}区間です。` : c.riskUp ? "" : "下がる区間もありません。"].filter(Boolean) });
+  // 5: 出会い頭の危険な角（PLATEAU の建物で見通しを計算した角）
+  const cs = c.corners;
+  if (cs) {
+    const d = cs.dangerAfter - cs.dangerBefore;
+    const m = mainMobOf(cs.byMobility);
+    cards.push({
+      label: "止まりきれない角", value: `${num(cs.dangerAfter)}か所`, dir: d > 0 ? "worse" : d < 0 ? "better" : "same",
+      delta: d > 0 ? `▲ ${num(d)}か所増える（悪化）` : d < 0 ? `▼ ${num(-d)}か所減る（改善）` : "変わりません",
+      notes: [`現行法では${num(cs.dangerBefore)}か所です。`, `建物で見通しが悪く、${m ? `歩道を走る${MOB_LABEL[m]}` : "歩道を走る車両"}が人に気づいてから止まりきれない角です（見通しを計算した${num(cs.assessed)}か所のうち）。`],
+    });
+  }
   return cards;
 }
 

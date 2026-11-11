@@ -46,6 +46,7 @@ export const METRICS: Record<MetricKey, MetricDef> = {
   ped_density_max: { table: "歩道の最も混む所", sentence: "歩道の最も混む所の人の多さ", lowerIsBetter: true, unit: "人/m²", kind: "count" },
   ped_los: { table: "歩道の歩きやすさ", sentence: "歩道の歩きやすさ", lowerIsBetter: true, unit: "A〜F", kind: "los" },
   served_demand_ratio: { table: "通行できた割合", sentence: "区間を通行できた割合", lowerIsBetter: false, unit: "%", kind: "ratio" },
+  corner_conflict: { table: "角での出会い頭", sentence: "通りの先の角での出会い頭", lowerIsBetter: true, unit: "件（1時間あたり）", kind: "count" },
 };
 
 /** 漢数字（〇〜九千九百九十九）を算用数字に */

@@ -252,7 +252,7 @@ del.pls-diff { text-decoration: underline 2px; }
   .pls-h3 { font-size: 12pt; }
   .pls-conclusion { font-size: 14pt; margin: 3mm 0; }
   .pls-body { font-size: 11pt; }
-  .pls-stats { grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 4mm 0; break-inside: avoid; }
+  .pls-stats { grid-template-columns: repeat(5, 1fr); gap: 3mm; margin: 4mm 0; break-inside: avoid; }
   .pls-stat { padding: 3mm; }
   .pls-stat__label { min-height: 0; font-size: 9.5pt; }
   .pls-stat__value { font-size: 16pt; }
@@ -342,7 +342,7 @@ textarea.pls-law-text { resize: none; overflow: hidden; min-height: 3.5rem; }
 .pls-dash__lead { max-width: 72rem; }
 .pls-dash .pls-conclusion { font-size: var(--font-size-22); margin: 1rem 0 .5rem; }
 .pls-dash .pls-body { font-size: var(--font-size-16); line-height: 1.75; margin-bottom: .25rem; }
-.pls-dash .pls-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; margin: 1.5rem 0 0; }
+.pls-dash .pls-stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1.25rem; margin: 1.5rem 0 0; }
 .pls-dash .pls-stat__label { min-height: 0; margin-bottom: .25rem; }
 .pls-dash .pls-stat { padding: 1rem 1.25rem; }
 .pls-dash .pls-stat__value { font-size: var(--font-size-32); }
@@ -377,3 +377,14 @@ textarea.pls-law-text { resize: none; overflow: hidden; min-height: 3.5rem; }
 .pls-seg__btn + .pls-seg__btn { border-left: 1px solid var(--color-key-900, #00788a); }
 .pls-seg__btn[aria-pressed="true"] { background: var(--color-key-900, #00788a); color: #fff; font-weight: 700; }
 .pls-seg__btn:focus-visible { outline: 4px solid var(--color-primitive-yellow-300, #ffd43d); outline-offset: -4px; }
+
+/* ---- 止まりきれない角の印（2D 地図）。色に必ず ▲▼ を添える ---- */
+.pls-corner-mark { background: none; border: 0; }
+.pls-corner-mark span { display: block; width: 14px; height: 14px; line-height: 14px; text-align: center; font-size: 12px; font-weight: 700;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }
+.pls-corner-mark span[data-s="new"] { color: var(--pls-delta-worse); }
+.pls-corner-mark span[data-s="resolved"] { color: var(--pls-delta-better); }
+.pls-corner-mark--legend { display: inline-block; vertical-align: middle; margin-right: .25rem; }
+.pls-street-shape { margin-bottom: .75rem; }
+.pls-caption-left { text-align: left; caption-side: top; padding-bottom: .25rem; }
+.pls-sight-notes { margin: .25rem 0 .5rem; padding-left: 1.25rem; }
