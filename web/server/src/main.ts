@@ -21,6 +21,7 @@ import { Amendment } from "@pls/schema";
 import { citySection, cityLinksForMap, loadCity, screenCity } from "./city.ts";
 import { robotFlowPerHour } from "@pls/city";
 import { SimPool } from "./simPool.ts";
+import { articleMap, changedPathsOf, draftArticles, draftSpec, parseKnobsId, planName } from "./inverse/draft.ts";
 import { aggregate, seedFor, withDefaults } from "@pls/sim";
 
 const simPool = new SimPool();
@@ -184,9 +185,9 @@ app.post("/api/run", async (c) => {
   const body = await c.req.json();
   const baseArticles = ArticleInputs.parse(body.baseArticles) as ArticleInput[];
   const newArticles = ArticleInputs.parse(body.newArticles) as ArticleInput[];
-  const sample = body.sampleId ? loadSamples().find((x: any) => x.id === body.sampleId) : null;
-  // 見本は、条文が見本のままのときだけ同梱の読み取り結果を使う
-  const fixed = sample && JSON.stringify(sample.newArticles) === JSON.stringify(newArticles) ? sample.fixed : undefined;
+  const sample = body.sampleId ? loadSamples().find((x: any) => x.id === body.sampleId) ?? inverseSample(String(body.sampleId)) : null;
+  // 見本は、条文が見本のままのときだけ同梱の読み取り結果を使う（探した案は並びの違いを問わない）
+  const fixed = sample && (JSON.stringify(sample.newArticles) === JSON.stringify(newArticles) || (sample.inverse && articleMap(sample.newArticles) === articleMap(newArticles))) ? sample.fixed : undefined;
   const provider = pickProvider(body.provider);
   const job = startJob("run", async (log, self) => runAmendment({
     provider, interpreter, city, baseArticles, newArticles, behavior: DEFAULT_BEHAVIOR, baseDemand: DEFAULT_DEMAND, fixed,
@@ -195,6 +196,24 @@ app.post("/api/run", async (c) => {
   }), { stages: fixed ? ["city", "street", "summary"] : ["base", "amend", "city", "street", "summary"] });
   return c.json({ jobId: job.id, fixed: !!fixed });
 });
+
+// ---- 目標から条文の案を探す（逆向きの仕組み）。探索は scripts/build-inverse.ts で前もって行う ----
+const INVERSE_FILE = join(DATA, "inverse", "explore.json");
+app.get("/api/inverse", (c) => {
+  const d = readJson(INVERSE_FILE);
+  return d ? c.json(d) : c.json({ error: "探索の結果がまだありません。npx tsx scripts/build-inverse.ts で作ってください。" }, 404);
+});
+/**
+ * 探した案（sampleId が「inv:」で始まる）。条文はひな形で書き起こしたもので、読み取り結果もひな形から決まる（AI を使わない）。
+ * 条文を書き換えたら、ふつうの改正と同じく AI が読み取る。
+ */
+function inverseSample(sampleId: string) {
+  if (!sampleId.startsWith("inv:") || !baseline || !interpreter.baselineArticles) return null;
+  const k = parseKnobsId(sampleId.slice(4));
+  if (!k) return null;
+  const spec = draftSpec(baseline, k);
+  return { id: sampleId, inverse: true, title: planName(k), newArticles: draftArticles(interpreter.baselineArticles, k).newArticles, fixed: { base: baseline, amended: spec, changedPaths: changedPathsOf(baseline, spec) } };
+}
 
 /** AI に改正案の文案を作らせる（1 回だけ。シミュレーションはしない。取り込むかは人が決める） */
 const DraftOnly = z.object({
