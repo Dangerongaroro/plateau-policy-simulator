@@ -1,0 +1,114 @@
+{
+ "generatedBy": "web/tools/city/intersections/build_intersections.py",
+ "dataset": "3D 都市モデル（Project PLATEAU）千代田区（2025 年度）CityGML tran（LOD2 の車道交差部・歩道部）・bldg（LOD2 の壁、なければ LOD1）",
+ "roads": "roads.json",
+ "intersections": 4324,
+ "junctionComponents": {
+  "all": 4394,
+  "kept": 4324,
+  "minAreaM2": 10.0
+ },
+ "approachesPerIntersection": {
+  "0": 115,
+  "1": 791,
+  "2": 1391,
+  "3": 1368,
+  "4": 624,
+  "5": 22,
+  "6": 13
+ },
+ "linkEnds": {
+  "total": 10806,
+  "attached": 10361,
+  "unattached": 445,
+  "maxGapM": 12.0
+ },
+ "corners": {
+  "total": 9570,
+  "withSight": 6348,
+  "noSightReasons": {
+   "角でない": 3219,
+   "通り道の交点が求まらない": 3
+  }
+ },
+ "sightDistanceM": {
+  "note": "角ごとの見通し距離（目の高さ 1.0m と 1.5m の小さい方）。40m で打ち切り",
+  "quantiles": {
+   "min": 0.0,
+   "p10": 2.0,
+   "median": 4.5,
+   "p90": 17.5,
+   "max": 40.0
+  },
+  "bothSidewalk": {
+   "n": 1178,
+   "min": 0.5,
+   "p10": 5.0,
+   "median": 9.5,
+   "p90": 34.0,
+   "max": 40.0
+  },
+  "atLeastOneRoadwayEdge": {
+   "n": 5170,
+   "min": 0.0,
+   "p10": 2.0,
+   "median": 3.5,
+   "p90": 14.0,
+   "max": 40.0
+  },
+  "hist": [
+   {
+    "from": 0,
+    "to": 5,
+    "corners": 3366,
+    "cornersBothSidewalk": 110
+   },
+   {
+    "from": 5,
+    "to": 10,
+    "corners": 1541,
+    "cornersBothSidewalk": 495
+   },
+   {
+    "from": 10,
+    "to": 15,
+    "corners": 579,
+    "cornersBothSidewalk": 199
+   },
+   {
+    "from": 15,
+    "to": 20,
+    "corners": 313,
+    "cornersBothSidewalk": 125
+   },
+   {
+    "from": 20,
+    "to": 30,
+    "corners": 216,
+    "cornersBothSidewalk": 108
+   },
+   {
+    "from": 30,
+    "to": 40.0,
+    "corners": 96,
+    "cornersBothSidewalk": 47
+   },
+   {
+    "from": 40.0,
+    "to": null,
+    "corners": 237,
+    "cornersBothSidewalk": 94
+   }
+  ],
+  "eyeHeightDiffers": 5
+ },
+ "buildings": {
+  "lod2": 27916,
+  "lod1": 10827
+ },
+ "wallSegments": {
+  "1.0": 247917,
+  "1.5": 247920
+ },
+ "seconds": 41.8
+}

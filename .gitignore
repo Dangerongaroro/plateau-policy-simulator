@@ -27,10 +27,11 @@ web/app/demo-public/
 web/data/cache/
 # 大きい都市データ（1MB 超）はコミットしない。web/tools/city/*/README.md の手順で再生成する
 #   roads.json（PLATEAU 道路モデルから約 7MB）、buildings-demand.json（PLATEAU 建物から約 2MB）、
-#   road-attrs.json（OSM から約 1.2MB、ODbL）
+#   road-attrs.json（OSM から約 1.2MB、ODbL）、intersections.json（交差点と角の見通し、約 5MB）
 web/data/city/roads.json
 web/data/city/buildings-demand.json
 web/data/city/road-attrs.json
+web/data/city/intersections.json
 # ローカルの設定・秘密・ログ
 .env
 .env.*
