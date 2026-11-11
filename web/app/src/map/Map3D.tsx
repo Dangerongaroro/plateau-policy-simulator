@@ -130,11 +130,11 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
     const BAD = Color.fromCssColorString(tok("--pls-delta-worse", "#ce0000"));
     const OK = Color.fromCssColorString(tok("--pls-delta-better", "#197a4b"));
     const sightEntities: Entity[] = [];
-    const label = (pos: Cartesian3, text: string, color: Color, lift = -8) => sightEntities.push(viewer.entities.add({
+    const label = (pos: Cartesian3, text: string, color: Color, lift = -8, below = false) => sightEntities.push(viewer.entities.add({
       position: pos,
       label: {
         text, font: "bold 15px sans-serif", fillColor: color, outlineColor: Color.WHITE, outlineWidth: 4, style: LabelStyle.FILL_AND_OUTLINE,
-        horizontalOrigin: HorizontalOrigin.CENTER, verticalOrigin: VerticalOrigin.BOTTOM, pixelOffset: new Cartesian2(0, -Math.abs(lift)),
+        horizontalOrigin: HorizontalOrigin.CENTER, verticalOrigin: below ? VerticalOrigin.TOP : VerticalOrigin.BOTTOM, pixelOffset: new Cartesian2(0, below ? Math.abs(lift) : -Math.abs(lift)),
         disableDepthTestDistance: Number.POSITIVE_INFINITY, scaleByDistance: new NearFarScalar(30, 1.0, 400, 0.6),
       },
     }));
@@ -151,7 +151,7 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
       const A = offset(cv.p, cv.bearings[0], cv.sightM), B = offset(cv.p, cv.bearings[1], cv.sightM);
       line(A, B, eye, SEE, 4);
       dot(A, eye, SEE); dot(B, eye, SEE);
-      label(Cartesian3.fromDegrees((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, eye), `見通し ${cv.capped ? `${num(cv.sightM, 0)}m以上` : `${num(cv.sightM, 1)}m`}`, SEE);
+      label(Cartesian3.fromDegrees((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, eye), `見通し ${cv.capped ? `${num(cv.sightM, 0)}m以上` : `${num(cv.sightM, 1)}m`}`, SEE, 12, true);
       // 止まるのに要る距離 s の所どうし（改正案）
       if (cv.mob && cv.stopAfter != null) {
         const s = cv.stopAfter;
