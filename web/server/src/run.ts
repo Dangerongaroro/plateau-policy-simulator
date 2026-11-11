@@ -175,9 +175,18 @@ export async function runAmendment(args: {
     sidewalkKm: { bicycle: { before: 0, after: 0 }, escooter_sidewalk: { before: 0, after: 0 }, delivery_robot: { before: 0, after: 0 } }, topStreets: [],
     corners: null, slope: { thresholdPct: 2, links: 0, riskUp: 0, riskDown: 0, dangerCornersBefore: 0, dangerCornersAfter: 0 },
   };
+  // 変化の大きい順の区間（同じなら歩行者の多い順、それも同じなら区間の名前の順。毎回同じ通りを選ぶ）
+  let ranked: ReturnType<typeof screenCity>["links"] = [];
+  const rowOf = (r: ReturnType<typeof screenCity>["links"][number]) => ({
+    linkId: r.linkId, name: args.city.links.find((l) => l.id === r.linkId)?.name ?? null,
+    riskBefore: +r.baseRiskIndex.toFixed(2), riskAfter: +r.riskIndex.toFixed(2), pedPerHour: r.pedPerHour, widthM: +r.riskSideWidthM.toFixed(1),
+  });
   if (args.city.ready) {
     const cr: ReturnType<typeof screenCity> = await t("city", () => screenCity(args.city, amended.spec, base.spec, args.behavior));
     cityRes = cr;
+    ranked = [...cr.links].sort((a, b) => (Math.abs(b.riskIndex - b.baseRiskIndex) - Math.abs(a.riskIndex - a.baseRiskIndex)) || (b.pedPerHour - a.pedPerHour) || a.linkId.localeCompare(b.linkId))
+      // 簡易危険度の差が小さくても、通行のルールが変わる区間は候補にする（速さの上限などで差が打ち消し合う場合も通りで確かめる）
+      .filter((r) => Math.abs(r.riskIndex - r.baseRiskIndex) > 0.02 || r.accessChanged);
     const before = screenCity(args.city, base.spec, base.spec, args.behavior); // 基準の当てはめはキャッシュ済み
     const lenOf = new Map(args.city.links.map((l) => [l.id, l.lengthM]));
     const km = (rows: typeof cr.links, key: "bicycleSidewalk" | "escooterSidewalk" | "robotSidewalk") =>
@@ -191,12 +200,7 @@ export async function runAmendment(args: {
         delivery_robot: { before: km(before.links, "robotSidewalk"), after: km(cr.links, "robotSidewalk") },
       },
       // 差の大きい順。同じなら歩行者の多い順、それも同じなら区間の名前の順（毎回同じ通りを選ぶ）
-      topStreets: [...cr.links].sort((a, b) => (Math.abs(b.riskIndex - b.baseRiskIndex) - Math.abs(a.riskIndex - a.baseRiskIndex)) || (b.pedPerHour - a.pedPerHour) || a.linkId.localeCompare(b.linkId))
-        // 簡易危険度の差が小さくても、通行のルールが変わる区間は候補にする（速さの上限などで差が打ち消し合う場合も通りで確かめる）
-        .filter((r) => Math.abs(r.riskIndex - r.baseRiskIndex) > 0.02 || r.accessChanged).slice(0, 5).map((r) => ({
-          linkId: r.linkId, name: args.city.links.find((l) => l.id === r.linkId)?.name ?? null,
-          riskBefore: +r.baseRiskIndex.toFixed(2), riskAfter: +r.riskIndex.toFixed(2), pedPerHour: r.pedPerHour, widthM: +r.riskSideWidthM.toFixed(1),
-        })),
+      topStreets: ranked.slice(0, 5).map(rowOf),
       corners: args.city.cornerInfo.size ? (({ changed: _c, ...rest }) => rest)(cr.corners) : null,
       slope: cr.slope,
     });
@@ -204,15 +208,42 @@ export async function runAmendment(args: {
 
   // 影響の大きい通り 1 本を、改正前と改正後で同じ乱数でシミュレーション
   let street: RunSummary["street"] = null;
-  const top = summaryCity.topStreets[0];
-  if (top) {
-    await t("street", async () => {
-      const link = args.city.links.find((l) => l.id === top.linkId)!;
+  // 通りを選ぶ（2026-11-11）: 変化の大きい上位 STREET_POOL 区間を変化の大きい順に見て、シミュレーションで車両が進む先の角で
+  // 改正により「止まりきれない（停止距離 > 角の見通し）」かどうかが変わり、交わる通りに歩行者がいる最初の通りと側を選ぶ
+  // （角での出会い頭を通りのシミュレーションで確かめるため）。なければ、いちばん上の通りの歩行者の多い側（以前と同じ）。
+  const STREET_POOL = 30;
+  const pickStreet = () => {
+    let first: { linkId: string; section: RoadSection } | null = null;
+    for (const cand of ranked.slice(0, STREET_POOL)) {
+      const link = args.city.links.find((l) => l.id === cand.linkId);
+      if (!link) continue;
       const d = args.city.demand.get(link.id);
-      // 歩行者の多い側を選ぶ
-      const side: "left" | "right" = (d?.pedRight ?? 0) > (d?.pedLeft ?? 0) && link.sides.some((s) => s.side === "right") ? "right" : "left";
-      const section = citySection(args.city, link.id, side) ?? citySection(args.city, link.id, side === "left" ? "right" : "left");
-      if (!section) return;
+      const pref: "left" | "right" = (d?.pedRight ?? 0) > (d?.pedLeft ?? 0) && link.sides.some((s) => s.side === "right") ? "right" : "left";
+      const secs = [citySection(args.city, link.id, pref), citySection(args.city, link.id, pref === "left" ? "right" : "left")].filter((x): x is RoadSection => !!x);
+      if (!secs.length) continue;
+      first ??= { linkId: link.id, section: secs[0] };
+      for (const sec of secs) {
+        const ec = sec.endCorner;
+        if (!ec || !(ec.crossPedPerHour > 0)) continue;
+        const idx = link.sides.findIndex((x) => sec.id.endsWith(`:${x.side}`));
+        const danger = (spec: RuleSpec) => (screenSide(spec, link, idx, d, args.behavior, args.city.assumptions, args.city.corners)?.corners.find((c) => c.id === ec.id)?.danger ?? []).join();
+        if (danger(amended.spec) !== danger(base.spec)) return { linkId: link.id, section: sec };
+      }
+    }
+    return first;
+  };
+  const picked = ranked.length ? pickStreet() : null;
+  // 選んだ通りが一覧（上位 5 本）になければ、一覧の最後に足す（地図の番号と通りの詳細を合わせる）
+  if (picked && !summaryCity.topStreets.some((x) => x.linkId === picked.linkId)) {
+    const row = ranked.find((r) => r.linkId === picked.linkId);
+    if (row) summaryCity.topStreets.push(rowOf(row));
+  }
+  if (picked) {
+    await t("street", async () => {
+      const link = args.city.links.find((l) => l.id === picked.linkId)!;
+      const d = args.city.demand.get(link.id);
+      const section = picked.section;
+      const side: "left" | "right" = section.id.endsWith(":right") ? "right" : "left";
       const ped = ((side === "right" ? d?.pedRight : d?.pedLeft) ?? 0) * args.city.assumptions.pedScale;
       const flows = structuredClone(args.baseDemand.flows);
       const k = ped / (args.baseDemand.flows.pedestrian?.flowPerHour ?? 2800);
