@@ -8,6 +8,9 @@ export {
   buildCrossSection, applyRoadMeasures, MIN_SIDEWALK_REMAIN_M, MIN_LANE_WIDTH_M, MIN_BIKE_LANE_WIDTH_M, STD_BIKE_LANE_WIDTH_M,
 } from "./crossSection.ts";
 export type { CrossSection, CrossSectionZone } from "./crossSection.ts";
-export { defaultDemand, defaultBehavior, shiftTable, MOBILITY_PARAMS, ZONE_PREFERENCE, ZONE_DEVIATION, DEFAULT_ZONE_WEIGHTS } from "./params.ts";
+export {
+  defaultDemand, defaultBehavior, shiftTable, MOBILITY_PARAMS, ZONE_PREFERENCE, ZONE_DEVIATION, DEFAULT_ZONE_WEIGHTS,
+  SLOW_CAP_MS, SIDEWALK_BEHAVIOR_FACTOR, GRADE_SPEED_KMH_PER_PCT, GRADE_CLAMP_PCT, gradeSpeedMs, STOPPING, stoppingDistanceM, CORNER_CONFLICT,
+} from "./params.ts";
 export { Rng } from "./rng.ts";
 export { meanCi95, tCritical95, walkwayLos } from "./stats.ts";

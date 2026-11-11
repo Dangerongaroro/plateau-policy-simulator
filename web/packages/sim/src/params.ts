@@ -151,3 +151,71 @@ export const DEFAULT_ZONE_WEIGHTS: Record<Mobility, Partial<Record<Zone, number>
   car: { roadway: 1 },
   av_l4: { roadway: 1 },
 };
+
+// ---- 勾配と停止距離（2026-11-11。PLATEAU LOD3 の標高から出した縦断勾配と、角の見通しを計算に入れるため）----
+
+/**
+ * 縦断勾配 1% あたりの希望速度の変化 [km/h]（進む向きの上りを正とした勾配で使う）。
+ * - 自転車: Parkin & Rotheram (2010) "Design speeds and acceleration characteristics of bicycle traffic for use in planning,
+ *   design and appraisal", Transport Policy 17(5) の回帰（英国の通勤自転車の実測）: 下り 1% ごとに +0.86km/h、上り 1% ごとに −1.44km/h。
+ * - 電動キックボード（車道・歩道モード）: 実測の係数が見当たらないため、自転車の値を流用（仮定）。モーターで上りの遅れは小さいとみなし、上りは半分（仮定）。
+ * - 配送ロボット: 速度を制御して走るので、勾配の効きは小さいとした（仮定: 下り +0.2km/h・上り −0.2km/h、いずれも 1% あたり）。
+ * 規則の速度の上限は、この後に掛かる（上限を守る人は下りでも上限を超えない）。
+ */
+export const GRADE_SPEED_KMH_PER_PCT: Partial<Record<Mobility, { down: number; up: number; source: string }>> = {
+  bicycle: { down: 0.86, up: 1.44, source: "Parkin & Rotheram (2010) Transport Policy 17(5)" },
+  escooter: { down: 0.86, up: 0.72, source: "仮定（自転車の値を流用し、上りは半分）" },
+  escooter_sidewalk: { down: 0.86, up: 0.72, source: "仮定（自転車の値を流用し、上りは半分）" },
+  delivery_robot: { down: 0.2, up: 0.2, source: "仮定（速度を制御するため小さく）" },
+};
+/** 勾配で変える勾配の大きさの上限 [%]（LOD3 の標高の誤差・アンダーパスの入口などで大きすぎる値が出るのを抑える。仮定） */
+export const GRADE_CLAMP_PCT = 10;
+
+/**
+ * 進む向きの勾配 g [%]（上りが正）での希望速度 [m/s]。v0 は平らな所の希望速度。
+ * 下がりすぎないよう、平らな所の 4 割を下限にする（仮定）。勾配の係数がない主体はそのまま。
+ */
+export function gradeSpeedMs(m: Mobility, v0: number, gradePct: number | undefined): number {
+  const k = GRADE_SPEED_KMH_PER_PCT[m];
+  if (!k || !gradePct) return v0;
+  const g = Math.max(-GRADE_CLAMP_PCT, Math.min(GRADE_CLAMP_PCT, gradePct));
+  const dv = g < 0 ? -g * k.down : -g * k.up;
+  return Math.max(0.4 * v0, v0 + dv / 3.6);
+}
+
+/**
+ * 停止距離の定数。
+ * - 自転車・キックボード: AASHTO "Guide for the Development of Bicycle Facilities"（2012, 4th ed.）の停止視距離の式
+ *   S = V·t + V²/(2·9.81·(f + G))。反応時間 t = 2.5 秒、摩擦係数 f = 0.16（濡れた路面の設計値）、G は進む向きの勾配（上りが正）。
+ *   設計用の控えめな値なので、晴れた日の実際の停止距離より長めに出る。
+ * - 配送ロボット: 実機の値がないため仮定（反応 1.0 秒・減速 1.5m/s²。センサーで自動的に止まる前提）。
+ */
+export const STOPPING: Partial<Record<Mobility, { reactionS: number; friction?: number; decelMs2?: number; source: string }>> = {
+  bicycle: { reactionS: 2.5, friction: 0.16, source: "AASHTO Guide for the Development of Bicycle Facilities (2012)" },
+  escooter: { reactionS: 2.5, friction: 0.16, source: "AASHTO の自転車の値を流用（仮定）" },
+  escooter_sidewalk: { reactionS: 2.5, friction: 0.16, source: "AASHTO の自転車の値を流用（仮定）" },
+  delivery_robot: { reactionS: 1.0, decelMs2: 1.5, source: "仮定（実機の値ではない）" },
+};
+const G_ACC = 9.81;
+
+/** 速さ v [m/s]・進む向きの勾配 g [%] での停止距離 [m]。停止距離の定数がない主体は 0 */
+export function stoppingDistanceM(m: Mobility, v: number, gradePct = 0): number {
+  const p = STOPPING[m];
+  if (!p || v <= 0) return 0;
+  const G = Math.max(-GRADE_CLAMP_PCT, Math.min(GRADE_CLAMP_PCT, gradePct)) / 100;
+  const decel = p.friction != null ? G_ACC * (p.friction + G) : (p.decelMs2 ?? 1.5) + G_ACC * G;
+  return v * p.reactionS + (v * v) / (2 * Math.max(0.2, decel));
+}
+
+/**
+ * 角での出会い頭の数え方（通りのシミュレーション）。仮定。
+ * 歩道を走る車両が区間の端の角に着いたとき、交わる通りの歩道を角へ向かって歩く人が、ぶつかる範囲（一辺 conflictZoneM の正方形）に
+ * 同じ時に入る確率を 1 − exp(−λ·w) とする（λ: 角へ向かう歩行者の到着率、w = 範囲を歩行者が通る時間 + 車両が通る時間）。
+ * 車両の停止距離が角の見通しより長いとき（見えてからでは止まれない）だけ「出会い頭」に数える。
+ */
+export const CORNER_CONFLICT = {
+  conflictZoneM: 1.5,
+  /** 交わる通りの歩行者のうち、角へ向かって歩く人の割合（両方向に半分ずつ） */
+  towardShare: 0.5,
+  pedSpeedMs: 1.34,
+};

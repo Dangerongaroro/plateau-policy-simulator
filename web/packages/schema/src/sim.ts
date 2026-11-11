@@ -9,6 +9,14 @@ export const SectionZone = z.object({
 });
 export type SectionZone = z.infer<typeof SectionZone>;
 
+/** 区間の端の交差点の角（見通しと、交わる通りの歩行者の量） */
+export const SectionCorner = z.object({
+  sightM: z.number().nonnegative().describe("角の見通し距離 [m]（PLATEAU の建物 LOD2 の壁を目の高さで切って計算。建物以外のさえぎりは入っていない）"),
+  crossPedPerHour: z.number().nonnegative().describe("交わる通りの、角に面した側の歩道の歩行者 [人/時]（両方向計）"),
+  id: z.string().optional().describe("角の識別子（交差点の id と角の番号）"),
+});
+export type SectionCorner = z.infer<typeof SectionCorner>;
+
 /**
  * 道路の 1 区間の片側の横断面。y=0 が建物側、y が増えるほど道路中央。
  * 道路側の措置（自転車専用通行帯など）も zones に含める。法令（RuleSpec）とは別に持つ。
@@ -24,6 +32,9 @@ export const RoadSection = z.object({
   /** 中心線（地図表示用）。[経度, 緯度] の列。横断面は進行方向の左側 */
   centerline: z.array(z.tuple([z.number(), z.number()])).optional(),
   source: z.string().describe("幅の出どころ（PLATEAU の何から計算したか、または手入力）"),
+  // ---- 2026-11-11 追加（省略可。PLATEAU の道路区間から作ったときだけ付く）
+  gradePct: z.number().optional().describe("縦断勾配 [%]。x が増える向き（区間の向き）に上りが正。PLATEAU LOD3 の標高から"),
+  endCorner: SectionCorner.optional().describe("区間の向きに進んだ先（x = 長さ）の交差点の角。歩道を走る車両はここで交わる通りの歩行者と出会う"),
 }).superRefine((s, ctx) => {
   if (s.zones[s.zones.length - 1]?.zone !== "roadway")
     ctx.addIssue({ code: "custom", message: "zones の最後は roadway にする" });
@@ -111,6 +122,7 @@ export const METRIC_KEYS = [
   "ped_density_max",               // 歩道の局所最大密度 [人/m²]
   "ped_los",                       // 歩道のサービス水準（A=1 … F=6、最頻値）
   "served_demand_ratio",           // 区間を通れた需要の割合（禁止・転換を含む）
+  "corner_conflict",               // 区間の端の角での出会い頭（歩道を走る車両 × 交わる通りの歩行者、見えてからでは止まれないもの）[件/時]
 ] as const;
 export type MetricKey = (typeof METRIC_KEYS)[number];
 
@@ -126,6 +138,7 @@ export const METRIC_LABELS: Record<MetricKey, string> = {
   ped_density_max: "歩道の局所最大密度 [人/m²]",
   ped_los: "歩道のサービス水準（1=A … 6=F）",
   served_demand_ratio: "区間を通れた需要の割合",
+  corner_conflict: "角での出会い頭（止まれないもの） [件/時]",
 };
 
 /** 小さいほど良い指標か */
@@ -133,7 +146,7 @@ export const METRIC_LOWER_IS_BETTER: Record<MetricKey, boolean> = {
   ped_conflict_near_miss: true, ped_conflict_severe: true, micro_car_close_pass_same: true,
   micro_car_close_pass_adjacent: true, micro_car_near_miss: true, zone_switches: true,
   violation_share: true, ped_speed_ratio: false, ped_density_max: true, ped_los: true,
-  served_demand_ratio: false,
+  served_demand_ratio: false, corner_conflict: true,
 };
 
 export interface MetricStat { mean: number; ci95: number; }

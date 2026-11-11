@@ -11,11 +11,14 @@ import {
   IDM_AV,
   IDM_HUMAN,
   MOBILITY_PARAMS,
+  CORNER_CONFLICT,
   SIDEWALK_BEHAVIOR_FACTOR,
   ZONE_DEVIATION,
   ZONE_PREFERENCE,
   ZONE_REDRAW_RATE,
   defaultBehavior,
+  gradeSpeedMs,
+  stoppingDistanceM,
 } from "./params.ts";
 import { walkwayLos } from "./stats.ts";
 
@@ -53,6 +56,12 @@ export interface RawMetrics {
     closePassBy: { car: number; av_l4: number };
     microCarNearMiss: number;
     zoneSwitches: number;
+    /** 区間の端の角に着いた、歩道側の車両の数（集計期間中） */
+    cornerArrivals: number;
+    /** そのうち停止距離が角の見通しより長かった数 */
+    cornerCannotStop: number;
+    /** 角での出会い頭（止まれないもの）の件数 */
+    cornerConflicts: number;
   };
   /** 主体別に観測した最大速度 [km/h]（車は進行方向成分） */
   maxSpeedKmh: Partial<Record<Mobility, number>>;
@@ -136,6 +145,8 @@ export class Simulation {
   readonly warnings: string[];
 
   private readonly rng: Rng;
+  /** 角での出会い頭だけに使う乱数（本体の乱数の並びを変えないよう別にする） */
+  private readonly cornerRng: Rng;
   private readonly L: number;
   private readonly list: Agent[] = [];
   private readonly road: Agent[] = []; // 歩行者以外
@@ -175,6 +186,9 @@ export class Simulation {
   private passBy = { car: 0, av_l4: 0 };
   private microCarNear = 0;
   private switches = 0;
+  private cornerArrivals = 0;
+  private cornerCannotStop = 0;
+  private cornerConflicts = 0;
   private vehTime = 0;
   private vioTime = 0;
   private readonly pairCounts = new Map<string, number>();
@@ -223,6 +237,7 @@ export class Simulation {
     this.metricConfig = withMetricDefaults(metricCfg);
     this.warnings = [...this.rules.warnings, ...warn];
     this.rng = new Rng(seed);
+    this.cornerRng = new Rng((seed ^ 0x2545f491) | 0);
     this.L = section.lengthM;
     this.R = MOBILITIES.map((m) => this.rules.mobilities[m]);
 
@@ -348,7 +363,9 @@ export class Simulation {
   private makeAgent(m: number, id: number): Agent {
     const p = MOBILITY_PARAMS[MOBILITIES[m]];
     const [mean, sd, lo, hi] = p.speed;
-    const desired0 = clamp(this.rng.normal(mean, sd), lo, hi);
+    let desired0 = clamp(this.rng.normal(mean, sd), lo, hi);
+    // 縦断勾配（PLATEAU LOD3 の標高から）: 車両系は区間の向きにだけ進むので、区間の向きの勾配で希望速度を変える。乱数は使わない
+    if (isVehSocialIdx(m) && this.section.gradePct) desired0 = gradeSpeedMs(MOBILITIES[m], desired0, this.section.gradePct);
     return {
       id, m, mobility: MOBILITIES[m], x: 0, y: 0, vx: 0, vy: 0,
       radius: p.radius, length: p.length, zone: "sidewalk", violating: false,
@@ -599,6 +616,8 @@ export class Simulation {
       }
       a.x += a.vx * dt;
       a.y += a.vy * dt;
+      // 区間の端（x = 長さ）を越えた歩道側の車両は、その先の角で交わる通りの歩行者と出会うかを数える
+      if (a.x >= this.L && this.section.endCorner && this.steps >= this.warmSteps && isVehSocialIdx(a.m) && a.sidewalkSide) this.cornerArrival(a);
       a.x = ((a.x % this.L) + this.L) % this.L;
       if (a.y < a.lo) {
         a.y = a.lo;
@@ -641,6 +660,24 @@ export class Simulation {
 
     this.steps++;
     if (this.steps > this.warmSteps) this.measure(dt);
+  }
+
+  /**
+   * 角に着いた車両 1 台。停止距離（速さ・勾配から）が角の見通しより長ければ、見えてからでは止まれない。
+   * そのとき交わる通りの歩行者が同じ時にぶつかる範囲に入る確率で、出会い頭に数える（params.ts の CORNER_CONFLICT）。
+   * 乱数は、止まれるかどうかによらず 1 回引く（改正前後で引く回数の差を小さくする）。
+   */
+  private cornerArrival(a: Agent) {
+    const c = this.section.endCorner!;
+    const v = Math.max(0.1, Math.abs(a.vx));
+    const u = this.cornerRng.next();
+    this.cornerArrivals++;
+    if (stoppingDistanceM(a.mobility, v, this.section.gradePct ?? 0) <= c.sightM) return;
+    this.cornerCannotStop++;
+    const K = CORNER_CONFLICT;
+    const lambda = (c.crossPedPerHour * K.towardShare) / 3600;
+    const w = K.conflictZoneM / K.pedSpeedMs + K.conflictZoneM / v;
+    if (u < 1 - Math.exp(-lambda * w)) this.cornerConflicts++;
   }
 
   private socialForce(a: Agent, b: Agent, strength: number, range: number, lambda: number, i: number) {
@@ -995,6 +1032,7 @@ export class Simulation {
     metrics.ped_speed_ratio = pedN ? this.ratioSum[PED] / pedN : 0;
     metrics.ped_density_max = this.densMax;
     metrics.ped_los = losMode(this.losHist);
+    metrics.corner_conflict = T <= 0 ? 0 : this.cornerConflicts / (T / 3600);
     // 区間を実際に通れた量（区間に沿って進んだ距離 ÷ 区間長 ÷ 時間）を需要と比べる。各主体の上限は自分の流量（輪なので超えうる）
     const hours = T / 3600;
     let through = 0;
@@ -1031,6 +1069,9 @@ export class Simulation {
         closePassBy: { ...this.passBy },
         microCarNearMiss: this.microCarNear,
         zoneSwitches: this.switches,
+        cornerArrivals: this.cornerArrivals,
+        cornerCannotStop: this.cornerCannotStop,
+        cornerConflicts: this.cornerConflicts,
       },
       maxSpeedKmh,
       losHistogram: [...this.losHist],
