@@ -1,0 +1,224 @@
+{
+ "b00-k00-v04": {
+  "hash": "f467c3b1c02a8861",
+  "result": {
+   "status": "done",
+   "model": "claude-opus-5-5",
+   "seconds": 45.7,
+   "valid": true,
+   "items": [
+    {
+     "label": "自転車が歩道を通れるか",
+     "expected": "どこでも",
+     "got": "どこでも",
+     "match": true
+    },
+    {
+     "label": "自転車の歩道での速さの上限",
+     "expected": "時速4km",
+     "got": "時速4km",
+     "match": true
+    },
+    {
+     "label": "キックボード（歩道モード）が歩道を通れるか",
+     "expected": "どこでも",
+     "got": "どこでも",
+     "match": true
+    },
+    {
+     "label": "キックボード（歩道モード）の歩道での速さの上限",
+     "expected": "時速4km",
+     "got": "時速4km",
+     "match": true
+    }
+   ],
+   "match": true,
+   "sameMetrics": true
+  }
+ },
+ "b40-k40-v04": {
+  "hash": "a648aa321c59d030",
+  "result": {
+   "status": "done",
+   "model": "claude-opus-5-5",
+   "seconds": 51.7,
+   "valid": true,
+   "items": [
+    {
+     "label": "自転車が歩道を通れるか",
+     "expected": "条件つき（標識・幅4m以上）",
+     "got": "条件つき（標識・幅4m以上）",
+     "match": true
+    },
+    {
+     "label": "自転車の歩道での速さの上限",
+     "expected": "時速4km",
+     "got": "時速4km",
+     "match": true
+    },
+    {
+     "label": "キックボード（歩道モード）が歩道を通れるか",
+     "expected": "条件つき（標識・幅4m以上）",
+     "got": "条件つき（標識・幅4m以上）",
+     "match": true
+    },
+    {
+     "label": "キックボード（歩道モード）の歩道での速さの上限",
+     "expected": "時速4km",
+     "got": "時速4km",
+     "match": true
+    }
+   ],
+   "match": true,
+   "sameMetrics": true
+  }
+ },
+ "bxx-k30-vsl": {
+  "hash": "575abdba8c5bbc3d",
+  "result": {
+   "status": "done",
+   "model": "claude-opus-5-5",
+   "seconds": 24.8,
+   "valid": true,
+   "items": [
+    {
+     "label": "自転車が歩道を通れるか",
+     "expected": "条件つき（標識）",
+     "got": "条件つき（標識）",
+     "match": true
+    },
+    {
+     "label": "自転車の歩道での速さの上限",
+     "expected": "数値なし（徐行）",
+     "got": "数値なし（徐行）",
+     "match": true
+    },
+    {
+     "label": "キックボード（歩道モード）が歩道を通れるか",
+     "expected": "条件つき（標識・幅3m以上）",
+     "got": "条件つき（標識・幅3m以上）",
+     "match": true
+    },
+    {
+     "label": "キックボード（歩道モード）の歩道での速さの上限",
+     "expected": "数値なし（徐行）",
+     "got": "数値なし（徐行）",
+     "match": true
+    }
+   ],
+   "match": true,
+   "sameMetrics": true
+  }
+ },
+ "b20-k20-v04": {
+  "hash": "f8af1168e0651051",
+  "result": {
+   "status": "done",
+   "model": "claude-opus-5-5",
+   "seconds": 48.7,
+   "valid": true,
+   "items": [
+    {
+     "label": "自転車が歩道を通れるか",
+     "expected": "条件つき（標識・幅2m以上）",
+     "got": "条件つき（標識・幅2m以上）",
+     "match": true
+    },
+    {
+     "label": "自転車の歩道での速さの上限",
+     "expected": "時速4km",
+     "got": "時速4km",
+     "match": true
+    },
+    {
+     "label": "キックボード（歩道モード）が歩道を通れるか",
+     "expected": "条件つき（標識・幅2m以上）",
+     "got": "条件つき（標識・幅2m以上）",
+     "match": true
+    },
+    {
+     "label": "キックボード（歩道モード）の歩道での速さの上限",
+     "expected": "時速4km",
+     "got": "時速4km",
+     "match": true
+    }
+   ],
+   "match": true,
+   "sameMetrics": true
+  }
+ },
+ "b35-k35-v04": {
+  "hash": "44bee6dbb32b7197",
+  "result": {
+   "status": "done",
+   "model": "claude-opus-5-5",
+   "seconds": 48.4,
+   "valid": true,
+   "items": [
+    {
+     "label": "自転車が歩道を通れるか",
+     "expected": "条件つき（標識・幅3.5m以上）",
+     "got": "条件つき（標識・幅3.5m以上）",
+     "match": true
+    },
+    {
+     "label": "自転車の歩道での速さの上限",
+     "expected": "時速4km",
+     "got": "時速4km",
+     "match": true
+    },
+    {
+     "label": "キックボード（歩道モード）が歩道を通れるか",
+     "expected": "条件つき（標識・幅3.5m以上）",
+     "got": "条件つき（標識・幅3.5m以上）",
+     "match": true
+    },
+    {
+     "label": "キックボード（歩道モード）の歩道での速さの上限",
+     "expected": "時速4km",
+     "got": "時速4km",
+     "match": true
+    }
+   ],
+   "match": true,
+   "sameMetrics": true
+  }
+ },
+ "bxx-k40-vsl": {
+  "hash": "3b30fd6b2a788edb",
+  "result": {
+   "status": "done",
+   "model": "claude-opus-5-5",
+   "seconds": 26.4,
+   "valid": true,
+   "items": [
+    {
+     "label": "自転車が歩道を通れるか",
+     "expected": "条件つき（標識）",
+     "got": "条件つき（標識）",
+     "match": true
+    },
+    {
+     "label": "自転車の歩道での速さの上限",
+     "expected": "数値なし（徐行）",
+     "got": "数値なし（徐行）",
+     "match": true
+    },
+    {
+     "label": "キックボード（歩道モード）が歩道を通れるか",
+     "expected": "条件つき（標識・幅4m以上）",
+     "got": "条件つき（標識・幅4m以上）",
+     "match": true
+    },
+    {
+     "label": "キックボード（歩道モード）の歩道での速さの上限",
+     "expected": "数値なし（徐行）",
+     "got": "数値なし（徐行）",
+     "match": true
+    }
+   ],
+   "match": true,
+   "sameMetrics": true
+  }
+ }
+}
