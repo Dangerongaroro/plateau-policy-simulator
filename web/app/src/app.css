@@ -85,6 +85,8 @@ button { font-family: inherit; }
 #plan-name { width: min(100%, 36rem); }
 .pls-trial { display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap; font-size: var(--font-size-16); color: var(--color-neutral-solid-gray-700); }
 .pls-article { padding-bottom: .75rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--color-neutral-solid-gray-200); }
+/* 書き換えた条・新設の条は、左の帯（キーカラー）で一目で分かるようにする。帯は外枠の余白に置き、本文の位置は変えない */
+.pls-article[data-state="changed"], .pls-article[data-state="new"] { border-left: 4px solid var(--color-key-800); margin-left: calc(-1rem - 4px); padding-left: 1rem; }
 .pls-article .pls-field { margin-bottom: .5rem; }
 .pls-article .dads-form-control-label__label { display: flex; flex-wrap: wrap; gap: .25rem .5rem; align-items: center; }
 .pls-article .dads-textarea, .pls-article .dads-textarea__textarea { width: 100%; }
@@ -308,6 +310,9 @@ textarea.pls-law-text { resize: none; overflow: hidden; min-height: 3.5rem; }
   display: flex; flex-direction: column; min-width: 0;
   border: 1px solid var(--color-neutral-solid-gray-420); border-radius: var(--border-radius-8); background: var(--color-neutral-white); overflow: hidden;
 }
+/* 右の上端: 欄の名前（改正案）。下端の主ボタンの帯と対にして、欄の枠を作る */
+.pls-side__head { display: flex; align-items: center; gap: .75rem; padding: .875rem 1.5rem; border-bottom: 1px solid var(--color-neutral-solid-gray-200); background: var(--color-neutral-solid-gray-50); }
+.pls-side__head .pls-h3 { margin: 0; font-size: var(--font-size-18); }
 .pls-side__scroll { flex: 1 1 auto; overflow-y: auto; padding: .5rem 1.5rem 1.5rem; overscroll-behavior: contain; }
 .pls-side__name { margin-top: .75rem !important; }
 .pls-side__name #plan-name, #plan-name { width: 100%; }

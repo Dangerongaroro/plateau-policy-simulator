@@ -114,9 +114,11 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
         </div>
 
         {IS_STATIC && (
-          <Banner type="info-1" chip title="公開版です">
-            <p>サーバとAIを使わない版です。見本の2件を開いて、シミュレーションとまとめを試せます。条文を書き換えて試すとき（AIが読み取ります）は、ローカル版を使ってください。</p>
-          </Banner>
+          <div className="pls-banner--slim">
+            <Banner type="info-1" title="公開版です">
+              <p>サーバとAIを使わない版です。見本の2件を開いて、シミュレーションとまとめを試せます。条文を書き換えて試すとき（AIが読み取ります）は、ローカル版を使ってください。</p>
+            </Banner>
+          </div>
         )}
         {ordered.length > 0 && !sample && !rows.length && (
           <section className="pls-samples" aria-labelledby="samples-h">
@@ -151,7 +153,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
           const k = keyOf(a), id = fieldId(k), err = fieldErrors[k];
           const isNew = !baseKeys.has(k), changed = changedKeys.has(k);
           return (
-            <div key={k} className="pls-article"><div className="dads-form-control-label pls-field" data-size="md">
+            <div key={k} className="pls-article" data-state={isNew ? "new" : changed ? "changed" : undefined}><div className="dads-form-control-label pls-field" data-size="md">
               <label className="dads-form-control-label__label" htmlFor={id}>
                 {articleTitle(a)}{" "}
                 {isNew ? <Chip>新設</Chip> : changed ? <Chip color="cyan">改正あり</Chip> : <Chip style="text">現行のまま</Chip>}{" "}
@@ -196,7 +198,13 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
         </Disclosure>
       </div>
 
-      <aside className="pls-law__side" aria-label={busy ? "シミュレーションの進み具合" : "改正案"}>
+      <aside className="pls-law__side" aria-label={busy ? "シミュレーションの進み具合" : undefined} aria-labelledby={busy ? undefined : "side-h"}>
+        {!busy && (
+          <div className="pls-side__head">
+            <h2 id="side-h" className="pls-h3">改正案</h2>
+            <Chip>試案</Chip>
+          </div>
+        )}
         <div className="pls-side__scroll">
           {r ? <RunningPanel lab={lab} headingRef={headingRef} /> : (
             <>
@@ -211,9 +219,9 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
                   {fieldErrors["plan-name"] && <p id="plan-name-err" className="pls-field-error">{fieldErrors["plan-name"]}</p>}
                 </div>
               </div>
-              <p className="pls-trial"><Chip>試案</Chip> この改正案は試しに作ったもので、法的な効力はありません。</p>
+              <p className="pls-trial">この改正案は試しに作ったもので、法的な効力はありません。</p>
 
-              <h2 className="pls-h2 pls-side__h" id="diff-h">新旧対照表 {rows.length > 0 && <Chip>変更{rows.length}か所</Chip>}</h2>
+              <h3 className="pls-h2 pls-side__h" id="diff-h">新旧対照表 {rows.length > 0 && <Chip>変更{rows.length}か所</Chip>}</h3>
               {rows.length ? (
                 <>
                   <DiffTable rows={rows} articles={articles} aiKeys={aiKeys} />
@@ -401,7 +409,7 @@ function DraftPanel({ lab }: { lab: Lab }) {
         </>
       ) : (
         <div className="pls-card" ref={panelRef}>
-          <h2 id="draft-h" className="pls-h3">AIによる文案の作成</h2>
+          <h3 id="draft-h" className="pls-h3">AIによる文案の作成</h3>
           <p>目標を書くと、AIが改正の文案を1つ作ります。取り込むかどうかは、内容を見て決めてください。</p>
           {failed && <Banner type="error" title={failed.title} headingLevel={3} actions={failed.settings ? <Button size="sm" onClick={lab.openSettings}>設定を開く</Button> : undefined}><p>{failed.body}</p></Banner>}
           <div className="dads-form-control-label pls-field" data-size="md">
@@ -422,9 +430,9 @@ function DraftPanel({ lab }: { lab: Lab }) {
           {busy && <div role="status"><Progress value={null} label={`文案を作成しています。1〜2分かかることがあります（経過 ${fmtElapsed((now - t0) / 1000)}）`} /></div>}
           {res && (
             <div className="pls-draft__result">
-              <h3 id="draft-result-h" className="pls-h4" tabIndex={-1}>AIの文案：{res.draft.title} <Chip color="purple" style="filled-1">AI起草</Chip></h3>
+              <h4 id="draft-result-h" className="pls-h4" tabIndex={-1}>AIの文案：{res.draft.title} <Chip color="purple" style="filled-1">AI起草</Chip></h4>
               {rows.length ? <DiffTable rows={rows} articles={res.newArticles} aiKeys={new Set(rows.map(keyOf))} /> : <p className="pls-empty">条文に当てはめられる文案がありませんでした。</p>}
-              <h4 className="pls-h5">この文案にした理由</h4>
+              <h5 className="pls-h5">この文案にした理由</h5>
               <p>{res.draft.rationale}</p>
               {res.errors.length > 0 && (
                 <Banner type="warning" chip title="条文に当てはめられなかった文案があります" headingLevel={3}>
