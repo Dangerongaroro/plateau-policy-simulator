@@ -1,6 +1,7 @@
 // サーバ API の呼び出し。長い処理はジョブにして、500ms おきに進み具合を見に行く（C2 §3-4）。
 import type { ArticleInput, CityLink, DraftResult, Job, KnownLaw, ProviderId, ProviderInfo, RunResult, Sample } from "./types.ts";
 import type { RuleSpec } from "@pls/schema";
+import { applyDraft, INV_PREFIX, sameArticles, type InverseData } from "./lib/inverse.ts";
 
 export class ApiError extends Error {
   constructor(message: string, public kind: "server" | "ai" | "bad" | "static" | "other" = "other", public provider?: string, public retryAfterMs?: number) { super(message); }
@@ -49,6 +50,7 @@ const liveApi = {
     postJson<{ jobId: string; fixed: boolean }>("/api/run", body),
   draft: (body: { articles: ArticleInput[]; goal: string; provider: ProviderId }) => postJson<{ jobId: string }>("/api/draft", body),
   job: <T>(id: string) => getJson<Job<T>>(`/api/jobs/${id}`),
+  inverse: () => getJson<InverseData>("/api/inverse"),
 };
 
 /** 公開版（静的配信、VITE_STATIC=1 で build）。サーバを持たず、見本の結果を前もって作った JSON から返す。
@@ -68,6 +70,17 @@ const staticApi: typeof liveApi = {
   cityLinks: () => demo("city-links"),
   defaults: () => demo("defaults"),
   run: async (body) => {
+    if (body.sampleId?.startsWith(INV_PREFIX)) {
+      // 目標から探した案: 通りのシミュレーションまで確かめた案だけ、前もって作った結果がある
+      const [inv, b] = await Promise.all([demo<InverseData>("inverse"), demo<{ articles: ArticleInput[] }>("baseline")]);
+      const id = body.sampleId.slice(INV_PREFIX.length);
+      const c = inv.candidates.find((x) => x.id === id);
+      if (!c?.draft || !sameArticles(applyDraft(b.articles, c.draft.rows), body.newArticles)) throw new ApiError(STATIC_ONLY, "static");
+      if (!inv.verified.includes(id)) throw new ApiError("公開版では、目標から探した案のうち「通りで確認済み」の案だけを試せます。ほかの案は、ローカル版で試せます。", "static");
+      const jid = `static-inv-${id}-${Date.now()}`;
+      staticJobs.set(jid, { sampleId: `inv-${id}`, startedAt: Date.now() });
+      return { jobId: jid, fixed: true };
+    }
     const samples = await demo<Sample[]>("samples");
     const s = samples.find((x) => x.id === body.sampleId);
     if (!s || JSON.stringify(s.newArticles) !== JSON.stringify(body.newArticles)) throw new ApiError(STATIC_ONLY, "static");
@@ -76,6 +89,7 @@ const staticApi: typeof liveApi = {
     return { jobId: id, fixed: true };
   },
   draft: async () => { throw new ApiError("公開版では、AIの文案は使えません。ローカル版を使ってください。", "static"); },
+  inverse: () => demo<InverseData>("inverse"),
   job: async <T>(id: string): Promise<Job<T>> => {
     const j = staticJobs.get(id);
     if (!j) throw new ApiError("途中で処理が止まりました。");

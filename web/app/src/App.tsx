@@ -7,6 +7,8 @@ import { Banner, Button, Chip, StepNav, type StepItem } from "./components/dads.
 import { keyOf } from "./components/DiffTable.tsx";
 import { LawScreen, aiLimitText } from "./screens/LawScreen.tsx";
 import { SummaryScreen } from "./screens/SummaryScreen.tsx";
+import { ExploreScreen } from "./screens/ExploreScreen.tsx";
+import { INV_PREFIX, type InvCandidate } from "./lib/inverse.ts";
 import type { ArticleInput, ProviderId, ProviderInfo, RunResult, Sample } from "./types.ts";
 
 /** 最初に開いておく条（論点に関係する条。A2 §2-1） */
@@ -17,7 +19,7 @@ export interface Running {
   articles: ArticleInput[]; startedAt: number; stage: string | null; stages: string[]; log: string[];
   error: { title: string; body: string; settings?: boolean } | null;
 }
-export interface Done { result: RunResult; articles: ArticleInput[]; planName: string; aiKeys: Set<string>; seconds: number; fixed: boolean; providerLabel: string; }
+export interface Done { result: RunResult; articles: ArticleInput[]; planName: string; aiKeys: Set<string>; seconds: number; fixed: boolean; providerLabel: string; /** 目標から探した案（ひな形の読み取り）か */ inverse: boolean; }
 
 export interface Lab {
   base: ArticleInput[]; articles: ArticleInput[]; setArticles: (a: ArticleInput[]) => void;
@@ -31,9 +33,13 @@ export interface Lab {
   run: () => void; cancel: () => void; backToLaw: () => void; openSettings: () => void;
   busy: boolean; inlineProgress: string | null; lastAmendSec: number | null;
   running: Running | null; done: Done | null;
+  /** 目標から探した案（開いているときだけ。見本と同じく、条文がそのままならひな形の読み取りを使う） */
+  invPlan: Sample | null;
+  openExplore: () => void;
+  tryPlan: (c: InvCandidate, articles: ArticleInput[]) => void;
 }
 
-type Screen = "law" | "running" | "summary";
+type Screen = "law" | "running" | "summary" | "explore";
 
 export function App() {
   const [boot, setBoot] = useState<"loading" | "ok" | { title: string; body: string }>("loading");
@@ -42,6 +48,7 @@ export function App() {
   const [planName, setPlanName] = useState("改正案1");
   const [samples, setSamples] = useState<Sample[]>([]);
   const [sampleId, setSampleId] = useState<string | null>(null);
+  const [invPlan, setInvPlan] = useState<Sample | null>(null);
   const [focus, setFocus] = useState<string[]>([]);
   const [aiKeys, setAiKeys] = useState<Set<string>>(new Set());
   const [providers, setProviders] = useState<ProviderInfo[] | null>(null);
@@ -109,7 +116,7 @@ export function App() {
       }, ac.signal);
       const seconds = (Date.now() - t0) / 1000;
       if (result.timings.amend) setLastAmendSec(result.timings.amend);
-      setDone({ result, articles: snapshot, planName: name, aiKeys: keys, seconds, fixed, providerLabel });
+      setDone({ result, articles: snapshot, planName: name, aiKeys: keys, seconds, fixed, providerLabel, inverse: !!sampleId?.startsWith(INV_PREFIX) });
       setInlineProgress(null); setRunning(null);
       setScreen("summary");
       setAnnounce("シミュレーションが完了しました。まとめを表示しました。");
@@ -144,14 +151,26 @@ export function App() {
     licenseRef.current?.showModal();
   };
 
+  const openExplore = useCallback(() => setScreen("explore"), []);
+  const tryPlan = useCallback((c: InvCandidate, arts: ArticleInput[]) => {
+    const d = c.draft!;
+    const plan: Sample = { id: INV_PREFIX + c.id, title: d.planName, description: d.points.join(""), newArticles: arts };
+    setInvPlan(plan); setArticles(structuredClone(arts)); setSampleId(plan.id); setAiKeys(new Set()); setPlanName(d.planName);
+    const ch = d.rows.filter((r) => r.newText).map((r) => keyOf(r));
+    setFocus([...new Set([...ch, ...DEFAULT_FOCUS.filter((k) => arts.some((a) => keyOf(a) === k))])]);
+    setScreen("law");
+    setAnnounce(`「${d.planName}」を条文の画面に読み込みました。`);
+  }, []);
+
   const lab: Lab = {
     base, articles, setArticles, planName, setPlanName, samples, sampleId, setSampleId, focus, setFocus, aiKeys, setAiKeys,
     provider, providerLabel, providerInfo, run, cancel, backToLaw, openSettings,
     busy: !!inlineProgress || screen === "running", inlineProgress, lastAmendSec, running, done,
+    invPlan, openExplore, tryPlan,
   };
 
   const steps: StepItem[] = [
-    { title: "条文", state: screen === "law" ? "reached" : "completed", current: screen === "law", onClick: screen !== "running" ? backToLaw : undefined },
+    { title: "条文", state: screen === "law" || screen === "explore" ? "reached" : "completed", current: screen === "law" || screen === "explore", onClick: screen !== "running" ? backToLaw : undefined },
     { title: "シミュレーション", state: screen === "running" ? "reached" : screen === "summary" ? "completed" : "default", current: screen === "running" },
     { title: "まとめ", state: screen === "summary" ? "reached" : done ? "completed" : "default", current: screen === "summary", onClick: done && screen === "law" ? () => setScreen("summary") : undefined },
   ];
@@ -176,6 +195,7 @@ export function App() {
         )}
         {boot === "ok" && (screen === "law" || (screen === "running" && running)) && <LawScreen lab={lab} headingRef={headingRef} />}
         {boot === "ok" && screen === "summary" && done && <SummaryScreen lab={lab} headingRef={headingRef} />}
+        {boot === "ok" && screen === "explore" && <ExploreScreen lab={lab} headingRef={headingRef} onClose={backToLaw} />}
       </main>
       <div className="dads-u-visually-hidden" aria-live="polite" role="status">{announce}</div>
       <footer className="pls-footer">

@@ -9,6 +9,7 @@ import { RunningPanel } from "./RunningScreen.tsx";
 import { DiffTable, keyOf } from "../components/DiffTable.tsx";
 import { amendmentsBetween } from "../lib/amend.ts";
 import type { ArticleInput, DraftResult, KnownLaw, Sample } from "../types.ts";
+import { INV_PREFIX, sameArticles } from "../lib/inverse.ts";
 import type { Lab } from "../App.tsx";
 
 /** 見本の並び（見本2の説明が「見本1と比べると」と言うので、開放だけの案を先にする）。知らない見本はサーバの順で後ろに */
@@ -37,8 +38,9 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
   const { base, articles, setArticles, samples, sampleId, setSampleId, focus, setFocus, aiKeys, setAiKeys } = lab;
   const rows = useMemo(() => amendmentsBetween(base, articles), [base, articles]);
   const changedKeys = useMemo(() => new Set(rows.map(keyOf)), [rows]);
-  const sample = samples.find((s) => s.id === sampleId) ?? null;
-  const sampleIntact = !!sample && JSON.stringify(sample.newArticles) === JSON.stringify(articles);
+  const isInv = !!sampleId?.startsWith(INV_PREFIX);
+  const sample = (isInv ? (lab.invPlan?.id === sampleId ? lab.invPlan : null) : samples.find((s) => s.id === sampleId)) ?? null;
+  const sampleIntact = !!sample && (isInv ? sameArticles(sample.newArticles, articles) : JSON.stringify(sample.newArticles) === JSON.stringify(articles));
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const errRef = useRef<HTMLDivElement>(null);
   const baseKeys = useMemo(() => new Set(base.map(keyOf)), [base]);
@@ -57,7 +59,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
   const remove = (k: string) => { setArticles(articles.filter((a) => keyOf(a) !== k)); setFocus(focus.filter((x) => x !== k)); };
 
   const ordered = useMemo(() => orderSamples(samples), [samples]);
-  const sampleNo = sample ? ordered.indexOf(sample) + 1 : 0;
+  const sampleNo = sample && !isInv ? ordered.indexOf(sample) + 1 : 0;
   const openSample = (s: Sample) => {
     setArticles(structuredClone(s.newArticles));
     setSampleId(s.id);
@@ -81,6 +83,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
   };
 
   const help = !rows.length ? "条文を1つ以上書き換えると、押せるようになります。"
+    : sampleIntact && isInv ? (IS_STATIC ? "探した案です。通りで確認済みの案なら、結果はすぐに表示されます。" : "探した案です。ひな形の読み取りを使うので、結果は10秒ほどで表示されます。")
     : sampleIntact ? (IS_STATIC ? "見本の改正案です。結果はすぐに表示されます。" : "見本の改正案です。結果は10秒ほどで表示されます。")
     : IS_STATIC ? "公開版では、見本の改正案だけを試せます。書き換えた案は、ローカル版で試せます。"
     : lab.lastAmendSec ? `書き換えた条文だけを読み直します。前回は${Math.round(lab.lastAmendSec)}秒でした。`
@@ -116,7 +119,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
         {IS_STATIC && (
           <div className="pls-banner--slim">
             <Banner type="info-1" title="公開版です">
-              <p>サーバとAIを使わない版です。見本の2件を開いて、シミュレーションとまとめを試せます。条文を書き換えて試すとき（AIが読み取ります）は、ローカル版を使ってください。</p>
+              <p>サーバとAIを使わない版です。見本の2件と、「目標から探す」で通りまで確かめた案を開いて、シミュレーションとまとめを試せます。条文を書き換えて試すとき（AIが読み取ります）は、ローカル版を使ってください。</p>
             </Banner>
           </div>
         )}
@@ -136,17 +139,34 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
             <p className="pls-small">下の条文を直接書き換えることもできます。</p>
           </section>
         )}
-        {sample && sampleIntact && (
+        {sample && sampleIntact && isInv && (
+          <Banner type="info-1" chip title="目標から探した案を開いています" actions={<Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button>}>
+            <p>{sample.title}。条文はひな形で書き起こしたもので、通行ルールへの読み取りもひな形から決まります（AIは使いません）。書き換えると、AIが読み取ります。</p>
+          </Banner>
+        )}
+        {sample && !sampleIntact && isInv && (
+          <Banner type="info-1" chip title="探した案から書き換えました">
+            <p>{IS_STATIC ? "公開版では、書き換えた案は試せません。「目標から探す」で案を開き直してください。" : "実行すると、変えた部分をAIが読み取ります（30秒ほど）。"}</p>
+          </Banner>
+        )}
+        {sample && sampleIntact && !isInv && (
           <Banner type="info-1" chip title={`見本${sampleNo}の改正案を開いています`} actions={<Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button>}>
             <p>{sample.title}。「シミュレーションを開始」を押すと、{IS_STATIC ? "すぐに" : "10秒ほどで"}結果が表示されます。</p>
           </Banner>
         )}
-        {sample && !sampleIntact && (
+        {sample && !sampleIntact && !isInv && (
           <Banner type="info-1" chip title={`見本${sampleNo}から書き換えました`}>
             <p>{IS_STATIC ? "公開版では、書き換えた案は試せません。「現行法に戻す」か、見本を開き直してください。" : "実行すると、変えた部分をAIが読み取ります（30秒ほど）。"}</p>
           </Banner>
         )}
 
+        {!busy && (
+          <section className="pls-card pls-explore-entry" aria-labelledby="explore-entry-h">
+            <h2 id="explore-entry-h" className="pls-h4">目標から条文の案を探す</h2>
+            <p>「危険を増やさずに、通れる道をできるだけ延ばしたい」のような目標を選ぶと、{IS_STATIC ? "前もって計算した" : ""}約200通りの通行ルールを千代田区のすべての道路で比べた結果から、目標に合う案と、その条文の案を示します。どれを試すかは、引き換えを見て決めてください。</p>
+            <Button type="outline" onClick={lab.openExplore}>目標から探す</Button>
+          </section>
+        )}
         <h2 className="pls-h2">関係する条文（{focused.length}条）</h2>
         <p>本文を押すと書き換えられます。書き換えた部分は、右の新旧対照表に下線で示します。</p>
         {focused.map((a) => {

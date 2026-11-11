@@ -249,7 +249,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
           </Disclosure>
           <Disclosure summary="使ったAIとデータ">
             <dl className="dads-description-list pls-dl">
-              <div className="dads-description-list__item"><dt>条文の読み取り</dt><dd>{done.fixed ? "見本に同梱した読み取り結果を使いました（AIは使っていません）。" : `${done.providerLabel}。${r.amended.cached ? "前回の読み取り結果を使いました。" : r.timings.amend ? `読み取りに${fmtDuration(r.timings.amend)}かかりました。` : ""}`}</dd></div>
+              <div className="dads-description-list__item"><dt>条文の読み取り</dt><dd>{done.fixed ? (done.inverse ? "ひな形で書き起こした条文なので、ひな形から決まる読み取り結果を使いました（AIは使っていません）。" : "見本に同梱した読み取り結果を使いました（AIは使っていません）。") : `${done.providerLabel}。${r.amended.cached ? "前回の読み取り結果を使いました。" : r.timings.amend ? `読み取りに${fmtDuration(r.timings.amend)}かかりました。` : ""}`}</dd></div>
               <div className="dads-description-list__item"><dt>処理にかかった時間</dt><dd>{(["base", "amend", "city", "street"] as const).filter((k) => r.timings[k] != null).map((k) => `${{ base: "現行法の読み取り", amend: "改正の読み取り", city: "千代田区の試算", street: "通りのシミュレーション" }[k]} ${fmtDuration(r.timings[k]!)}`).join("、") || "—"}</dd></div>
               <div className="dads-description-list__item"><dt>読み取りの確かさ（測定）</dt><dd>{evalText()}</dd></div>
               <div className="dads-description-list__item"><dt>千代田区の道路</dt><dd>歩道のある{num(c.screened)}区間。3D都市モデル（Project PLATEAU）の道路モデルと建物モデルから作りました。</dd></div>

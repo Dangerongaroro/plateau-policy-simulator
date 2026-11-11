@@ -1,0 +1,332 @@
+// 「目標から条文の案を探す」（逆向きの仕組み）。条文の画面から開く。
+// 候補の通行ルールを区内のすべての道路で評価した結果（サーバが前もって計算。公開版は同梱の JSON）を、
+// 便利さ × 安全の散布図と一覧で見せる。「いちばん良い案」は決めず、引き換えを見て人が選ぶ。
+import { useEffect, useMemo, useState } from "react";
+import type { Amendment, MetricKey } from "@pls/schema";
+import { api, IS_STATIC } from "../api.ts";
+import { METRICS, num } from "../copy.ts";
+import { Banner, Button, Chip, Disclosure } from "../components/dads.tsx";
+import { DiffTable } from "../components/DiffTable.tsx";
+import { applyDraft, type InvCandidate, type InverseData, type InvGoal, type InvMetrics } from "../lib/inverse.ts";
+import type { Lab } from "../App.tsx";
+
+type Axis = InvGoal["axis"];
+const AXES: { id: Axis; label: string; short: string; get: (m: InvMetrics) => number }[] = [
+  { id: "riskUp", label: "簡易危険度が上がる区間の数", short: "危険度が上がる区間", get: (m) => m.riskUp },
+  { id: "corners", label: "止まりきれない角の数（PLATEAUの建物から）", short: "止まりきれない角", get: (m) => m.corners.after },
+  { id: "slopeRiskUp", label: "坂の区間で簡易危険度が上がる区間の数", short: "坂で危険度が上がる区間", get: (m) => m.slope.riskUp },
+];
+const SPEED_FILTERS: { id: string; label: string; match: (c: InvCandidate) => boolean }[] = [
+  { id: "all", label: "すべて", match: () => true },
+  { id: "sl", label: "徐行のまま", match: (c) => c.knobs.speedKmh == null },
+  { id: "8", label: "時速8km", match: (c) => c.knobs.speedKmh === 8 },
+  { id: "6", label: "時速6km", match: (c) => c.knobs.speedKmh === 6 },
+  { id: "4", label: "時速4km", match: (c) => c.knobs.speedKmh === 4 },
+];
+const speedText = (kmh: number | null) => (kmh == null ? "徐行（数値なし）" : `時速${kmh}km`);
+
+export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingRef: React.RefObject<HTMLHeadingElement>; onClose: () => void }) {
+  const [data, setData] = useState<InverseData | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [goalId, setGoalId] = useState<InvGoal["id"]>("safe");
+  const [axis, setAxis] = useState<Axis>("riskUp");
+  const [speed, setSpeed] = useState("all");
+  const [sel, setSel] = useState<string | null>(null);
+  useEffect(() => {
+    api.inverse().then(setData).catch(() => setErr(IS_STATIC ? "探索の結果を読み込めませんでした。" : "探索の結果がありません。サーバのフォルダで npx tsx scripts/build-inverse.ts を実行してから、もう一度開いてください。"));
+  }, []);
+  const goal = data?.goals.find((g) => g.id === goalId) ?? null;
+  useEffect(() => { if (goal) { setAxis(goal.axis); setSel(goal.ranking[0] ?? null); } }, [goalId, data]); // eslint-disable-line react-hooks/exhaustive-deps
+  const byId = useMemo(() => new Map((data?.candidates ?? []).map((c) => [c.id, c])), [data]);
+  const selected = sel ? byId.get(sel) ?? null : null;
+
+  return (
+    <div className="pls-explore">
+      <div className="pls-explore__intro">
+        <hgroup className="dads-heading pls-h1" data-size="32">
+          <p className="dads-heading__shoulder">手順1／3　条文</p>
+          <h1 className="dads-heading__heading" ref={headingRef} tabIndex={-1}>目標から条文の案を探す</h1>
+        </hgroup>
+        <div className="pls-explore__lead">
+          <p className="pls-lead">歩道を通れる乗り物・歩道の幅の条件・歩道での速さを組み合わせた通行ルールを、千代田区のすべての道路で比べました。目標を選ぶと、目標に合う案が上に来ます。どの案を試すかは、引き換えを見て決めてください。</p>
+          <Button type="outline" onClick={onClose}>条文に戻る</Button>
+        </div>
+      </div>
+      {IS_STATIC && <div className="pls-banner--slim"><Banner type="info-1" title="公開版です"><p>前もって計算した探索の結果を表示しています。「この案で試す」は、通りのシミュレーションまで確かめた案（「通りで確認済み」の印）で使えます。</p></Banner></div>}
+      {err && <Banner type="error" title="探索の結果を表示できません"><p>{err}</p></Banner>}
+      {!data && !err && <p role="status">読み込んでいます</p>}
+      {data && goal && (
+        <>
+          <ul className="pls-explore__facts">
+            <li><strong>{num(data.counts.candidates)}通り</strong>の通行ルールを区内の{num(data.counts.screened)}区間で評価</li>
+            <li>どの指標でも、ほかの案に負けていない案：<strong>{num(data.counts.pareto)}通り</strong></li>
+            <li>通りのシミュレーション（20回）で確かめた案：<strong>{data.counts.verified}通り</strong></li>
+            <li>歩道を開く{num(data.facts.open)}通りのうち、止まりきれない角が今より増えない案：<strong>{num(data.facts.openWithoutMoreCorners)}通り</strong></li>
+          </ul>
+          <fieldset className="dads-form-control-label pls-explore__goals" data-size="md">
+            <legend className="dads-form-control-label__legend"><span className="dads-form-control-label__label">目標</span></legend>
+            <div className="dads-form-control-label__field pls-explore__goal-list">
+              {data.goals.map((g) => (
+                <label key={g.id} className="dads-radio pls-explore__goal" data-size="md" data-checked={g.id === goalId ? "" : undefined}>
+                  <span className="dads-radio__radio"><input className="dads-radio__input" type="radio" name="goal" value={g.id} checked={g.id === goalId} onChange={() => setGoalId(g.id)} /></span>
+                  <span className="dads-radio__label">{g.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <p className="pls-explore__goal-desc">{goal.description}</p>
+
+          <div className="pls-explore__grid">
+            <section aria-labelledby="scatter-h" className="pls-explore__chart">
+              <h2 id="scatter-h" className="pls-h3">便利さと安全の引き換え</h2>
+              <div className="pls-explore__controls">
+                <div className="dads-form-control-label" data-size="sm">
+                  <label className="dads-form-control-label__label" htmlFor="axis">縦軸（安全の指標）</label>
+                  <div className="dads-form-control-label__field">
+                    <span className="dads-select"><span className="dads-select__control">
+                      <select id="axis" className="dads-select__select" data-size="sm" value={axis} onChange={(e) => setAxis(e.target.value as Axis)}>
+                        {AXES.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+                      </select>
+                      <svg className="dads-select__chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" fill="currentcolor" /></svg>
+                    </span></span>
+                  </div>
+                </div>
+                <fieldset className="pls-explore__speed">
+                  <legend>歩道での速さ</legend>
+                  {SPEED_FILTERS.map((f) => (
+                    <label key={f.id} className="dads-radio" data-size="sm">
+                      <span className="dads-radio__radio"><input className="dads-radio__input" type="radio" name="speed" value={f.id} checked={speed === f.id} onChange={() => setSpeed(f.id)} /></span>
+                      <span className="dads-radio__label">{f.label}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              </div>
+              <Scatter data={data} goal={goal} axis={axis} speed={speed} selected={sel} onSelect={setSel} />
+              <ul className="pls-explore__legend" aria-label="凡例">
+                <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" className="pls-pt pls-pt--front" /></svg>ほかの案に負けていない案（押すと右に詳しく出ます）</li>
+                <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="3" className="pls-pt" /></svg>ほかの案に負けている案</li>
+                <li><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" className="pls-pt--rank" /></svg>番号：目標に合う順（上位3）</li>
+                <li><svg width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" transform="rotate(45 7 7)" className="pls-pt--law" /></svg>現行法</li>
+                <li><svg width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" className="pls-pt--sample" /></svg>見本</li>
+              </ul>
+              <p className="pls-small">横軸は、歩道を通れるようになる道路の長さ（自転車とキックボード（歩道モード）の増え方の合計）。縦軸は上ほど少なく、安全です。右上ほど、便利で安全な案です。</p>
+            </section>
+
+            <section aria-labelledby="ranking-h" className="pls-explore__side">
+              <h2 id="ranking-h" className="pls-h3">目標に合う案</h2>
+              {goal.ranking.length ? (
+                <ol className="pls-explore__rank">
+                  {goal.ranking.slice(0, 3).map((id, i) => {
+                    const c = byId.get(id)!;
+                    return (
+                      <li key={id}>
+                        <button type="button" className="pls-explore__rank-btn" aria-pressed={sel === id} onClick={() => setSel(id)}>
+                          <span className="pls-explore__rank-no">{i + 1}</span>
+                          <span><strong>{c.draft?.planName}</strong><br />
+                            <span className="pls-small">{num(c.metrics.convKm, 1)}km延びる・危険度が上がる区間{num(c.metrics.riskUp)}・止まりきれない角{num(c.metrics.corners.after)}か所</span>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              ) : <p className="pls-empty">この目標の条件を満たす案はありませんでした。</p>}
+              {selected?.draft ? <Detail c={selected} data={data} lab={lab} onTried={onClose} /> : <p className="pls-empty">散布図の点か、上の案を選ぶと、ルールの要点と条文の案が出ます。</p>}
+            </section>
+          </div>
+
+          <Disclosure summary={`ほかの案に負けていない案の一覧（${data.counts.pareto}通り）`}>
+            <FrontTable data={data} selected={sel} onSelect={(id) => { setSel(id); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
+          </Disclosure>
+          <Disclosure summary="探し方と、数値の読み方">
+            <ul className="pls-body">
+              <li>候補は、今の通行ルールの型（RuleSpec）で表せる組み合わせです。自転車と電動キックボード（歩道モード）のそれぞれについて「今のまま（標識のある歩道だけ）／幅の条件なしで歩道を通れる／有効幅員2m・2.5m・3m・3.5m・4m以上の歩道を通れる」、歩道での速さは「徐行のまま／時速8km・6km・4km」。合わせて{num(data.counts.candidates)}通りです。配送ロボットは今の法律ですでに歩道を通れるので、変えていません。</li>
+              <li>指標は5つです。便利さは「歩道を通れるようになる道路の長さ」と「歩道で出せる速さ」、安全は「簡易危険度が上がる区間の数」「止まりきれない角の数」「坂の区間で簡易危険度が上がる区間の数」。止まりきれない角は、PLATEAUの建物の壁から計算した角の見通しより、停止距離が長い角です。坂はPLATEAUの道路（LOD3）の標高から求めた勾配が2%以上の区間です。</li>
+              <li>速さを便利さに入れているのは、入れないと「時速4km」がどの指標でも損をしない案になってしまうからです。実際には、時速4kmで自転車に乗り続けるのは難しく、守る人の割合も変わるはずですが、その違いは計算に入っていません（守る人の割合は今と同じと仮定）。「徐行」は時速10kmとみなしています。</li>
+              <li>区内の評価は、影響の大きい所を見つけるための簡易な指標です。数値は比べるための目安で、実際の事故の件数ではありません。上位の案は、通りのシミュレーション（20回）でも確かめました。</li>
+              <li>条文の案は、決まったひな形で書き起こしました（AIは使っていません）。条文の文言と通行ルールの対応は、引用の文言・数値・条文からの読み返しで機械的に確かめています。AIは、通りで確かめた案だけ、書き起こした条文がねらいどおりのルールに読めるかを1回ずつ確かめるのに使いました。</li>
+              <li>探索にかかった時間：{num(data.timings.screenSec, 0)}秒（1案あたり約{num(data.timings.perCandidateSec * 8, 1)}秒を8つ同時に）。</li>
+            </ul>
+          </Disclosure>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Scatter({ data, goal, axis, speed, selected, onSelect }: { data: InverseData; goal: InvGoal; axis: Axis; speed: string; selected: string | null; onSelect: (id: string) => void }) {
+  const W = 720, H = 440, ml = 64, mr = 28, mt = 34, mb = 52;
+  const ax = AXES.find((a) => a.id === axis)!;
+  const filt = SPEED_FILTERS.find((f) => f.id === speed)!;
+  const pts = data.candidates.filter(filt.match);
+  const all = [...data.candidates.map((c) => c.metrics), data.base, ...data.samples.map((s) => s.metrics)];
+  const xMax = niceMax(Math.max(...all.map((m) => m.convKm)));
+  const yMax = niceMax(Math.max(...all.map(ax.get)));
+  const sx = (v: number) => ml + (v / xMax) * (W - ml - mr);
+  // 上ほど少ない（安全）
+  const sy = (v: number) => mt + (v / yMax) * (H - mt - mb);
+  const rank = new Map(goal.ranking.slice(0, 3).map((id, i) => [id, i + 1]));
+  const ticks = (max: number) => { const n = Number.isInteger(max / 5) ? 5 : 4; return Array.from({ length: n + 1 }, (_, i) => (max / n) * i); };
+  const sampleNo = (id: string) => (id === "bike-sidewalk-3m" ? 1 : 2);
+  const order = [...pts].sort((a, b) => Number(a.pareto) - Number(b.pareto));
+  return (
+    <figure className="pls-scatter">
+      <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`散布図。横軸は通れるようになる道路の長さ、縦軸は${ax.label}`}>
+        {ticks(xMax).map((t) => <g key={`x${t}`}><line x1={sx(t)} x2={sx(t)} y1={mt} y2={H - mb} className="pls-scatter__grid" /><text x={sx(t)} y={H - mb + 20} textAnchor="middle" className="pls-scatter__tick">{num(t)}</text></g>)}
+        {ticks(yMax).map((t) => <g key={`y${t}`}><line x1={ml} x2={W - mr} y1={sy(t)} y2={sy(t)} className="pls-scatter__grid" /><text x={ml - 8} y={sy(t) + 5} textAnchor="end" className="pls-scatter__tick">{num(t)}</text></g>)}
+        <text x={(ml + W - mr) / 2} y={H - 10} textAnchor="middle" className="pls-scatter__label">歩道を通れるようになる道路の長さ（km）→ 便利</text>
+        <text transform={`translate(16 ${(mt + H - mb) / 2}) rotate(-90)`} textAnchor="middle" className="pls-scatter__label">{ax.short}（上ほど少ない）</text>
+        {order.map((c) => {
+          const x = sx(c.metrics.convKm), y = sy(ax.get(c.metrics));
+          const label = `${c.draft?.planName ?? c.id}。${num(c.metrics.convKm, 1)}km延びる。${ax.short}${num(ax.get(c.metrics))}`;
+          if (!c.pareto) return <circle key={c.id} cx={x} cy={y} r={3} className="pls-pt"><title>{label}（ほかの案に負けている案）</title></circle>;
+          return (
+            <circle key={c.id} cx={x} cy={y} r={sel(c.id, selected) ? 8 : 5.5} className={`pls-pt pls-pt--front${sel(c.id, selected) ? " pls-pt--sel" : ""}`}
+              tabIndex={0} role="button" aria-label={label} aria-pressed={sel(c.id, selected)}
+              onClick={() => onSelect(c.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(c.id); } }}>
+              <title>{label}</title>
+            </circle>
+          );
+        })}
+        {[...rank].map(([id, n]) => {
+          const c = data.candidates.find((x) => x.id === id);
+          if (!c || !filt.match(c)) return null;
+          const x = sx(c.metrics.convKm), y = sy(ax.get(c.metrics));
+          return <g key={`r${id}`} pointerEvents="none"><circle cx={x} cy={y} r={11} className="pls-pt--rank" /><text x={x + 14} y={y - 10} className="pls-scatter__rank">{n}</text></g>;
+        })}
+        <g pointerEvents="none">
+          <rect x={sx(data.base.convKm) - 6} y={sy(ax.get(data.base)) - 6} width={12} height={12} transform={`rotate(45 ${sx(data.base.convKm)} ${sy(ax.get(data.base))})`} className="pls-pt--law" />
+          <text x={sx(data.base.convKm) + 12} y={sy(ax.get(data.base)) + 20} className="pls-scatter__note">現行法</text>
+          {data.samples.map((s) => (
+            <g key={s.id}>
+              <rect x={sx(s.metrics.convKm) - 6} y={sy(ax.get(s.metrics)) - 6} width={12} height={12} className="pls-pt--sample" />
+              <text x={sx(s.metrics.convKm) + 10} y={sy(ax.get(s.metrics)) + (sampleNo(s.id) === 1 ? 20 : -10)} className="pls-scatter__note">見本{sampleNo(s.id)}</text>
+            </g>
+          ))}
+        </g>
+      </svg>
+      <figcaption className="pls-small">点は{num(pts.length)}通り（{filt.label}）。現行法と見本は、同じ方法で計算した位置です。</figcaption>
+    </figure>
+  );
+}
+const sel = (id: string, s: string | null) => id === s;
+function niceMax(v: number) {
+  if (v <= 0) return 4;
+  const p = 10 ** Math.floor(Math.log10(v));
+  for (const m of [1, 2, 2.5, 4, 5, 8, 10]) if (m * p >= v) return m * p;
+  return 10 * p;
+}
+
+/** 現行法との差のピル（改善＝緑、悪化＝赤、差なし＝灰。▲▼と文字を添える） */
+function Delta({ d, unit, lowerIsBetter, upText, downText }: { d: number; unit: string; lowerIsBetter: boolean; upText?: string; downText?: string }) {
+  if (Math.abs(d) < 1e-9) return <span className="pls-delta" data-dir="same">変わりません</span>;
+  const worse = lowerIsBetter ? d > 0 : d < 0;
+  const txt = d > 0 ? `▲ ${num(Math.abs(d), unit === "km" ? 1 : 0)}${unit}${upText ?? "増える"}` : `▼ ${num(Math.abs(d), unit === "km" ? 1 : 0)}${unit}${downText ?? "減る"}`;
+  return <span className="pls-delta" data-dir={worse ? "worse" : "better"}>{txt}（{worse ? "悪化" : "改善"}）</span>;
+}
+
+function Detail({ c, data, lab, onTried }: { c: InvCandidate; data: InverseData; lab: Lab; onTried: () => void }) {
+  const d = c.draft!;
+  const m = c.metrics, b = data.base;
+  const verified = data.verified.includes(c.id);
+  const rows: Amendment[] = d.rows.map((r) => ({ docId: r.docId, articlePath: r.articlePath, oldText: r.oldText, newText: r.newText, reason: "" }));
+  const articles = useMemo(() => applyDraft(lab.base, d.rows), [lab.base, d.rows]);
+  const sample = data.samples.find((s) => s.candidateId === c.id);
+  const sampleNo = sample ? (sample.id === "bike-sidewalk-3m" ? 1 : 2) : 0;
+  const ai = c.ai;
+  const tryIt = () => { lab.tryPlan(c, articles); onTried(); };
+  const canRun = !IS_STATIC || verified;
+  return (
+    <article className="pls-card pls-explore__detail" aria-labelledby="inv-detail-h">
+      <h3 id="inv-detail-h" className="pls-h3">{d.planName}</h3>
+      <p className="pls-explore__chips">
+        {c.pareto && <Chip color="cyan">ほかの案に負けていない</Chip>}
+        {verified && <Chip color="green">通りで確認済み</Chip>}
+        {sampleNo > 0 && <Chip>見本{sampleNo}と同じ</Chip>}
+        <Chip>試案</Chip>
+      </p>
+      <h4 className="pls-h5">ルールの要点</h4>
+      <ul>{d.points.map((p, i) => <li key={i}>{p}</li>)}</ul>
+      <h4 className="pls-h5">区内の数値（現行法との比べ）</h4>
+      <dl className="pls-explore__nums">
+        <div><dt>歩道を通れるようになる道路</dt><dd>{num(m.convKm, 1)}km <Delta d={m.convKm} unit="km" lowerIsBetter={false} upText="延びる" downText="縮む" /><br /><span className="pls-small">自転車 {num(m.km.bicycle.after, 1)}km・キックボード {num(m.km.escooter_sidewalk.after, 1)}km（今は {num(m.km.bicycle.before, 1)}km・{num(m.km.escooter_sidewalk.before, 1)}km）</span></dd></div>
+        <div><dt>歩道を通る自転車の速さの上限</dt><dd>{speedText(c.knobs.speedKmh)} {c.knobs.speedKmh == null ? <span className="pls-delta" data-dir="same">変わりません</span> : <span className="pls-delta" data-dir="worse">▼ 遅くなる（便利さは悪化）</span>}<br /><span className="pls-small">今の「徐行」は時速10kmとみなして比べています。遅いほど安全ですが、便利さは下がります。</span></dd></div>
+        <div><dt>簡易危険度が上がる区間</dt><dd>{num(m.riskUp)}区間 <Delta d={m.riskUp} unit="区間" lowerIsBetter /><br /><span className="pls-small">下がる区間は{num(m.riskDown)}区間</span></dd></div>
+        <div><dt>止まりきれない角</dt><dd>{num(m.corners.after)}か所 <Delta d={m.corners.after - b.corners.after} unit="か所" lowerIsBetter /><br /><span className="pls-small">今は{num(b.corners.after)}か所（ほとんどは配送ロボット）</span></dd></div>
+        <div><dt>坂の区間で危険度が上がる区間</dt><dd>{num(m.slope.riskUp)}区間 <Delta d={m.slope.riskUp} unit="区間" lowerIsBetter /><br /><span className="pls-small">坂の区間は区内に{num(m.slope.links)}区間</span></dd></div>
+      </dl>
+      {c.street && <StreetCheck s={c.street} />}
+      <h4 className="pls-h5">条文の案（新旧対照表）</h4>
+      <p className="pls-trial">この改正案は試しに作ったもので、法的な効力はありません。</p>
+      <DiffTable rows={rows} articles={articles} />
+      <h4 className="pls-h5">条文と通行ルールの対応の確認</h4>
+      <ul className="pls-explore__checks">
+        <li data-ok={d.check.ok ? "" : undefined}>{d.check.ok ? "✓" : "✕"} 機械的な確認：根拠の文言{num(d.check.validate.quotes)}か所がすべて条文にあり、数値が文言から読め、条文から読み返したルールがねらいと同じです。</li>
+        <li data-ok={ai?.status === "done" && ai.match ? "" : undefined}>{aiText(ai, verified)}</li>
+      </ul>
+      {ai?.status === "done" && ai.items && (
+        <Disclosure summary="AIの読み返しの内容">
+          <table className="dads-table__table pls-explore__ai" data-cell-border="bottom">
+            <thead><tr><th scope="col">項目</th><th scope="col">ねらい</th><th scope="col">AIの読み取り</th></tr></thead>
+            <tbody>{ai.items.map((x) => <tr key={x.label}><th scope="row">{x.label}</th><td>{x.expected}</td><td>{x.got}{x.match ? "（一致）" : "（違う）"}</td></tr>)}</tbody>
+          </table>
+        </Disclosure>
+      )}
+      <div className="pls-btns">
+        <Button type="solid-fill" onClick={tryIt}>この案で試す</Button>
+      </div>
+      <p className="pls-small">{canRun ? "条文の画面の新旧対照表に読み込みます。そこから、いつもどおりシミュレーションを始められます。" : "公開版では、この案はシミュレーションの結果を用意していないため、条文の画面で見ることだけできます。"}</p>
+    </article>
+  );
+}
+
+function aiText(ai: InvCandidate["ai"], verified: boolean): string {
+  if (!verified || !ai) return "AIによる読み返し：未実施（通りで確かめた案だけに行いました）。";
+  if (ai.status === "not_run") return `AIによる読み返し：未実施${ai.message ? `（${ai.message}）` : "。"}`;
+  if (ai.status === "error") return "AIによる読み返し：うまくいきませんでした（記録に残しています）。";
+  const n = ai.items?.length ?? 0;
+  return ai.match
+    ? `✓ AI（Opus 5.5）による読み返し：ねらいどおりのルールに読めました（${n}項目すべて一致${ai.sameMetrics ? "。AIの読み取りで計算し直しても、区内の数値は同じ" : ""}）。`
+    : `✕ AI（Opus 5.5）による読み返し：${n}項目のうち${ai.items?.filter((x) => !x.match).length}項目がねらいと違う読み方でした。条文の書き方を見直す余地があります。`;
+}
+
+const STREET_KEYS: MetricKey[] = ["ped_conflict_near_miss", "ped_conflict_severe", "corner_conflict"];
+function StreetCheck({ s }: { s: NonNullable<InvCandidate["street"]> }) {
+  return (
+    <>
+      <h4 className="pls-h5">通りのシミュレーション（20回）</h4>
+      <p className="pls-small">{s.name ?? "名前のない通り"}（{s.side === "left" ? "左" : "右"}側）で、改正の前後を同じ乱数で比べました。</p>
+      <ul className="pls-explore__street">
+        {STREET_KEYS.filter((k) => s.metrics[k]).map((k) => {
+          const x = s.metrics[k], def = METRICS[k];
+          const dir = !x.significant ? "same" : (x.diff > 0) === def.lowerIsBetter ? "worse" : "better";
+          return (
+            <li key={k}>{def.table}：{num(x.before, 1)} → {num(x.after, 1)}{" "}
+              <span className="pls-delta" data-dir={dir}>{dir === "same" ? "はっきりした差なし" : `${x.diff > 0 ? "▲ 増える" : "▼ 減る"}（${dir === "worse" ? "悪化" : "改善"}）`}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+function FrontTable({ data, selected, onSelect }: { data: InverseData; selected: string | null; onSelect: (id: string) => void }) {
+  const rows = data.candidates.filter((c) => c.pareto).sort((a, b) => b.metrics.convKm - a.metrics.convKm || a.metrics.riskUp - b.metrics.riskUp);
+  return (
+    <div className="dads-table pls-scroll">
+      <table className="dads-table__table" data-cell-border="bottom">
+        <thead><tr><th scope="col">案</th><th scope="col">延びる道路</th><th scope="col">歩道での速さ</th><th scope="col">危険度が上がる区間</th><th scope="col">止まりきれない角</th><th scope="col">坂で上がる区間</th><th scope="col"><span className="dads-u-visually-hidden">操作</span></th></tr></thead>
+        <tbody>
+          {rows.map((c) => (
+            <tr key={c.id} aria-current={c.id === selected ? "true" : undefined}>
+              <th scope="row">{c.draft?.planName}{data.verified.includes(c.id) && <> <Chip color="green">通りで確認済み</Chip></>}</th>
+              <td>{num(c.metrics.convKm, 1)}km</td><td>{speedText(c.knobs.speedKmh)}</td><td>{num(c.metrics.riskUp)}</td><td>{num(c.metrics.corners.after)}</td><td>{num(c.metrics.slope.riskUp)}</td>
+              <td><Button type="text" size="sm" onClick={() => onSelect(c.id)}>詳しく見る</Button></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
