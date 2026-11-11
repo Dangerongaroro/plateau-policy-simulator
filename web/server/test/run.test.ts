@@ -3,13 +3,15 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { runScenario } from "@pls/sim";
 import type { RuleSpec } from "@pls/schema";
-import { loadCity } from "../src/city.ts";
+import { loadCity, screenCity } from "../src/city.ts";
 import { DEFAULT_BEHAVIOR, DEFAULT_DEMAND, DEFAULT_METRIC_CONFIG } from "../src/defaults.ts";
 import { runAmendment } from "../src/run.ts";
 
 const DATA = fileURLToPath(new URL("../../data/", import.meta.url));
 const hasCity = existsSync(DATA + "city/roads.json");
 const sample = existsSync(DATA + "samples/bike-sidewalk-3m.json") ? JSON.parse(readFileSync(DATA + "samples/bike-sidewalk-3m.json", "utf8")) : null;
+const sample2 = existsSync(DATA + "samples/bike-sidewalk-3m-6kmh.json") ? JSON.parse(readFileSync(DATA + "samples/bike-sidewalk-3m-6kmh.json", "utf8")) : null;
+const hasX = existsSync(DATA + "city/intersections.json");
 
 // 都市データ（Git に入れていない）と見本がないときは飛ばす
 describe.skipIf(!hasCity || !sample)("シミュレーション実行（見本・AI を呼ばない）", () => {
@@ -29,5 +31,26 @@ describe.skipIf(!hasCity || !sample)("シミュレーション実行（見本・
     expect(r.summary.city.sidewalkKm.bicycle.after).toBeGreaterThan(r.summary.city.sidewalkKm.bicycle.before);
     expect(r.summary.street?.metrics.ped_conflict_near_miss).toBeDefined();
     expect(r.city?.links.length).toBe(r.summary.city.screened);
+    // 角の見通し（intersections.json）があれば、出会い頭の危険な角・通りの両端の角・角での出会い頭の指標がそろう
+    if (hasX) {
+      const c = r.summary.city.corners!;
+      expect(c.assessed).toBeGreaterThan(1000);
+      expect(c.dangerAfter).toBeGreaterThan(c.dangerBefore); // 自転車が広い歩道を通れるようになる
+      expect(r.city!.corners.length).toBe(c.newlyDanger + c.resolved);
+      expect(r.summary.street?.metrics.corner_conflict).toBeDefined();
+      expect(r.summary.street?.width.source).toMatch(/^lod[23]$/);
+      for (const e of r.summary.street?.ends ?? []) expect(e.sightM).toBeGreaterThanOrEqual(0);
+    }
+    expect(r.summary.city.slope.thresholdPct).toBe(2);
+  }, 120000);
+
+  it.skipIf(!hasX || !sample2)("歩道を時速6kmまでにすると、停止距離が短くなり、出会い頭の危険な角が見本1より減る", () => {
+    const city = loadCity(DATA);
+    const a = screenCity(city, sample.fixed.amended, sample.fixed.base, DEFAULT_BEHAVIOR);
+    const b = screenCity(city, sample2.fixed.amended, sample2.fixed.base, DEFAULT_BEHAVIOR);
+    expect(b.corners.dangerAfter).toBeLessThan(a.corners.dangerAfter);
+    expect(b.corners.dangerBefore).toBe(a.corners.dangerBefore); // 現行法は同じ
+    // 簡易危険度に角の効果が入るので、時速6kmの見本は下がる区間が出る
+    expect(b.summary.riskDown).toBeGreaterThan(0);
   }, 120000);
 });

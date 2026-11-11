@@ -5,7 +5,7 @@ import {
   MOBILITIES, MOBILITY_LABELS, ZONE_LABELS,
   type BehaviorAssumptions, type LinkScreening, type Mobility, type RoadLink, type RoadSection, type RuleSpec, type Zone,
 } from "@pls/schema";
-import { resolveRules, walkwayLos, type ResolvedRules } from "@pls/sim";
+import { gradeSpeedMs, resolveRules, stoppingDistanceM, walkwayLos, type ResolvedRules } from "@pls/sim";
 import type { LinkDemand } from "./join.ts";
 
 /** 区内全体に当てるための仮定（いずれも較正していない。画面とレポートで仮定と明示） */
@@ -19,6 +19,11 @@ export interface ScreenAssumptions {
   fallbackSpeedLimitKmh: number;
   /** 歩行者量の較正係数（実測 ÷ 推計の中央値） */
   pedScale: number;
+  /**
+   * 角の効果の重み（仮定・較正していない）。角 1 か所の「見えてからでは止まれない」分を、区間の途中の危険の目安と同じ形
+   * （歩行者の密度 × 車両の量 × 速さ）で足すときの係数。1 なら、角へ向かう車両と交わる通りの歩行者を、区間の途中と同じ重みで数える。
+   */
+  cornerWeight: number;
 }
 
 export const DEFAULT_SCREEN_ASSUMPTIONS: ScreenAssumptions = {
@@ -27,7 +32,34 @@ export const DEFAULT_SCREEN_ASSUMPTIONS: ScreenAssumptions = {
   deliveryPeakHourShare: 0.12,
   fallbackSpeedLimitKmh: 40,
   pedScale: 1,
+  cornerWeight: 1,
 };
+
+/**
+ * 区間の片側の端にある交差点の角（PLATEAU の道路 LOD2 の車道交差部と、建物 LOD2 の壁から計算した見通し）。
+ * その側の歩道を走る車両が、角を曲がってくる（交わる通りの歩道を来る）歩行者と出会う所。
+ */
+export interface SideCorner {
+  /** 角の識別子（交差点の id と角の番号） */
+  id: string;
+  /** 区間の centerline のどちらの端にあるか */
+  end: "start" | "end";
+  /** 見通し距離 [m]（建物だけ。塀・街路樹・駐車車両は入っていない） */
+  sightM: number;
+  /** 交わる通りの、角に面した側の歩行者 [人/時]（両方向計） */
+  crossPedPerHour: number;
+  /** 交わる通りの、角に面した側の歩道の有効幅員 [m]（歩道がなければ 0） */
+  crossWidthM: number;
+}
+/** 区間の側ごとの角（キーは `${linkId}:${side}`） */
+export type CornerIndex = Map<string, SideCorner[]>;
+export const cornerKey = (linkId: string, side: "left" | "right") => `${linkId}:${side}`;
+
+/** 角へ向かって進むときの勾配 [%]（上りが正）。区間の終点側の角へは始点→終点の向き、始点側の角へは逆向き */
+export const approachGrade = (link: RoadLink, end: "start" | "end") => (link.gradePct ?? 0) * (end === "end" ? 1 : -1);
+
+/** 坂とみなす勾配の大きさ [%]（まとめの「坂の区間」の数え方） */
+export const SLOPE_PCT = 2;
 
 const MICRO: Mobility[] = ["bicycle", "escooter", "escooter_sidewalk", "delivery_robot"];
 /** 歩道上の主体の典型的な速度 [m/s]（危険の目安の重みづけ。上限速度があればそちらを使う） */
@@ -38,12 +70,17 @@ export function robotFlowPerHour(d: LinkDemand | undefined, link: RoadLink, a: S
   return (d?.deliveriesPerDay ?? 0) * a.robotShareOfDeliveries * a.deliveryPeakHourShare / Math.max(1, link.sides.length);
 }
 
-/** 道路区間の片側を、シミュレーションの横断面にする */
-export function linkToSection(link: RoadLink, sideIdx: number, a: ScreenAssumptions = DEFAULT_SCREEN_ASSUMPTIONS): RoadSection | null {
+/** 道路区間の片側を、シミュレーションの横断面にする。corners を渡すと、区間の向きに進んだ先の角を endCorner に付ける */
+export function linkToSection(link: RoadLink, sideIdx: number, a: ScreenAssumptions = DEFAULT_SCREEN_ASSUMPTIONS, corners?: CornerIndex): RoadSection | null {
   const side = link.sides[sideIdx];
   if (!side || side.effectiveSidewalkWidthM <= 0.5) return null;
   const roadway = link.oneWay ? link.roadwayWidthM : link.roadwayWidthM / 2;
   const centerline = side.side === "left" ? link.centerline : [...link.centerline].reverse();
+  // 横断面は進行方向の左が建物側。左側は centerline の向き、右側は逆向きに進む
+  const forward = side.side === "left";
+  const gradePct = link.gradePct != null ? +(forward ? link.gradePct : -link.gradePct).toFixed(2) : undefined;
+  const endC = corners?.get(cornerKey(link.id, side.side))?.find((c) => c.end === (forward ? "end" : "start"));
+  const src = side.widthSource === "lod3" ? "LOD3 の歩道部の面で測った値" : "LOD2 の歩道部の面で測った値";
   return {
     id: `${link.id}:${side.side}`,
     name: `${link.name ?? link.id}（${side.side === "left" ? "左" : "右"}側）`,
@@ -53,9 +90,12 @@ export function linkToSection(link: RoadLink, sideIdx: number, a: ScreenAssumpti
     signs: link.signs,
     speedLimitKmh: link.speedLimitKmh ?? a.fallbackSpeedLimitKmh,
     centerline,
-    source: `PLATEAU 道路区間 ${link.id}（歩道の幅 ${side.effectiveSidewalkWidthM.toFixed(2)}m。道路モデルでは植樹帯が分かれていないため植樹帯を含む。植生モデルで植栽が分かる一部の区間だけ差し引いた）` +
+    source: `PLATEAU 道路区間 ${link.id}（歩道の幅 ${side.effectiveSidewalkWidthM.toFixed(2)}m、${src}。道路モデルでは植樹帯が分かれていないため植樹帯を含む。植生モデルで植栽が分かる一部の区間だけ差し引いた）` +
+      (gradePct != null ? `。勾配 ${gradePct.toFixed(1)}%（LOD3 の標高から、進む向きに上りが正）` : "") +
       (link.speedLimitKmh == null ? `。規制速度は不明のため ${a.fallbackSpeedLimitKmh}km/h（仮）` : "") +
       (link.oneWay == null ? "。一方通行かは不明のため対面通行とみなした" : ""),
+    ...(gradePct != null ? { gradePct } : {}),
+    ...(endC ? { endCorner: { sightM: endC.sightM, crossPedPerHour: Math.round(endC.crossPedPerHour), id: endC.id } } : {}),
   };
 }
 
@@ -90,13 +130,32 @@ function illegalSidewalkFlows(r: ResolvedRules, flows: Partial<Record<Mobility, 
   return out;
 }
 
+/** 角 1 か所の当てはめ結果（その側の歩道を走る車両から見たもの） */
+export interface SideCornerScreening {
+  id: string;
+  end: "start" | "end";
+  sightM: number;
+  /** 角へ向かう勾配 [%]（上りが正） */
+  approachGradePct: number;
+  /** 規則どおりに歩道を走る車両の、角へ向かう速さ [km/h] と停止距離 [m]（その主体が規則どおりに歩道を走るときだけ） */
+  legal: Partial<Record<Mobility, { speedKmh: number; stopM: number }>>;
+  /** 規則どおりに走っても、停止距離が見通しより長い主体（出会い頭の危険な角） */
+  danger: Mobility[];
+  /** 角の効果（危険の目安に足した分。規則に反して歩道を走る分も含む） */
+  raw: number;
+}
+
 export interface SideScreening {
   side: "left" | "right";
   section: RoadSection;
   pedPerHour: number;
   losPed: number;
   sidewalkMicro: Partial<Record<Mobility, number>>;
+  /** 危険の目安（区間の途中 midRaw ＋ 両端の角 cornerRaw） */
   riskRaw: number;
+  midRaw: number;
+  cornerRaw: number;
+  corners: SideCornerScreening[];
   access: Partial<Record<Mobility, { sidewalk: boolean; roadway: boolean }>>;
   reasons: string[];
 }
@@ -105,12 +164,18 @@ export interface SideScreening {
 export const RISK_SCALE = 2.0;
 
 /** 区間の両側を基準の規則で当てはめる（基準の結果を使い回すため） */
-export function screenSides(spec: RuleSpec, link: RoadLink, d: LinkDemand | undefined, behavior: BehaviorAssumptions, a: ScreenAssumptions = DEFAULT_SCREEN_ASSUMPTIONS): SideScreening[] {
-  return link.sides.map((_, i) => screenSide(spec, link, i, d, behavior, a)).filter((x): x is SideScreening => !!x);
+export function screenSides(spec: RuleSpec, link: RoadLink, d: LinkDemand | undefined, behavior: BehaviorAssumptions, a: ScreenAssumptions = DEFAULT_SCREEN_ASSUMPTIONS, corners?: CornerIndex): SideScreening[] {
+  return link.sides.map((_, i) => screenSide(spec, link, i, d, behavior, a, corners)).filter((x): x is SideScreening => !!x);
 }
 
-export function screenSide(spec: RuleSpec, link: RoadLink, sideIdx: number, d: LinkDemand | undefined, behavior: BehaviorAssumptions, a: ScreenAssumptions = DEFAULT_SCREEN_ASSUMPTIONS): SideScreening | null {
-  const section = linkToSection(link, sideIdx, a);
+/**
+ * 区間の片側の当てはめ。危険の目安 = 区間の途中（歩行者の密度 × 歩道の車両の量 × 速さ）＋ 両端の角。
+ * - 勾配: 歩道の車両は両方向に走るとみなし（量は半分ずつ）、向きごとに勾配で速さを変える（sim の gradeSpeedMs。上限は規則のとおり）。
+ * - 角: 角へ向かう車両（量の半分）の停止距離（sim の stoppingDistanceM）が見通しより長い分の割合 max(0, 1 − 見通し/停止距離) を、
+ *   交わる通りの歩行者の密度 × 車両の量 × 速さ に掛けて足す（重みは cornerWeight）。
+ */
+export function screenSide(spec: RuleSpec, link: RoadLink, sideIdx: number, d: LinkDemand | undefined, behavior: BehaviorAssumptions, a: ScreenAssumptions = DEFAULT_SCREEN_ASSUMPTIONS, corners?: CornerIndex): SideScreening | null {
+  const section = linkToSection(link, sideIdx, a, corners);
   if (!section) return null;
   const side = link.sides[sideIdx];
   const r = resolveRules(spec, section, behavior);
@@ -139,26 +204,64 @@ export function screenSide(spec: RuleSpec, link: RoadLink, sideIdx: number, d: L
   const sidewalkMicro = sidewalkFlows(r, zones, flows, behavior);
   // 歩行者の密度（人/m²）× 歩道の車両系の量（台/分）× 速度（上限と典型値の小さい方）の和
   const density = pedPerHour / 3600 / 1.3 / w;
-  let riskRaw = 0;
+  let midRaw = 0;
   const illegal = illegalSidewalkFlows(r, flows, behavior);
+  const g = link.gradePct ?? 0;
+  const split: { m: Mobility; fLegal: number; fIllegal: number; capLegal: number; capIllegal: number; typical: number }[] = [];
   for (const [m, f] of Object.entries(sidewalkMicro) as [Mobility, number][]) {
     // 規則に反して歩道にいる人は、歩道の速度の上限に従わない（シミュレーションと同じ扱い）
     const fIllegal = Math.min(f, illegal[m] ?? 0), fLegal = f - fIllegal;
     const capLegal = Math.min(r.mobilities[m].zoneCapMs.sidewalk, r.mobilities[m].vehicleCapMs);
+    const capIllegal = r.mobilities[m].vehicleCapMs;
     const typical = TYPICAL_SPEED[m] ?? 3;
-    riskRaw += density * (fLegal / 60) * Math.min(typical, capLegal) + density * (fIllegal / 60) * Math.min(typical, r.mobilities[m].vehicleCapMs);
+    split.push({ m, fLegal, fIllegal, capLegal, capIllegal, typical });
+    // 両方向に半分ずつ。始点→終点の向きの勾配は g、逆向きは −g（勾配がなければ以前と同じ値）
+    for (const dir of [1, -1]) {
+      const v = gradeSpeedMs(m, typical, dir * g);
+      midRaw += density * (fLegal / 120) * Math.min(v, capLegal) + density * (fIllegal / 120) * Math.min(v, capIllegal);
+    }
   }
+  // 両端の角
+  let cornerRaw = 0;
+  const cornerOut: SideCornerScreening[] = [];
+  for (const c of corners?.get(cornerKey(link.id, side.side)) ?? []) {
+    const ga = approachGrade(link, c.end);
+    const crossDensity = c.crossPedPerHour / 3600 / 1.3 / Math.max(1, c.crossWidthM);
+    const legal: SideCornerScreening["legal"] = {};
+    const danger: Mobility[] = [];
+    let raw = 0;
+    for (const x of split) {
+      const v0 = gradeSpeedMs(x.m, x.typical, ga);
+      for (const [f, cap, isLegal] of [[x.fLegal, x.capLegal, true], [x.fIllegal, x.capIllegal, false]] as const) {
+        if (!(f > 1e-9)) continue;
+        const v = Math.min(v0, cap);
+        const stop = stoppingDistanceM(x.m, v, ga);
+        const exceed = stop > 0 ? Math.max(0, 1 - c.sightM / stop) : 0;
+        raw += crossDensity * (f / 120) * v * exceed;
+        if (isLegal) {
+          legal[x.m] = { speedKmh: +(v * 3.6).toFixed(1), stopM: +stop.toFixed(2) };
+          if (stop > c.sightM) danger.push(x.m);
+        }
+      }
+    }
+    raw *= a.cornerWeight;
+    cornerRaw += raw;
+    cornerOut.push({ id: c.id, end: c.end, sightM: c.sightM, approachGradePct: +ga.toFixed(2), legal, danger, raw });
+  }
+  const riskRaw = midRaw + cornerRaw;
   const access: SideScreening["access"] = {};
   for (const m of MOBILITIES) if (r.mobilities[m].present) access[m] = { sidewalk: r.mobilities[m].allowed.sidewalk, roadway: r.mobilities[m].allowed.roadway };
-  return { side: side.side, section, pedPerHour, losPed, sidewalkMicro, riskRaw, access, reasons: r.ignoredRules };
+  return { side: side.side, section, pedPerHour, losPed, sidewalkMicro, riskRaw, midRaw, cornerRaw, corners: cornerOut, access, reasons: r.ignoredRules };
 }
 
 /** 区間（両側）をまとめたスクリーニング。基準（現行法）との差も出す */
 export function screenLink(spec: RuleSpec, baseline: RuleSpec | null, link: RoadLink, d: LinkDemand | undefined, behavior: BehaviorAssumptions, a: ScreenAssumptions = DEFAULT_SCREEN_ASSUMPTIONS,
   /** 基準（現行法）での当てはめを先に計算してあれば渡す（同じ計算を何度もしない） */
-  baseSides?: SideScreening[]): { screening: LinkScreening; sides: SideScreening[] } | null {
+  baseSides?: SideScreening[],
+  /** 区間の端の角（交差点の見通し）。なければ角の効果を入れない */
+  corners?: CornerIndex): { screening: LinkScreening; sides: SideScreening[] } | null {
   if (link.elevated) return null;
-  const sides = link.sides.map((_, i) => screenSide(spec, link, i, d, behavior, a)).filter((x): x is SideScreening => !!x);
+  const sides = link.sides.map((_, i) => screenSide(spec, link, i, d, behavior, a, corners)).filter((x): x is SideScreening => !!x);
   if (!sides.length) return null;
   const worst = sides.reduce((x, y) => (y.riskRaw > x.riskRaw ? y : x));
   const access: LinkScreening["access"] = {};
@@ -169,7 +272,7 @@ export function screenLink(spec: RuleSpec, baseline: RuleSpec | null, link: Road
   }
   const changed: string[] = [];
   if (baseline) {
-    const base = baseSides ?? link.sides.map((_, i) => screenSide(baseline, link, i, d, behavior, a)).filter((x): x is SideScreening => !!x);
+    const base = baseSides ?? link.sides.map((_, i) => screenSide(baseline, link, i, d, behavior, a, corners)).filter((x): x is SideScreening => !!x);
     for (const m of MOBILITIES) {
       for (const z of ["sidewalk", "roadway"] as const) {
         const now = sides.some((x) => x.access[m]?.[z]);

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import type { BuildingDemand, RoadLink, RuleSpec } from "@pls/schema";
 import { defaultBehavior } from "@pls/sim";
-import { assignBuildings, attachAttrs, PASSES_PER_TRIP, screenLink } from "../src/index.ts";
+import { assignBuildings, attachAttrs, cornerDanger, cornerKey, linkToSection, PASSES_PER_TRIP, screenLink, type CornerIndex } from "../src/index.ts";
 
 const baseline: RuleSpec = JSON.parse(readFileSync(new URL("../../../data/baseline/current-law.rulespec.json", import.meta.url), "utf8"));
 
@@ -95,5 +95,66 @@ describe("属性の誤照合を防ぐ（監査 C-3）", () => {
     const r = attachAttrs([link({ hasMedian: true })], trunk);
     expect(r.links[0].speedLimitKmh).toBe(50);
     expect(r.links[0].oneWay).toBeNull();
+  });
+});
+
+describe("勾配と角の見通し（PLATEAU LOD3 の標高・建物 LOD2 の壁から）", () => {
+  const { demand } = assignBuildings([link()], [bldg("W", 139.7627, 35.6807, 2000), bldg("E", 139.7633, 35.6807, 800)]);
+  const d = demand.get("L1");
+  const beh = defaultBehavior();
+  // 左側（広い歩道 6m）の終点側に、見通し 7m の角。交わる通りの歩道に 1500 人/時
+  const corners = (sightM: number): CornerIndex => new Map([[cornerKey("L1", "left"), [{ id: "X#0", end: "end", sightM, crossPedPerHour: 1500, crossWidthM: 3 }]]]);
+  const widened = (capKmh: number | null) => {
+    const s = structuredClone(baseline);
+    const z = s.mobilities.bicycle.zones.sidewalk;
+    z.access.value = "conditional";
+    z.conditions = [{ type: "min_width", zone: "sidewalk", minWidthM: 3 }];
+    z.speedLimitKmh.value = capKmh;
+    return s;
+  };
+
+  it("歩道を自転車が通れるようになると、見通し 7m の角は止まれない角になる。時速6kmまでにすると止まれる", () => {
+    const now = screenLink(widened(null), baseline, link(), d, beh, undefined, undefined, corners(7))!;
+    const slow = screenLink(widened(6), baseline, link(), d, beh, undefined, undefined, corners(7))!;
+    const base = screenLink(baseline, null, link(), d, beh, undefined, undefined, corners(7))!;
+    const left = (r: typeof now) => r.sides.find((s) => s.side === "left")!;
+    expect(left(base).corners[0].danger).not.toContain("bicycle");
+    expect(left(now).corners[0].danger).toContain("bicycle");
+    expect(left(now).corners[0].legal.bicycle!.stopM).toBeCloseTo(9.4, 1); // 徐行（時速10km）の停止距離
+    expect(left(slow).corners[0].danger).not.toContain("bicycle");
+    expect(left(now).cornerRaw).toBeGreaterThan(left(slow).cornerRaw);
+    expect(cornerDanger([now.sides]).get("X#0")?.has("bicycle")).toBe(true);
+  });
+
+  it("見通しがよい角は危険な角にならない。角がなければ以前と同じ値", () => {
+    const far = screenLink(widened(null), baseline, link(), d, beh, undefined, undefined, corners(40))!;
+    expect(far.sides.every((s) => s.corners.every((c) => !c.danger.includes("bicycle")))).toBe(true);
+    const none = screenLink(widened(null), baseline, link(), d, beh)!;
+    expect(none.sides.every((s) => s.cornerRaw === 0 && s.riskRaw === s.midRaw)).toBe(true);
+  });
+
+  it("角へ向かう向きが下り坂なら停止距離が延び、上り坂なら縮む（勾配の符号は centerline の始点→終点で上りが正）", () => {
+    const stop = (g: number) => screenLink(widened(null), baseline, link({ gradePct: g }), d, beh, undefined, undefined, corners(9.6))!
+      .sides.find((s) => s.side === "left")!.corners[0];
+    // 角は終点側なので、gradePct が負なら角へ向かって下り
+    expect(stop(-4).approachGradePct).toBe(-4);
+    expect(stop(-4).legal.bicycle!.stopM).toBeGreaterThan(stop(0).legal.bicycle!.stopM);
+    expect(stop(-4).danger).toContain("bicycle");
+    expect(stop(4).danger).not.toContain("bicycle");
+  });
+
+  it("区間の途中の危険の目安は、両方向を数えるので勾配の向きによらず、上りの遅さで少し下がる", () => {
+    const mid = (g: number) => screenLink(widened(30), baseline, link({ gradePct: g }), d, beh)!.sides.find((s) => s.side === "left")!.midRaw;
+    expect(mid(5)).toBeCloseTo(mid(-5), 9);
+    expect(mid(5)).not.toBeCloseTo(mid(0), 6);
+  });
+
+  it("横断面に勾配と進む先の角が付く（右側は逆向き）", () => {
+    const L = link({ gradePct: 3 });
+    const ix: CornerIndex = new Map([[cornerKey("L1", "right"), [{ id: "X#1", end: "start", sightM: 5, crossPedPerHour: 100, crossWidthM: 2 }]]]);
+    const right = linkToSection(L, 1, undefined, ix)!;
+    expect(right.gradePct).toBe(-3);
+    expect(right.endCorner?.id).toBe("X#1");
+    expect(linkToSection(L, 0, undefined, ix)!.endCorner).toBeUndefined();
   });
 });

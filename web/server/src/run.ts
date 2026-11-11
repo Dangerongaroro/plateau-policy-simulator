@@ -6,8 +6,8 @@
 //   4. 影響の大きい通りを選び、改正前と改正後を同じ乱数でシミュレーション
 //   5. まとめに差し込む数値をそろえる
 // まとめの文章は画面が定型文で作る（LLM には書かせない）。比較の基準は、改正前の条文を同じ方法で読んだ規則（監査 S-2）。
-import { pairedDiff, type BehaviorAssumptions, type Demand, type MetricKey, type RoadSection, type RuleSpec, type ScenarioResult } from "@pls/schema";
-import { robotFlowPerHour } from "@pls/city";
+import { pairedDiff, type BehaviorAssumptions, type Demand, type MetricKey, type Mobility, type RoadSection, type RuleSpec, type ScenarioResult } from "@pls/schema";
+import { robotFlowPerHour, screenSide, type SideCornerScreening } from "@pls/city";
 import type { CityModel } from "./city.ts";
 import { citySection, screenCity } from "./city.ts";
 import type { AmendOutcome, InterpretOutcome, Interpreter } from "./interpret.ts";
@@ -36,10 +36,23 @@ export interface RunSummary {
     /** 主体ごとの、歩道を通れる道路の延長 [km]（改正前・後） */
     sidewalkKm: Record<"bicycle" | "escooter_sidewalk" | "delivery_robot", { before: number; after: number }>;
     topStreets: { linkId: string; name: string | null; riskBefore: number; riskAfter: number; pedPerHour: number; widthM: number }[];
+    /** 出会い頭の危険な角（規則どおりに歩道を走っても、角の見通しの中で止まれない角）。intersections.json がなければ null */
+    corners: null | {
+      assessed: number; dangerBefore: number; dangerAfter: number; newlyDanger: number; resolved: number;
+      byMobility: Partial<Record<Mobility, { before: number; after: number }>>;
+    };
+    /** 坂の区間（勾配の大きさが thresholdPct 以上。PLATEAU LOD3 の標高から） */
+    slope: { thresholdPct: number; links: number; riskUp: number; riskDown: number; dangerCornersBefore: number; dangerCornersAfter: number };
   };
   street: null | {
     linkId: string; name: string | null; side: "left" | "right"; section: RoadSection; pedPerHour: number; demand: Demand;
     metrics: Partial<Record<MetricKey, { before: number; after: number; diff: number; ci95: number; significant: boolean }>>;
+    /** 歩道の幅の出典（LOD3 / LOD2）と、LOD3 のときの LOD2 の値 */
+    width: { effectiveM: number; source: "lod3" | "lod2"; lod2EffectiveM: number | null };
+    /** 区間の勾配 [%]（centerline の始点→終点で上りが正）と最大勾配。LOD3 がなければ null */
+    grade: { pct: number; maxPct: number | null } | null;
+    /** この側の両端の角（見通しと停止距離。ahead は通りのシミュレーションで車両が向かう先の角） */
+    ends: StreetEnd[];
   };
   assumptions: string[];
   warnings: string[];
@@ -58,11 +71,24 @@ function dataNotes(changes: RunSummary["ruleChanges"]): string[] {
   return notes;
 }
 
+export interface StreetEnd {
+  end: "start" | "end"; ahead: boolean; cornerId: string; sightM: number; capped: boolean; crossPedPerHour: number; approachGradePct: number;
+  before: SideCornerScreening["legal"]; after: SideCornerScreening["legal"];
+  dangerBefore: Mobility[]; dangerAfter: Mobility[];
+  /** 3D の見通しの線: 交点と、2 本の通り道の向き（交差点から外へ、北から時計回り）。交わる通りの名前 */
+  geom: { p: [number, number]; bearings: [number, number]; paths: [string, string]; otherLinkId: string; otherName: string | null };
+}
+
 export interface RunResult {
   base: Pick<InterpretOutcome, "ok" | "cached" | "issues"> & { spec: RuleSpec };
   amended: Pick<AmendOutcome, "ok" | "cached" | "issues" | "changedPaths" | "autoReverted"> & { spec: RuleSpec };
   /** 地図の色分け用に軽くした区内の結果（区間ごとに 1 行） */
-  city: null | { links: { id: string; r: number; b: number; changed: boolean; bike: boolean; ped: number; w: number }[]; representatives: ReturnType<typeof screenCity>["representatives"] };
+  city: null | {
+    links: { id: string; r: number; b: number; changed: boolean; bike: boolean; ped: number; w: number; ca?: number; cb?: number }[];
+    representatives: ReturnType<typeof screenCity>["representatives"];
+    /** 改正の前後で、出会い頭の危険な角かどうかが変わった角（地図の印） */
+    corners: ReturnType<typeof screenCity>["corners"]["changed"];
+  };
   summary: RunSummary;
   timings: Partial<Record<Stage, number>>;
 }
@@ -147,6 +173,7 @@ export async function runAmendment(args: {
   const summaryCity: RunSummary["city"] = {
     screened: 0, changedLinks: 0, changedLengthKm: 0, riskUp: 0, riskDown: 0,
     sidewalkKm: { bicycle: { before: 0, after: 0 }, escooter_sidewalk: { before: 0, after: 0 }, delivery_robot: { before: 0, after: 0 } }, topStreets: [],
+    corners: null, slope: { thresholdPct: 2, links: 0, riskUp: 0, riskDown: 0, dangerCornersBefore: 0, dangerCornersAfter: 0 },
   };
   if (args.city.ready) {
     const cr: ReturnType<typeof screenCity> = await t("city", () => screenCity(args.city, amended.spec, base.spec, args.behavior));
@@ -170,6 +197,8 @@ export async function runAmendment(args: {
           linkId: r.linkId, name: args.city.links.find((l) => l.id === r.linkId)?.name ?? null,
           riskBefore: +r.baseRiskIndex.toFixed(2), riskAfter: +r.riskIndex.toFixed(2), pedPerHour: r.pedPerHour, widthM: +r.riskSideWidthM.toFixed(1),
         })),
+      corners: args.city.cornerInfo.size ? (({ changed: _c, ...rest }) => rest)(cr.corners) : null,
+      slope: cr.slope,
     });
   }
 
@@ -191,13 +220,37 @@ export async function runAmendment(args: {
       flows.delivery_robot = { flowPerHour: robotFlowPerHour(d, link, args.city.assumptions), forwardShare: 1 };
       const demand = { flows };
       const [rb, ra] = await Promise.all([args.simulate(base.spec, section, demand), args.simulate(amended.spec, section, demand)]);
-      const keys: MetricKey[] = ["ped_conflict_near_miss", "ped_conflict_severe", "micro_car_near_miss", "micro_car_close_pass_same", "violation_share", "ped_speed_ratio", "served_demand_ratio"];
+      const keys: MetricKey[] = ["ped_conflict_near_miss", "ped_conflict_severe", "corner_conflict", "micro_car_near_miss", "micro_car_close_pass_same", "violation_share", "ped_speed_ratio", "served_demand_ratio"];
       const metrics: NonNullable<RunSummary["street"]>["metrics"] = {};
       for (const key of keys) {
         const pd = pairedDiff(rb, ra, key);
         metrics[key] = { before: rb.metrics[key].mean, after: ra.metrics[key].mean, diff: pd?.mean ?? ra.metrics[key].mean - rb.metrics[key].mean, ci95: pd?.ci95 ?? 0, significant: !!pd?.significant };
       }
-      street = { linkId: link.id, name: link.name ?? null, side, section, pedPerHour: Math.round(ped), demand, metrics };
+      // 歩道の幅の出典・勾配・両端の角（条文の判定に使った有効幅員と、角の見通し・停止距離）
+      const usedSide = section.id.endsWith(":right") ? "right" : "left";
+      const sideIdx = link.sides.findIndex((s) => s.side === usedSide);
+      const sd = link.sides[sideIdx];
+      const sb = screenSide(base.spec, link, sideIdx, d, args.behavior, args.city.assumptions, args.city.corners);
+      const sa = screenSide(amended.spec, link, sideIdx, d, args.behavior, args.city.assumptions, args.city.corners);
+      const aheadEnd = usedSide === "left" ? "end" : "start";
+      const ends: StreetEnd[] = (sa?.corners ?? []).map((ca) => {
+        const cb = sb?.corners.find((x) => x.id === ca.id);
+        const info = args.city.cornerInfo.get(ca.id)!;
+        const me = info.sides.findIndex((x) => x.linkId === link.id && x.side === usedSide);
+        const own = info.sides[me < 0 ? 0 : me], other = info.sides[me === 1 ? 0 : 1];
+        return {
+          end: ca.end, ahead: ca.end === aheadEnd, cornerId: ca.id, sightM: ca.sightM, capped: info.capped,
+          crossPedPerHour: Math.round(args.city.corners.get(`${link.id}:${usedSide}`)?.find((x) => x.id === ca.id)?.crossPedPerHour ?? 0),
+          approachGradePct: ca.approachGradePct, before: cb?.legal ?? {}, after: ca.legal, dangerBefore: cb?.danger ?? [], dangerAfter: ca.danger,
+          geom: { p: info.conflictPoint, bearings: [own.bearingDeg, other.bearingDeg], paths: [own.path, other.path], otherLinkId: other.linkId, otherName: args.city.links.find((l) => l.id === other.linkId)?.name ?? null },
+        };
+      });
+      street = {
+        linkId: link.id, name: link.name ?? null, side: usedSide, section, pedPerHour: Math.round(ped), demand, metrics,
+        width: { effectiveM: sd.effectiveSidewalkWidthM, source: sd.widthSource ?? "lod2", lod2EffectiveM: sd.lod2EffectiveSidewalkWidthM ?? null },
+        grade: link.gradePct != null ? { pct: link.gradePct, maxPct: link.gradeMaxPct ?? null } : null,
+        ends,
+      };
     });
   }
 
@@ -207,14 +260,18 @@ export async function runAmendment(args: {
     assumptions: [
       "人の行動（規則を守る人の割合、通る場所の選び方）は仮の値で、改正の前後で同じにしています。",
       "交通量は建物の用途と床面積から推計した値で、実測による補正はしていません。数値は比べるための目安です。",
-      "交差点、逆走、時間帯による違いは扱っていません。",
+      "交差点は、角の見通しと出会い頭だけを扱い、信号や右左折は扱っていません。角の見通しは建物だけから計算していて、塀・街路樹・駐車車両は入っていません。逆走と時間帯による違いも扱っていません。",
     ],
     warnings: [...base.issues, ...amended.issues].filter((i) => i.level === "warning").map((i) => i.message).slice(0, 5),
     notes: dataNotes(ruleChanges),
   };
   const cityOut: RunResult["city"] = cityRes ? {
-    links: cityRes.links.map((x) => ({ id: x.linkId, r: +x.riskIndex.toFixed(3), b: +x.baseRiskIndex.toFixed(3), changed: x.changed.length > 0, bike: x.bicycleSidewalk, ped: x.pedPerHour, w: +x.minEffectiveSidewalkM.toFixed(1) })),
+    links: cityRes.links.map((x) => ({
+      id: x.linkId, r: +x.riskIndex.toFixed(3), b: +x.baseRiskIndex.toFixed(3), changed: x.changed.length > 0, bike: x.bicycleSidewalk, ped: x.pedPerHour, w: +x.minEffectiveSidewalkM.toFixed(1),
+      ...(x.dangerCorners ? { ca: x.dangerCorners } : {}), ...(x.baseDangerCorners ? { cb: x.baseDangerCorners } : {}),
+    })),
     representatives: cityRes.representatives,
+    corners: cityRes.corners.changed,
   } : null;
   return { base, amended, city: cityOut, summary, timings };
 }
