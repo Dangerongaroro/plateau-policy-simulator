@@ -1,5 +1,344 @@
 {
  "generatedBy": "web/tools/city/roads/build_roads.py",
+ "lod3": {
+  "note": "PLATEAU tran LOD3 の TrafficArea / AuxiliaryTrafficArea（三角形の網・標高つき）。千代田区 2025 年度の LOD3 は lodType 3.0（コードリスト Road_lodType: 横断方向の高さは一律で車道の高さ。車道・車道交差部・分離帯・歩道だけを区分）",
+  "lodTypeOfRoads": {
+   "3.0": 5276
+  },
+  "trianglesByFunction": {
+   "A3000": 14165,
+   "T1000": 83162,
+   "T1020": 40521,
+   "T2000": 93016
+  },
+  "polygonsAfterDissolve": 25596,
+  "duplicateTrianglesRemoved": 184962,
+  "dissolveFallbackAreas": 71,
+  "trianglesByMesh": {
+   "53394509": 27345,
+   "53394518": 5813,
+   "53394519": 1133,
+   "53394600": 30914,
+   "53394601": 41256,
+   "53394610": 5026,
+   "53394611": 30427,
+   "53394620": 5125,
+   "53394621": 29936,
+   "53394622": 9693,
+   "53394630": 2772,
+   "53394631": 30459,
+   "53394632": 3067,
+   "53394641": 6199,
+   "53394642": 1699
+  },
+  "widths": {
+   "sides": 2036,
+   "links": 1097,
+   "lengthM": 57669,
+   "shareOfGroundLength": 0.23,
+   "sidesTotalGround": 10806,
+   "sidewalkDiffM": {
+    "note": "LOD3 の歩道の幅 − LOD2 の歩道の幅（同じ断面線）",
+    "quantiles": {
+     "min": -1.32,
+     "p01": -0.01,
+     "p05": 0.0,
+     "median": 0.0,
+     "p95": 0.01,
+     "p99": 0.09,
+     "max": 8.92
+    },
+    "absAtLeast": {
+     "0.05": 45,
+     "0.25": 20,
+     "0.5": 10,
+     "1.0": 5
+    }
+   },
+   "effectiveDiffM": {
+    "note": "LOD3 の有効幅員 − LOD2 の有効幅員",
+    "quantiles": {
+     "min": -1.32,
+     "p01": -0.01,
+     "p05": 0.0,
+     "median": 0.0,
+     "p95": 0.01,
+     "p99": 0.09,
+     "max": 8.92
+    }
+   },
+   "obstructionKindsLod3": {
+    "植生モデルの植栽": 6
+   },
+   "flips": {
+    "2m": {
+     "sides": 10,
+     "links": 9,
+     "toPass": 6,
+     "toFail": 4,
+     "sidesWithDiffAtLeast5cm": 5,
+     "items": [
+      {
+       "id": "chiyoda-g01470",
+       "side": "left",
+       "lod2": 1.93,
+       "lod3": 2.0
+      },
+      {
+       "id": "chiyoda-g01470",
+       "side": "right",
+       "lod2": 2.02,
+       "lod3": 1.97
+      },
+      {
+       "id": "chiyoda-g04334",
+       "side": "left",
+       "lod2": 1.99,
+       "lod3": 2.0
+      },
+      {
+       "id": "chiyoda-g04566",
+       "side": "left",
+       "lod2": 0.0,
+       "lod3": 8.92
+      },
+      {
+       "id": "chiyoda-g04613",
+       "side": "right",
+       "lod2": 2.0,
+       "lod3": 1.99
+      },
+      {
+       "id": "chiyoda-g05000",
+       "side": "left",
+       "lod2": 2.0,
+       "lod3": 1.99
+      },
+      {
+       "id": "chiyoda-g05076",
+       "side": "left",
+       "lod2": 1.97,
+       "lod3": 2.01
+      },
+      {
+       "id": "chiyoda-g05306",
+       "side": "left",
+       "lod2": 0.0,
+       "lod3": 5.5
+      },
+      {
+       "id": "chiyoda-g05379",
+       "side": "right",
+       "lod2": 0.0,
+       "lod3": 4.23
+      },
+      {
+       "id": "chiyoda-g05417",
+       "side": "left",
+       "lod2": 2.0,
+       "lod3": 1.99
+      }
+     ]
+    },
+    "3m": {
+     "sides": 10,
+     "links": 10,
+     "toPass": 6,
+     "toFail": 4,
+     "sidesWithDiffAtLeast5cm": 5,
+     "items": [
+      {
+       "id": "chiyoda-g04061",
+       "side": "right",
+       "lod2": 3.0,
+       "lod3": 2.99
+      },
+      {
+       "id": "chiyoda-g04183",
+       "side": "right",
+       "lod2": 3.0,
+       "lod3": 2.99
+      },
+      {
+       "id": "chiyoda-g04363",
+       "side": "left",
+       "lod2": 2.99,
+       "lod3": 3.0
+      },
+      {
+       "id": "chiyoda-g04566",
+       "side": "left",
+       "lod2": 0.0,
+       "lod3": 8.92
+      },
+      {
+       "id": "chiyoda-g04665",
+       "side": "left",
+       "lod2": 2.4,
+       "lod3": 3.13
+      },
+      {
+       "id": "chiyoda-g04860",
+       "side": "right",
+       "lod2": 3.0,
+       "lod3": 2.99
+      },
+      {
+       "id": "chiyoda-g05119",
+       "side": "left",
+       "lod2": 3.0,
+       "lod3": 2.99
+      },
+      {
+       "id": "chiyoda-g05306",
+       "side": "left",
+       "lod2": 0.0,
+       "lod3": 5.5
+      },
+      {
+       "id": "chiyoda-g05375",
+       "side": "right",
+       "lod2": 2.76,
+       "lod3": 3.5
+      },
+      {
+       "id": "chiyoda-g05379",
+       "side": "right",
+       "lod2": 0.0,
+       "lod3": 4.23
+      }
+     ]
+    },
+    "3.5m": {
+     "sides": 8,
+     "links": 8,
+     "toPass": 7,
+     "toFail": 1,
+     "sidesWithDiffAtLeast5cm": 5,
+     "items": [
+      {
+       "id": "chiyoda-g04279",
+       "side": "right",
+       "lod2": 3.38,
+       "lod3": 3.61
+      },
+      {
+       "id": "chiyoda-g04505",
+       "side": "left",
+       "lod2": 3.49,
+       "lod3": 3.5
+      },
+      {
+       "id": "chiyoda-g04566",
+       "side": "left",
+       "lod2": 0.0,
+       "lod3": 8.92
+      },
+      {
+       "id": "chiyoda-g04855",
+       "side": "right",
+       "lod2": 3.49,
+       "lod3": 3.5
+      },
+      {
+       "id": "chiyoda-g05101",
+       "side": "left",
+       "lod2": 3.5,
+       "lod3": 3.49
+      },
+      {
+       "id": "chiyoda-g05306",
+       "side": "left",
+       "lod2": 0.0,
+       "lod3": 5.5
+      },
+      {
+       "id": "chiyoda-g05375",
+       "side": "right",
+       "lod2": 2.76,
+       "lod3": 3.5
+      },
+      {
+       "id": "chiyoda-g05379",
+       "side": "right",
+       "lod2": 0.0,
+       "lod3": 4.23
+      }
+     ]
+    }
+   }
+  },
+  "grade": {
+   "links": 2274,
+   "lengthM": 111214,
+   "skipped": {
+    "cover": 3141,
+    "jump": 17
+   },
+   "absGradePct": {
+    "min": 0.0,
+    "p01": 0.01,
+    "p05": 0.04,
+    "median": 0.41,
+    "p95": 2.74,
+    "p99": 6.65,
+    "max": 13.74
+   },
+   "gradeMaxPct": {
+    "min": 0.0,
+    "p01": 0.03,
+    "p05": 0.09,
+    "median": 0.63,
+    "p95": 3.63,
+    "p99": 9.85,
+    "max": 16.88
+   },
+   "gradeMaxHist": [
+    {
+     "from": 0,
+     "to": 1,
+     "links": 1612,
+     "lengthM": 74365
+    },
+    {
+     "from": 1,
+     "to": 2,
+     "links": 379,
+     "lengthM": 19221
+    },
+    {
+     "from": 2,
+     "to": 3,
+     "links": 125,
+     "lengthM": 7666
+    },
+    {
+     "from": 3,
+     "to": 5,
+     "links": 88,
+     "lengthM": 5194
+    },
+    {
+     "from": 5,
+     "to": 8,
+     "links": 36,
+     "lengthM": 2454
+    },
+    {
+     "from": 8,
+     "to": 12,
+     "links": 25,
+     "lengthM": 1678
+    },
+    {
+     "from": 12,
+     "to": null,
+     "links": 9,
+     "lengthM": 635
+    }
+   ]
+  }
+ },
  "dataset": "3D 都市モデル（Project PLATEAU）千代田区（2025 年度）CityGML tran（LOD2）・veg",
  "catalog": "https://api.plateau.reearth.io/datacatalog/citygml/13101",
  "meshes": [
@@ -89,7 +428,7 @@
     "n": 2147,
     "lengthM": 26493.58065189794
    },
-   "seconds": 28.3
+   "seconds": 34.3
   },
   "elevated": {
    "label": "elevated",
@@ -102,7 +441,7 @@
     "n": 14,
     "lengthM": 129.24604862646422
    },
-   "seconds": 34.5
+   "seconds": 21.2
   }
  },
  "links": {
@@ -211,8 +550,8 @@
    {
     "from": 0,
     "to": 0.01,
-    "links": 6808,
-    "lengthM": 300661
+    "links": 6805,
+    "lengthM": 300553
    },
    {
     "from": 0.01,
@@ -223,44 +562,44 @@
    {
     "from": 1,
     "to": 2,
-    "links": 247,
-    "lengthM": 12389
+    "links": 248,
+    "lengthM": 12456
    },
    {
     "from": 2,
     "to": 3,
     "links": 1538,
-    "lengthM": 68469
+    "lengthM": 68335
    },
    {
     "from": 3,
     "to": 4,
-    "links": 922,
-    "lengthM": 44946
+    "links": 920,
+    "lengthM": 44945
    },
    {
     "from": 4,
     "to": 5,
-    "links": 490,
-    "lengthM": 28281
+    "links": 493,
+    "lengthM": 28515
    },
    {
     "from": 5,
     "to": 6,
-    "links": 446,
-    "lengthM": 26307
+    "links": 448,
+    "lengthM": 26286
    },
    {
     "from": 6,
     "to": 8,
-    "links": 318,
-    "lengthM": 18603
+    "links": 314,
+    "lengthM": 18430
    },
    {
     "from": 8,
     "to": 10,
-    "links": 29,
-    "lengthM": 1542
+    "links": 32,
+    "lengthM": 1677
    },
    {
     "from": 10,
@@ -281,15 +620,15 @@
    "min": 0.0,
    "p10": 0.0,
    "median": 0.0,
-   "p90": 4.43,
+   "p90": 4.44,
    "max": 31.12
   },
   "hist": [
    {
     "from": 0,
     "to": 0.01,
-    "links": 6808,
-    "lengthM": 300661
+    "links": 6805,
+    "lengthM": 300553
    },
    {
     "from": 0.01,
@@ -300,44 +639,44 @@
    {
     "from": 1,
     "to": 2,
-    "links": 247,
-    "lengthM": 12389
+    "links": 248,
+    "lengthM": 12456
    },
    {
     "from": 2,
     "to": 3,
     "links": 1538,
-    "lengthM": 68469
+    "lengthM": 68335
    },
    {
     "from": 3,
     "to": 4,
-    "links": 927,
-    "lengthM": 45242
+    "links": 925,
+    "lengthM": 45241
    },
    {
     "from": 4,
     "to": 5,
-    "links": 487,
-    "lengthM": 28113
+    "links": 490,
+    "lengthM": 28348
    },
    {
     "from": 5,
     "to": 6,
-    "links": 444,
-    "lengthM": 26178
+    "links": 446,
+    "lengthM": 26158
    },
    {
     "from": 6,
     "to": 8,
-    "links": 318,
-    "lengthM": 18603
+    "links": 314,
+    "lengthM": 18430
    },
    {
     "from": 8,
     "to": 10,
-    "links": 29,
-    "lengthM": 1542
+    "links": 32,
+    "lengthM": 1677
    },
    {
     "from": 10,
@@ -361,9 +700,9 @@
    "shareOfLength": 0.564
   },
   "oneSide": {
-   "links": 310,
-   "lengthM": 17934,
-   "shareOfLength": 0.072
+   "links": 307,
+   "lengthM": 17825,
+   "shareOfLength": 0.071
   }
  },
  "hasMedian": {
@@ -748,10 +1087,10 @@
   }
  },
  "seconds": {
-  "load": 3.5,
-  "network": 62.8,
-  "sections": 1.0,
-  "total": 96.3
+  "load": 6.0,
+  "network": 55.5,
+  "sections": 1.6,
+  "total": 89.7
  },
  "workers": 8
 }

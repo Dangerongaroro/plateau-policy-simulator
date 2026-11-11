@@ -117,8 +117,12 @@ def _rings(pg):
 
 
 def load_tran(path):
-    """1 メッシュの GML から LOD2 の面と、LOD2 のない道路（LOD1 だけ）の件数・面積を返す。"""
+    """1 メッシュの GML から LOD2 の面と、LOD2 のない道路（LOD1 だけ）の件数・面積を返す。
+    LOD3 の面（三角形の網。標高つき）は polys3 に別に集める（lod1_only["polys3"]）。"""
     polys = []
+    polys3 = []
+    tri3 = []
+    lod_types = Counter()
     lod1_only = {"roads": 0, "areaM2": 0.0}
     lod1_polys = []
     for _, el in ET.iterparse(path, events=("end",)):
@@ -128,9 +132,48 @@ def load_tran(path):
         road_fn = el.findtext(T + "function") or ""
         sec = sorted({s.text for s in el.iter(U + "sectionType") if s.text})
         n2 = 0
+        for lt in el.iter(U + "lodType"):
+            lod_types[lt.text or ""] += 1
         for tag, k in ((T + "TrafficArea", "T"), (T + "AuxiliaryTrafficArea", "A")):
             for ta in el.iter(tag):
                 kind = k + (ta.findtext(T + "function") or "")
+                ms3 = ta.find(T + "lod3MultiSurface")
+                if ms3 is not None:
+                    tris = []
+                    seen = set()
+                    for pg in ms3.iter(G + "Polygon"):
+                        pl = pg.find(G + "exterior//" + G + "posList")
+                        if pl is None or not pl.text:
+                            continue
+                        v = list(map(float, pl.text.split()))
+                        if len(v) != 12:   # 三角形だけ（千代田区 2025 年度の LOD3 はすべて三角形）
+                            lod_types["nonTriangle"] += 1
+                            continue
+                        tri = [PROJ.xy(v[i], v[i + 1]) + (v[i + 2],) for i in (0, 3, 6)]
+                        if abs(ring_area([t[:2] for t in tri] + [tri[0][:2]])) < 1e-4:
+                            continue
+                        k3 = tuple(sorted((round(t[0], 3), round(t[1], 3)) for t in tri))
+                        if k3 in seen:   # 同じ三角形が 2 回入っていることがある（実データで確認）
+                            lod_types["lod3DuplicateTriangles"] += 1
+                            continue
+                        seen.add(k3)
+                        tris.append(tri)
+                    lod_types["lod3Triangles"] += len(tris)
+                    lod_types["tri:" + kind] += len(tris)
+                    if tris:
+                        base = {"kind": kind, "name": name, "fn": road_fn, "sec": sec, "gid": ta.get(G + "id") or "",
+                                "lod": 3, "mesh": os.path.basename(path)[:8]}
+                        parts = dissolve(tris)
+                        area_t = sum(abs(ring_area([t[0][:2], t[1][:2], t[2][:2], t[0][:2]])) for t in tris)
+                        pa = sum(abs(ring_area(e)) - sum(abs(ring_area(h)) for h in hs) for e, hs in parts)
+                        if abs(pa - area_t) > 0.01 * area_t + 0.5:
+                            # 辺が 1 点で接するなどでまとめきれないときは、三角形のまま使う（面積は変わらない）
+                            lod_types["lod3DissolveFallback"] += 1
+                            parts = [([t[0][:2], t[1][:2], t[2][:2], t[0][:2]], []) for t in tris]
+                        for ext, holes in parts:
+                            polys3.append(dict(base, ext=ext, holes=holes))
+                        if kind in CARRIAGE or kind in ISLAND or kind == JUNCTION:
+                            tri3.append((elevated_by_attr(base), [c for t in tris for q in t for c in q]))
                 ms = ta.find(T + "lod2MultiSurface")
                 if ms is None:
                     continue
@@ -159,6 +202,10 @@ def load_tran(path):
                         lod1_polys.append({"kind": "L1", "ext": ext[0], "holes": [r for p, r in rings if p == "interior"]})
         el.clear()
     lod1_only["polys"] = lod1_polys
+    lod1_only["polys3"] = polys3
+    flat = [c for e, cs in tri3 if not e for c in cs]
+    lod1_only["tri3"] = np.array(flat, dtype=np.float64).reshape(-1, 9)
+    lod1_only["lodTypes"] = dict(lod_types)
     return polys, lod1_only
 
 
@@ -183,6 +230,64 @@ def load_veg(path):
     return out
 
 
+def dissolve(tris):
+    """三角形の網（TIN）を、外周と穴の多角形にまとめる（1 回だけ現れる辺をつなぐ）。[(ext, holes)]"""
+    key = lambda p: (round(p[0], 3), round(p[1], 3))
+    cnt = Counter()
+    for t in tris:
+        for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+            ka, kb = key(a), key(b)
+            if ka != kb:
+                cnt[(min(ka, kb), max(ka, kb))] += 1
+    adj = defaultdict(list)
+    for (a, b), n in sorted(cnt.items()):
+        if n == 1:
+            adj[a].append(b)
+            adj[b].append(a)
+    used = set()
+    rings = []
+    for start in sorted(adj):
+        for nb in adj[start]:
+            e = (min(start, nb), max(start, nb))
+            if e in used:
+                continue
+            ring = [start]
+            used.add(e)
+            prev, cur = start, nb
+            while cur != start:
+                ring.append(cur)
+                nxt = [q for q in adj[cur] if (min(cur, q), max(cur, q)) not in used]
+                if not nxt:
+                    break
+                q = nxt[0]
+                used.add((min(cur, q), max(cur, q)))
+                prev, cur = cur, q
+            if cur == start and len(ring) >= 3:
+                ring.append(start)
+                if abs(ring_area(ring)) > 1e-3:
+                    rings.append(ring)
+    # 入れ子の深さで外周と穴を分ける（偶数の深さ＝外周）
+    def inside_pt(r):
+        # 辺の中点を少し内側（どちら側か分からないので両側を試す）にずらした点のうち、r の内側にあるもの
+        (ax, ay), (bx, by) = r[0], r[1]
+        mx, my = (ax + bx) / 2, (ay + by) / 2
+        nx, ny = -(by - ay), bx - ax
+        L = math.hypot(nx, ny) or 1e-9
+        for sgn in (1, -1):
+            p = (mx + sgn * nx / L * 1e-3, my + sgn * ny / L * 1e-3)
+            if in_ring(p, r):
+                return p
+        return (mx, my)
+    pts = [inside_pt(r) for r in rings]
+    depth = [sum(1 for j, r2 in enumerate(rings) if j != i and in_ring(pts[i], r2)) for i in range(len(rings))]
+    out = []
+    for i, r in enumerate(rings):
+        if depth[i] % 2 == 0:
+            holes = [rings[j] for j in range(len(rings)) if depth[j] == depth[i] + 1 and in_ring(pts[j], r)]
+            out.append((r, holes))
+    return out
+
+
 def ring_area(r):
     s = 0.0
     for i in range(len(r) - 1):
@@ -195,16 +300,9 @@ def classify_elevated(polys):
     """属性（名称・道路の種別・構造種別）と高さで、地上でない面に印を付ける。理由ごとの件数を返す。"""
     why = Counter()
     for p in polys:
-        p["elev"] = None
-        if "首都高速" in p["name"]:
-            p["elev"] = "名称に首都高速"
-        elif p["fn"] == "5":
-            p["elev"] = "道路の種別 5 都市高速道路"
-        elif "2" in p["sec"] or "7" in p["sec"]:
-            p["elev"] = "構造種別 2 高架橋 / 7 橋・高架"
-        elif "6" in p["sec"] or "5" in p["sec"]:
-            p["elev"] = "構造種別 6 トンネル / 5 アンダーパス"
+        p["elev"] = elevated_by_attr(p)
     # 高さ: 地上の歩道部の標高（50m 格子の中央値）より ELEV_DZ_M 以上高い車道部
+    # 注: 千代田区 2025 年度の LOD2 の面の標高はすべて 0（実データで確認）なので、この判定は当たらない
     grid = defaultdict(list)
     for p in polys:
         if p["elev"] is None and p["kind"] in WALK:
@@ -223,6 +321,19 @@ def classify_elevated(polys):
         if p["elev"]:
             why[p["elev"]] += 1
     return why
+
+
+def elevated_by_attr(p):
+    """属性（名称・道路の種別・構造種別）で地上でないと分かる面の理由。地上なら None。"""
+    if "首都高速" in p["name"]:
+        return "名称に首都高速"
+    if p["fn"] == "5":
+        return "道路の種別 5 都市高速道路"
+    if "2" in p["sec"] or "7" in p["sec"]:
+        return "構造種別 2 高架橋 / 7 橋・高架"
+    if "6" in p["sec"] or "5" in p["sec"]:
+        return "構造種別 6 トンネル / 5 アンダーパス"
+    return None
 
 
 # ---------------------------------------------------------------- 幾何
@@ -357,7 +468,8 @@ def measure(segs, veg, half=HALF_CUT_M):
     island_w = sum(b - a for j, (a, b, k, _) in enumerate(band) if k in ISLAND and ci[0] < j < ci[-1])
     names = Counter(n for a, b, k, n in band if k in CARRIAGE and n)
     res = {"ok": True, "roadway": rw, "median": median, "island": island_w,
-           "name": names.most_common(1)[0][0] if names else "", "sides": {}}
+           "name": names.most_common(1)[0][0] if names else "", "sides": {},
+           "band": (band[0][0], band[-1][1])}
     for side, start, step in (("left", hi + 1, 1), ("right", lo - 1, -1)):
         edge = band[-1][1] if step > 0 else band[0][0]
         prev_edge = edge
@@ -374,7 +486,7 @@ def measure(segs, veg, half=HALF_CUT_M):
         if run and sum(b - a for a, b, _ in run) < MIN_SIDEWALK_M:
             run = []  # 隅切りなどの切れ端は歩道とみなさない
         if not run:
-            res["sides"][side] = {"sw": 0.0, "obst": 0.0, "open": False}
+            res["sides"][side] = {"sw": 0.0, "obst": 0.0, "open": False, "r": (edge, edge), "obstBy": {}}
             continue
         r0 = min(a for a, _, _ in run)
         r1 = max(b for _, b, _ in run)
@@ -393,9 +505,68 @@ def measure(segs, veg, half=HALF_CUT_M):
                 cur = (a, b)
         if cur:
             ob += cur[1] - cur[0]
+        # 内訳（区分ごとの和集合の長さ。区分どうしが重なると合計は obst より大きくなりうる）
+        by = {}
+        for key, sel in [(OBSTRUCTION[k], [(a, b) for a, b, kk in run if kk == k]) for k in sorted({k for _, _, k in run if k in OBSTRUCTION})] + \
+                [("植生モデルの植栽", [(max(a, r0), min(b, r1)) for a, b, _, _ in veg if b > r0 and a < r1])]:
+            if sel:
+                by[key] = union_len(sel)
         res["sides"][side] = {"sw": sw, "obst": min(ob, sw), "open": r0 <= -half + 0.01 or r1 >= half - 0.01,
-                              "vegHit": any(True for a, b, _, _ in veg if b > r0 and a < r1)}
+                              "vegHit": any(True for a, b, _, _ in veg if b > r0 and a < r1),
+                              "r": (r0, r1), "obstBy": by}
     return res
+
+
+def union_len(ivs):
+    ivs = sorted(ivs)
+    tot, cur = 0.0, None
+    for a, b in ivs:
+        if cur and a <= cur[1]:
+            cur = (cur[0], max(cur[1], b))
+        else:
+            if cur:
+                tot += cur[1] - cur[0]
+            cur = (a, b)
+    if cur:
+        tot += cur[1] - cur[0]
+    return tot
+
+
+def covered(segs, a, b):
+    """区間 [a, b] のうち、断面 segs（どの区分でもよい）が覆う割合。"""
+    if b - a < 1e-6:
+        return 1.0
+    ivs = [(max(s, a), min(e, b)) for s, e, _, _ in segs if e > a and s < b]
+    return union_len(ivs) / (b - a)
+
+
+class TriIndex:
+    """LOD3 の三角形（標高つき）の点の索引。点の真下の面の標高を返す。"""
+
+    def __init__(self, tris, cell=4.0):
+        self.cell = cell
+        self.t = [tuple(r) for r in np.asarray(tris).tolist()]  # [(x0, y0, z0, x1, y1, z1, x2, y2, z2)]
+        self.g = defaultdict(list)
+        for i, tr in enumerate(self.t):
+            xs, ys = tr[0::3], tr[1::3]
+            for a in range(int(min(xs) // cell), int(max(xs) // cell) + 1):
+                for b in range(int(min(ys) // cell), int(max(ys) // cell) + 1):
+                    self.g[(a, b)].append(i)
+
+    def z(self, x, y):
+        """点の真下の面の標高の一覧（高さの違う面が重なると複数）。"""
+        out = []
+        for i in self.g.get((int(x // self.cell), int(y // self.cell)), ()):
+            x0, y0, z0, x1, y1, z1, x2, y2, z2 = self.t[i]
+            d = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
+            if abs(d) < 1e-12:
+                continue
+            l0 = ((y1 - y2) * (x - x2) + (x2 - x1) * (y - y2)) / d
+            l1 = ((y2 - y0) * (x - x2) + (x0 - x2) * (y - y2)) / d
+            l2 = 1 - l0 - l1
+            if l0 >= -1e-9 and l1 >= -1e-9 and l2 >= -1e-9:
+                out.append(l0 * z0 + l1 * z1 + l2 * z2)
+        return out
 
 
 # ---------------------------------------------------------------- 骨格線（中心線）の網
@@ -739,8 +910,81 @@ def section_piece(piece):
         segs, veg = cut(c, perp, index)
         m = measure(segs, veg)
         m["s"] = round(s - s0, 1)
+        if m["ok"] and piece["net"] == "ground" and "ground3" in _IDX:
+            m["lod3"] = lod3_cut(c, perp, m)
         cuts.append(m)
-    return cuts
+    grade = link_grade(piece) if piece["net"] == "ground" and "tri3" in _IDX else {"skip": "nolod3"}
+    return cuts, grade
+
+
+LOD3_COVER = 0.95      # LOD2 で測った車道と歩道の範囲を、LOD3 の面がこの割合以上覆っていれば LOD3 で測り直す
+GRADE_STEP_M = 2.0     # 勾配: 中心線に沿って標高を取る間隔
+GRADE_WIN_M = 20.0     # 最大勾配: この長さの窓での一次回帰の傾き
+GRADE_COVER = 0.8      # 標高が取れた点の割合がこれ未満なら勾配を出さない
+GRADE_JUMP = 0.2       # 隣の点との高低差 ÷ 距離 がこれ（20%）を超えたら、高さの違う道路が混ざっているとみなし勾配を出さない
+
+
+def lod3_cut(c, perp, m2):
+    """同じ断面線を LOD3 の面で測る。LOD3 が LOD2 の範囲を覆わない側は None。"""
+    segs3, veg3 = cut(c, perp, _IDX["ground3"])
+    b0, b1 = m2["band"]
+    if covered(segs3, b0, b1) < LOD3_COVER:
+        return None
+    m3 = measure(segs3, veg3)
+    if not m3["ok"]:
+        return None
+    out = {"roadway": m3["roadway"], "sides": {}}
+    for side in ("left", "right"):
+        s2, s3 = m2["sides"][side], m3["sides"][side]
+        if side == "left":
+            a, b = b1, max(s2["r"][1], s3["r"][1], b1 + 2.0)
+        else:
+            a, b = min(s2["r"][0], s3["r"][0], b0 - 2.0), b0
+        out["sides"][side] = s3 if covered(segs3, a, b) >= LOD3_COVER else None
+    return out
+
+
+def link_grade(piece):
+    """中心線に沿って LOD3 の車道部・車道交差部・島の面の標高を取り、縦断勾配 [%] を出す。
+    gradePct は区間全体の一次回帰の傾き（centerline の始点→終点の向きで、上りが正）。
+    gradeMaxPct は 20m の窓ごとの回帰の傾きの絶対値の最大。"""
+    tri = _IDX["tri3"]
+    pts = piece["pts"]
+    cs = cumlen(pts)
+    L = cs[-1]
+    n = max(2, int(L // GRADE_STEP_M) + 1)
+    ss, zs = [], []
+    for k in range(n):
+        s = L * k / (n - 1)
+        x, y = at_s(pts, cs, s)
+        cand = tri.z(x, y)
+        if cand:
+            # 重なる面があるときは、直前の点に近い高さを選ぶ（最初の点は中央値に近いもの）
+            ref = zs[-1] if zs else statistics.median(cand)
+            ss.append(s)
+            zs.append(min(cand, key=lambda z: (abs(z - ref), z)))
+    if len(ss) < max(3, GRADE_COVER * n):
+        return {"skip": "cover"}
+    S, Z = np.array(ss), np.array(zs)
+    if np.any(np.abs(np.diff(Z)) > GRADE_JUMP * np.maximum(np.diff(S), GRADE_STEP_M)):
+        return {"skip": "jump"}
+
+    def slope(S, Z):
+        sm = S.mean()
+        den = ((S - sm) ** 2).sum()
+        return float(((S - sm) * (Z - Z.mean())).sum() / den) if den > 0 else 0.0
+
+    g = slope(S, Z)
+    gmax = abs(g)
+    if L >= GRADE_WIN_M:
+        k = 0
+        while k < len(S):
+            sel = (S >= S[k]) & (S <= S[k] + GRADE_WIN_M)
+            if S[sel][-1] - S[k] >= GRADE_WIN_M * 0.9 and sel.sum() >= 0.8 * GRADE_WIN_M / GRADE_STEP_M:
+                gmax = max(gmax, abs(slope(S[sel], Z[sel])))
+            k += 1
+    return {"pct": round(100 * g, 2), "maxPct": round(100 * gmax, 2), "zStart": round(float(Z[0]), 2),
+            "zEnd": round(float(Z[-1]), 2), "samples": len(ss), "of": n}
 
 
 # ---------------------------------------------------------------- 出力
@@ -748,7 +992,23 @@ def med(v):
     return round(statistics.median(v), 2) if v else 0.0
 
 
-def summarize_link(piece, cuts, lid, mesh_names):
+LOD3_LINK_SHARE = 0.6   # 有効な断面のうち、この割合以上で LOD3 で測れた側を「LOD3 の幅」にする
+
+
+def side_values(vals):
+    sw = med([v["sw"] for v in vals])
+    ob = med([v["obst"] for v in vals]) if sw > 0 else 0.0
+    ob = min(ob, sw)
+    keys = sorted({k for v in vals for k in v.get("obstBy", {})})
+    obs = []
+    for k in keys:
+        w = med([v.get("obstBy", {}).get(k, 0.0) for v in vals]) if sw > 0 else 0.0
+        if w > 0:
+            obs.append({"kind": k, "widthM": round(min(w, sw), 2)})
+    return sw, ob, obs
+
+
+def summarize_link(piece, cuts, lid, mesh_names, grade=None):
     good = [c for c in cuts if c["ok"]]
     pts = dp_simplify(piece["pts"], 0.3)
     ll = [PROJ.ll(x, y) for x, y in pts]
@@ -770,13 +1030,26 @@ def summarize_link(piece, cuts, lid, mesh_names):
     has_median = sum(c["median"] for c in good) * 2 > len(good)
     sides = []
     side_src = []
+    lod3_sides = []
     for side in ("left", "right"):
         vals = [c["sides"][side] for c in good if not c["sides"][side]["open"]] or [c["sides"][side] for c in good]
-        sw = med([v["sw"] for v in vals])
-        ob = med([v["obst"] for v in vals]) if sw > 0 else 0.0
-        ob = min(ob, sw)
-        sides.append({"side": side, "sidewalkWidthM": sw, "effectiveSidewalkWidthM": round(sw - ob, 2),
-                      "obstructionWidthM": ob})
+        sw, ob, obs = side_values(vals)
+        entry = {"side": side, "sidewalkWidthM": sw, "effectiveSidewalkWidthM": round(sw - ob, 2),
+                 "obstructionWidthM": ob}
+        v3 = [c["lod3"]["sides"][side] for c in good if c.get("lod3") and c["lod3"]["sides"][side]]
+        v3 = [v for v in v3 if not v["open"]] or v3
+        if piece["net"] == "ground":
+            if v3 and len(v3) >= LOD3_LINK_SHARE * len(good):
+                sw3, ob3, obs3 = side_values(v3)
+                entry = {"side": side, "sidewalkWidthM": sw3, "effectiveSidewalkWidthM": round(sw3 - ob3, 2),
+                         "obstructionWidthM": ob3, "widthSource": "lod3", "obstructions": obs3,
+                         "lod2SidewalkWidthM": sw, "lod2EffectiveSidewalkWidthM": round(sw - ob, 2),
+                         "lod3Cuts": len(v3)}
+                lod3_sides.append(side)
+                vals = v3
+            else:
+                entry.update({"widthSource": "lod2", "obstructions": obs})
+        sides.append(entry)
         if any(v.get("vegHit") for v in vals):
             side_src.append(side)
     names = Counter(c["name"] for c in good if c["name"])
@@ -807,6 +1080,23 @@ def summarize_link(piece, cuts, lid, mesh_names):
             "meshes": "・".join(sorted(mesh_names)),
         },
     }
+    if lod3_sides:
+        link["source"]["widthsLod3"] = ("%s の歩道の幅は PLATEAU tran LOD3（lodType 3.0）の歩道部の面で同じ断面を測り直した値（有効 %s 本）。"
+                                        "LOD3 3.0 は植栽・植樹ます・縁石を区分しないため、差し引きは植生モデルの植栽だけ"
+                                        % ("・".join({"left": "左", "right": "右"}[x] for x in lod3_sides),
+                                           "・".join(str(e["lod3Cuts"]) for e in sides if e.get("widthSource") == "lod3")))
+    if grade and "skip" not in grade:
+        link["gradePct"] = grade["pct"]
+        link["gradeMaxPct"] = grade["maxPct"]
+        link["gradeSource"] = "lod3"
+        link["source"]["grade"] = ("PLATEAU tran LOD3 の車道部などの面の標高を中心線に沿って %gm おきに取り（%d/%d 点）、"
+                                   "一次回帰の傾き（始点→終点で上りが正）と %gm 窓の傾きの最大。始点 %.2fm・終点 %.2fm（標高）"
+                                   % (GRADE_STEP_M, grade["samples"], grade["of"], GRADE_WIN_M, grade["zStart"], grade["zEnd"]))
+    elif not elevated:
+        link["source"]["grade"] = {
+            "jump": "未取得: 中心線の下の LOD3 の面に、隣の点と 20% を超える高低差がある（高さの違う道路が平面で重なっている）ため出さない",
+            "cover": "未取得: 中心線の下に LOD3 の面がない（または 8 割未満）。千代田区 2025 年度の LOD2 の面は標高がすべて 0 のため勾配を出せない",
+        }.get((grade or {}).get("skip"), "未取得: LOD3 の面がない（千代田区 2025 年度の LOD2 の面は標高がすべて 0 のため勾配を出せない）")
     return link, None
 
 
@@ -886,6 +1176,7 @@ def main():
     ap.add_argument("--cache-dir", default=os.path.join(tempfile.gettempdir(), "plateau-city-roads-cache"))
     ap.add_argument("--no-download", action="store_true")
     ap.add_argument("--no-veg", action="store_true", help="植生モデル（veg）を使わない")
+    ap.add_argument("--no-lod3", action="store_true", help="LOD3 の面を使わない（以前の LOD2 だけの出力になる）")
     ap.add_argument("--out", default=os.path.join(data, "roads.json"))
     ap.add_argument("--stats", default=os.path.join(data, "roads.stats.json"))
     ap.add_argument("--res", type=float, default=0.5, help="骨格を取る画素の大きさ [m]")
@@ -903,6 +1194,18 @@ def main():
         vegs = pool.map(load_veg, veg_paths) if veg_paths else []
     polys = [p for ps, _ in loaded for p in ps]
     lod1_polys = [p for _, l in loaded for p in l.pop("polys")]
+    polys3 = [] if args.no_lod3 else [p for _, l in loaded for p in l["polys3"]]
+    tri3 = np.concatenate([l.pop("tri3") for _, l in loaded]) if not args.no_lod3 else np.zeros((0, 9))
+    lod3_by_mesh, lod_types, tri_by_kind = {}, Counter(), Counter()
+    dup3 = sum(l["lodTypes"].get("lod3DuplicateTriangles", 0) for _, l in loaded)
+    fb3 = sum(l["lodTypes"].get("lod3DissolveFallback", 0) for _, l in loaded)
+    for pa, (_, l) in zip(tran_paths, loaded):
+        l.pop("polys3")
+        lt = l.pop("lodTypes")
+        if lt.get("lod3Triangles"):
+            lod3_by_mesh[os.path.basename(pa)[:8]] = lt["lod3Triangles"]
+        lod_types.update({k: v for k, v in lt.items() if not k.startswith(("lod3", "nonTri", "tri:"))})
+        tri_by_kind.update({k[4:]: v for k, v in lt.items() if k.startswith("tri:")})
     lod1_only = {"note": "LOD2（歩道部・車道部の区分）がなく LOD1（道路全体の面）しかない道路。区間にしていない",
                  "roads": sum(l["roads"] for _, l in loaded), "areaM2": round(sum(l["areaM2"] for _, l in loaded)),
                  "byMesh": {os.path.basename(pa)[:8]: l["roads"] for pa, (_, l) in zip(tran_paths, loaded) if l["roads"]}}
@@ -926,6 +1229,16 @@ def main():
     print("network elevated", info_e, file=sys.stderr)
 
     idx = {"ground": Index(ground + veg), "elevated": Index(elevated)}
+    kinds3 = tri_by_kind
+    for p in polys3:
+        p["elev"] = elevated_by_attr(p)
+        finalize(p)
+    ground3 = [p for p in polys3 if not p["elev"]]
+    if ground3:
+        idx["ground3"] = Index(ground3 + veg)
+        idx["tri3"] = TriIndex(tri3)
+    print("LOD3 polygons %d (ground %d), triangles %s, grade triangles %d / %.0fs"
+          % (len(polys3), len(ground3), dict(kinds3), len(tri3), time.time() - t_start), file=sys.stderr)
     pieces = pieces_g + pieces_e
     # 並びを安定させる（地上→高架、中点の北→南、西→東）
     pieces.sort(key=lambda p: (p["net"] != "ground", -round(p["pts"][len(p["pts"]) // 2][1] / 50),
@@ -938,20 +1251,23 @@ def main():
 
     links, failed = [], []
     ng = ne = 0
-    for piece, cuts in zip(pieces, allcuts):
+    grades = [g for _, g in allcuts]
+    allcuts = [c for c, _ in allcuts]
+    for piece, cuts, grade in zip(pieces, allcuts, grades):
         if piece["net"] == "ground":
             ng += 1
             lid = "chiyoda-g%05d" % ng
         else:
             ne += 1
             lid = "chiyoda-e%04d" % ne
-        link, fail = summarize_link(piece, cuts, lid, mesh_of(piece, idx[piece["net"]]))
+        link, fail = summarize_link(piece, cuts, lid, mesh_of(piece, idx[piece["net"]]), grade)
         if link:
             links.append(link)
         else:
             failed.append(fail)
 
     # ---------------------------------------------------------- 統計
+    print("links summarized / %.0fs" % (time.time() - t_start), file=sys.stderr)
     gl = [l for l in links if not l["elevated"]]
     sw_side = [(s["sidewalkWidthM"], l["lengthM"]) for l in gl for s in l["sides"]]
     ef_side = [(s["effectiveSidewalkWidthM"], l["lengthM"]) for l in gl for s in l["sides"]]
@@ -969,6 +1285,7 @@ def main():
 
     stats = {
         "generatedBy": "web/tools/city/roads/build_roads.py",
+        "lod3": lod3_stats(gl, kinds3, lod3_by_mesh, lod_types, grades, pieces, len(polys3), dup3, fb3),
         "dataset": DATASET + " tran（LOD2）" + ("・veg" if veg_paths else ""),
         "catalog": CATALOG_URL,
         "meshes": [f["code"] for f in tran_files],
@@ -1018,6 +1335,64 @@ def main():
 
     if args.debug_png:
         debug_png(args.debug_png, mask_g, bounds, args.res, links)
+
+
+FLIP_THRESHOLDS_M = (2.0, 3.0, 3.5)   # 歩道の有効幅員の判定の境目（条文の minWidthM は 3m。2m・3.5m は道路構造令の歩道の幅の目安）
+
+
+def lod3_stats(gl, kinds3, by_mesh, lod_types, grades, pieces, n_poly3=0, dup3=0, fb3=0):
+    """LOD3 の範囲・幅の違い・判定の入れ替わり・勾配の統計。"""
+    ss = [(l, s) for l in gl for s in l["sides"] if s.get("widthSource") == "lod3"]
+    links3 = [l for l in gl if any(s.get("widthSource") == "lod3" for s in l["sides"])]
+    d = sorted(round(s["sidewalkWidthM"] - s["lod2SidewalkWidthM"], 2) for _, s in ss)
+    de = sorted(round(s["effectiveSidewalkWidthM"] - s["lod2EffectiveSidewalkWidthM"], 2) for _, s in ss)
+
+    def qs(v):
+        if not v:
+            return None
+        return {"min": v[0], "p01": v[len(v) // 100], "p05": v[len(v) // 20], "median": v[len(v) // 2],
+                "p95": v[len(v) * 19 // 20], "p99": v[len(v) * 99 // 100], "max": v[-1]}
+
+    flips = {}
+    for th in FLIP_THRESHOLDS_M:
+        items = [{"id": l["id"], "side": s["side"], "lod2": s["lod2EffectiveSidewalkWidthM"], "lod3": s["effectiveSidewalkWidthM"]}
+                 for l, s in ss if (s["lod2EffectiveSidewalkWidthM"] >= th) != (s["effectiveSidewalkWidthM"] >= th)]
+        big = [x for x in items if abs(x["lod3"] - x["lod2"]) >= 0.05]
+        flips["%gm" % th] = {"sides": len(items), "links": len({x["id"] for x in items}),
+                             "toPass": sum(1 for x in items if x["lod3"] >= th), "toFail": sum(1 for x in items if x["lod3"] < th),
+                             "sidesWithDiffAtLeast5cm": len(big), "items": items}
+    gr = [l for l in gl if "gradePct" in l]
+    gskip = Counter(g.get("skip") for p, g in zip(pieces, grades) if p["net"] == "ground" and g and "skip" in g)
+    ga = sorted(abs(l["gradePct"]) for l in gr)
+    gm = sorted(l["gradeMaxPct"] for l in gr)
+    ghist = []
+    for a, b in zip([0, 1, 2, 3, 5, 8, 12], [1, 2, 3, 5, 8, 12, None]):
+        sel = [l for l in gr if l["gradeMaxPct"] >= a and (b is None or l["gradeMaxPct"] < b)]
+        ghist.append({"from": a, "to": b, "links": len(sel), "lengthM": round(sum(l["lengthM"] for l in sel))})
+    return {
+        "note": ("PLATEAU tran LOD3 の TrafficArea / AuxiliaryTrafficArea（三角形の網・標高つき）。千代田区 2025 年度の LOD3 は lodType 3.0"
+                 "（コードリスト Road_lodType: 横断方向の高さは一律で車道の高さ。車道・車道交差部・分離帯・歩道だけを区分）"),
+        "lodTypeOfRoads": dict(sorted(lod_types.items())),
+        "trianglesByFunction": dict(sorted(kinds3.items())),
+        "polygonsAfterDissolve": n_poly3,
+        "duplicateTrianglesRemoved": dup3,
+        "dissolveFallbackAreas": fb3,
+        "trianglesByMesh": dict(sorted(by_mesh.items())),
+        "widths": {
+            "sides": len(ss), "links": len(links3), "lengthM": round(sum(l["lengthM"] for l in links3)),
+            "shareOfGroundLength": round(sum(l["lengthM"] for l in links3) / max(1, sum(l["lengthM"] for l in gl)), 3),
+            "sidesTotalGround": sum(len(l["sides"]) for l in gl),
+            "sidewalkDiffM": {"note": "LOD3 の歩道の幅 − LOD2 の歩道の幅（同じ断面線）", "quantiles": qs(d),
+                              "absAtLeast": {"0.05": sum(abs(x) >= 0.05 for x in d), "0.25": sum(abs(x) >= 0.25 for x in d),
+                                             "0.5": sum(abs(x) >= 0.5 for x in d), "1.0": sum(abs(x) >= 1.0 for x in d)}},
+            "effectiveDiffM": {"note": "LOD3 の有効幅員 − LOD2 の有効幅員", "quantiles": qs(de)},
+            "obstructionKindsLod3": dict(Counter(o["kind"] for _, s in ss for o in s.get("obstructions", []))),
+            "flips": flips,
+        },
+        "grade": {"links": len(gr), "lengthM": round(sum(l["lengthM"] for l in gr)),
+                  "skipped": dict(sorted((k, v) for k, v in gskip.items() if k)),
+                  "absGradePct": qs(ga), "gradeMaxPct": qs(gm), "gradeMaxHist": ghist},
+    }
 
 
 def debug_png(path, mask, bounds, res, links, scale=4):

@@ -76,6 +76,15 @@ for (const [i, item] of raw.entries()) {
   if (Math.abs(polyLen(l.centerline) - l.lengthM) / l.lengthM > LEN_TOL) { problems.push("centerline の長さが lengthM と 3% 以上違う"); lenBad++; }
   for (const s of l.sides) {
     if (Math.abs(s.sidewalkWidthM - s.obstructionWidthM - s.effectiveSidewalkWidthM) > 0.011) problems.push(`${s.side}: 有効幅 ≠ 歩道幅 − 差し引き`);
+    if (s.widthSource === "lod3" && (s.lod2SidewalkWidthM === undefined || s.lod2EffectiveSidewalkWidthM === undefined || !s.lod3Cuts)) problems.push(`${s.side}: LOD3 なのに LOD2 の値か断面の本数がない`);
+    if (s.widthSource !== "lod3" && s.lod2SidewalkWidthM !== undefined) problems.push(`${s.side}: LOD2 なのに lod2SidewalkWidthM がある`);
+    if (l.elevated && s.widthSource) problems.push(`${s.side}: 高架に widthSource がある`);
+    for (const o of s.obstructions ?? []) if (o.widthM > s.sidewalkWidthM + 0.011) problems.push(`${s.side}: 内訳 ${o.kind} が歩道幅より広い`);
+  }
+  if (l.gradePct !== undefined) {
+    if (l.elevated) problems.push("高架に勾配がある");
+    if (l.gradeSource !== "lod3" || l.gradeMaxPct === undefined) problems.push("勾配の出どころか最大がない");
+    else if (l.gradeMaxPct + 0.011 < Math.abs(l.gradePct)) problems.push("最大勾配が平均の勾配より小さい");
   }
   if (l.sides.length === 2 && l.sides[0].side === l.sides[1].side) problems.push("sides の左右が重複");
   if (l.lanesEstimated !== Math.max(1, Math.round(l.roadwayWidthM / 3.25))) problems.push("lanesEstimated が 車道幅 ÷ 3.25 の四捨五入でない");
@@ -109,12 +118,37 @@ for (const l of ground) lanes.set(l.lanesEstimated, (lanes.get(l.lanesEstimated)
 console.log(`推定車線数: ${[...lanes].sort((a, b) => a[0] - b[0]).map(([k, v]) => `${k}:${v}`).join(" ")}`);
 if (lenBad) console.log(`! centerline の長さが合わない区間 ${lenBad}`);
 
+// ---- LOD3 の幅・勾配（2026-11-11 追加の項目）
+const sides3 = ground.flatMap((l) => l.sides.filter((s) => s.widthSource === "lod3").map((s) => ({ l, s })));
+const links3 = ground.filter((l) => l.sides.some((s) => s.widthSource === "lod3"));
+if (ground.some((l) => l.sides.some((s) => s.widthSource))) {
+  console.log(`\n# LOD3`);
+  console.log(`幅を LOD3 で測った側: ${sides3.length}/${ground.length * 2}（${links3.length} 区間・${km(links3)}km、地上の延長の ${(100 * Number(km(links3)) / Number(km(ground))).toFixed(1)}%）`);
+  const d = sides3.map(({ s }) => s.sidewalkWidthM - (s.lod2SidewalkWidthM ?? 0));
+  console.log(`LOD3 − LOD2 の歩道の幅 [m]: ${quant(d)}  差が 5cm 以上 ${d.filter((x) => Math.abs(x) >= 0.05).length} 側・25cm 以上 ${d.filter((x) => Math.abs(x) >= 0.25).length} 側・1m 以上 ${d.filter((x) => Math.abs(x) >= 1).length} 側`);
+  for (const th of [2, 3, 3.5]) {
+    const f = sides3.filter(({ s }) => (s.effectiveSidewalkWidthM >= th) !== ((s.lod2EffectiveSidewalkWidthM ?? 0) >= th));
+    const big = f.filter(({ s }) => Math.abs(s.effectiveSidewalkWidthM - (s.lod2EffectiveSidewalkWidthM ?? 0)) >= 0.05);
+    console.log(`有効幅員 ${th}m 以上の判定が LOD2 と LOD3 で入れ替わる側: ${f.length}（うち幅の差が 5cm 以上 ${big.length}。満たすようになる ${f.filter(({ s }) => s.effectiveSidewalkWidthM >= th).length}・満たさなくなる ${f.filter(({ s }) => s.effectiveSidewalkWidthM < th).length}）`);
+  }
+  const ob = new Map<string, number>();
+  for (const l of ground) for (const s of l.sides) for (const o of s.obstructions ?? []) ob.set(o.kind, (ob.get(o.kind) ?? 0) + 1);
+  console.log(`差し引きの内訳（側の数）: ${[...ob].map(([k, v]) => `${k} ${v}`).join("・") || "なし"}`);
+  const gr = ground.filter((l) => l.gradePct !== undefined);
+  console.log(`勾配のある区間: ${gr.length}（${km(gr)}km）  |平均の勾配| [%]: ${quant(gr.map((l) => Math.abs(l.gradePct!)))}`);
+  console.log(`最大勾配（20m 窓）[%]: ${quant(gr.map((l) => l.gradeMaxPct!))}  5% 以上 ${gr.filter((l) => l.gradeMaxPct! >= 5).length} 区間・8% 以上 ${gr.filter((l) => l.gradeMaxPct! >= 8).length} 区間`);
+}
+
 const statsPath = join(dirname(file), "roads.stats.json");
 if (existsSync(statsPath)) {
   const st = JSON.parse(readFileSync(statsPath, "utf-8"));
   console.log(`断面が取れなかった区間: ${st.failedLinks?.n}（${st.failedLinks?.lengthM}m）  短くて除いた区間: ${st.network?.ground?.droppedShort?.n}（${Math.round(st.network?.ground?.droppedShort?.lengthM ?? 0)}m）`);
   console.log(`LOD1 だけで区間にしていない道路: ${st.lod1OnlyRoads?.roads} 件・中心線 約 ${((st.lod1OnlyRoads?.centerlineLengthMEstimated ?? 0) / 1000).toFixed(1)}km`);
   console.log(`処理時間: ${st.seconds?.total}s（読み込み ${st.seconds?.load}s・骨格 ${st.seconds?.network}s・断面 ${st.seconds?.sections}s）`);
+  if (st.lod3) {
+    console.log(`LOD3: 道路の lodType ${JSON.stringify(st.lod3.lodTypeOfRoads)}・三角形 ${JSON.stringify(st.lod3.trianglesByFunction)}（重複を除いた数。重複 ${st.lod3.duplicateTrianglesRemoved}）・メッシュ ${Object.keys(st.lod3.trianglesByMesh ?? {}).length}`);
+    console.log(`勾配を出さなかった区間: ${JSON.stringify(st.lod3.grade?.skipped)}（cover = 下に LOD3 の面がない、jump = 高さの違う道路が重なる）`);
+  }
 }
 
 // ---- 既存の 4 区間との比較
