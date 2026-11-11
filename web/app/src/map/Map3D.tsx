@@ -104,7 +104,7 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
       const reach = Math.max(cv.sightM, cv.stopAfter ?? 0, 8);
       viewer.camera.flyToBoundingSphere(new BoundingSphere(Cartesian3.fromDegrees(cv.p[0], cv.p[1], h + EYE_M), 0), {
         // 角の建物の側を、交差点の上から斜めに見下ろす（建物で視界がふさがらないよう、高めに・少し引いて）
-        offset: new HeadingPitchRange(CMath.toRadians(bisector(cv.bearings) + 25), CMath.toRadians(-52), Math.max(70, reach * 5)), duration,
+        offset: new HeadingPitchRange(CMath.toRadians(bisector(cv.bearings) + 20), CMath.toRadians(-66), Math.max(45, reach * 3.6)), duration,
       });
     };
     flyRef.current = (t) => { if (t === "street") flyStreet(); else flyCorner(t); viewer.scene.requestRender(); };
@@ -130,11 +130,11 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
     const BAD = Color.fromCssColorString(tok("--pls-delta-worse", "#ce0000"));
     const OK = Color.fromCssColorString(tok("--pls-delta-better", "#197a4b"));
     const sightEntities: Entity[] = [];
-    const label = (pos: Cartesian3, text: string, color: Color) => sightEntities.push(viewer.entities.add({
+    const label = (pos: Cartesian3, text: string, color: Color, lift = -8) => sightEntities.push(viewer.entities.add({
       position: pos,
       label: {
         text, font: "bold 15px sans-serif", fillColor: color, outlineColor: Color.WHITE, outlineWidth: 4, style: LabelStyle.FILL_AND_OUTLINE,
-        horizontalOrigin: HorizontalOrigin.CENTER, verticalOrigin: VerticalOrigin.BOTTOM, pixelOffset: new Cartesian2(0, -8),
+        horizontalOrigin: HorizontalOrigin.CENTER, verticalOrigin: VerticalOrigin.BOTTOM, pixelOffset: new Cartesian2(0, -Math.abs(lift)),
         disableDepthTestDistance: Number.POSITIVE_INFINITY, scaleByDistance: new NearFarScalar(30, 1.0, 400, 0.6),
       },
     }));
@@ -151,8 +151,7 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
       const A = offset(cv.p, cv.bearings[0], cv.sightM), B = offset(cv.p, cv.bearings[1], cv.sightM);
       line(A, B, eye, SEE, 4);
       dot(A, eye, SEE); dot(B, eye, SEE);
-      const mAB = offset(cv.p, bisector(cv.bearings), 0);
-      label(Cartesian3.fromDegrees((A[0] + B[0] + mAB[0]) / 3, (A[1] + B[1] + mAB[1]) / 3, eye), `見通し ${cv.capped ? `${num(cv.sightM, 0)}m以上` : `${num(cv.sightM, 1)}m`}`, SEE);
+      label(Cartesian3.fromDegrees((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, eye), `見通し ${cv.capped ? `${num(cv.sightM, 0)}m以上` : `${num(cv.sightM, 1)}m`}`, SEE);
       // 止まるのに要る距離 s の所どうし（改正案）
       if (cv.mob && cv.stopAfter != null) {
         const s = cv.stopAfter;
@@ -160,7 +159,7 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
         const col = cv.dangerAfter ? BAD : OK;
         if (cv.dangerAfter) line(As, Bs, eye, new PolylineDashMaterialProperty({ color: BAD, dashLength: 12 }), 4);
         dot(As, eye, Color.fromCssColorString(MOBILITY_COLORS[cv.mob])); dot(Bs, eye, Color.fromCssColorString(MOBILITY_COLORS.pedestrian));
-        label(Cartesian3.fromDegrees(As[0], As[1], eye + 0.6), `${MOB_LABEL[cv.mob as Mob]}が止まるのに ${num(s, 1)}m${cv.dangerAfter ? "（▲ 見えない）" : "（止まれる）"}`, col);
+        label(Cartesian3.fromDegrees(As[0], As[1], eye + 0.6), `${MOB_LABEL[cv.mob as Mob]}が止まるのに ${num(s, 1)}m${cv.dangerAfter ? "（▲ 見えない）" : "（止まれる）"}`, col, 26);
       }
     };
 

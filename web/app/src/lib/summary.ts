@@ -346,8 +346,11 @@ export function cornerSentences(r: RunResult): string[] {
   const cs = r.summary.city.corners, sl = r.summary.city.slope;
   if (cs && cs.dangerAfter !== cs.dangerBefore) {
     const m = mainMobOf(cs.byMobility);
+    const v = m ? cs.byMobility[m]! : { before: cs.dangerBefore, after: cs.dangerAfter };
     const who = m ? `歩道を走る${MOB_LABEL[m]}` : "歩道を走る車両";
-    out.push(`建物で見通しが悪く、${who}が人に気づいてから止まりきれない角は、${num(cs.dangerBefore)}か所から${num(cs.dangerAfter)}か所に${cs.dangerAfter > cs.dangerBefore ? "増えます" : "減ります"}。`);
+    const others = Object.keys(cs.byMobility).filter((k) => k !== m).map((k) => MOB_LABEL[k as Mob]);
+    out.push(`建物で見通しが悪く、${who}が人に気づいてから止まりきれない角は、${num(v.before)}か所から${num(v.after)}か所に${v.after > v.before ? "増えます" : "減ります"}` +
+      (others.length && m ? `（${others.join("・")}も含めると、${num(cs.dangerBefore)}か所から${num(cs.dangerAfter)}か所）。` : "。"));
   }
   if (sl && sl.links > 0 && (sl.riskUp || sl.riskDown)) {
     const head = `坂道（勾配${num(sl.thresholdPct)}%以上の${num(sl.links)}区間）`;
@@ -444,7 +447,8 @@ function buildCards(r: RunResult, improved: MetricView[], worsened: MetricView[]
     cards.push({
       label: "止まりきれない角", value: `${num(cs.dangerAfter)}か所`, dir: d > 0 ? "worse" : d < 0 ? "better" : "same",
       delta: d > 0 ? `▲ ${num(d)}か所増える（悪化）` : d < 0 ? `▼ ${num(-d)}か所減る（改善）` : "変わりません",
-      notes: [`現行法では${num(cs.dangerBefore)}か所です。`, `建物で見通しが悪く、${m ? `歩道を走る${MOB_LABEL[m]}` : "歩道を走る車両"}が人に気づいてから止まりきれない角です（見通しを計算した${num(cs.assessed)}か所のうち）。`],
+      notes: [`現行法では${num(cs.dangerBefore)}か所です。`, ...(m && Object.keys(cs.byMobility).length > 1 ? [`うち${MOB_LABEL[m]}は${num(cs.byMobility[m]!.before)}か所から${num(cs.byMobility[m]!.after)}か所になります。`] : []),
+        `建物で見通しが悪く、歩道を走る自転車などが人に気づいてから止まりきれない角です（見通しを計算した${num(cs.assessed)}か所のうち）。`],
     });
   }
   return cards;

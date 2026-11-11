@@ -89,16 +89,6 @@ export default function StreetDetail({ result }: { result: RunResult }) {
       <p className="pls-small">歩道の幅は、PLATEAUの道路モデル{w ? `（${w.source === "lod3" ? "LOD3" : "LOD2"}）` : ""}の歩道部の面から測った値です。千代田区の道路モデルは、LOD3でも植樹帯を分けていないため、植樹帯を含みます。</p>
       </div>
       <div>
-      <h4 className="pls-h5">PLATEAUから測った通りの形</h4>
-      <dl className="dads-description-list pls-dl pls-street-shape">
-        <div className="dads-description-list__item"><dt>歩道の幅（条文の判定に使った値）</dt><dd>
-          {w ? <>{num(w.effectiveM, 2)}m（{w.source === "lod3" ? "LOD3の歩道部の面で測定" : "LOD2の歩道部の面で測定"}{w.source === "lod3" && w.lod2EffectiveM != null ? `。LOD2では${num(w.lod2EffectiveM, 2)}m` : ""}）</> : `${num(st.section.zones[0].widthM, 2)}m`}
-        </dd></div>
-        <div className="dads-description-list__item"><dt>勾配</dt><dd>
-          {g != null ? <>{gradeText(g)}（シミュレーションで車両が進む向き。LOD3の路面の標高から）{st.grade?.maxPct != null && <>、最も急な所で{num(st.grade.maxPct, 1)}%</>}</> : "LOD3の路面がない区間のため、平らとして計算しています。"}
-        </dd></div>
-      </dl>
-      {corners.length > 0 ? <CornerTable corners={corners} /> : <p className="pls-small">この側の両端には、見通しを計算した角がありません。</p>}
       <h4 className="pls-h5">横断面で見る</h4>
       <p>「再生」を押すと、上の現行法と下の改正案が、同じ条件で動き出します。動きは様子を見るためのものなので、詳しい数値は「すべての指標」で確かめてください。</p>
       <div className="pls-btns" role="group" aria-label="再生の操作">
@@ -116,6 +106,16 @@ export default function StreetDetail({ result }: { result: RunResult }) {
       </div>
       </div>
       </div>
+      <h4 className="pls-h5">PLATEAUから測った通りの形</h4>
+      <dl className="dads-description-list pls-dl pls-street-shape">
+        <div className="dads-description-list__item"><dt>歩道の幅（条文の判定に使った値）</dt><dd>
+          {w ? <>{num(w.effectiveM, 2)}m（{w.source === "lod3" ? "LOD3の歩道部の面で測定" : "LOD2の歩道部の面で測定"}{w.source === "lod3" && w.lod2EffectiveM != null ? `。LOD2では${num(w.lod2EffectiveM, 2)}m` : ""}）</> : `${num(st.section.zones[0].widthM, 2)}m`}
+        </dd></div>
+        <div className="dads-description-list__item"><dt>勾配</dt><dd>
+          {g != null ? <>{gradeText(g)}（シミュレーションで車両が進む向き。LOD3の路面の標高から）{st.grade?.maxPct != null && <>、最も急な所で{num(st.grade.maxPct, 1)}%</>}</> : "LOD3の路面がない区間のため、平らとして計算しています。"}
+        </dd></div>
+      </dl>
+      {corners.length > 0 ? <CornerTable corners={corners} /> : <p className="pls-small">この側の両端には、見通しを計算した角がありません。</p>}
       {err && <p className="pls-field-error" role="alert">{err}</p>}
       <div className="pls-live-pair">
         <p className="pls-live-label">現行法{before.info && <span>　{before.info.n}人・台　ルール違反{before.info.viol}</span>}</p>
