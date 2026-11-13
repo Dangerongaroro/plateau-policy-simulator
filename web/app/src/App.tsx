@@ -1,4 +1,4 @@
-// 道の条文ラボ。手順は 3 つ（① 条文 ② シミュレーション ③ まとめ）。画面は「条文」と「まとめ」の 2 枚＋開閉する詳細（web/docs/REDESIGN.md）。
+// 道の条文ラボ。手順は 3 つ（① 条文 ② シミュレーション ③ まとめ）。画面は「条文」「目標から探す」「まとめ」の 3 枚＋開閉する詳細（web/docs/REDESIGN.md）。
 // 最初の画面は条文と見本だけを待って出す（AI の利用状況は待たない。C2 §3-3）。
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, getCityLinks, IS_STATIC, waitJob } from "./api.ts";
@@ -35,8 +35,10 @@ export interface Lab {
   running: Running | null; done: Done | null;
   /** 目標から探した案（開いているときだけ。見本と同じく、条文がそのままならひな形の読み取りを使う） */
   invPlan: Sample | null;
+  /** 開いている探した案が、通りのシミュレーションまで確かめた案か（公開版で実行できるか） */
+  invVerified: boolean;
   openExplore: () => void;
-  tryPlan: (c: InvCandidate, articles: ArticleInput[]) => void;
+  tryPlan: (c: InvCandidate, articles: ArticleInput[], verified: boolean) => void;
 }
 
 type Screen = "law" | "running" | "summary" | "explore";
@@ -49,6 +51,7 @@ export function App() {
   const [samples, setSamples] = useState<Sample[]>([]);
   const [sampleId, setSampleId] = useState<string | null>(null);
   const [invPlan, setInvPlan] = useState<Sample | null>(null);
+  const [invVerified, setInvVerified] = useState(false);
   const [focus, setFocus] = useState<string[]>([]);
   const [aiKeys, setAiKeys] = useState<Set<string>>(new Set());
   const [providers, setProviders] = useState<ProviderInfo[] | null>(null);
@@ -152,10 +155,10 @@ export function App() {
   };
 
   const openExplore = useCallback(() => setScreen("explore"), []);
-  const tryPlan = useCallback((c: InvCandidate, arts: ArticleInput[]) => {
+  const tryPlan = useCallback((c: InvCandidate, arts: ArticleInput[], verified: boolean) => {
     const d = c.draft!;
     const plan: Sample = { id: INV_PREFIX + c.id, title: d.planName, description: d.points.join(""), newArticles: arts };
-    setInvPlan(plan); setArticles(structuredClone(arts)); setSampleId(plan.id); setAiKeys(new Set()); setPlanName(d.planName);
+    setInvPlan(plan); setInvVerified(verified); setArticles(structuredClone(arts)); setSampleId(plan.id); setAiKeys(new Set()); setPlanName(d.planName);
     const ch = d.rows.filter((r) => r.newText).map((r) => keyOf(r));
     setFocus([...new Set([...ch, ...DEFAULT_FOCUS.filter((k) => arts.some((a) => keyOf(a) === k))])]);
     setScreen("law");
@@ -166,7 +169,7 @@ export function App() {
     base, articles, setArticles, planName, setPlanName, samples, sampleId, setSampleId, focus, setFocus, aiKeys, setAiKeys,
     provider, providerLabel, providerInfo, run, cancel, backToLaw, openSettings,
     busy: !!inlineProgress || screen === "running", inlineProgress, lastAmendSec, running, done,
-    invPlan, openExplore, tryPlan,
+    invPlan, invVerified, openExplore, tryPlan,
   };
 
   const steps: StepItem[] = [
@@ -182,10 +185,11 @@ export function App() {
         <div className="pls-header__inner">
           <p className="pls-header__name"><span className="pls-header__app">{APP_NAME}</span><span className="pls-header__tag">{APP_TAGLINE}</span></p>
           <div className="pls-steps"><StepNav steps={steps} label="手順" /></div>
-          {IS_STATIC ? <Chip color="cyan">公開版（見本のみ）</Chip> : <Button type="text" size="sm" onClick={openSettings} aria-haspopup="dialog">設定</Button>}
+          {IS_STATIC ? <Chip color="cyan">公開版</Chip> : <Button type="text" size="sm" onClick={openSettings} aria-haspopup="dialog">設定</Button>}
         </div>
       </header>
       <div className="pls-print-head" aria-hidden="true">{APP_NAME}　試案（政府の資料ではありません）</div>
+      <p className="pls-narrow-note" role="note">この画面は、横幅1280px以上で見ることを想定しています。狭い画面では、横にスクロールして見てください。</p>
       <main id="main" className="pls-page">
         {boot === "loading" && <p role="status" className="pls-col">読み込んでいます</p>}
         {typeof boot === "object" && (

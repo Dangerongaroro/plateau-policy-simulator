@@ -10,6 +10,7 @@ import { DiffTable, keyOf } from "../components/DiffTable.tsx";
 import { amendmentsBetween } from "../lib/amend.ts";
 import type { ArticleInput, DraftResult, KnownLaw, Sample } from "../types.ts";
 import { INV_PREFIX, sameArticles } from "../lib/inverse.ts";
+import cornerImg from "../assets/corner-3d.jpg";
 import type { Lab } from "../App.tsx";
 
 /** 見本の並び（見本2の説明が「見本1と比べると」と言うので、開放だけの案を先にする）。知らない見本はサーバの順で後ろに */
@@ -41,6 +42,8 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
   const isInv = !!sampleId?.startsWith(INV_PREFIX);
   const sample = (isInv ? (lab.invPlan?.id === sampleId ? lab.invPlan : null) : samples.find((s) => s.id === sampleId)) ?? null;
   const sampleIntact = !!sample && (isInv ? sameArticles(sample.newArticles, articles) : JSON.stringify(sample.newArticles) === JSON.stringify(articles));
+  /** 公開版で実行できるか（見本そのまま、または通りまで確かめた探した案そのまま）。できないときは主ボタンを押せなくする（監査 opus2 必-3） */
+  const runnable = !IS_STATIC || (sampleIntact && (!isInv || lab.invVerified));
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const errRef = useRef<HTMLDivElement>(null);
   const baseKeys = useMemo(() => new Set(base.map(keyOf)), [base]);
@@ -83,7 +86,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
   };
 
   const help = !rows.length ? "条文を1つ以上書き換えると、押せるようになります。"
-    : sampleIntact && isInv ? (IS_STATIC ? "探した案です。通りで確認済みの案なら、結果はすぐに表示されます。" : "探した案です。ひな形の読み取りを使うので、結果は10秒ほどで表示されます。")
+    : sampleIntact && isInv ? (IS_STATIC ? (lab.invVerified ? "通りで確認済みの案です。結果はすぐに表示されます。" : "公開版では、この案の結果を用意していません（通りで確認済みの案だけ試せます）。ローカル版なら試せます。") : "探した案です。ひな形の読み取りを使うので、結果は10秒ほどで表示されます。")
     : sampleIntact ? (IS_STATIC ? "見本の改正案です。結果はすぐに表示されます。" : "見本の改正案です。結果は10秒ほどで表示されます。")
     : IS_STATIC ? "公開版では、見本の改正案だけを試せます。書き換えた案は、ローカル版で試せます。"
     : lab.lastAmendSec ? `書き換えた条文だけを読み直します。前回は${Math.round(lab.lastAmendSec)}秒でした。`
@@ -117,31 +120,41 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
         </div>
 
         {IS_STATIC && (
-          <div className="pls-banner--slim">
-            <Banner type="info-1" title="公開版です">
-              <p>サーバとAIを使わない版です。見本の2件と、「目標から探す」で通りまで確かめた案を開いて、シミュレーションとまとめを試せます。条文を書き換えて試すとき（AIが読み取ります）は、ローカル版を使ってください。</p>
+          <div className="pls-banner--slim pls-banner--one">
+            <Banner type="info-1" title="公開版">
+              <p>AIを使わない版です。見本と、通りで確認済みの案を試せます。</p>
             </Banner>
           </div>
         )}
         {ordered.length > 0 && !sample && !rows.length && (
           <section className="pls-samples" aria-labelledby="samples-h">
-            <h2 id="samples-h" className="pls-h3">見本の改正案</h2>
-            <ul className="pls-samples__list">
-              {ordered.map((sm, i) => (
-                <li key={sm.id} className="pls-card pls-sample" data-sample={sm.id}>
-                  <p className="pls-card__eyebrow"><Chip color="cyan">見本{i + 1}</Chip></p>
-                  <h3 className="pls-h4" id={`sample-${sm.id}-h`}>{sm.title}</h3>
-                  <p>{sm.description}</p>
-                  <Button type="outline" onClick={() => openSample(sm)} aria-describedby={`sample-${sm.id}-h`}>見本{i + 1}を開く</Button>
-                </li>
-              ))}
-            </ul>
+            <h2 id="samples-h" className="pls-h3">見本の改正案から始める</h2>
+            <div className="pls-samples__wrap">
+              <ul className="pls-samples__list">
+                {ordered.map((sm, i) => (
+                  <li key={sm.id} className="pls-card pls-sample" data-sample={sm.id}>
+                    <p className="pls-card__eyebrow"><Chip color="cyan">見本{i + 1}</Chip></p>
+                    <h3 className="pls-h4" id={`sample-${sm.id}-h`}>{SAMPLE_PLAN[sm.id] ?? sm.title}</h3>
+                    <p className="pls-sample__desc">{sm.title}</p>
+                    <Button type="outline" onClick={() => openSample(sm)} aria-describedby={`sample-${sm.id}-h`}>見本{i + 1}を開く</Button>
+                  </li>
+                ))}
+              </ul>
+              <figure className="pls-samples__fig">
+                <div className="pls-samples__img">
+                  <img src={cornerImg} width={640} height={400} alt="PLATEAUの3D都市モデルで見た交差点の角。見通しの青い線（4.5m）と、自転車が止まるのに要る距離の赤い点線（5.1m）、角の赤い建物が見える。" />
+                  <span className="pls-samples__credit">出典：PLATEAU（国土交通省）を加工して作成・地理院タイル</span>
+                </div>
+                <figcaption className="pls-small">PLATEAUの建物から角の見通しを測り、止まりきれない角を数えます（図は見本2の角）。</figcaption>
+              </figure>
+            </div>
+            {!busy && <ExploreEntry lab={lab} />}
             <p className="pls-small">下の条文を直接書き換えることもできます。</p>
           </section>
         )}
         {sample && sampleIntact && isInv && (
           <Banner type="info-1" chip title="目標から探した案を開いています" actions={<Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button>}>
-            <p>{sample.title}。条文はひな形で書き起こしたもので、通行ルールへの読み取りもひな形から決まります（AIは使いません）。書き換えると、AIが読み取ります。</p>
+            <p>{sample.title}。条文はひな形で書き起こしたもので、通行ルールへの読み取りもひな形から決まります（AIは使いません）。{IS_STATIC ? (lab.invVerified ? "「シミュレーションを開始」を押すと、すぐに結果が表示されます。" : "公開版では、この案の結果を用意していないので、条文を見ることだけできます。") : "書き換えると、AIが読み取ります。"}</p>
           </Banner>
         )}
         {sample && !sampleIntact && isInv && (
@@ -151,7 +164,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
         )}
         {sample && sampleIntact && !isInv && (
           <Banner type="info-1" chip title={`見本${sampleNo}の改正案を開いています`} actions={<Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button>}>
-            <p>{sample.title}。「シミュレーションを開始」を押すと、{IS_STATIC ? "すぐに" : "10秒ほどで"}結果が表示されます。</p>
+            <p>{sample.description}「シミュレーションを開始」を押すと、{IS_STATIC ? "すぐに" : "10秒ほどで"}結果が表示されます。</p>
           </Banner>
         )}
         {sample && !sampleIntact && !isInv && (
@@ -160,14 +173,9 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
           </Banner>
         )}
 
-        {!busy && (
-          <section className="pls-card pls-explore-entry" aria-labelledby="explore-entry-h">
-            <h2 id="explore-entry-h" className="pls-h4">目標から条文の案を探す</h2>
-            <p>「危険を増やさずに、通れる道をできるだけ延ばしたい」のような目標を選ぶと、{IS_STATIC ? "前もって計算した" : ""}約200通りの通行ルールを千代田区のすべての道路で比べた結果から、目標に合う案と、その条文の案を示します。どれを試すかは、引き換えを見て決めてください。</p>
-            <Button type="outline" onClick={lab.openExplore}>目標から探す</Button>
-          </section>
-        )}
-        <h2 className="pls-h2">関係する条文（{focused.length}条）</h2>
+        {/* 探した案を開いているとき（その画面から来た）と、見本の欄に出しているときは出さない（監査 opus2 削る7） */}
+        {!busy && !isInv && !(ordered.length > 0 && !sample && !rows.length) && <ExploreEntry lab={lab} />}
+        <h2 className="pls-h2">関係する条文（{focused.length}か所）</h2>
         <p>本文を押すと書き換えられます。書き換えた部分は、右の新旧対照表に下線で示します。</p>
         {focused.map((a) => {
           const k = keyOf(a), id = fieldId(k), err = fieldErrors[k];
@@ -196,7 +204,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
           );
         })}
 
-        <Disclosure summary={`ほかの関係する条文（${others.length}条）`}>
+        <Disclosure summary={`ほかの関係する条文（${others.length}か所）`}>
           <ul className="pls-others">
             {others.map((a) => (
               <li key={keyOf(a)}>
@@ -209,20 +217,22 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
             ))}
           </ul>
         </Disclosure>
-        <Disclosure summary="条文を追加">
-          <AddArticle onAdd={(a) => {
-            const k = keyOf(a);
-            if (articles.some((x) => keyOf(x) === k)) { if (!focus.includes(k)) setFocus([...focus, k]); return "この条文はすでにあります。上の一覧に表示しました。"; }
-            setArticles([...articles, a]); setFocus([...focus, k]); return null;
-          }} />
-        </Disclosure>
+        {/* e-Gov からの取り込みはサーバが要るので、ローカル版だけに出す（監査 opus2 必-2・削る1） */}
+        {!IS_STATIC && (
+          <Disclosure summary="条文を追加">
+            <AddArticle onAdd={(a) => {
+              const k = keyOf(a);
+              if (articles.some((x) => keyOf(x) === k)) { if (!focus.includes(k)) setFocus([...focus, k]); return "この条文はすでにあります。上の一覧に表示しました。"; }
+              setArticles([...articles, a]); setFocus([...focus, k]); return null;
+            }} />
+          </Disclosure>
+        )}
       </div>
 
       <aside className="pls-law__side" aria-label={busy ? "シミュレーションの進み具合" : undefined} aria-labelledby={busy ? undefined : "side-h"}>
         {!busy && (
           <div className="pls-side__head">
             <h2 id="side-h" className="pls-h3">改正案</h2>
-            <Chip>試案</Chip>
           </div>
         )}
         <div className="pls-side__scroll">
@@ -251,7 +261,8 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
                 <p className="pls-empty">現行法から変えた部分はありません。条文を書き換えると、新旧対照表に表示されます。</p>
               )}
 
-              <DraftPanel lab={lab} />
+              {/* AI の文案はサーバと AI が要るので、ローカル版だけに出す（監査 opus2 必-2・削る1） */}
+              {!IS_STATIC && <DraftPanel lab={lab} />}
 
               {aiBlocked && lab.providerInfo && (
                 <Banner type="warning" chip title={`今は${lab.providerLabel}を使えません`} headingLevel={3}
@@ -268,7 +279,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
               <Button type="outline" size="lg" onClick={lab.cancel}>中止</Button>
             ) : (
               <>
-                <Button type="solid-fill" size="lg" onClick={start} disabled={!rows.length || lab.busy} aria-describedby="run-help">シミュレーションを開始</Button>
+                <Button type="solid-fill" size="lg" onClick={start} disabled={!rows.length || lab.busy || !runnable} aria-describedby="run-help">シミュレーションを開始</Button>
                 <p id="run-help" className="pls-run__help">{help}</p>
               </>
             )}
@@ -277,6 +288,19 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
         )}
       </aside>
     </div>
+  );
+}
+
+/** 「目標から改正案を探す」の入口（見本の欄の中か、条文の上に出す） */
+function ExploreEntry({ lab }: { lab: Lab }) {
+  return (
+    <section className="pls-card pls-explore-entry" aria-labelledby="explore-entry-h">
+      <div>
+        <h2 id="explore-entry-h" className="pls-h4">目標から改正案を探す</h2>
+        <p>「簡易危険度が上がる区間を出さずに、通れる道を延ばしたい」のような目標を選ぶと、195通りの通行ルールを千代田区のすべての道路で比べた結果から、目標に合う改正案を示します。どれを試すかは、引き換えを見て決めてください。</p>
+      </div>
+      <Button type="outline" onClick={lab.openExplore}>目標から探す</Button>
+    </section>
   );
 }
 
