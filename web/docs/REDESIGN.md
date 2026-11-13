@@ -18,12 +18,12 @@
 - 一致率などの数値は data/eval の最新の測定値を画面・動画に入れる（固定の数字を書かない）。
 
 ## サーバ API（統括が実装済み。web/server/src/main.ts・run.ts）
-- `GET /api/baseline` → `{ articles: ArticleInput[], spec: RuleSpec }`（現行法の条文の束と、人が確認した基準線）
+- `GET /api/baseline` → `{ articles: ArticleInput[], spec: RuleSpec }`（現行法の条文の束と、条文から作った基準線（専門家の確認前））
 - `GET /api/samples` → `[{ id, title, description, newArticles }]`（見本。読み取り結果を同梱、AI を呼ばずにすぐ結果が出る）
 - `POST /api/run { baseArticles, newArticles, provider?, sampleId? }` → `{ jobId, fixed }`。ジョブ `GET /api/jobs/:id` → `{ state, stage, stages, progress[], result?: RunResult, error? }`。stage は `base|amend|city|street|summary`（見本は city から）。RunResult は run.ts の型（summary.ruleChanges・city（区内の集計・主体ごとの歩道を通れる延長・影響の大きい通り 5 本）・street（影響最大の通り 1 本を改正前後で同じ乱数で 20 シード、指標ごとに before/after/diff/ci95/significant）・assumptions・warnings）と、city（全区間の riskIndex/baseRiskIndex 等）、base.spec / amended.spec。
 - `POST /api/draft { articles, goal, provider? }` → ジョブ。結果 `{ draft: { title, rationale, amendments[] }, newArticles, errors[] }`（AI 起草。1 回だけ）
 - `GET /api/city/links`（地図用の道路、gzip 約 0.2MB）、`POST /api/city/simulate`、`GET /api/egov/known`・`/api/egov/article`、`GET /api/llm/providers`
-- 速さの実測: 改正の読み取り 約 25〜30 秒（変わった条だけ）、区内の当てはめ 0.3 秒、通りのシミュレーション 20 シード 約 3 秒、見本は数秒。ジョブの確認は 500ms おき。
+- 速さの実測: 改正の読み取り 約 25〜30 秒（変わった条だけ）、区内の当てはめ 約 0.6〜1.3 秒（角と勾配を含む）、通りのシミュレーション 20 シード 約 3 秒、見本は数秒。ジョブの確認は 500ms おき。
 
 ## 画面の流れ（A2 を基に）
 1. 開くと ① 条文。先頭に見本のカード（「見本を開く」→ 条文に見本の改正が入る → 「シミュレーションを開始」で数秒でまとめ）。

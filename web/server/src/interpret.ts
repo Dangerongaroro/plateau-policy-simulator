@@ -47,10 +47,10 @@ export interface InterpretOutcome {
 }
 
 export class Interpreter {
-  /** 人が確認した基準線の元になった条文の束（改正の土台を決めるのに使う） */
+  /** 条文から作った基準線（専門家の確認前）の元になった条文の束（改正の土台を決めるのに使う） */
   baselineArticles: ArticleInput[] | null = null;
   inflight?: Map<string, Promise<any>>;
-  /** 人が確認した基準線（改正の土台・比較の基準） */
+  /** 条文から作った基準線（専門家の確認前）（改正の土台・比較の基準） */
   get baselineSpec(): RuleSpec | null { return this.baseline; }
   constructor(private cacheDir: string, private baseline: RuleSpec | null) {
     mkdirSync(cacheDir, { recursive: true });
@@ -100,7 +100,7 @@ export class Interpreter {
   }
 }
 
-/** unspecified の値を、人が確認した基準線の値で埋める（source は baseline にする） */
+/** unspecified の値を、条文から作った基準線（専門家の確認前）の値で埋める（source は baseline にする） */
 export function fillFromBaseline(spec: RuleSpec, baseline: RuleSpec | null): { spec: RuleSpec; filled: string[] } {
   if (!baseline) return { spec, filled: [] };
   const out = structuredClone(spec);
@@ -203,7 +203,7 @@ Interpreter.prototype.interpretSparse = async function (this: any, provider: Llm
 
 Interpreter.prototype.interpretAmendment = async function (this: any, provider: LlmProvider, baseArticles: ArticleInput[], newArticles: ArticleInput[], opts: { noCache?: boolean } = {}) {
   const baseline: RuleSpec = this.baseline;
-  // 改正前の束が現行法の束と同じなら、人が確認した基準線そのものを改正の土台にする（相談 C2: 改正した所以外は差が出ない。改正前の解釈の待ちもない）
+  // 改正前の束が現行法の束と同じなら、条文から作った基準線（専門家の確認前）そのものを改正の土台にする（相談 C2: 改正した所以外は差が出ない。改正前の解釈の待ちもない）
   const isCurrentLaw = this.baselineArticles && hashOf(JSON.stringify(baseArticles)) === hashOf(JSON.stringify(this.baselineArticles));
   const baseOut: InterpretOutcome = isCurrentLaw
     ? { ok: true, cached: true, issues: [], stats: {}, attempts: 0, filledFromBaseline: [], doc: { spec: structuredClone(baseline), meta: { specVersion: 2, promptVersion: "baseline", provider: "human", model: "human", inputHash: hashOf(JSON.stringify(baseArticles)), basis: "current", createdAt: "" } } }

@@ -159,7 +159,7 @@ app.post("/api/propose", async (c) => {
   for (const g of DEFAULT_GUARDS)
     if (g.metric !== goal.metric && !goal.guards.some((x) => x.metric === g.metric)) goal.guards.push(g);
   const provider = pickProvider(body.provider);
-  // body.baseSpec（人が確かめた基準線など）は比較の基準には使わない。基準も同じ LLM の解釈にそろえる（監査 S-2）
+  // body.baseSpec（条文から作った基準線など）は比較の基準には使わない。基準も同じ LLM の解釈にそろえる（監査 S-2）
   const job = startJob("propose", async (log) => propose({
     provider, interpreter, articles, section, goal,
     // 候補選び（シード 1〜）は 10 本、最終評価（シード 1001〜）は 20 本で回す

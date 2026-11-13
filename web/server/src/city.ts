@@ -95,7 +95,7 @@ export interface CityScreenResult {
 /** 基準（現行法）での当てはめは行動の仮定が同じなら毎回同じなので、覚えておく */
 const baseCache = new Map<string, Map<string, { sides: SideScreening[]; risk: number }>>();
 function baseScreening(c: CityModel, baseline: RuleSpec, behavior: BehaviorAssumptions) {
-  // 基準の規則（人の基準線か、LLM が読んだ改正前の条文か）と行動の仮定の組ごとに覚える
+  // 基準の規則（条文から作った基準線か、LLM が読んだ改正前の条文か）と行動の仮定の組ごとに覚える
   const key = createHash("sha256").update(JSON.stringify([baseline, behavior])).digest("hex").slice(0, 24);
   let m = baseCache.get(key);
   if (!m) {

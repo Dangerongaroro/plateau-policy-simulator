@@ -123,7 +123,7 @@ export async function runAmendment(args: {
     base = { ok: true, cached: true, issues: [], spec: args.fixed.base };
     amended = { ok: true, cached: true, issues: [], changedPaths: args.fixed.changedPaths, autoReverted: [], spec: args.fixed.amended };
   } else {
-    // 改正前が現行法の条文のままなら、人が確認した基準線を比べる基準にする（AI で読み直さない。監査 v4 重大 1）
+    // 改正前が現行法の条文のままなら、条文から作った基準線（専門家の確認前）を比べる基準にする（AI で読み直さない。監査 v4 重大 1）
     const gold = args.interpreter.baselineSpec;
     const same = gold && args.interpreter.baselineArticles && JSON.stringify(args.baseArticles) === JSON.stringify(args.interpreter.baselineArticles);
     if (same) {

@@ -1,6 +1,6 @@
 // 速い解釈（2026-11-08、相談 C-perf の L1・L2）:
 // - LLM には RuleSpec の全体（142 個の値）ではなく、条文に定めのある値だけを「場所と値」の一覧で返させる（出力を約半分に）。
-//   返さなかった値は、人が確認した基準線の値で埋める（出どころは baseline / unspecified のまま区別する）。
+//   返さなかった値は、条文から作った基準線（専門家の確認前）の値で埋める（出どころは baseline / unspecified のまま区別する）。
 // - 改正では、変わった条文だけを渡し、変わる値だけを返させる（出力を約 1/10 に）。変わった条文を根拠にしていた値は、
 //   LLM に必ず見直させ、根拠の文言が改正でなくなった値は「定めなし」に戻す。
 import { Condition, Confidence, Evidence, Mobility, Source, type RuleSpec } from "@pls/schema";

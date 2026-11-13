@@ -3,7 +3,7 @@
 // v2（2026-11-07）: 独立監査 DESIGN-V1-AUDIT-OPUS-001 を受けて改訂。
 //  - 遵守率などの人の行動の仮定は RuleSpec から外した（sim.ts の BehaviorAssumptions）。提案では変えられない。
 //  - 道路側の措置（自転車専用通行帯の幅など）は RoadSection へ移した。
-//  - source の "default" を廃止。条文に定めがなければ "unspecified" とし、人が確認した基準線（baseline）で埋める。
+//  - source の "default" を廃止。条文に定めがなければ "unspecified" とし、条文から作った基準線（baseline。専門家の確認前）で埋める。
 //  - 区画の許可は条件つき（標識・年齢・車体のモード）を表せるようにした。
 //  - 主体と区画は配列ではなくキー固定のオブジェクトにした（抜け・重複を型でなくす）。
 import { z } from "zod";
@@ -66,7 +66,7 @@ export const SIGN_LABELS: Record<SignType, string> = {
 /**
  * 数値の出どころ。
  * law = 引用した条文から直接読める / interpretation = 条文に根拠はあるが解釈を含む（choiceId で分かれ目を示す）
- * baseline = 人が確認した現行法の基準線から（LLM は使わない） / unspecified = 入力された条文に定めがない
+ * baseline = 条文から作った現行法の基準線（専門家の確認前）から（LLM は使わない） / unspecified = 入力された条文に定めがない
  */
 export const Source = z.enum(["law", "interpretation", "baseline", "unspecified"]);
 export type Source = z.infer<typeof Source>;

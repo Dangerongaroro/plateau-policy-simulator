@@ -1,4 +1,4 @@
-// LLM の解釈精度を、人が確認する現行法の正解 RuleSpec（基準線）と項目ごとに照合して測る。
+// LLM の解釈精度を、条文から作った現行法の正解 RuleSpec（基準線。専門家の確認前）と項目ごとに照合して測る。
 // 使い方: npx tsx scripts/eval-interpret.ts [claude-cli|deepseek-opencode] [--no-cache]
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";

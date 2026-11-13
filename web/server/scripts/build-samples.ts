@@ -1,4 +1,4 @@
-// 見本を作る: 改正案の条文と、その読み取り結果（改正前＝人が確認した基準線、改正後＝AI の読み取り）を同梱する。
+// 見本を作る: 改正案の条文と、その読み取り結果（改正前＝条文から作った基準線（専門家の確認前）、改正後＝AI の読み取り）を同梱する。
 // 見本はこの読み取り結果を使うので、画面では AI を呼ばずにすぐ結果が出る（条文を書き換えたら通常どおり AI で読み取る）。
 // 使い方: npx tsx scripts/build-samples.ts [claude-cli|deepseek-opencode]
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
