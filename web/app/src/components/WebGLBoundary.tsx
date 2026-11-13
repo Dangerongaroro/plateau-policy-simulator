@@ -11,7 +11,7 @@ export class WebGLBoundary extends Component<{ children: ReactNode; onRetry: () 
         {this.props.onBack && <Button size="sm" type="solid-fill" onClick={() => { this.setState({ failed: false }); this.props.onBack!(); }}>2Dの地図に戻る</Button>}
         <Button size="sm" onClick={() => { this.setState({ failed: false }); this.props.onRetry(); }}>地図を再読み込み</Button>
       </>}>
-        <p>このブラウザではWebGLを使えない可能性があります。条文の編集とまとめは、そのまま使えます。</p>
+        <p>このブラウザではWebGLを使えない可能性があります。条文の編集とまとめはそのまま使えます。</p>
       </Banner>
     );
     return this.props.children;

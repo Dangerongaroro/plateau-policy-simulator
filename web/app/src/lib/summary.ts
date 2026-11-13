@@ -39,8 +39,8 @@ export function condText(c: Cond): string {
     case "other": return typeof c.text === "string" && c.text.trim() ? `${cleanText(c.text)}の場合` : "条文に定める場合";
     case "all_of": {
       // すべてを同時に満たす組: 「標識があり、歩道の幅が3m以上のとき」
-      const parts = ((c.conditions as Cond[] | undefined) ?? []).map((x) => condText(x).replace(/(とき|の場合|場合)$/, ""));
-      return parts.length ? `${parts.join("、かつ")}のとき` : "条文に定める場合";
+      const parts = ((c.conditions as Cond[] | undefined) ?? []).map((x) => condText(x));
+      return parts.length ? [...parts.slice(0, -1).map((x) => x.replace(/(のとき|とき|の場合|場合)$/, "")), parts[parts.length - 1]].join("、かつ") : "条文に定める場合";
     }
     default: return "条文に定める場合";
   }
@@ -149,10 +149,10 @@ export function ruleDiffs(r: RunResult, changedPaths?: string[]): RuleDiff[] {
         // 「まで」と「以下」が隣の行で混ざらないよう、上限はすべて「以下」で言う（監査 opus3 任-a）
         change = b === "徐行" ? `${SLOW}から、時速${a}km以下に` : b == null ? `速さの数値の上限なし（歩行者がいなければ安全な速さ）から、時速${a}km以下に` : `時速${b}km以下から、時速${a}km以下に`;
         s = b === "徐行" ? `${who}が${where}を通るときの速さは、${SLOW}から、時速${a}km以下になります。`
-          : b == null ? `${who}が${where}を通るときの上限が、時速${a}kmになります。`
-          : `${who}が${where}を通るときの上限が、時速${b}kmから時速${a}kmになります。`;
+          : b == null ? `${who}が${where}を通るときの速さの上限が、時速${a}kmになります。`
+          : `${who}が${where}を通るときの速さの上限が、時速${b}kmから時速${a}kmになります。`;
       } else {
-        s = `${who}が${where}を通るときの上限の定めがなくなります。`;
+        s = `${who}が${where}を通るときの速さの上限の定めがなくなります。`;
       }
     } else {
       s = `${who}の${FIELD[field] ?? "通行ルール"}が変わります。`;
@@ -306,7 +306,7 @@ export function buildSummary(r: RunResult, planName: string, changedPaths?: stri
       else if (c.riskDown) lead.push(`${P}千代田区内の${num(c.riskDown)}区間で簡易危険度が下がり、上がる区間はありません。`, cl, sc);
       else if (st) lead.push(`${P}千代田区内の簡易危険度はほとんど変わりません。`, cl, sc);
       else lead.push(`${P}千代田区内の簡易危険度はほとんど変わりません。`, cl);
-    } else if (st) lead.push(`${P}${sc}`);
+    } else if (st) lead.push(`「${planName}」を${sc}`);
     else lead.push(`${P}通行ルールが${diffs.length}か所変わります。`);
   }
 
@@ -417,7 +417,7 @@ export function streetReason(r: RunResult): string {
   const cv = cornerViews(st.ends).find((x) => x.ahead);
   const name = streetName(r);
   return cv && cv.dangerAfter !== cv.dangerBefore
-    ? `通りのシミュレーションは、改正で、先の角で${cv.dangerAfter ? "止まりきれなくなる" : "止まれるようになる"}通りのうち、変化の大きい${name}で行いました。`
+    ? `通りのシミュレーションは、改正によって先の角で${cv.dangerAfter ? "止まりきれなくなる" : "止まれるようになる"}通りのうち、変化の大きい${name}で行いました。`
     : `通りのシミュレーションは、簡易危険度の変化が大きい${name}で行いました。`;
 }
 
@@ -455,7 +455,7 @@ function metricCard(r: RunResult, pick: MetricView | undefined, fallback: Metric
   const sname = streetName(r);
   if (!pick) return { label: def.table, value: "—", dir: "same", delta: "通りのシミュレーションはしていません", notes: ["影響の大きい通りがないためです。"] };
   if (pick.move === "same") {
-    return { label: def.table, value: "はっきりした差なし", dir: "same", delta: "", notes: ["差が、試行ごとのばらつきの範囲に収まっています。", `${sname}での値です。`] };
+    return { label: def.table, value: "はっきりした差なし", dir: "same", delta: "", notes: ["差が試行ごとのばらつきの範囲に収まっています。", `${sname}での値です。`] };
   }
   const arrow = pick.move === "down" ? "▼" : "▲";
   const word = pick.dir === "better" ? "改善" : pick.dir === "worse" ? "悪化" : "";

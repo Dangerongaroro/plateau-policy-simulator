@@ -133,7 +133,7 @@ export function App() {
         : ae.kind === "ai" ? { title: "AIを利用できません", body: aiLimitText(providerLabel, ae.retryAfterMs), settings: true }
         : ae.kind === "server" ? { title: "サーバに接続できません", body: "サーバが起動していない可能性があります。サーバを起動してから、もう一度実行してください。" }
         : ae.kind === "bad" ? { title: "送った内容を処理できませんでした", body: plain ?? "入力した値の形式が正しくありません。" }
-        : /読み取れ/.test(ae.message) ? { title: "条文から通行ルールを読み取れませんでした", body: plain ?? "AIの出力を、条文と照らし合わせて確かめられませんでした。もう一度実行するか、条文の書き方を確かめてください。" }
+        : /読み取れ/.test(ae.message) ? { title: "条文から通行ルールを読み取れませんでした", body: plain ?? "AIの出力を条文と照らし合わせて確かめられませんでした。もう一度実行するか、条文の書き方を確かめてください。" }
         : { title: "シミュレーションを完了できませんでした", body: plain ?? "途中で処理が止まりました。もう一度実行してください。" };
       setRunning((r) => ({ ...(r ?? st), error, log: [...(r?.log ?? []), ...(plain || !ae.message ? [] : [`記録：${ae.message}`])] }));
       setScreen("running");
@@ -189,7 +189,7 @@ export function App() {
         </div>
       </header>
       <div className="pls-print-head" aria-hidden="true">{APP_NAME}　試案（政府の資料ではありません）</div>
-      <p className="pls-narrow-note" role="note">この画面は、横幅1280px以上で見ることを想定しています。狭い画面では、横にスクロールして見てください。</p>
+      <p className="pls-narrow-note" role="note">この画面は横幅1280px以上で見ることを想定しています。狭い画面では、横にスクロールして見てください。</p>
       <main id="main" className="pls-page">
         {boot === "loading" && <p role="status" className="pls-col">読み込んでいます</p>}
         {typeof boot === "object" && (
@@ -241,9 +241,9 @@ export function App() {
           </fieldset>
           {provider === "claude-cli" && <p className="pls-small">Opus 5.5で実行します。DeepSeekとは別の利用枠を使います。</p>}
           {providerInfo && !providerInfo.available && (
-            <p className="pls-small">今選んでいる{providerLabel}は、{untilText(providerInfo.retryAt)}。このまま条文を書き換えて実行するとエラーになるので、「Opus 5.5」を選んでから実行してください。</p>
+            <p className="pls-small">今選んでいる{providerLabel}は{untilText(providerInfo.retryAt)}。このまま条文を書き換えて実行するとエラーになるので、「Opus 5.5」を選んでから実行してください。</p>
           )}
-          <p className="pls-small">見本の改正案は、AIを使わずに結果を表示します。</p>
+          <p className="pls-small">見本の改正案では、AIを使わずに結果を表示します。</p>
         </div>
       </dialog>
 

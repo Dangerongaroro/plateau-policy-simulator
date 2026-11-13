@@ -54,7 +54,7 @@ export function cornerCaption(cv: CornerView, blocker: BlockerState = "found"): 
   if (!cv.mob || cv.stopAfter == null) return `${where}${other}：見通し${sight}。改正案では、この側の歩道を走れる車両はありません。`;
   const who = MOB_LABEL[cv.mob as Mob];
   if (!cv.dangerAfter) return `${where}${other}：見通し${sight}（青い線）。改正案で歩道を走る${who}が止まるまでの約${num(cv.stopAfter, 1)}m（緑の点）は、見通しの中に収まります。`;
-  const head = `${where}${other}：見通し${sight}（青い線）。改正案で歩道を走る${who}は、止まるまでに約${num(cv.stopAfter, 1)}m要ります。その距離にある2つの点を結ぶ赤い点線は、`;
+  const head = `${where}${other}：見通し${sight}（青い線）。改正案で歩道を走る${who}は止まるまでに約${num(cv.stopAfter, 1)}m要ります。その距離にある2つの点を結ぶ赤い点線は、`;
   if (blocker === "found") return `${head}建物（赤）にさえぎられて見えません。`;
   if (blocker === "searching") return `${head}建物にさえぎられて見えません（さえぎる建物を探しています）。`;
   return `${head}建物にさえぎられて見えません。さえぎる建物は色分けできませんでした（見通しの値は計算済みです）。`;
@@ -322,7 +322,7 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
       <div ref={el} className="pls-map3d__view" role="region" aria-label="通りの3D表示。通りの両端の角の見通しと、改正案のルールで動く歩行者と車両を示します。" />
       <figcaption className="pls-small">
         {views.length > 0 && <ul className="pls-sight-notes">{views.map((v) => <li key={v.id}>{cornerCaption(v, blk[v.id] ?? "searching")}</li>)}</ul>}
-        {views.length > 0 && <span>見通しは、PLATEAUの建物（LOD2）の壁を目の高さで切った線から計算した値です。塀・街路樹・駐車車両は入っていません。{Object.values(blk).includes("found") ? "色の付いた建物は、見通しをさえぎっている建物です（止まりきれない角では赤、ほかは黄色）。" : ""}</span>}
+        {views.length > 0 && <span>見通しはPLATEAUの建物（LOD2）の壁を目の高さで切った線から計算した値です。塀・街路樹・駐車車両は入っていません。{Object.values(blk).includes("found") ? "色の付いた建物は見通しをさえぎっている建物です（止まりきれない角では赤、ほかは黄色）。" : ""}</span>}
         {demand ? "「再生」を押すと、改正案のルールで歩行者と車両が動きます。" : ""}
       </figcaption>
     </figure>

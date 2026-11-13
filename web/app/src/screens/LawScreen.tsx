@@ -90,7 +90,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
   const help = !rows.length ? "条文を1つ以上書き換えると、押せるようになります。"
     : sampleIntact && isInv ? (IS_STATIC ? (lab.invVerified ? "通りで確認済みの案です。結果はすぐに表示されます。" : "公開版では、この案の結果を用意していません（通りで確認済みの案だけ試せます）。ローカル版なら試せます。") : "探した案です。ひな形の読み取りを使うので、結果は10秒ほどで表示されます。")
     : sampleIntact ? (IS_STATIC ? "見本の改正案です。結果はすぐに表示されます。" : "見本の改正案です。結果は10秒ほどで表示されます。")
-    : IS_STATIC ? "公開版では、見本の改正案だけを試せます。書き換えた案は、ローカル版で試せます。"
+    : IS_STATIC ? "公開版では、見本の改正案だけを試せます。書き換えた案はローカル版で試せます。"
     : lab.lastAmendSec ? `書き換えた条文だけを読み直します。前回は${Math.round(lab.lastAmendSec)}秒でした。`
     : "書き換えた条文だけを読み直します。読み取りに30秒ほどかかります。";
 
@@ -176,7 +176,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
         {/* 探した案を開いているとき（その画面から来た）と、見本の欄に出しているときは出さない（監査 opus2 削る7） */}
         {!busy && !isInv && !(ordered.length > 0 && !sample && !rows.length) && <ExploreEntry lab={lab} />}
         <h2 className="pls-h2">関係する条文（{focused.length}か所）</h2>
-        <p>本文を押すと書き換えられます。書き換えた部分は、右の新旧対照表に下線で示します。</p>
+        <p>本文を押すと書き換えられます。書き換えた部分は右の新旧対照表に下線で示します。</p>
         {focused.map((a) => {
           const k = keyOf(a), id = fieldId(k), err = fieldErrors[k];
           const isNew = !baseKeys.has(k), changed = changedKeys.has(k);
@@ -267,7 +267,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
               {aiBlocked && lab.providerInfo && (
                 <Banner type="warning" chip title={`今は${lab.providerLabel}を使えません`} headingLevel={3}
                   actions={<Button type="outline" size="sm" onClick={lab.openSettings}>設定を開く</Button>}>
-                  <p>{lab.providerLabel}は、{untilText(lab.providerInfo.retryAt)}{lab.providerInfo.detail ? `（${lab.providerInfo.detail}）` : ""}。書き換えた条文の読み取りにはAIを使うので、このままではエラーになります。設定で「Opus 5.5」に切り替えてから実行してください（自動では切り替わりません）。</p>
+                  <p>{lab.providerLabel}は{untilText(lab.providerInfo.retryAt)}{lab.providerInfo.detail ? `（${lab.providerInfo.detail}）` : ""}。書き換えた条文の読み取りにはAIを使うので、このままではエラーになります。設定で「Opus 5.5」に切り替えてから実行してください（自動では切り替わりません）。</p>
                 </Banner>
               )}
             </>
@@ -297,7 +297,7 @@ function ExploreEntry({ lab }: { lab: Lab }) {
     <section className="pls-card pls-explore-entry" aria-labelledby="explore-entry-h">
       <div>
         <h2 id="explore-entry-h" className="pls-h4">目標から改正案を探す</h2>
-        <p>「簡易危険度が上がる区間を出さずに、通れる道を延ばしたい」のような目標を選ぶと、195通りの通行ルールを千代田区のすべての道路で比べて、合う改正案を示します。どれを試すかは、引き換えを見て決めます。</p>
+        <p>「簡易危険度が上がる区間を出さずに、通れる道を延ばしたい」のような目標を選ぶと、195通りの通行ルールを千代田区のすべての道路で比べて、合う改正案を示します。どれを試すかは引き換えを見て決めます。</p>
       </div>
       <Button type="outline" onClick={lab.openExplore}>目標から探す</Button>
     </section>
@@ -454,7 +454,7 @@ function DraftPanel({ lab }: { lab: Lab }) {
       ) : (
         <div className="pls-card" ref={panelRef}>
           <h3 id="draft-h" className="pls-h3">AIによる文案の作成</h3>
-          <p>目標を書くと、AIが改正の文案を1つ作ります。取り込むかどうかは、内容を見て決めてください。</p>
+          <p>目標を書くと、AIが改正の文案を1つ作ります。取り込むかどうかは内容を見て決めてください。</p>
           {failed && <Banner type="error" title={failed.title} headingLevel={3} actions={failed.settings ? <Button size="sm" onClick={lab.openSettings}>設定を開く</Button> : undefined}><p>{failed.body}</p></Banner>}
           <div className="dads-form-control-label pls-field" data-size="md">
             <label className="dads-form-control-label__label" htmlFor="draft-goal">目標</label>

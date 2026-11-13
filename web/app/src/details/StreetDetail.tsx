@@ -82,7 +82,7 @@ export default function StreetDetail({ result }: { result: RunResult }) {
       <div>
       <h4 className="pls-h5">横断面</h4>
       <div className="pls-xsec"><CrossSectionSvg section={st.section} /></div>
-      <p className="pls-small">歩道の幅は、PLATEAUの道路モデル{w ? `（${w.source === "lod3" ? "LOD3" : "LOD2"}）` : ""}の歩道部の面から測った値です。千代田区の道路モデルは、LOD3でも植樹帯を分けていないため、植樹帯を含みます。</p>
+      <p className="pls-small">歩道の幅はPLATEAUの道路モデル{w ? `（${w.source === "lod3" ? "LOD3" : "LOD2"}）` : ""}の歩道部の面から測った値です。千代田区の道路モデルはLOD3でも植樹帯を分けていないため、植樹帯を含みます。</p>
       </div>
       <div>
       <h4 className="pls-h5">横断面で見る</h4>
@@ -160,7 +160,7 @@ function CornerTable({ corners }: { corners: CornerView[] }) {
           </tbody>
         </table>
       </figure>
-      <p className="pls-small">止まるのに要る距離は、ルールの上限の速さ（下り坂では速くなる）で走ったときの値です。自転車の設計で使われる式（反応2.5秒、濡れた路面）で見積もっています。見通しより長いと、人に気づいてからでは止まりきれません。</p>
+      <p className="pls-small">止まるのに要る距離はルールの上限の速さ（下り坂では速くなる）で走ったときの値です。自転車の設計で使われる式（反応2.5秒、濡れた路面）で見積もっています。見通しより長いと、人に気づいてからでは止まりきれません。</p>
     </div>
   );
 }
