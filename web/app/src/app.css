@@ -444,6 +444,7 @@ textarea.pls-law-text { resize: none; overflow: hidden; min-height: 3.5rem; }
 .pls-pt { fill: var(--color-neutral-solid-gray-300); }
 .pls-pt--front { fill: var(--color-key-800); stroke: var(--color-neutral-white); stroke-width: 1.5; cursor: pointer; }
 .pls-pt--front:hover, .pls-pt--front:focus-visible { stroke: var(--color-neutral-black); stroke-width: 2.5; outline: none; }
+.pls-pt--off { fill: var(--color-neutral-white); stroke: var(--color-neutral-solid-gray-420); stroke-width: 1.25; }
 .pls-pt--sel { stroke: var(--color-neutral-black); stroke-width: 3; }
 .pls-pt--rank { fill: none; stroke: var(--color-key-900); stroke-width: 2.5; }
 .pls-pt--law { fill: var(--color-neutral-black); }

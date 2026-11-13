@@ -71,7 +71,7 @@ export function dominates(a: CityMetrics, b: CityMetrics): boolean {
   return strictly;
 }
 
-/** どの指標でも、ほかの案に負けていない案（パレート最適）。指標がまったく同じ案は、どちらも残す */
+/** ほかの案に全部の指標で負けてはいない案（パレート最適）。指標がまったく同じ案は、どちらも残す */
 export function paretoFront<T extends { metrics: CityMetrics }>(items: T[]): Set<T> {
   return new Set(items.filter((a) => !items.some((b) => b !== a && dominates(b.metrics, a.metrics))));
 }
@@ -95,7 +95,7 @@ export interface Goal {
 export const GOALS: Goal[] = [
   {
     id: "safe", label: "簡易危険度が上がる区間を出さない範囲で、通れる道をいちばん長く",
-    description: "止まりきれない角は増えます。簡易危険度が上がる区間を出さない案（坂の区間も含めて）のうち、歩道を通れる道路がいちばん長くなる案を上にします。長さが同じなら、歩道で出せる速さが高く、止まりきれない角が少ない案を上にします。角の増え方は、縦軸を「止まりきれない角の数」に切り替えると確かめられます。",
+    description: "この目標の上位の案でも、止まりきれない角は増えます。簡易危険度が上がる区間を出さない案（坂の区間も含めて）のうち、歩道を通れる道路がいちばん長くなる案を上にします。長さが同じなら、歩道で出せる速さが高く、止まりきれない角が少ない案を上にします。角の増え方は、縦軸を「止まりきれない角の数」に切り替えると確かめられます。",
     axis: "riskUp",
   },
   {

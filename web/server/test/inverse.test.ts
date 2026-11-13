@@ -8,7 +8,7 @@ import { numbersIn, parseKanjiNumber } from "../src/validate.ts";
 import {
   applyDraftRows, articleMap, changedPathsOf, checkDraft, draftArticles, draftSpec, enumerateKnobs, kanjiNum, knobsId, parseKnobsId, planName, readBackKnobs,
 } from "../src/inverse/draft.ts";
-import { cityMetrics, dominates, isRealistic, paretoFront, rankForGoal, type CityMetrics } from "../src/inverse/explore.ts";
+import { GOALS, cityMetrics, dominates, isRealistic, paretoFront, rankForGoal, type CityMetrics } from "../src/inverse/explore.ts";
 
 const DATA = fileURLToPath(new URL("../../data/", import.meta.url));
 const base = JSON.parse(readFileSync(DATA + "baseline/current-law.articles.json", "utf8"));
@@ -80,7 +80,7 @@ const M = (convKm: number, riskUp: number, corners: number, sidewalkKmh = 10): C
   slope: { links: 0, riskUp: 0, riskDown: 0, cornersBefore: 0, cornersAfter: 0 },
 });
 describe("パレート最適と目標", () => {
-  it("どの指標でも負けていない案だけを残す", () => {
+  it("ほかの案に全部の指標で負けている案を除き、負けてはいない案だけを残す", () => {
     const a = { id: "a", metrics: M(10, 5, 100) }, b = { id: "b", metrics: M(10, 6, 100) }, c = { id: "c", metrics: M(20, 9, 120) }, d = { id: "d", metrics: M(5, 0, 64) };
     expect(dominates(a.metrics, b.metrics)).toBe(true);
     expect(dominates(a.metrics, a.metrics)).toBe(false);
@@ -135,5 +135,9 @@ describe.skipIf(!existsSync(EXPLORE))("探索の結果（data/inverse/explore.js
     for (const id of d.verified) expect(["done", "not_run", "error"]).toContain((byId.get(id) as any).ai?.status);
     for (const id of d.verified) expect(d.candidates.find((x: any) => x.id === id).street).toBeDefined();
     expect(d.samples.map((s: any) => s.candidateId)).toEqual(["b30-kxx-vsl", "b30-kxx-v06"]);
+  });
+  it("目標の名前と説明は、explore.ts の GOALS と同じ。目標 1 の説明は、角が増えることを主語つきで先に言う（監査 opus3 任-d）", () => {
+    expect(d.goals.map((g: any) => [g.id, g.label, g.description, g.axis])).toEqual(GOALS.map((g) => [g.id, g.label, g.description, g.axis]));
+    expect(GOALS[0].description.startsWith("この目標の上位の案でも、止まりきれない角は増えます。")).toBe(true);
   });
 });
