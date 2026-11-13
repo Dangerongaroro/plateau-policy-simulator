@@ -9,7 +9,8 @@ import { DiffTable, keyOf } from "../components/DiffTable.tsx";
 import { RulesTable } from "../components/RulesTable.tsx";
 import { WebGLBoundary } from "../components/WebGLBoundary.tsx";
 import { amendmentsBetween } from "../lib/amend.ts";
-import { TRIALS, buildSummary, idxText, issueText, metricViews, riskMove, streetName, timesText, type MetricView } from "../lib/summary.ts";
+import { TRIALS, buildSummary, idxText, issueText, metricViews, riskMove, streetName, streetReason, timesText, type MetricView } from "../lib/summary.ts";
+import { IS_STATIC } from "../api.ts";
 import evalFast from "../../../data/eval/fast-claude-cli.json";
 import type { Lab } from "../App.tsx";
 
@@ -87,7 +88,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
       {!stale && (
         <div className="pls-banner--slim">
           <Banner type="success" title="シミュレーションが完了しました">
-            <p>{st ? `${streetName(r)}で、現行法と改正案をそれぞれ${num(TRIALS)}回試しました。` : "千代田区の道路に当てはめました。"}かかった時間は{fmtDuration(done.seconds)}です。</p>
+            <p>{st ? `${streetReason(r)}現行法と改正案をそれぞれ${num(TRIALS)}回試しました。` : "千代田区の道路に当てはめました。"}{IS_STATIC ? "公開版では、前もって作った結果を表示しています。" : `かかった時間は${fmtDuration(done.seconds)}です。`}</p>
           </Banner>
         </div>
       )}
@@ -99,7 +100,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
               <p className="dads-heading__shoulder">手順3／3</p>
               <h1 className="dads-heading__heading" id="summary-h" ref={headingRef} tabIndex={-1}>まとめ</h1>
             </hgroup>
-            <p className="pls-compare">「{done.planName}」と現行法の比較　<Chip>試案</Chip></p>
+            <p className="pls-compare">「{done.planName}」と現行法の比較　<Chip>法的な効力なし</Chip></p>
             {hasAi && <p className="pls-small"><Chip color="purple" style="filled-1">AI起草</Chip> この改正案には、AIが起草した条文が含まれます。</p>}
           </div>
           {actions("top")}
@@ -138,7 +139,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
             </div>
           )}
           {view === "3d" && st ? (
-            <WebGLBoundary onRetry={() => setK3d(k3d + 1)}>
+            <WebGLBoundary onRetry={() => setK3d(k3d + 1)} onBack={() => setView("2d")}>
               <Suspense fallback={<p role="status" className="pls-map-loading">3D地図を読み込んでいます</p>}>
                 <Map3D key={k3d} section={st.section} spec={r.amended.spec} demand={st.demand ?? null} ends={st.ends} focus="corner" />
               </Suspense>
@@ -148,7 +149,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
               <CityMap2D rows={cityRows} top={top} selected={sel} onSelect={setSel} corners={r.city?.corners} />
             </Suspense>
           ) : <p className="pls-empty">千代田区の道路データがありません。</p>}
-          <p className="pls-small">{view === "3d" ? "PLATEAUの建物（LOD2）と道路（LOD3）で、通りの先の角の見通しを描いています。「再生」を押すと、改正案のルールに合わせて歩行者と車両が動きます。" : "地図の道路や角の印を押すと、その場所の値が表示されます。"}</p>
+          {view === "2d" && <p className="pls-small">地図の道路や角の印を押すと、その場所の値が表示されます。</p>}
         </div>
         <div className="pls-city__list">
           <div className="pls-print-hide">
@@ -168,12 +169,16 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
                 <tbody>
                   {top.map((t, i) => {
                     const mv = riskMove(t);
+                    // 同じ名前の通りが並ぶときは「（区間2）」で分け、シミュレーションした行に印を付ける（監査 opus2 推-11）
+                    const same = top.filter((x) => x.name && x.name === t.name);
+                    const part = same.length > 1 ? `（区間${same.indexOf(t) + 1}）` : "";
                     return (
                       <tr key={t.linkId} aria-selected={sel === t.linkId}>
                         <th scope="row" className="dads-table__row-header">
                           <button type="button" className="pls-link-btn" data-street={i + 1} onClick={() => setSel(t.linkId)}>
-                            <span className="pls-map-pin pls-map-pin--legend"><span>{i + 1}</span></span>{t.name ?? "名前のない道路"}
+                            <span className="pls-map-pin pls-map-pin--legend"><span>{i + 1}</span></span>{t.name ?? "名前のない道路"}{part}
                           </button>
+                          {st?.linkId === t.linkId && <><br /><Chip color="cyan">シミュレーションした通り</Chip></>}
                         </th>
                         <td>{num(t.widthM, 1)}m</td>
                         <td><span className="pls-delta" data-dir={mv === "up" ? "worse" : mv === "down" ? "better" : "same"}>{mv === "up" ? "▲ 上がる" : mv === "down" ? "▼ 下がる" : "ほとんど変わらない"}</span><br /><span className="pls-muted">{mv === "same" ? `${num(t.riskBefore, 2)}のまま` : `${num(t.riskBefore, 2)}から${num(t.riskAfter, 2)}に`}</span></td>
@@ -197,6 +202,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
             <li>ルールを守る人の割合なども仮の値にして、現行法と改正案でそろえています。</li>
             <li>交差点は、角の見通しと出会い頭だけを扱っています。信号と右左折は扱っていません。件数は、増えたか減ったかの向きを見てください。</li>
             <li>角の見通しは、PLATEAUの建物の壁だけから計算しています。塀・街路樹・駐車車両は入っていないので、実際にはもっと見通しの悪い角があります。</li>
+            <li>止まるまでの距離の反応時間は、自転車の設計値2.5秒を、すべての速さに当てています（遅い速さでは厳しめです）。</li>
             <li>歩道の幅は植樹帯を含みます。千代田区の道路モデルは、LOD3でも植樹帯を分けていないためです。</li>
             {(r.summary.notes ?? []).map((n, i) => <li key={`n${i}`}>{n}</li>)}
           </ul>
@@ -250,10 +256,10 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
           <Disclosure summary="使ったAIとデータ">
             <dl className="dads-description-list pls-dl">
               <div className="dads-description-list__item"><dt>条文の読み取り</dt><dd>{done.fixed ? (done.inverse ? "ひな形で書き起こした条文なので、ひな形から決まる読み取り結果を使いました（AIは使っていません）。" : "見本に同梱した読み取り結果を使いました（AIは使っていません）。") : `${done.providerLabel}。${r.amended.cached ? "前回の読み取り結果を使いました。" : r.timings.amend ? `読み取りに${fmtDuration(r.timings.amend)}かかりました。` : ""}`}</dd></div>
-              <div className="dads-description-list__item"><dt>処理にかかった時間</dt><dd>{(["base", "amend", "city", "street"] as const).filter((k) => r.timings[k] != null).map((k) => `${{ base: "現行法の読み取り", amend: "改正の読み取り", city: "千代田区の試算", street: "通りのシミュレーション" }[k]} ${fmtDuration(r.timings[k]!)}`).join("、") || "—"}</dd></div>
+              <div className="dads-description-list__item"><dt>処理にかかった時間</dt><dd>{(["base", "amend", "city", "street"] as const).filter((k) => r.timings[k] != null).map((k) => `${{ base: "現行法の読み取り", amend: "改正の読み取り", city: "千代田区の道路への当てはめ", street: "通りのシミュレーション" }[k]} ${fmtDuration(r.timings[k]!)}`).join("、") || "—"}{IS_STATIC ? "（公開版の結果を作ったときの時間）" : ""}</dd></div>
               <div className="dads-description-list__item"><dt>読み取りの確かさ（測定）</dt><dd>{evalText()}</dd></div>
               <div className="dads-description-list__item"><dt>千代田区の道路</dt><dd>歩道のある{num(c.screened)}区間。3D都市モデル（Project PLATEAU）の道路モデルと建物モデルから作りました。</dd></div>
-              <div className="dads-description-list__item"><dt>坂と角</dt><dd>勾配は道路モデル（LOD3）の路面の標高から求めました（LOD3のある区間だけ）。角の見通しは、建物モデル（LOD2）の壁を目の高さで切った線から計算しました{c.corners ? `（${num(c.corners.assessed)}か所）` : ""}。止まるまでの距離は、自転車の設計で使われる式（反応2.5秒、濡れた路面）で見積もっています。</dd></div>
+              <div className="dads-description-list__item"><dt>坂と角</dt><dd>勾配は道路モデル（LOD3）の路面の標高から求めました（LOD3のある区間だけ）。角の見通しは、建物モデル（LOD2）の壁を目の高さで切った線から計算しました{c.corners ? `（歩道に面した角${num(c.corners.assessed)}か所）` : ""}。止まるまでの距離は、自転車の設計で使われる式（反応2.5秒、濡れた路面）で見積もっています。</dd></div>
               <div className="dads-description-list__item"><dt>出典</dt><dd>
                 3D都市モデル（Project PLATEAU）千代田区（2025年度）（国土交通省）を加工して作成／地理院タイル（国土地理院）／© OpenStreetMap contributors（ODbL）／e-Govの法令データ
               </dd></div>
@@ -270,10 +276,10 @@ function evalText(): string {
   const who = evalFast.provider === "claude-cli" ? "Opus 5.5" : "AI";
   const cov = /（(\d+)\/(\d+)）/.exec(String(evalFast.interpret.coverageOfGoldLawValues));
   const acc = /（(\d+)\/(\d+)）/.exec(String(evalFast.interpret.accuracyOfLlmValues));
-  if (!cov || !acc) return `現行法の20条（41の規定）を${who}で読み取って、基準線の値と比べる測定をしています。`;
+  if (!cov || !acc) return `現行法の20条（41の規定）を${who}で読み取って、あらかじめ条文から作った値（専門家の確認前）と比べる測定をしています。`;
   const [n, total] = [Number(cov[1]), Number(cov[2])];
   const match = Number(acc[1]);
-  return `現行法の20条（41の規定）を${who}で読み取った測定では、条文に定めのある${total}項目のうち${n}項目をAIが読み取り、${match === n ? `${n}項目すべて` : `${match}項目`}が基準線の値と一致しました。残りの${total - n}項目は基準線の値で補っています。既定のDeepSeekでの測定はまだありません。`;
+  return `現行法の20条（41の規定）を${who}で読み取った測定では、条文に定めのある${total}項目のうち${n}項目をAIが読み取り、${match === n ? `${n}項目すべて` : `${match}項目`}が、あらかじめ条文から作った値（専門家の確認前）と一致しました。残りの${total - n}項目は、その値で補っています。既定のDeepSeekでの測定はまだありません。`;
 }
 
 function MetricRow({ v }: { v: MetricView }) {
@@ -287,7 +293,8 @@ function MetricRow({ v }: { v: MetricView }) {
     return <>{main}<br /><span className="pls-muted pls-small">目安 {est(x)}</span></>;
   };
   const moveWord = v.move === "same" ? "はっきりした差なし" : d.kind === "ratio" ? (v.move === "down" ? "下がる" : "上がる") : v.move === "down" ? "減る" : "増える";
-  const judge = v.dir === "better" ? "改善" : v.dir === "worse" ? "悪化" : "";
+  // neutral（通れる場所が変わり、数え方そのものが変わる指標）は、差があるので灰色にせず、良し悪しを付けない印にする
+  const judge = v.dir === "better" ? "改善" : v.dir === "worse" ? "悪化" : v.dir === "neutral" ? "判定なし" : "";
   const times = count ? timesText(v.idx) : null;
   return (
     <tr>
@@ -295,7 +302,7 @@ function MetricRow({ v }: { v: MetricView }) {
       <td className="pls-num">{cell(v.m.before, false)}</td>
       <td className="pls-num">{cell(v.m.after, true)}</td>
       <td>
-        <span className="pls-delta" data-dir={v.dir === "neutral" ? "same" : v.dir}>{v.move === "same" ? moveWord : `${v.move === "down" ? "▼" : "▲"} ${moveWord}${judge ? `（${judge}）` : ""}`}</span>
+        <span className="pls-delta" data-dir={v.dir}>{v.move === "same" ? moveWord : `${v.move === "down" ? "▼" : "▲"} ${moveWord}${judge ? `（${judge}）` : ""}`}</span>
         {times && v.move !== "same" && <><br /><span className="pls-muted">{times}</span></>}
         {v.neutralNote && <><br /><span className="pls-muted">{v.neutralNote}</span></>}
       </td>

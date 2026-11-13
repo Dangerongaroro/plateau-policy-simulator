@@ -146,7 +146,7 @@ export function ruleDiffs(r: RunResult, changedPaths?: string[]): RuleDiff[] {
     } else if (kind === "speed" && zone) {
       const a = c.after, b = c.before;
       if (typeof a === "number") {
-        change = b === "徐行" ? `${SLOW}から時速${a}kmまでに` : b == null ? `上限の数の定めなしから、時速${a}kmまでに` : `時速${b}kmから時速${a}kmまでに`;
+        change = b === "徐行" ? `${SLOW}から時速${a}kmまでに` : b == null ? `速さの数値の上限なし（歩行者がいなければ安全な速さ）から、時速${a}km以下に` : `時速${b}kmから時速${a}kmまでに`;
         s = b === "徐行" ? `${who}が${where}を通るときの速さは、${SLOW}から、時速${a}kmまでになります。`
           : b == null ? `${who}が${where}を通るときの上限が、時速${a}kmになります。`
           : `${who}が${where}を通るときの上限が、時速${b}kmから時速${a}kmになります。`;
@@ -223,6 +223,10 @@ export function metricViews(r: RunResult): MetricView[] {
 /** 比べる大きさ（割合の指標は % の差、件数は現行法を 100 としたときの差） */
 const size = (v: MetricView) => (METRICS[v.key].kind === "ratio" ? Math.abs(v.m.diff) * 100 : v.idx != null ? Math.abs(v.idx - 100) : 100);
 
+/** 悪化を見出しにするときの優先（小さいほど先） */
+const WORSE_FIRST: MetricKey[] = ["ped_conflict_near_miss", "corner_conflict"];
+const worsePriority = (v: MetricView) => { const i = WORSE_FIRST.indexOf(v.key); return i < 0 ? WORSE_FIRST.length : i; };
+
 const isRatio = (v: MetricView) => METRICS[v.key].kind === "ratio";
 const verb = (v: MetricView) => (isRatio(v) ? (v.move === "down" ? "下がります" : "上がります") : v.move === "down" ? "減ります" : "増えます");
 /** 連用形（「減り、」「増え、」） */
@@ -278,7 +282,8 @@ export function buildSummary(r: RunResult, planName: string, changedPaths?: stri
   const diffs = ruleDiffs(r, changedPaths);
   const views = metricViews(r);
   const improved = views.filter((v) => v.dir === "better").sort((a, b) => size(b) - size(a));
-  const worsened = views.filter((v) => v.dir === "worse").sort((a, b) => size(b) - size(a));
+  // 悪化の代表は、歩行者のヒヤリハットと角での出会い頭を先にする（目標から探す画面と同じ指標を見出しにする。監査 opus2 推-12）
+  const worsened = views.filter((v) => v.dir === "worse").sort((a, b) => worsePriority(a) - worsePriority(b) || size(b) - size(a));
   const c = r.summary.city;
   const st = r.summary.street;
   const sname = streetName(r);
@@ -301,25 +306,23 @@ export function buildSummary(r: RunResult, planName: string, changedPaths?: stri
 
   const paras: string[][] = [];
   if (diffs.length) {
-    // 1 段落目: 通行ルールの差（3.3）と千代田区の道路（3.5）
+    // 1 段落目: 千代田区の道路（何区間・何km が変わり、止まりきれない角が何か所から何か所に）。
+    // 通行ルールの言い直しは右の表と、坂の文は角のカードと重なるので入れない（監査 opus2 推-10・削る3）
     const p1: string[] = [];
-    if (diffs.length >= 3) p1.push(`通行ルールが変わるのは${diffs.length}か所で、主なものは次のとおりです。`);
-    p1.push(...diffs.slice(0, 2).map((d) => d.sentence));
     if (c.screened > 0) {
       p1.push(c.changedLinks === 0
         ? `千代田区で歩道のある${num(c.screened)}区間のうち、通行ルールが変わる区間はありません。`
         : `千代田区で歩道のある${num(c.screened)}区間のうち、通行ルールが変わるのは${num(c.changedLinks)}区間（合計${num(c.changedLengthKm, 1)}km）です。`);
-      const sk = (Object.entries(c.sidewalkKm) as [Mob, { before: number; after: number }][]).filter(([, v]) => Math.abs(v.after - v.before) >= 0.1).slice(0, 2);
-      for (const [m, v] of sk) { const d = v.after - v.before; p1.push(`${MOB_LABEL[m]}が歩道を通れる道路は、${num(Math.abs(d), 1)}km${d > 0 ? "長く" : "短く"}なります。`); }
-      const ups = topUpNames(r);
-      if (ups.length) p1.push(`簡易危険度が最も上がるのは${ups.join("、")}です。`);
       p1.push(...cornerSentences(r));
+    } else {
+      p1.push(...diffs.slice(0, 2).map((d) => d.sentence));
     }
     paras.push(p1);
     // 2 段落目: 通りの数値（3.4 を通りの名前で言う形に）
     if (st) {
       const p2: string[] = [];
-      if (improved.length && worsened.length) p2.push(`${sname}では、${nameOf(improved[0])}は${predicate(improved[0])}が、${nameOf(worsened[0])}は${predicate(worsened[0], !isRatio(improved[0]) && improved[0].idx != null)}。`);
+      // 「〜が、〜でしたが、」と崩れないよう、良くなる指標と悪くなる指標は 2 つの文に分ける（監査 opus2 必-4）
+      if (improved.length && worsened.length) p2.push(`${sname}では、${nameOf(improved[0])}は${predicate(improved[0])}。`, `一方、${nameOf(worsened[0])}は、${predicate(worsened[0])}。`);
       else if (improved.length) p2.push(`${sname}では、${nameOf(improved[0])}は、${predicate(improved[0])}。`);
       else if (worsened.length) p2.push(`${sname}では、${nameOf(worsened[0])}は、${predicate(worsened[0])}。`);
       if (improved.length >= 2) p2.push(`ほかに${improved.length - 1}つの指標が良くなります。`);
@@ -340,18 +343,37 @@ function mainMobOf(by: Partial<Record<Mob, { before: number; after: number }>>):
   return e[0]?.[0] ?? null;
 }
 
-/** 区内の角と坂の文（PLATEAU の建物 LOD2 で計算した見通しと、道路 LOD3 の勾配から） */
+/** 現行法で止まりきれない角になっている主体（主な主体を除く）の名前 */
+function othersBefore(by: Partial<Record<Mob, { before: number; after: number }>>, main: Mob | null): string[] {
+  return (Object.entries(by) as [Mob, { before: number; after: number }][]).filter(([k, v]) => k !== main && v.before > 0).map(([k]) => MOB_LABEL[k]);
+}
+
+/** 区内の角の文（PLATEAU の建物 LOD2 で計算した見通しから） */
 export function cornerSentences(r: RunResult): string[] {
   const out: string[] = [];
-  const cs = r.summary.city.corners, sl = r.summary.city.slope;
+  const cs = r.summary.city.corners;
   if (cs && cs.dangerAfter !== cs.dangerBefore) {
     const m = mainMobOf(cs.byMobility);
     const v = m ? cs.byMobility[m]! : { before: cs.dangerBefore, after: cs.dangerAfter };
     const who = m ? `歩道を走る${MOB_LABEL[m]}` : "歩道を走る車両";
     const others = Object.keys(cs.byMobility).filter((k) => k !== m).map((k) => MOB_LABEL[k as Mob]);
-    out.push(`建物で見通しが悪く、${who}が人に気づいてから止まりきれない角は、${num(v.before)}か所から${num(v.after)}か所に${v.after > v.before ? "増えます" : "減ります"}` +
-      (others.length && m ? `（${others.join("・")}も含めると、${num(cs.dangerBefore)}か所から${num(cs.dangerAfter)}か所）。` : "。"));
+    let tail = "。";
+    if (others.length && m) {
+      // 主な主体の角が、ほかの主体の角をすべて含むとき（合計が変わらない）は、足し算に見えない書き方にする（監査 opus2 必-5）
+      const ob = othersBefore(cs.byMobility, m);
+      tail = v.after === cs.dangerAfter
+        ? (ob.length && cs.dangerBefore > v.before ? `（現行法の${num(cs.dangerBefore)}か所は${ob.join("・")}の角で、改正案ではその角も${who}の${num(v.after)}か所に含まれます）。` : "。")
+        : `（${others.join("・")}も含めると、${num(cs.dangerBefore)}か所から${num(cs.dangerAfter)}か所）。`;
+    }
+    out.push(`建物で見通しが悪く、${who}が人に気づいてから止まりきれない角は、${num(v.before)}か所から${num(v.after)}か所に${v.after > v.before ? "増えます" : "減ります"}${tail}`);
   }
+  return out;
+}
+
+/** 区内の坂の文（道路 LOD3 の勾配から）。角のカードの注記に出す */
+export function slopeSentences(r: RunResult): string[] {
+  const out: string[] = [];
+  const sl = r.summary.city.slope;
   if (sl && sl.links > 0 && (sl.riskUp || sl.riskDown)) {
     const head = `坂道（勾配${num(sl.thresholdPct)}%以上の${num(sl.links)}区間）`;
     if (sl.riskUp && sl.riskDown) out.push(`${head}では、${num(sl.riskUp)}区間で簡易危険度が上がり、${num(sl.riskDown)}区間で下がります。`);
@@ -360,6 +382,17 @@ export function cornerSentences(r: RunResult): string[] {
     if (sl.dangerCornersAfter !== sl.dangerCornersBefore) out.push(`坂道の端で止まりきれない角は、${num(sl.dangerCornersBefore)}か所から${num(sl.dangerCornersAfter)}か所に${sl.dangerCornersAfter > sl.dangerCornersBefore ? "増えます" : "減ります"}（下り坂では、止まるまでの距離が延びます）。`);
   }
   return out;
+}
+
+/** 通りのシミュレーションをした通りと、その理由（完了の帯に出す。監査 opus2 推-11） */
+export function streetReason(r: RunResult): string {
+  const st = r.summary.street;
+  if (!st) return "";
+  const cv = cornerViews(st.ends).find((x) => x.ahead);
+  const name = streetName(r);
+  return cv && cv.dangerAfter !== cv.dangerBefore
+    ? `通りのシミュレーションは、改正で先の角が${cv.dangerAfter ? "止まりきれなくなる" : "止まれるようになる"}通りのうち、変化の大きい${name}で行いました。`
+    : `通りのシミュレーションは、簡易危険度の変化が大きい${name}で行いました。`;
 }
 
 /** 通りの先の角の文（見通し・停止距離・角での出会い頭） */
@@ -419,10 +452,11 @@ function buildCards(r: RunResult, improved: MetricView[], worsened: MetricView[]
     .filter(([, v]) => Math.abs(v.after - v.before) >= 0.1).sort((a, b) => Math.abs(b[1].after - b[1].before) - Math.abs(a[1].after - a[1].before))[0];
   if (sk) {
     const [m, v] = sk, d = v.after - v.before;
+    // 通れる道が延びるのは便利さの改善（目標から探す画面と同じく、緑と「（改善）」にそろえる。監査 opus2 推-2）。
+    // 標識の数え方の注記は「仮定と限界」と重なるので、カードには出さない（削る4）
     const notes = [`${num(v.before, 1)}kmから${num(v.after, 1)}kmになります。`];
-    if (m === "bicycle" && r.summary.notes?.some((n) => n.includes("標識"))) notes.push("現行法の値は、地図データで標識を確認できた区間だけを数えているので、実際より短くなっています。");
-    cards.push({ label: `歩道を通れる道路（${MOB_LABEL[m]}）`, value: `${d < 0 ? "−" : "＋"}${num(Math.abs(d), 1)}km`, dir: "neutral",
-      delta: d < 0 ? "▼ 短くなります" : "▲ 長くなります", notes });
+    cards.push({ label: `歩道を通れる道路（${MOB_LABEL[m]}）`, value: `${d < 0 ? "−" : "＋"}${num(Math.abs(d), 1)}km`, dir: d < 0 ? "worse" : "better",
+      delta: d < 0 ? "▼ 短くなる（悪化）" : "▲ 長くなる（改善）", notes });
   } else {
     cards.push({ label: "通行ルールが変わる区間", value: `${num(c.changedLinks)}区間`, dir: "neutral", delta: c.changedLinks ? `合計${num(c.changedLengthKm, 1)}km` : "変わる区間はありません", notes: [] });
   }
@@ -436,9 +470,10 @@ function buildCards(r: RunResult, improved: MetricView[], worsened: MetricView[]
   cards.push(metricCard(r, third ?? (thirdKey !== secondKey ? find(thirdKey) : undefined), thirdKey));
   // 4: 簡易危険度が上がる区間
   const ups = topUpNames(r);
-  cards.push({ label: "簡易危険度が上がる区間", value: `${num(c.riskUp)}区間`, dir: c.riskUp ? "worse" : "same",
-    delta: c.riskUp ? "▲ 悪化" : "上がる区間はありません",
-    notes: [ups.length ? `最も上がるのは${ups[0]}です。` : "", c.riskDown ? `下がるのは${num(c.riskDown)}区間です。` : c.riskUp ? "" : "下がる区間もありません。"].filter(Boolean) });
+  // 上がる区間がなく下がる区間があるのは改善（灰色に埋もれさせない。監査 opus2 推-2）
+  cards.push({ label: "簡易危険度が上がる区間", value: `${num(c.riskUp)}区間`, dir: c.riskUp ? "worse" : c.riskDown ? "better" : "same",
+    delta: c.riskUp ? "▲ 上がる（悪化）" : c.riskDown ? `▼ ${num(c.riskDown)}区間で下がる（改善）` : "上がる区間はありません",
+    notes: [ups.length ? `最も上がるのは${ups[0]}です。` : "", c.riskDown && c.riskUp ? `下がるのは${num(c.riskDown)}区間です。` : c.riskUp || c.riskDown ? "" : "下がる区間もありません。"].filter(Boolean) });
   // 5: 出会い頭の危険な角（PLATEAU の建物で見通しを計算した角）
   const cs = c.corners;
   if (cs) {
@@ -447,8 +482,11 @@ function buildCards(r: RunResult, improved: MetricView[], worsened: MetricView[]
     cards.push({
       label: "止まりきれない角", value: `${num(cs.dangerAfter)}か所`, dir: d > 0 ? "worse" : d < 0 ? "better" : "same",
       delta: d > 0 ? `▲ ${num(d)}か所増える（悪化）` : d < 0 ? `▼ ${num(-d)}か所減る（改善）` : "変わりません",
-      notes: [`現行法では${num(cs.dangerBefore)}か所です。`, ...(m && Object.keys(cs.byMobility).length > 1 ? [`うち${MOB_LABEL[m]}は${num(cs.byMobility[m]!.before)}か所から${num(cs.byMobility[m]!.after)}か所になります。`] : []),
-        `建物で見通しが悪く、歩道を走る自転車などが人に気づいてから止まりきれない角です（見通しを計算した${num(cs.assessed)}か所のうち）。`],
+      notes: [
+        (() => { const ob = othersBefore(cs.byMobility, m); return `現行法では${num(cs.dangerBefore)}か所です${ob.length && m && cs.byMobility[m]!.before === 0 ? `（すべて${ob.join("・")}の角）` : ""}。`; })(),
+        ...(m && Object.keys(cs.byMobility).length > 1 ? [`うち${MOB_LABEL[m]}は${num(cs.byMobility[m]!.before)}か所から${num(cs.byMobility[m]!.after)}か所になります。`] : []),
+        `建物で見通しが悪く、歩道を走る自転車などが人に気づいてから止まりきれない角です（歩道に面した${num(cs.assessed)}か所の角のうち）。`,
+        ...slopeSentences(r)],
     });
   }
   return cards;
