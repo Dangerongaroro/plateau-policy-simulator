@@ -94,6 +94,8 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
     viewer.scene.backgroundColor = Color.fromCssColorString("#f2f2f2");
     viewer.clock.currentTime = JulianDate.fromIso8601("2026-05-15T03:00:00Z");
     viewer.clock.shouldAnimate = false;
+    // 開発中だけ、撮影のスクリプトからカメラを動かせるようにする（条文の画面の角の絵を撮るため。公開版とビルドには入らない）
+    if (import.meta.env.DEV) Object.assign(window, { __plsViewer: viewer, __plsFlyCorner: (i: number, opt: { dHeading?: number; pitch?: number; range?: number }) => { flyCorner(i, 0, opt); viewer.scene.requestRender(); } });
     viewer.creditDisplay.addStaticCredit(new Credit(`<a href="${ATTR.plateauUrl}" target="_blank" rel="noopener">${ATTR.plateau}</a>`, true));
 
     const track = makeTrack(section);
@@ -108,14 +110,15 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
       });
     };
     const cornerH = new Map<string, number>();
-    const flyCorner = (i: number, duration = 0.8) => {
+    /** 角へ寄る。opt は開発中の撮影用（向き・見下ろす角度・距離を変える） */
+    const flyCorner = (i: number, duration = 0.8, opt?: { dHeading?: number; pitch?: number; range?: number }) => {
       const cv = views[i];
       if (!cv) return;
       const h = cornerH.get(cv.id) ?? gh;
       const reach = Math.max(cv.sightM, cv.stopAfter ?? 0, 8);
       viewer.camera.flyToBoundingSphere(new BoundingSphere(Cartesian3.fromDegrees(cv.p[0], cv.p[1], h + EYE_M), 0), {
         // 角の建物の側を、交差点の上から斜めに見下ろす（建物で視界がふさがらないよう、高めに・少し引いて）
-        offset: new HeadingPitchRange(CMath.toRadians(bisector(cv.bearings) + 20), CMath.toRadians(-66), Math.max(45, reach * 3.6)), duration,
+        offset: new HeadingPitchRange(CMath.toRadians(bisector(cv.bearings) + 20 + (opt?.dHeading ?? 0)), CMath.toRadians(opt?.pitch ?? -66), opt?.range ?? Math.max(45, reach * 3.6)), duration,
       });
     };
     flyRef.current = (t) => { if (t === "street") flyStreet(); else flyCorner(t); viewer.scene.requestRender(); };
@@ -170,7 +173,8 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
         const col = cv.dangerAfter ? BAD : OK;
         if (cv.dangerAfter) line(As, Bs, eye, new PolylineDashMaterialProperty({ color: BAD, dashLength: 12 }), 4);
         dot(As, eye, Color.fromCssColorString(MOBILITY_COLORS[cv.mob])); dot(Bs, eye, Color.fromCssColorString(MOBILITY_COLORS.pedestrian));
-        label(Cartesian3.fromDegrees(As[0], As[1], eye + 0.6), `${MOB_LABEL[cv.mob as Mob]}が止まるのに ${num(s, 1)}m${cv.dangerAfter ? "（▲ 見えない）" : "（止まれる）"}`, col, 26);
+        // 文字は 2 つの点の真ん中の上に置き、端の点（人・車両の印）に重ねない（監査 opus3 任-f）
+        label(Cartesian3.fromDegrees((As[0] + Bs[0]) / 2, (As[1] + Bs[1]) / 2, eye + 0.6), `${MOB_LABEL[cv.mob as Mob]}が止まるのに ${num(s, 1)}m${cv.dangerAfter ? "（▲ 見えない）" : "（止まれる）"}`, col, 30);
       }
     };
 

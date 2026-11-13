@@ -118,7 +118,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
             <p className="dads-heading__shoulder">手順1／3</p>
             <h1 className="dads-heading__heading" ref={busy ? undefined : headingRef} tabIndex={-1}>条文</h1>
           </hgroup>
-          <p className="pls-lead">今の道路交通法が出発点です。条文をそのまま書き換えると、それが改正案になります。</p>
+          <p className="pls-lead">今の道路交通法が出発点です。条文を書き換えると、それが改正案になります。</p>
         </div>
 
         {IS_STATIC && (
@@ -143,11 +143,9 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
                 ))}
               </ul>
               <figure className="pls-samples__fig">
-                <div className="pls-samples__img">
-                  <img src={cornerImg} width={640} height={400} alt="PLATEAUの3D都市モデルで見た交差点の角。見通しの青い線（4.5m）と、自転車が止まるのに要る距離の赤い点線（5.1m）、角の赤い建物が見える。" />
-                  <span className="pls-samples__credit">出典：PLATEAU（国土交通省）を加工して作成・地理院タイル</span>
-                </div>
-                <figcaption className="pls-small">PLATEAUの建物から角の見通しを測り、止まりきれない角を数えます（図は見本2の角）。</figcaption>
+                {/* 角に寄せて斜め上から撮り、建物の高さが見えるようにした。出典は絵に重ねず、説明の末尾に置く（監査 opus3 推-D） */}
+                <img src={cornerImg} width={640} height={400} alt="PLATEAUの3D都市モデルで、交差点の角を斜め上から見た図。角の赤い建物にさえぎられて、見通しは4.5m（青い線）しかなく、自転車が止まるのに要る5.1mに足りない。" />
+                <figcaption className="pls-small">PLATEAUの建物から角の見通しを測り、止まりきれない角を数えます（図は見本2の角）。<span className="pls-samples__credit">出典：PLATEAU（国土交通省）を加工して作成・地理院タイル</span></figcaption>
               </figure>
             </div>
             {!busy && <ExploreEntry lab={lab} />}
@@ -299,7 +297,7 @@ function ExploreEntry({ lab }: { lab: Lab }) {
     <section className="pls-card pls-explore-entry" aria-labelledby="explore-entry-h">
       <div>
         <h2 id="explore-entry-h" className="pls-h4">目標から改正案を探す</h2>
-        <p>「簡易危険度が上がる区間を出さずに、通れる道を延ばしたい」のような目標を選ぶと、195通りの通行ルールを千代田区のすべての道路で比べた結果から、目標に合う改正案を示します。どれを試すかは、引き換えを見て決めてください。</p>
+        <p>「簡易危険度が上がる区間を出さずに、通れる道を延ばしたい」のような目標を選ぶと、195通りの通行ルールを千代田区のすべての道路で比べて、合う改正案を示します。どれを試すかは、引き換えを見て決めます。</p>
       </div>
       <Button type="outline" onClick={lab.openExplore}>目標から探す</Button>
     </section>
