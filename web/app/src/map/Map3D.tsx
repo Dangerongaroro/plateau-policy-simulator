@@ -249,12 +249,18 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
           // 全体で BLOCKER_TIMEOUT_MS まで。見つからない・時間切れの角は「色分けできませんでした」と書く
           const deadline = Date.now() + BLOCKER_TIMEOUT_MS;
           for (const v of views) {
-            const left = deadline - Date.now();
-            const found = left > 0 && await Promise.race([
-              findBlocker(v, cornerH.get(v.id)!, [road, ...sightEntities]).catch(() => false),
-              new Promise<false>((r) => setTimeout(() => r(false), left)),
-            ]);
-            if (!live || viewer.isDestroyed()) return;
+            let found = false;
+            // 建物の細かいタイルが読み込まれる前だと当たらないことがあるので、止まりきれない角は上限まで間をおいて探し直す
+            for (let tries = 0; !found; tries++) {
+              const left = deadline - Date.now();
+              if (left <= 0 || (tries > 0 && (!v.dangerAfter || v.capped))) break;
+              if (tries > 0) { await new Promise((r) => setTimeout(r, Math.min(1000, left))); viewer.scene.requestRender(); }
+              found = await Promise.race([
+                findBlocker(v, cornerH.get(v.id)!, [road, ...sightEntities]).catch(() => false),
+                new Promise<false>((r) => setTimeout(() => r(false), Math.max(0, deadline - Date.now()))),
+              ]);
+              if (!live || viewer.isDestroyed()) return;
+            }
             setBlk((b) => ({ ...b, [v.id]: found ? "found" : "none" }));
           }
           if (blockers.length) bldg.style = bldgStyle();
