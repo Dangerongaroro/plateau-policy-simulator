@@ -174,7 +174,7 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
         if (cv.dangerAfter) line(As, Bs, eye, new PolylineDashMaterialProperty({ color: BAD, dashLength: 12 }), 4);
         dot(As, eye, Color.fromCssColorString(MOBILITY_COLORS[cv.mob])); dot(Bs, eye, Color.fromCssColorString(MOBILITY_COLORS.pedestrian));
         // 文字は 2 つの点の真ん中の上に置き、端の点（人・車両の印）に重ねない（監査 opus3 任-f）
-        label(Cartesian3.fromDegrees((As[0] + Bs[0]) / 2, (As[1] + Bs[1]) / 2, eye + 0.6), `${MOB_LABEL[cv.mob as Mob]}が止まるのに ${num(s, 1)}m${cv.dangerAfter ? "（▲ 見えない）" : "（止まれる）"}`, col, 30);
+        label(Cartesian3.fromDegrees((As[0] + Bs[0]) / 2, (As[1] + Bs[1]) / 2, eye + 0.6), `${MOB_LABEL[cv.mob as Mob]}が止まるのに ${num(s, 1)}m${cv.dangerAfter ? "（▲ 見えない）" : "（止まれる）"}`, col, 46);
       }
     };
 
