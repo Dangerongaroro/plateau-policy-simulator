@@ -63,14 +63,16 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
 
   const ordered = useMemo(() => orderSamples(samples), [samples]);
   const sampleNo = sample && !isInv ? ordered.indexOf(sample) + 1 : 0;
+  // 目標から探した案の名前も、利用者が付けた名前ではないので置き換えてよい（撮影で見つけた不具合: 案を試した後に見本を開くと、名前が残っていた）
+  const isDefault = (n: string) => isDefaultName(n, samples) || (lab.invPlan != null && n === lab.invPlan.title);
   const openSample = (s: Sample) => {
     setArticles(structuredClone(s.newArticles));
     setSampleId(s.id);
-    if (isDefaultName(lab.planName, samples)) lab.setPlanName(SAMPLE_PLAN[s.id] ?? s.title);
+    if (isDefault(lab.planName)) lab.setPlanName(SAMPLE_PLAN[s.id] ?? s.title);
     const ch = amendmentsBetween(base, s.newArticles).map(keyOf);
     setFocus([...new Set([...ch, ...focus])]);
   };
-  const closeSample = () => { setArticles(structuredClone(base)); setSampleId(null); setAiKeys(new Set()); if (isDefaultName(lab.planName, samples)) lab.setPlanName("改正案1"); };
+  const closeSample = () => { setArticles(structuredClone(base)); setSampleId(null); setAiKeys(new Set()); if (isDefault(lab.planName)) lab.setPlanName("改正案1"); };
 
   const start = () => {
     const errs: Record<string, string> = {};
