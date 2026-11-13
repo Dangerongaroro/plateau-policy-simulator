@@ -2,8 +2,10 @@
 //   1. 候補を組み合わせる（RuleSpec の今の型で表せる範囲。draft.ts の enumerateKnobs）
 //   2. 全候補を区内のスクリーニングで評価する（別スレッドで並列）
 //   3. パレート最適の案を残し、目標ごとに並べる
-//   4. 数案を通りのシミュレーション（20 回）で確かめる（run.ts の runAmendment。見本と同じ流れ）
-//   5. --ai のときだけ、確かめた案（最大 6 件）の条文を claude CLI（Opus 5.5）で 1 回ずつ読み返す。結果は data/inverse/ai-readback.json に残し、次からは使い回す
+//   4. 数案を通りのシミュレーション（20 回）で確かめる（run.ts の runAmendment。見本と同じ流れ）。
+//      目標ごとの並びの上位（すべての速さで 6 件まで）と、「時速6km以上に限る」並び（画面の既定）の上位 3 件ずつ
+//   5. --ai のときだけ、確かめた案の条文を claude CLI（Opus 5.5）で 1 回ずつ読み返す。新しく読み返すのは 1 回の実行で 6 件まで。
+//      結果は data/inverse/ai-readback.json に残し、次からは使い回す。見本と同じ条文の案は、見本の AI の読み取り（Opus 5.5）で照合する
 // 使い方: npx tsx scripts/build-inverse.ts [--ai]
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -20,7 +22,7 @@ import { ClaudeCliProvider } from "../src/llm/claudeCli.ts";
 import { runAmendment } from "../src/run.ts";
 import { SimPool } from "../src/simPool.ts";
 import { articleMap, changedPathsOf, checkDraft, draftArticles, draftSpec, enumerateKnobs, keyPoints, knobsId, parseKnobsId, planName } from "../src/inverse/draft.ts";
-import { cityMetrics, GOALS, OBJECTIVES, objectiveVector, paretoFront, rankForGoal, type CityMetrics } from "../src/inverse/explore.ts";
+import { cityMetrics, GOALS, isRealistic, OBJECTIVES, objectiveVector, paretoFront, rankForGoal, type CityMetrics } from "../src/inverse/explore.ts";
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const DATA = join(WEB, "data");
@@ -28,6 +30,10 @@ const OUT = join(DATA, "inverse");
 const AI_FILE = join(OUT, "ai-readback.json");
 const useAi = process.argv.includes("--ai");
 const MAX_VERIFY = 6;
+/** 「時速6km以上に限る」並びで、通りでも確かめる上位の数 */
+const TOP_REALISTIC = 3;
+/** 1 回の実行で新しく AI に読み返させる上限 */
+const MAX_AI_NEW = 6;
 
 const baseArticles = JSON.parse(readFileSync(join(DATA, "baseline/current-law.articles.json"), "utf8"));
 const goldRaw = JSON.parse(readFileSync(join(DATA, "baseline/current-law.rulespec.json"), "utf8"));
@@ -71,8 +77,14 @@ const sampleRows = samples.map((s) => {
 const items = ids.map((id, i) => ({ id, knobs: knobs[i], metrics: metrics.get(id)! }));
 const front = paretoFront(items);
 const frontList = items.filter((x) => front.has(x));
-const goals = GOALS.map((g) => ({ ...g, ranking: rankForGoal(g.id, frontList, base).slice(0, 5).map((x) => x.id) }));
-console.log(`パレート最適 ${front.size} 件`, goals.map((g) => `${g.id}: ${g.ranking.slice(0, 3).join(", ")}`).join(" / "));
+const realFront = frontList.filter((x) => isRealistic(x.metrics));
+const goals = GOALS.map((g) => ({
+  ...g,
+  ranking: rankForGoal(g.id, frontList, base).slice(0, 5).map((x) => x.id),
+  /** 時速6km以上（徐行のままを含む）の案だけの並び。画面の既定 */
+  rankingMin6: rankForGoal(g.id, realFront, base).slice(0, 5).map((x) => x.id),
+}));
+console.log(`パレート最適 ${front.size} 件`, goals.map((g) => `${g.id}: ${g.ranking.slice(0, 3).join(", ")}（時速6km以上: ${g.rankingMin6.slice(0, 3).join(", ")}）`).join(" / "));
 
 // 書き起こす案: パレート最適の案・見本と同じ案
 const draftIds = new Set([...frontList.map((x) => x.id), ...sampleRows.map((s) => s.candidateId).filter((x): x is string => !!x)]);
@@ -89,6 +101,8 @@ for (const id of draftIds) {
 const verify: string[] = [];
 for (let depth = 0; verify.length < MAX_VERIFY && depth < 5; depth++)
   for (const g of goals) { const id = g.ranking[depth]; if (id && !verify.includes(id) && verify.length < MAX_VERIFY) verify.push(id); }
+for (let depth = 0; depth < TOP_REALISTIC; depth++)
+  for (const g of goals) { const id = g.rankingMin6[depth]; if (id && !verify.includes(id)) verify.push(id); }
 const pool = new SimPool();
 const simulate = async (spec: RuleSpec, section: RoadSection, demand: Demand): Promise<ScenarioResult> => {
   const simCfg = withDefaults(SimConfig.parse({ seeds: 20, seedOffset: 1 }));
@@ -134,6 +148,7 @@ function expectItems(spec: RuleSpec) {
 const sameMetrics = (a: CityMetrics, b: CityMetrics) => OBJECTIVES.every((k) => objectiveVector(a)[k] === objectiveVector(b)[k]) && JSON.stringify(a.km) === JSON.stringify(b.km);
 const ai = new Map<string, unknown>();
 let aiAvailable: boolean | null = null;
+let aiNew = 0;
 const provider = new ClaudeCliProvider();
 const interp = new Interpreter(join(DATA, "cache", "interpret"), gold);
 interp.baselineArticles = baseArticles;
@@ -142,10 +157,25 @@ for (const id of verify) {
   const newArticles = draftArticles(baseArticles, k).newArticles;
   const h = hash(newArticles);
   if (aiCache[id]?.hash === h) { ai.set(id, aiCache[id].result); continue; }
+  // 見本と同じ条文の案は、見本を作ったときの AI の読み取り（Opus 5.5）で照合する（新たに AI は呼ばない）
+  const smp = samples.find((x) => articleMap(x.newArticles) === articleMap(newArticles));
+  if (smp) {
+    const amended = RuleSpec.parse(smp.fixed.amended);
+    const exp = expectItems(draftSpec(gold, k)), got = expectItems(amended);
+    const items = exp.map((e, i) => ({ label: e.label, expected: e.value, got: got[i].value, match: e.value === got[i].value }));
+    const n = samples.indexOf(smp) + 1;
+    const result = { status: "done", model: smp.meta?.model ?? "claude-opus-5-5", valid: true, items, match: items.every((x) => x.match),
+      sameMetrics: sameMetrics(cityMetrics(city, amended, gold, DEFAULT_BEHAVIOR, before), metrics.get(id)!), message: `見本${n}と同じ条文なので、見本${n}を作ったときのAIの読み取りで照合しました。` };
+    ai.set(id, result); aiCache[id] = { hash: h, result };
+    writeFileSync(AI_FILE, JSON.stringify(aiCache, null, 1));
+    continue;
+  }
   if (!useAi) { ai.set(id, { status: "not_run" }); continue; }
+  if (aiNew >= MAX_AI_NEW) { ai.set(id, { status: "not_run", message: `1回の実行で新しく読み返すのは${MAX_AI_NEW}件までにしているため、未実施です。` }); continue; }
   aiAvailable ??= (await provider.status()).available;
   if (!aiAvailable) { ai.set(id, { status: "not_run", message: "claude CLI が使えなかったため、AI による読み返しはしていません。" }); continue; }
   const ta = Date.now();
+  aiNew++;
   try {
     const out = await interp.interpretAmendment(provider, baseArticles, newArticles);
     const exp = expectItems(draftSpec(gold, k)), got = expectItems(out.doc.spec);

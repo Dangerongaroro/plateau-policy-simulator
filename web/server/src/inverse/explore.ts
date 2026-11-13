@@ -76,6 +76,14 @@ export function paretoFront<T extends { metrics: CityMetrics }>(items: T[]): Set
   return new Set(items.filter((a) => !items.some((b) => b !== a && dominates(b.metrics, a.metrics))));
 }
 
+/**
+ * 「時速6km以上に限る」の切り替え（監査 opus2 推-8）。時速 4km は自転車で走り続けるのが難しく、現実的か要検討なので、
+ * 画面の既定の並びはこの条件をかけたもの（徐行のままの案は時速 10km とみなすので含む）。
+ * 時速 4km の案は、ほかの速さの案に勝てない（速さの指標で必ず負ける）ので、この条件をかけてもパレート最適の印は変わらない。
+ */
+export const MIN_REALISTIC_KMH = 6;
+export const isRealistic = (m: Pick<CityMetrics, "sidewalkKmh">) => m.sidewalkKmh >= MIN_REALISTIC_KMH;
+
 /** 目標の型 */
 export interface Goal {
   id: "safe" | "corner" | "balance";
@@ -87,7 +95,7 @@ export interface Goal {
 export const GOALS: Goal[] = [
   {
     id: "safe", label: "簡易危険度が上がる区間を出さない範囲で、通れる道をいちばん長く",
-    description: "簡易危険度が上がる区間を出さない案（坂の区間も含めて）のうち、歩道を通れる道路がいちばん長くなる案を上にします。長さが同じなら、歩道で出せる速さが高く、止まりきれない角が少ない案を上にします。止まりきれない角は増えることがあるので、縦軸を切り替えて確かめてください。",
+    description: "止まりきれない角は増えます。簡易危険度が上がる区間を出さない案（坂の区間も含めて）のうち、歩道を通れる道路がいちばん長くなる案を上にします。長さが同じなら、歩道で出せる速さが高く、止まりきれない角が少ない案を上にします。角の増え方は、縦軸を「止まりきれない角の数」に切り替えると確かめられます。",
     axis: "riskUp",
   },
   {

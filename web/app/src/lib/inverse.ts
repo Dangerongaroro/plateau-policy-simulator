@@ -43,7 +43,13 @@ export interface InvCandidate {
   /** 見本と同じ案なら、その見本の id */
   sampleId?: string;
 }
-export interface InvGoal { id: "safe" | "corner" | "balance"; label: string; description: string; axis: "riskUp" | "corners" | "slopeRiskUp"; ranking: string[] }
+export interface InvGoal {
+  id: "safe" | "corner" | "balance"; label: string; description: string; axis: "riskUp" | "corners" | "slopeRiskUp";
+  /** すべての速さの案の並び */
+  ranking: string[];
+  /** 歩道での速さが時速6km以上（徐行のままを含む）の案だけの並び（画面の既定） */
+  rankingMin6?: string[];
+}
 export interface InverseData {
   version: number; createdAt: string;
   counts: { screened: number; candidates: number; pareto: number; drafted: number; verified: number; aiChecked: number };

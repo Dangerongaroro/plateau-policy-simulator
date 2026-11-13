@@ -8,7 +8,7 @@ import { numbersIn, parseKanjiNumber } from "../src/validate.ts";
 import {
   applyDraftRows, articleMap, changedPathsOf, checkDraft, draftArticles, draftSpec, enumerateKnobs, kanjiNum, knobsId, parseKnobsId, planName, readBackKnobs,
 } from "../src/inverse/draft.ts";
-import { cityMetrics, dominates, paretoFront, rankForGoal, type CityMetrics } from "../src/inverse/explore.ts";
+import { cityMetrics, dominates, isRealistic, paretoFront, rankForGoal, type CityMetrics } from "../src/inverse/explore.ts";
 
 const DATA = fileURLToPath(new URL("../../data/", import.meta.url));
 const base = JSON.parse(readFileSync(DATA + "baseline/current-law.articles.json", "utf8"));
@@ -91,6 +91,13 @@ describe("パレート最適と目標", () => {
     expect(rankForGoal("safe", xs, M(0, 0, 64)).map((x) => x.id)).toEqual(["c", "a"]);
     expect(rankForGoal("corner", xs, M(0, 0, 64)).map((x) => x.id)).toEqual(["a", "c"]);
   });
+  it("時速4kmの案は、速さの指標で負けるので、時速6km以上の案に勝てない（「時速6km以上に限る」でパレート最適の印は変わらない）", () => {
+    const slow = M(30, 0, 64, 4), fast = M(10, 5, 300, 6);
+    expect(dominates(slow, fast)).toBe(false);
+    expect(isRealistic(slow)).toBe(false);
+    expect(isRealistic(fast)).toBe(true);
+    expect(isRealistic(M(1, 0, 64, 10))).toBe(true); // 徐行のまま（時速10kmとみなす）は含む
+  });
 });
 
 describe.skipIf(!hasCity)("区内での評価（都市データがあるとき）", () => {
@@ -115,9 +122,17 @@ describe.skipIf(!existsSync(EXPLORE))("探索の結果（data/inverse/explore.js
     for (const x of items) expect(x.pareto).toBe(front.has(x));
     expect(d.counts.candidates).toBe(items.length);
   });
-  it("パレート最適の案はすべて条文に書き起こしてあり、検査に通っている。確かめた案は 6 件まで", () => {
+  it("パレート最適の案はすべて条文に書き起こしてあり、検査に通っている。既定の並び（時速6km以上）の上位 3 案は通りで確かめてある", () => {
     for (const x of d.candidates) if (x.pareto) expect(x.draft?.check.ok).toBe(true);
-    expect(d.verified.length).toBeLessThanOrEqual(6);
+    expect(d.verified.length).toBeLessThanOrEqual(6 + 9);
+    const byId = new Map(d.candidates.map((x: any) => [x.id, x]));
+    for (const g of d.goals) {
+      expect(g.rankingMin6.length).toBeGreaterThan(0);
+      for (const id of g.rankingMin6) expect(isRealistic((byId.get(id) as any).metrics)).toBe(true);
+      for (const id of g.rankingMin6.slice(0, 3)) expect(d.verified).toContain(id);
+    }
+    // 新しく AI に読み返させるのは 1 回 6 件まで。読み返していない案は「未実施」と書く
+    for (const id of d.verified) expect(["done", "not_run", "error"]).toContain((byId.get(id) as any).ai?.status);
     for (const id of d.verified) expect(d.candidates.find((x: any) => x.id === id).street).toBeDefined();
     expect(d.samples.map((s: any) => s.candidateId)).toEqual(["b30-kxx-vsl", "b30-kxx-v06"]);
   });
