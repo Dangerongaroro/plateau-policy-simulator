@@ -39,16 +39,25 @@ function bisector(b: [number, number]): number {
   return (Math.atan2(Math.sin(r[0]) + Math.sin(r[1]), Math.cos(r[0]) + Math.cos(r[1])) * 180) / Math.PI;
 }
 
-/** 角の見通しの説明（3D の下に出す文） */
-export function cornerCaption(cv: CornerView): string {
+/** 見通しをさえぎる建物の探索の状態（searching: 探している / found: 色を付けた / none: 見つからない・時間切れ） */
+export type BlockerState = "searching" | "found" | "none";
+/** さえぎる建物の探索の上限（ヘッドレスや弱い GPU で待ち続けないため。監査 opus2 推-18） */
+export const BLOCKER_TIMEOUT_MS = 8000;
+/** 路面の高さの測定の上限 */
+const HEIGHT_TIMEOUT_MS = 6000;
+
+/** 角の見通しの説明（3D の下に出す文）。さえぎる建物に色を付けられたかで、言い方を変える */
+export function cornerCaption(cv: CornerView, blocker: BlockerState = "found"): string {
   const where = cv.ahead ? "通りの先の角" : "通りの手前の角";
-  const other = cv.otherName ? `（${cv.otherName}との角）` : "";
+  const other = `（${cv.otherName ? `${cv.otherName}との角` : "名前のない通りとの角"}）`;
   const sight = cv.capped ? `${num(cv.sightM, 0)}m以上` : `${num(cv.sightM, 1)}m`;
   if (!cv.mob || cv.stopAfter == null) return `${where}${other}：見通し${sight}。改正案では、この側の歩道を走れる車両はありません。`;
   const who = MOB_LABEL[cv.mob as Mob];
-  return cv.dangerAfter
-    ? `${where}${other}：見通し${sight}（青い線）。改正案で歩道を走る${who}は、止まるまでに約${num(cv.stopAfter, 1)}m要ります。その所どうしを結ぶ赤い点線は、建物（赤）にさえぎられて見えません。`
-    : `${where}${other}：見通し${sight}（青い線）。改正案で歩道を走る${who}が止まるまでの約${num(cv.stopAfter, 1)}m（緑の点）は、見通しの中に収まります。`;
+  if (!cv.dangerAfter) return `${where}${other}：見通し${sight}（青い線）。改正案で歩道を走る${who}が止まるまでの約${num(cv.stopAfter, 1)}m（緑の点）は、見通しの中に収まります。`;
+  const head = `${where}${other}：見通し${sight}（青い線）。改正案で歩道を走る${who}は、止まるまでに約${num(cv.stopAfter, 1)}m要ります。その所どうしを結ぶ赤い点線は、`;
+  if (blocker === "found") return `${head}建物（赤）にさえぎられて見えません。`;
+  if (blocker === "searching") return `${head}建物にさえぎられて見えません（さえぎる建物を探しています）。`;
+  return `${head}建物にさえぎられて見えません。さえぎる建物は色分けできませんでした（見通しの値は計算済みです）。`;
 }
 
 export default function Map3D({ section, spec, demand, ends, focus = "street" }: {
@@ -62,12 +71,14 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
   const [status, setStatus] = useState("道路を読み込んでいます");
   const [err, setErr] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [blk, setBlk] = useState<Record<string, BlockerState>>({});
   const workerRef = useRef<Worker | null>(null);
   const flyRef = useRef<(target: "street" | number) => void>(() => {});
   const views = cornerViews(ends);
 
   useEffect(() => {
     if (!el.current) return;
+    setBlk({});
     const viewer = new Viewer(el.current, {
       baseLayer: new ImageryLayer(new UrlTemplateImageryProvider({
         url: GSI_PALE, minimumLevel: 2, maximumLevel: 18,
@@ -169,10 +180,10 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
       ...blockers.map((b) => [`\${feature['${b.prop}']} === '${b.id.replace(/'/g, "\\'")}'`, b.danger ? "color('#ff3b3b', 0.9)" : "color('#e0b000', 0.9)"] as [string, string]),
       ["true", "color('#ffffff', 0.55)"],
     ] } });
-    async function findBlocker(cv: CornerView, h: number, exclude: object[]): Promise<void> {
+    async function findBlocker(cv: CornerView, h: number, exclude: object[]): Promise<boolean> {
       const pick = (viewer.scene as unknown as { pickFromRayMostDetailed?: (r: Ray, ex: object[], w?: number) => Promise<{ object?: unknown; position?: Cartesian3 } | undefined> }).pickFromRayMostDetailed;
-      if (!pick) return;
-      if (cv.capped) return; // 40m まで見通せた角には、さえぎる建物がない
+      if (!pick) return false;
+      if (cv.capped) return false; // 40m まで見通せた角には、さえぎる建物がない
       const d = cv.sightM + 0.5;
       const a = offset(cv.p, cv.bearings[0], d), b = offset(cv.p, cv.bearings[1], d);
       const A = Cartesian3.fromDegrees(a[0], a[1], h + EYE_M), B = Cartesian3.fromDegrees(b[0], b[1], h + EYE_M);
@@ -186,8 +197,9 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
         const prop = ["gml_id", "id", "_gml_id"].find((k) => f.getProperty(k) != null);
         if (!prop) continue;
         blockers.push({ id: String(f.getProperty(prop)), prop, danger: cv.dangerAfter });
-        return;
+        return true;
       }
+      return false;
     }
 
     const down = Matrix4.fromTranslation(Cartesian3.multiplyByScalar(
@@ -207,8 +219,12 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
         // 路面の高さを道路 LOD3 から測る（坂の上の通りでも、帯と主体と見通しの線を路面に合わせる）
         setStatus("路面の高さを測っています");
         const spots: [number, number][] = [...(mid ? [mid] : []), ...views.map((v) => v.p)];
-        const hs = viewer.scene.sampleHeightSupported
-          ? await viewer.scene.sampleHeightMostDetailed(spots.map(([lon, lat]) => Cartographic.fromDegrees(lon, lat)), [], 0.5).catch(() => [])
+        // 弱い GPU やヘッドレスでは終わらないことがあるので、上限を付ける（間に合わなければ既定の高さで描く）
+        const hs: (Cartographic | undefined)[] = viewer.scene.sampleHeightSupported
+          ? await Promise.race([
+            viewer.scene.sampleHeightMostDetailed(spots.map(([lon, lat]) => Cartographic.fromDegrees(lon, lat)), [], 0.5).catch(() => []),
+            new Promise<[]>((r) => setTimeout(() => r([]), HEIGHT_TIMEOUT_MS)),
+          ])
           : [];
         if (!live || viewer.isDestroyed()) return;
         const okH = (c: Cartographic | undefined) => (c && Number.isFinite(c.height) && Math.abs(c.height) < 80 ? c.height : null);
@@ -219,7 +235,8 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
         if (focus === "corner" && views.length) flyCorner(0, 0); else flyStreet(0);
         setStatus("建物を読み込んでいます");
         viewer.scene.requestRender();
-        await new Promise((r) => (window.requestIdleCallback ?? setTimeout)(r as () => void));
+        // 描画が続いて手が空かないときも待ち続けないよう、上限を付ける
+        await new Promise<void>((r) => (window.requestIdleCallback ? window.requestIdleCallback(() => r(), { timeout: 1000 }) : setTimeout(r, 0)));
         const bldg = await Cesium3DTileset.fromUrl(BLDG_LOD2, { maximumScreenSpaceError: 24, dynamicScreenSpaceError: true, skipLevelOfDetail: true, cullRequestsWhileMoving: true });
         if (!live || viewer.isDestroyed()) { bldg.destroy(); return; }
         bldg.modelMatrix = down;
@@ -228,13 +245,24 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
         viewer.scene.requestRender();
         if (views.length) {
           setStatus("見通しをさえぎる建物を探しています");
-          for (const v of views) await findBlocker(v, cornerH.get(v.id)!, [road, ...sightEntities]);
-          if (!live || viewer.isDestroyed()) return;
+          setBlk(Object.fromEntries(views.map((v) => [v.id, "searching" as const])));
+          // 全体で BLOCKER_TIMEOUT_MS まで。見つからない・時間切れの角は「色分けできませんでした」と書く
+          const deadline = Date.now() + BLOCKER_TIMEOUT_MS;
+          for (const v of views) {
+            const left = deadline - Date.now();
+            const found = left > 0 && await Promise.race([
+              findBlocker(v, cornerH.get(v.id)!, [road, ...sightEntities]).catch(() => false),
+              new Promise<false>((r) => setTimeout(() => r(false), left)),
+            ]);
+            if (!live || viewer.isDestroyed()) return;
+            setBlk((b) => ({ ...b, [v.id]: found ? "found" : "none" }));
+          }
           if (blockers.length) bldg.style = bldgStyle();
         }
         setStatus("");
         viewer.scene.requestRender();
       } catch {
+        if (live) setBlk((b) => Object.fromEntries(Object.keys(b).map((k) => [k, b[k] === "found" ? "found" : "none"])));
         if (live) setErr("PLATEAUの3D都市モデルを読み込めませんでした。通信の状態を確かめてください。");
       }
     })();
@@ -283,9 +311,9 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
       {err && <p className="pls-field-error" role="alert">{err}</p>}
       <div ref={el} className="pls-map3d__view" role="region" aria-label="通りの3D表示。通りの両端の角の見通しと、改正案のルールで動く歩行者と車両を示します。" />
       <figcaption className="pls-small">
-        {views.length > 0 && <ul className="pls-sight-notes">{views.map((v) => <li key={v.id}>{cornerCaption(v)}</li>)}</ul>}
-        {views.length > 0 && <span>見通しは、PLATEAUの建物（LOD2）の壁を目の高さで切った線から計算した値です。塀・街路樹・駐車車両は入っていません。黄色の建物は、見通しをさえぎっている建物です（止まりきれない角では赤）。</span>}
-        改正案のルールで動かしています。{ATTR.plateau}
+        {views.length > 0 && <ul className="pls-sight-notes">{views.map((v) => <li key={v.id}>{cornerCaption(v, blk[v.id] ?? "searching")}</li>)}</ul>}
+        {views.length > 0 && <span>見通しは、PLATEAUの建物（LOD2）の壁を目の高さで切った線から計算した値です。塀・街路樹・駐車車両は入っていません。{Object.values(blk).includes("found") ? "色の付いた建物は、見通しをさえぎっている建物です（止まりきれない角では赤、ほかは黄色）。" : ""}</span>}
+        {demand ? "「再生」を押すと、改正案のルールで歩行者と車両が動きます。" : ""}
       </figcaption>
     </figure>
   );

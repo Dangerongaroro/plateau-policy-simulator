@@ -99,6 +99,9 @@ function drawPrint(cv: HTMLCanvasElement, links: CityLink[], rows: CityRow[], to
   });
 }
 
+/** デザインのトークンの実際の色（canvas に渡すため） */
+const cssVar = (name: string, fallback: string) => { try { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback; } catch { return fallback; } };
+
 export default function CityMap2D({ rows, top, selected, onSelect, corners = [] }: {
   rows: CityRow[]; top: { linkId: string; name: string | null }[]; selected: string | null; onSelect: (id: string) => void;
   /** 改正の前後で、止まりきれない角かどうかが変わる角 */
@@ -114,6 +117,7 @@ export default function CityMap2D({ rows, top, selected, onSelect, corners = [] 
   const showRef = useRef(true);
   const [far, setFar] = useState(true);
   const cornerLayer = useRef<L.LayerGroup | null>(null);
+  const dotLayer = useRef<L.LayerGroup | null>(null);
   const onSelectRef = useRef(onSelect); onSelectRef.current = onSelect;
 
   useEffect(() => { getCityLinks().then(setLinks).catch(() => setErr("千代田区の道路データを読み込めませんでした。")); }, []);
@@ -163,22 +167,34 @@ export default function CityMap2D({ rows, top, selected, onSelect, corners = [] 
         .bindPopup(() => cornerPopup(c)).addTo(cl);
     }
     cornerLayer.current = cl;
-    // 区全体では印が多すぎて道路の色が見えないので、拡大したとき（ズーム 15 以上）だけ出す
-    const sync = () => { if (showRef.current && map.getZoom() >= CORNER_MIN_ZOOM) cl.addTo(map); else cl.remove(); setFar(map.getZoom() < CORNER_MIN_ZOOM); };
+    // 区全体では ▲ が多すぎて道路の色が見えないので、小さな点で出し、拡大したとき（ズーム 15 以上）に ▲▼ に替える（監査 opus2 推-3）
+    const dots = L.layerGroup();
+    const dotStyle = (s: ChangedCorner["s"]) => ({ renderer, radius: 2.6, stroke: true, weight: 1, color: "#ffffff", fillOpacity: 1,
+      fillColor: s === "new" ? cssVar("--pls-delta-worse", "#ce0000") : cssVar("--pls-delta-better", "#197a4b") });
+    for (const c of corners) L.circleMarker([c.p[1], c.p[0]], { ...dotStyle(c.s), interactive: false }).addTo(dots);
+    dotLayer.current = dots;
+    const sync = () => {
+      const near = map.getZoom() >= CORNER_MIN_ZOOM;
+      if (showRef.current && near) cl.addTo(map); else cl.remove();
+      if (showRef.current && !near) dots.addTo(map); else dots.remove();
+      setFar(!near);
+    };
     map.on("zoomend", sync);
     map.fitBounds(bounds, { padding: [8, 8] });
     sync();
     (map as unknown as { _plsHome: L.LatLngBounds })._plsHome = bounds;
     if (printRef.current) drawPrint(printRef.current, links, rows, top, corners);
-    return () => { map.remove(); mapRef.current = null; lineRef.current.clear(); cornerLayer.current = null; };
+    return () => { map.remove(); mapRef.current = null; lineRef.current.clear(); cornerLayer.current = null; dotLayer.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [links, rows, top, corners]);
 
   useEffect(() => {
     showRef.current = showCorners;
-    const m = mapRef.current, cl = cornerLayer.current;
+    const m = mapRef.current, cl = cornerLayer.current, dl = dotLayer.current;
     if (!m || !cl) return;
-    if (showCorners && m.getZoom() >= CORNER_MIN_ZOOM) cl.addTo(m); else cl.remove();
+    const near = m.getZoom() >= CORNER_MIN_ZOOM;
+    if (showCorners && near) cl.addTo(m); else cl.remove();
+    if (dl) { if (showCorners && !near) dl.addTo(m); else dl.remove(); }
   }, [showCorners]);
 
   useEffect(() => {
@@ -188,6 +204,7 @@ export default function CityMap2D({ rows, top, selected, onSelect, corners = [] 
     pl.openPopup(pl.getCenter());
   }, [selected, links]);
 
+  const nNew = corners.filter((c) => c.s === "new").length, nRes = corners.length - nNew;
   const home = () => { const m = mapRef.current; const b = (m as unknown as { _plsHome?: L.LatLngBounds })?._plsHome; if (m && b) { m.closePopup(); m.fitBounds(b, { padding: [8, 8] }); } };
 
   return (
@@ -205,6 +222,9 @@ export default function CityMap2D({ rows, top, selected, onSelect, corners = [] 
           {!links && <p className="pls-map-loading">読み込んでいます</p>}
         </div>
       )}
+      {!err && nNew > 0 && showCorners && (
+        <p className="pls-map2d__badge" aria-hidden="true"><span className="pls-corner-mark pls-corner-mark--legend"><span data-s="new">▲</span></span>止まりきれない角になる：{num(nNew)}か所</p>
+      )}
       <canvas ref={printRef} className="pls-map-print" aria-hidden="true" />
       <ul className="pls-legend" aria-label="凡例">
         {(Object.keys(MAP_STYLE) as Kind[]).reverse().map((k) => {
@@ -216,11 +236,11 @@ export default function CityMap2D({ rows, top, selected, onSelect, corners = [] 
             </li>
           );
         })}
-        {corners.some((c) => c.s === "new") && <li><span className="pls-corner-mark pls-corner-mark--legend" aria-hidden="true"><span data-s="new">▲</span></span>止まりきれない角になる（改正案）</li>}
-        {corners.some((c) => c.s === "resolved") && <li><span className="pls-corner-mark pls-corner-mark--legend" aria-hidden="true"><span data-s="resolved">▼</span></span>止まりきれない角ではなくなる</li>}
+        {nNew > 0 && <li><span className="pls-corner-mark pls-corner-mark--legend" aria-hidden="true"><span data-s="new">▲</span></span>止まりきれない角になる（改正案・{num(nNew)}か所）</li>}
+        {nRes > 0 && <li><span className="pls-corner-mark pls-corner-mark--legend" aria-hidden="true"><span data-s="resolved">▼</span></span>止まりきれない角ではなくなる（{num(nRes)}か所）</li>}
         <li><span className="pls-map-pin pls-map-pin--legend" aria-hidden="true"><span>1</span></span>影響の大きい通り</li>
       </ul>
-      {corners.length > 0 && <p className="pls-small">{far && showCorners ? `止まりきれない角の印（${num(corners.length)}か所）は、地図を拡大すると表示されます。` : ""}角の印は、建物で見通しが悪く、歩道を走る車両が人に気づいてから止まりきれない角です。見通しはPLATEAUの建物（LOD2）の壁から計算した値で、塀・街路樹・駐車車両は入っていません。</p>}
+      {corners.length > 0 && <p className="pls-small">{far && showCorners ? "区全体では角を小さな点で示し、拡大すると▲▼の印に替わります。" : ""}角の印は、建物で見通しが悪く、歩道を走る車両が人に気づいてから止まりきれない角です。見通しはPLATEAUの建物（LOD2）の壁から計算した値で、塀・街路樹・駐車車両は入っていません。</p>}
     </div>
   );
 }

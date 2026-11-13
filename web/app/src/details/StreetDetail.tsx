@@ -1,7 +1,6 @@
 // 詳細「通りのシミュレーション」。横断面ライブを現行法と改正案の上下 2 段で同時に再生する（同じ乱数）。
-// 「通りを3Dで見る」を押したときだけ Cesium（PLATEAU の建物・道路）を読む。この塊も まとめの詳細を開いたときだけ読む。
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { WebGLBoundary } from "../components/WebGLBoundary.tsx";
+// この塊は、まとめの詳細を開いたときだけ読む。3D は地図の「○○を3Dで」の 1 か所だけにする（監査 opus2 削る2）。
+import { useEffect, useRef, useState } from "react";
 import type { Demand, RoadSection, RuleSpec } from "@pls/schema";
 import { CrossSectionSvg } from "../components/CrossSection.tsx";
 import { LiveCanvas, type SimFrame } from "../map/LiveStrip.tsx";
@@ -9,12 +8,11 @@ import type { WorkerIn, WorkerOut } from "../map/simWorker.ts";
 import { api } from "../api.ts";
 import { MOB_LABEL, MOBS, num } from "../copy.ts";
 import { MOBILITY_COLORS } from "../colors.ts";
-import { Banner, Button } from "../components/dads.tsx";
+import { Button } from "../components/dads.tsx";
 import type { RunResult } from "../types.ts";
 import { cornerViews, gradeText, type CornerView } from "../lib/corners.ts";
 import type { Mob } from "../copy.ts";
 
-const Map3D = lazy(() => import("../map/Map3D.tsx"));
 const SPEEDS = [1, 2, 4];
 
 /** 通りの交通量（サーバと同じ考え方: 既定の交通量を、建物から見積もった歩行者の量に合わせて比で伸ばす） */
@@ -63,8 +61,6 @@ export default function StreetDetail({ result }: { result: RunResult }) {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [reset, setReset] = useState(0);
-  const [show3d, setShow3d] = useState(false);
-  const [k3d, setK3d] = useState(0);
   // サーバが数値の計算に使った交通量（配送ロボットを含む）をそのまま使う。古い結果でなければ作り直さない（監査 v4 軽11）
   useEffect(() => {
     if (st.demand) { setDemand(st.demand); return; }
@@ -128,17 +124,6 @@ export default function StreetDetail({ result }: { result: RunResult }) {
         <li><span className="pls-dot pls-dot--viol" aria-hidden="true" />ルールに反した通行（赤い縁）</li>
       </ul>
 
-      <h4 className="pls-h5">通りを3Dで見る</h4>
-      <p>選んだ通りのまわりだけ、PLATEAUの建物と道路を読み込みます。データが大きいので、表示まで数秒かかります。通りの両端の角には、見通しの線と、それをさえぎる建物を描きます。</p>
-      {!show3d ? (
-        <Button type="outline" onClick={() => setShow3d(true)}>3Dで見る</Button>
-      ) : (
-        <WebGLBoundary onRetry={() => setK3d(k3d + 1)}>
-          <Suspense fallback={<p role="status">読み込んでいます</p>}>
-            <Map3D key={k3d} section={st.section} spec={result.amended.spec} demand={demand} ends={st.ends} />
-          </Suspense>
-        </WebGLBoundary>
-      )}
     </div>
   );
 }
@@ -164,7 +149,7 @@ function CornerTable({ corners }: { corners: CornerView[] }) {
               const judge = dir === "worse" ? "▲ 止まりきれない角になる（悪化）" : dir === "better" ? "▼ 止まれるようになる（改善）" : c.dangerAfter ? "止まりきれないまま" : "変わらない";
               return (
                 <tr key={c.id}>
-                  <th scope="row" className="dads-table__row-header">{c.ahead ? "先の角" : "手前の角"}{c.otherName && <><br /><span className="pls-muted">{c.otherName}との角</span></>}<br /><span className="pls-muted">角へ{gradeText(c.gradePct)}</span></th>
+                  <th scope="row" className="dads-table__row-header">{c.ahead ? "先の角" : "手前の角"}<br /><span className="pls-muted">{c.otherName ? `${c.otherName}との角` : "名前のない通りとの角"}</span><br /><span className="pls-muted">角への勾配：{gradeText(c.gradePct)}</span></th>
                   <td>{c.capped ? `${num(c.sightM, 0)}m以上` : `${num(c.sightM, 1)}m`}<br /><span className="pls-muted">交わる通りの歩行者 {num(c.crossPedPerHour)}人/時</span></td>
                   <td>{c.mob ? <>{MOB_LABEL[c.mob as Mob]}：{stop(c.stopBefore, c.speedBefore)}</> : "—"}</td>
                   <td>{c.mob ? <>{MOB_LABEL[c.mob as Mob]}：{stop(c.stopAfter, c.speedAfter)}</> : "—"}</td>

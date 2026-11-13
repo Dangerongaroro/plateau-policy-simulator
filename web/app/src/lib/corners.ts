@@ -24,12 +24,15 @@ export function pickMob(e: StreetEnd): Mobility | null {
   return ORDER.find(has) ?? ORDER.find((m) => e.after[m] || e.before[m]) ?? null;
 }
 
+/** 交わる通りの名前。OpenStreetMap の英語名（「丸の内 3rd」など）は出さない（監査 opus2 推-21） */
+export const japaneseName = (n: string | null | undefined): string | null => (n && !/[A-Za-z]/.test(n) ? n : null);
+
 export function cornerViews(ends: StreetEnd[] | undefined): CornerView[] {
   return (ends ?? []).map((e) => {
     const mob = pickMob(e);
     const b = mob ? e.before[mob] : undefined, a = mob ? e.after[mob] : undefined;
     return {
-      id: e.cornerId, ahead: e.ahead, sightM: e.sightM, capped: e.capped, otherName: e.geom.otherName, crossPedPerHour: e.crossPedPerHour,
+      id: e.cornerId, ahead: e.ahead, sightM: e.sightM, capped: e.capped, otherName: japaneseName(e.geom.otherName), crossPedPerHour: e.crossPedPerHour,
       gradePct: e.approachGradePct, mob,
       stopBefore: b?.stopM ?? null, stopAfter: a?.stopM ?? null, speedBefore: b?.speedKmh ?? null, speedAfter: a?.speedKmh ?? null,
       dangerBefore: !!mob && e.dangerBefore.includes(mob), dangerAfter: !!mob && e.dangerAfter.includes(mob),
