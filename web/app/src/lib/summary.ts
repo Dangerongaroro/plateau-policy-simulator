@@ -369,7 +369,7 @@ export function cornerLead(r: RunResult): string {
 export function riskCornerNote(r: RunResult): string | null {
   const c = r.summary.city, cs = c.corners;
   return cs && cs.dangerAfter > cs.dangerBefore && c.riskDown > 0
-    ? "簡易危険度は区間の途中の混み具合も含むため、速さを下げる案では、止まりきれない角が増えても、区間の値は下がることがあります。"
+    ? "簡易危険度には、区間の途中の混み具合も含まれます。そのため、速さを下げる案では、止まりきれない角が増えても、区間の値は下がることがあります。"
     : null;
 }
 
@@ -417,7 +417,7 @@ export function streetReason(r: RunResult): string {
   const cv = cornerViews(st.ends).find((x) => x.ahead);
   const name = streetName(r);
   return cv && cv.dangerAfter !== cv.dangerBefore
-    ? `通りのシミュレーションは、改正で先の角が${cv.dangerAfter ? "止まりきれなくなる" : "止まれるようになる"}通りのうち、変化の大きい${name}で行いました。`
+    ? `通りのシミュレーションは、改正で、先の角で${cv.dangerAfter ? "止まりきれなくなる" : "止まれるようになる"}通りのうち、変化の大きい${name}で行いました。`
     : `通りのシミュレーションは、簡易危険度の変化が大きい${name}で行いました。`;
 }
 
@@ -430,7 +430,7 @@ function streetCornerSentences(r: RunResult, views: MetricView[], imp?: MetricVi
     const sight = cv.capped ? `${num(cv.sightM, 0)}m以上` : `${m1(cv.sightM)}m`;
     const who = `歩道を走る${MOB_LABEL[cv.mob as Mob]}`;
     if (cv.dangerAfter) out.push(`この通りの先の角は、建物で見通しが${sight}しかありません。改正案では、${who}が止まるまでに約${num(cv.stopAfter, 1)}m要るので、人が見えてからでは止まりきれません。`);
-    else out.push(`この通りの先の角は見通しが${sight}あり、${who}は止まるまでの約${num(cv.stopAfter, 1)}mの間に人に気づけます。`);
+    else out.push(`この通りの先の角は、見通しが${sight}あります。改正案では、${who}は約${num(cv.stopAfter, 1)}mで止まれるので、人が見えてからでも間に合います。`);
   }
   const v = views.find((x) => x.key === "corner_conflict");
   if (v && v !== imp && v !== wor) {

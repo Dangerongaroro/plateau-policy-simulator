@@ -290,7 +290,7 @@ export async function runAmendment(args: {
     ruleChanges, city: summaryCity, street,
     assumptions: [
       "人の行動（規則を守る人の割合、通る場所の選び方）は仮の値で、改正の前後で同じにしています。",
-      "交通量は建物の用途と床面積から推計した値で、実測による補正はしていません。数値は比べるための目安です。",
+      "交通量は建物の用途と床面積から見積もった値で、実測による補正はしていません。数値は比べるための目安です。",
       "交差点は、角の見通しと出会い頭だけを扱い、信号や右左折は扱っていません。角の見通しは建物だけから計算していて、塀・街路樹・駐車車両は入っていません。逆走と時間帯による違いも扱っていません。",
     ],
     warnings: [...base.issues, ...amended.issues].filter((i) => i.level === "warning").map((i) => i.message).slice(0, 5),

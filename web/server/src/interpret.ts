@@ -208,7 +208,7 @@ Interpreter.prototype.interpretAmendment = async function (this: any, provider: 
   const baseOut: InterpretOutcome = isCurrentLaw
     ? { ok: true, cached: true, issues: [], stats: {}, attempts: 0, filledFromBaseline: [], doc: { spec: structuredClone(baseline), meta: { specVersion: 2, promptVersion: "baseline", provider: "human", model: "human", inputHash: hashOf(JSON.stringify(baseArticles)), basis: "current", createdAt: "" } } }
     : await this.interpret(provider, baseArticles, "current");
-  if (!baseOut.ok) throw new Error("改正前の条文の解釈が検査に通らなかったため、改正を解釈できない");
+  if (!baseOut.ok) throw new Error("改正前の条文の解釈が検査に通らなかったため、改正を解釈できませんでした。");
   const diff = diffArticles(baseArticles, newArticles);
   if (diff.changed.length === 0) return { ...baseOut, changedPaths: [], autoReverted: [] };
   // 鍵には、提供元・モデル・プロンプトの版と中身・土台の規則・改正前後の束を入れる

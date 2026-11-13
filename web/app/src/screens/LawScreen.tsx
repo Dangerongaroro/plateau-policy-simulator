@@ -154,7 +154,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
         )}
         {sample && sampleIntact && isInv && (
           <Banner type="info-1" chip title="目標から探した案を開いています" actions={<Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button>}>
-            <p>{sample.title}。条文はひな形で書き起こしたもので、通行ルールへの読み取りもひな形から決まります（AIは使いません）。{IS_STATIC ? (lab.invVerified ? "「シミュレーションを開始」を押すと、すぐに結果が表示されます。" : "公開版では、この案の結果を用意していないので、条文を見ることだけできます。") : "書き換えると、AIが読み取ります。"}</p>
+            <p>{sample.title}。条文はひな形で書き起こしたもので、通行ルールの読み取りもひな形から決まります（AIは使いません）。{IS_STATIC ? (lab.invVerified ? "「シミュレーションを開始」を押すと、すぐに結果が表示されます。" : "公開版では、この案の結果を用意していないので、条文を見ることしかできません。") : "書き換えると、AIが読み取ります。"}</p>
           </Banner>
         )}
         {sample && !sampleIntact && isInv && (
@@ -500,5 +500,5 @@ export function aiLimitText(name: string, retryAfterMs?: number) {
     const t = clockText(new Date(Date.now() + retryAfterMs).toISOString());
     return `${name}の利用枠の上限に達しました。${t}以降にもう一度実行するか、設定で別のAIを選んでください。`;
   }
-  return `${name}から応答がありません。しばらくしてから、もう一度実行するか、設定で別のAIを選んでください。`;
+  return `${name}から応答がありません。しばらくしてからもう一度実行するか、設定で別のAIを選んでください。`;
 }

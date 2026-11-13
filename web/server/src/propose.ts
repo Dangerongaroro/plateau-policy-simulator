@@ -39,8 +39,8 @@ export function applyAmendments(articles: ArticleInput[], amendments: Amendment[
     }
     if (!target || !target.text.includes(a.oldText)) {
       const anywhere = out.find((x) => x.text.includes(a.oldText));
-      if (anywhere) { anywhere.text = anywhere.text.replace(a.oldText, a.newText); errors.push(`条の位置が違った（${a.articlePath} → ${anywhere.articlePath}）が置き換えた`); }
-      else errors.push(`改正前の文言が見つからない: ${a.articlePath}「${a.oldText.slice(0, 30)}」`);
+      if (anywhere) { anywhere.text = anywhere.text.replace(a.oldText, a.newText); errors.push(`${a.articlePath}ではなく${anywhere.articlePath}にあった文言を置き換えました。`); }
+      else errors.push(`改正前の文言が条文に見つかりません（${a.articlePath}）：「${a.oldText.slice(0, 30)}」`);
       continue;
     }
     target.text = target.text.replace(a.oldText, a.newText);

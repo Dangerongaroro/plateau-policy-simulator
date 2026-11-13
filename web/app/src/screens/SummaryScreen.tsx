@@ -202,7 +202,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
             <li>ルールを守る人の割合なども仮の値にして、現行法と改正案でそろえています。</li>
             <li>交差点は、角の見通しと出会い頭だけを扱っています。信号と右左折は扱っていません。件数は、増えたか減ったかの向きを見てください。</li>
             <li>角の見通しは、PLATEAUの建物の壁だけから計算しています。塀・街路樹・駐車車両は入っていないので、実際にはもっと見通しの悪い角があります。</li>
-            <li>止まるまでの距離の反応時間は、自転車の設計値2.5秒を、すべての速さに当てています（遅い速さでは厳しめです）。</li>
+            <li>止まるまでの距離に使う反応時間は、自転車の設計値2.5秒を、すべての速さに当てています（遅い速さでは厳しめです）。</li>
             <li>歩道の幅は植樹帯を含みます。千代田区の道路モデルは、LOD3でも植樹帯を分けていないためです。</li>
             {riskCornerNote(r) && <li>{riskCornerNote(r)}</li>}
             {(r.summary.notes ?? []).map((n, i) => <li key={`n${i}`}>{n}</li>)}
@@ -218,7 +218,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
                 <h4 className="pls-h5">要確認の点（{r.summary.warnings.length}件）</h4>
                 <ul>
                   {warnings.shown.map((w, i) => <li key={i}>{w}</li>)}
-                  {warnings.hidden > 0 && <li>ほかに{warnings.hidden}件、読み取った値に確かめが必要な点があります。</li>}
+                  {warnings.hidden > 0 && <li>ほかに{warnings.hidden}件、読み取った値に確かめる必要のある点があります。</li>}
                 </ul>
               </>
             )}
@@ -277,10 +277,10 @@ function evalText(): string {
   const who = evalFast.provider === "claude-cli" ? "Opus 5.5" : "AI";
   const cov = /（(\d+)\/(\d+)）/.exec(String(evalFast.interpret.coverageOfGoldLawValues));
   const acc = /（(\d+)\/(\d+)）/.exec(String(evalFast.interpret.accuracyOfLlmValues));
-  if (!cov || !acc) return `現行法の20条（41の規定）を${who}で読み取って、あらかじめ条文から作った値（専門家の確認前）と比べる測定をしています。`;
+  if (!cov || !acc) return `現行法の20条（41の規定）を${who}で読み取って、あらかじめ条文から作った値（専門家の確認前）と比べて、確かさを測っています。`;
   const [n, total] = [Number(cov[1]), Number(cov[2])];
   const match = Number(acc[1]);
-  return `現行法の20条（41の規定）を${who}で読み取った測定では、条文に定めのある${total}項目のうち${n}項目をAIが読み取り、${match === n ? `${n}項目すべて` : `${match}項目`}が、あらかじめ条文から作った値（専門家の確認前）と一致しました。残りの${total - n}項目は、その値で補っています。既定のDeepSeekでの測定はまだありません。`;
+  return `現行法の20条（41の規定）を${who}で読み取って測りました。条文に定めのある${total}項目のうち、${n}項目をAIが読み取りました。${match === n ? `その${n}項目すべて` : `そのうち${match}項目`}が、あらかじめ条文から作った値（専門家の確認前）と一致しました。残りの${total - n}項目は、その値で補っています。既定のDeepSeekでの測定はまだありません。`;
 }
 
 function MetricRow({ v }: { v: MetricView }) {

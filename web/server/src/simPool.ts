@@ -43,7 +43,7 @@ export class SimPool {
         if (keep) this.idle.push(w); else void w.terminate();
         this.pump();
       };
-      const timer = setTimeout(() => { finish(false); task.reject(new Error(`シミュレーションが時間切れ（${task.timeoutMs / 1000} 秒）`)); }, task.timeoutMs);
+      const timer = setTimeout(() => { finish(false); task.reject(new Error(`シミュレーションが${task.timeoutMs / 1000}秒で終わらず、時間切れになりました。`)); }, task.timeoutMs);
       w.on("message", (m: { id: number; result?: Result; error?: string }) => {
         if (m.id !== id) return;
         finish(true);

@@ -130,7 +130,7 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
                 <li><svg width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" transform="rotate(45 7 7)" className="pls-pt--law" /></svg>現行法</li>
                 <li><svg width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" className="pls-pt--sample" /></svg>見本</li>
               </ul>
-              <p className="pls-small">横軸は、自転車とキックボード（歩道モード）それぞれの通れるようになる延長を足した値です（区内の歩道のある道路はおよそ110kmなので、両方を開くと2倍近くになります）。</p>
+              <p className="pls-small">横軸は、自転車とキックボード（歩道モード）それぞれが通れるようになる延長を足した値です（区内の歩道のある道路はおよそ110kmなので、両方を開くと2倍近くになります）。</p>
             </section>
 
             <section aria-labelledby="ranking-h" className="pls-explore__side">
@@ -163,10 +163,10 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
             <ul className="pls-body">
               <li>候補は、今の通行ルールの型（RuleSpec）で表せる組み合わせです。自転車と電動キックボード（歩道モード）のそれぞれについて「今のまま（標識のある歩道だけ）／幅の条件なしで歩道を通れる／有効幅員2m・2.5m・3m・3.5m・4m以上の歩道を通れる」、歩道での速さは「徐行のまま／時速8km・6km・4km」。合わせて{num(data.counts.candidates)}通りです。配送ロボットは今の法律ですでに歩道を通れるので、変えていません。</li>
               <li>指標は5つです。便利さは「歩道を通れるようになる道路の長さ」と「歩道で出せる速さ」、安全は「簡易危険度が上がる区間の数」「止まりきれない角の数」「坂の区間で簡易危険度が上がる区間の数」。止まりきれない角は、PLATEAUの建物の壁から計算した角の見通しより、停止距離が長い角です。坂はPLATEAUの道路（LOD3）の標高から求めた勾配が2%以上の区間です。</li>
-              <li>速さを便利さに入れているのは、入れないと「時速4km」がどの指標でも損をしない案になってしまうからです。実際には、時速4kmで自転車に乗り続けるのは難しく、守る人の割合も変わるはずですが、その違いは計算に入っていません（守る人の割合は今と同じと仮定）。「徐行」は時速10kmとみなしています。</li>
+              <li>速さを便利さに入れているのは、入れないと「時速4km」がどの指標でも損をしない案になってしまうからです。実際には、時速4kmで自転車に乗り続けるのは難しく、守る人の割合も変わるはずです。その違いは計算に入っていません（守る人の割合は今と同じと仮定）。「徐行」は時速10kmとみなしています。</li>
               <li>区内の評価は、影響の大きい所を見つけるための簡易な指標です。数値は比べるための目安で、実際の事故の件数ではありません。上位の案は、通りのシミュレーション（20回）でも確かめました。</li>
-              <li>改正案の条文は、決まったひな形で書き起こしました（AIは使っていません）。条文の文言と通行ルールの対応は、引用の文言・数値・条文からの読み返しで機械的に確かめています。AIは、通りで確かめた案だけ、書き起こした条文がねらいどおりのルールに読めるかを1回ずつ確かめるのに使いました。</li>
-              <li>歩道を開く{num(data.facts.open)}通りは、どれも止まりきれない角が今より増えます。幅や速さの条件だけでは、角の危険は消せませんでした。交差点の手前で徐行させる規定は、今の通行ルールの型では書けないため試しておらず、次に試します。</li>
+              <li>改正案の条文は、決まったひな形で書き起こしました（AIは使っていません）。条文の文言と通行ルールの対応は、引用の文言・数値・条文からの読み返しで機械的に確かめています。AIを使ったのは、通りで確かめた案の読み返しだけです。書き起こした条文がねらいどおりのルールに読めるかを、1回ずつ確かめました。</li>
+              <li>歩道を開く{num(data.facts.open)}通りは、どれも止まりきれない角が今より増えます。幅や速さの条件だけでは、角の危険は消せませんでした。交差点の手前で徐行させる規定は、今の通行ルールの型では書けないため、まだ試していません。次に試します。</li>
               <li>時速4kmの案は、既定では並びに入れていません（「時速6km以上の案に限る」）。散布図では白抜きの点で示します。チェックを外すと並びに入り、「現実的か要検討」の印が付きます。</li>
               <li>簡易危険度は区間の途中の混み具合も含むため、速さを下げる案では、止まりきれない角が増えても、区間の簡易危険度は下がることがあります。</li>
               <li>探索にかかった時間：{num(data.timings.screenSec, 0)}秒（1案あたり約{num(data.timings.perCandidateSec * 8, 1)}秒を8つ同時に）。</li>
@@ -289,7 +289,7 @@ function Detail({ c, data, lab, onTried }: { c: InvCandidate; data: InverseData;
       {isSlow(c) && <p className="pls-small">時速4kmは歩く速さに近く、自転車で走り続けるのは難しい速さです。守る人の割合が変わることも計算に入っていないので、現実的かどうかは別に確かめる必要があります。</p>}
       <h4 className="pls-h5">ルールの要点</h4>
       <ul>{d.points.map((p, i) => <li key={i}>{p}</li>)}</ul>
-      <h4 className="pls-h5">区内の数値（現行法との比べ）</h4>
+      <h4 className="pls-h5">区内の数値（現行法と比べて）</h4>
       <dl className="pls-explore__nums">
         <div><dt>{CONV}</dt><dd>{num(m.convKm, 1)}km <Delta d={m.convKm} unit="km" lowerIsBetter={false} upText="延びる" downText="縮む" /><br /><span className="pls-small">自転車 {num(m.km.bicycle.after, 1)}km・キックボード {num(m.km.escooter_sidewalk.after, 1)}km（今は {num(m.km.bicycle.before, 1)}km・{num(m.km.escooter_sidewalk.before, 1)}km）</span></dd></div>
         <div><dt>歩道を通る自転車の速さの上限</dt><dd>{speedText(c.knobs.speedKmh)} {c.knobs.speedKmh == null ? <span className="pls-delta" data-dir="same">変わりません</span> : <span className="pls-delta" data-dir="worse">▼ 遅くなる（便利さは悪化）</span>}<br /><span className="pls-small">今の「徐行」は時速10kmとみなして比べています。遅いほど安全ですが、便利さは下がります。</span></dd></div>
