@@ -155,6 +155,7 @@ del.pls-diff { text-decoration: underline 2px; }
 .pls-stat:has(.pls-stat__delta[data-dir="worse"]) { border-top-color: var(--pls-delta-worse); }
 .pls-stat:has(.pls-stat__delta[data-dir="better"]) { border-top-color: var(--pls-delta-better); }
 /* 表の中の判定もカードと同じピルにそろえる */
+.pls-nowrap { white-space: nowrap; }
 .pls-delta { font-weight: 700; white-space: nowrap; display: inline-block; padding: 0 .625rem; border-radius: 999px; background: var(--color-neutral-solid-gray-50); line-height: 1.6; }
 .pls-delta[data-dir="worse"] { background: var(--color-primitive-red-50); }
 .pls-delta[data-dir="better"] { background: var(--color-primitive-green-50); }

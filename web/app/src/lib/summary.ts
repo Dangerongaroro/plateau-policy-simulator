@@ -146,8 +146,9 @@ export function ruleDiffs(r: RunResult, changedPaths?: string[]): RuleDiff[] {
     } else if (kind === "speed" && zone) {
       const a = c.after, b = c.before;
       if (typeof a === "number") {
-        change = b === "徐行" ? `${SLOW}から時速${a}kmまでに` : b == null ? `速さの数値の上限なし（歩行者がいなければ安全な速さ）から、時速${a}km以下に` : `時速${b}kmから時速${a}kmまでに`;
-        s = b === "徐行" ? `${who}が${where}を通るときの速さは、${SLOW}から、時速${a}kmまでになります。`
+        // 「まで」と「以下」が隣の行で混ざらないよう、上限はすべて「以下」で言う（監査 opus3 任-a）
+        change = b === "徐行" ? `${SLOW}から、時速${a}km以下に` : b == null ? `速さの数値の上限なし（歩行者がいなければ安全な速さ）から、時速${a}km以下に` : `時速${b}km以下から、時速${a}km以下に`;
+        s = b === "徐行" ? `${who}が${where}を通るときの速さは、${SLOW}から、時速${a}km以下になります。`
           : b == null ? `${who}が${where}を通るときの上限が、時速${a}kmになります。`
           : `${who}が${where}を通るときの上限が、時速${b}kmから時速${a}kmになります。`;
       } else {
@@ -199,6 +200,9 @@ export interface MetricView {
   neutralNote?: string;
 }
 
+/** 現行法の値がこれより小さい件数の指標は「ほぼ0」とみなし、現行法を100とした値を出さない（母数が小さいと 100→1,000 のように大きく見えるため。監査 opus3 任-g）。単位は 100m・1時間あたり */
+export const NEAR_ZERO = 1;
+
 /** 通れる場所・条件が変わる改正か（違反の数え方が変わる） */
 const accessChanges = (r: RunResult) => r.summary.ruleChanges.some((c) => /\/(access|conditions|requirements)$/.test(c.path));
 export const VIOLATION_NOTE = "歩道を通れるようになったため、違反から外れた分も含みます。";
@@ -216,7 +220,7 @@ export function metricViews(r: RunResult): MetricView[] {
       dir = "neutral";
       neutralNote = m.diff < 0 ? VIOLATION_NOTE : "通れる場所が変わったため、違反に数える範囲も変わっています。";
     }
-    const idx = def.kind === "count" && m.before > 1e-9 ? (m.after / m.before) * 100 : null;
+    const idx = def.kind === "count" && m.before >= NEAR_ZERO ? (m.after / m.before) * 100 : null;
     return { key, m, dir, move, idx, neutralNote };
   });
 }
@@ -294,12 +298,14 @@ export function buildSummary(r: RunResult, planName: string, changedPaths?: stri
   if (!diffs.length) lead.push(`${P}通行ルールが変わらないため、結果も現行法のままです。`);
   else {
     const sc = st ? `${sname}で確かめると、${streetClause(improved, worsened)}。` : "";
+    // 止まりきれない角（PLATEAU の建物から出す指標）の増減は、簡易危険度と向きが違っても結論で言う（監査 opus3 推-E）
+    const cl = cornerLead(r);
     if (c.screened > 0) {
-      if (c.riskUp && c.riskDown) lead.push(`${P}千代田区内の簡易危険度は、${num(c.riskUp)}区間で上がり、${num(c.riskDown)}区間で下がります。`, sc);
-      else if (c.riskUp) lead.push(`${P}千代田区内の${num(c.riskUp)}区間で簡易危険度が上がり、下がる区間はありません。`, sc);
-      else if (c.riskDown) lead.push(`${P}千代田区内の${num(c.riskDown)}区間で簡易危険度が下がり、上がる区間はありません。`, sc);
-      else if (st) lead.push(`${P}千代田区内の簡易危険度はほとんど変わりませんが、${sc}`);
-      else lead.push(`${P}千代田区内の簡易危険度はほとんど変わりません。`);
+      if (c.riskUp && c.riskDown) lead.push(`${P}千代田区内の簡易危険度は、${num(c.riskUp)}区間で上がり、${num(c.riskDown)}区間で下がります。`, cl, sc);
+      else if (c.riskUp) lead.push(`${P}千代田区内の${num(c.riskUp)}区間で簡易危険度が上がり、下がる区間はありません。`, cl, sc);
+      else if (c.riskDown) lead.push(`${P}千代田区内の${num(c.riskDown)}区間で簡易危険度が下がり、上がる区間はありません。`, cl, sc);
+      else if (st) lead.push(`${P}千代田区内の簡易危険度はほとんど変わりません。`, cl, sc);
+      else lead.push(`${P}千代田区内の簡易危険度はほとんど変わりません。`, cl);
     } else if (st) lead.push(`${P}${sc}`);
     else lead.push(`${P}通行ルールが${diffs.length}か所変わります。`);
   }
@@ -348,6 +354,25 @@ function othersBefore(by: Partial<Record<Mob, { before: number; after: number }>
   return (Object.entries(by) as [Mob, { before: number; after: number }][]).filter(([k, v]) => k !== main && v.before > 0).map(([k]) => MOB_LABEL[k]);
 }
 
+/** 結論に入れる角の文。簡易危険度と向きが逆なら「一方、」でつなぐ */
+export function cornerLead(r: RunResult): string {
+  const c = r.summary.city, cs = c.corners;
+  if (!cs || cs.dangerAfter === cs.dangerBefore) return "";
+  const up = cs.dangerAfter > cs.dangerBefore;
+  // 簡易危険度が良くなる（下がるだけ・変わらない）のに角が増える、またはその逆のとき
+  const riskBetter = !c.riskUp;
+  const head = up === riskBetter ? "一方、" : "また、";
+  return `${head}建物で見通しの悪い角のうち、止まりきれない角は${num(cs.dangerBefore)}か所から${num(cs.dangerAfter)}か所に${up ? "増えます" : "減ります"}。`;
+}
+
+/** 簡易危険度が下がる区間があるのに角が増える案への注記（「仮定と限界」に出す。監査 opus3 推-E） */
+export function riskCornerNote(r: RunResult): string | null {
+  const c = r.summary.city, cs = c.corners;
+  return cs && cs.dangerAfter > cs.dangerBefore && c.riskDown > 0
+    ? "簡易危険度は区間の途中の混み具合も含むため、速さを下げる案では、止まりきれない角が増えても、区間の値は下がることがあります。"
+    : null;
+}
+
 /** 区内の角の文（PLATEAU の建物 LOD2 で計算した見通しから） */
 export function cornerSentences(r: RunResult): string[] {
   const out: string[] = [];
@@ -359,10 +384,11 @@ export function cornerSentences(r: RunResult): string[] {
     const others = Object.keys(cs.byMobility).filter((k) => k !== m).map((k) => MOB_LABEL[k as Mob]);
     let tail = "。";
     if (others.length && m) {
-      // 主な主体の角が、ほかの主体の角をすべて含むとき（合計が変わらない）は、足し算に見えない書き方にする（監査 opus2 必-5）
+      // 主な主体の角が、ほかの主体の角をすべて含むとき（合計が変わらない）は、足し算に見えない書き方にする（監査 opus2 必-5）。
+      // 長い括弧にせず、2 つの文に分ける（監査 opus3 任-b）
       const ob = othersBefore(cs.byMobility, m);
       tail = v.after === cs.dangerAfter
-        ? (ob.length && cs.dangerBefore > v.before ? `（現行法の${num(cs.dangerBefore)}か所は${ob.join("・")}の角で、改正案ではその角も${who}の${num(v.after)}か所に含まれます）。` : "。")
+        ? (ob.length && cs.dangerBefore > v.before ? `。現行法の${num(cs.dangerBefore)}か所（${ob.join("・")}の角）も、この中に含まれます。` : "。")
         : `（${others.join("・")}も含めると、${num(cs.dangerBefore)}か所から${num(cs.dangerAfter)}か所）。`;
     }
     out.push(`建物で見通しが悪く、${who}が人に気づいてから止まりきれない角は、${num(v.before)}か所から${num(v.after)}か所に${v.after > v.before ? "増えます" : "減ります"}${tail}`);
@@ -490,6 +516,11 @@ function buildCards(r: RunResult, improved: MetricView[], worsened: MetricView[]
     });
   }
   return cards;
+}
+
+/** 「▼ 91区間で下がる（改善）」を、括弧の前と括弧に分ける（括弧の中で行が割れないよう、画面で括弧を 1 つの塊にする。監査 opus3 推-C） */
+export function splitParen(t: string): { text: string; paren: boolean }[] {
+  return t.split(/(（[^（）]*）)/).filter(Boolean).map((x) => ({ text: x, paren: /^（[^（）]*）$/.test(x) }));
 }
 
 /** サーバの検査の文（validate.ts・interpret.ts）を画面の文に（D2 (4) 検査の文）。直せないもの（英語・内部の語を含むもの）は null */

@@ -9,7 +9,7 @@ import { DiffTable, keyOf } from "../components/DiffTable.tsx";
 import { RulesTable } from "../components/RulesTable.tsx";
 import { WebGLBoundary } from "../components/WebGLBoundary.tsx";
 import { amendmentsBetween } from "../lib/amend.ts";
-import { TRIALS, buildSummary, idxText, issueText, metricViews, riskMove, streetName, streetReason, timesText, type MetricView } from "../lib/summary.ts";
+import { NEAR_ZERO, TRIALS, buildSummary, idxText, issueText, metricViews, riskCornerNote, riskMove, splitParen, streetName, streetReason, timesText, type MetricView } from "../lib/summary.ts";
 import { IS_STATIC } from "../api.ts";
 import evalFast from "../../../data/eval/fast-claude-cli.json";
 import type { Lab } from "../App.tsx";
@@ -121,7 +121,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
             <li key={i} className="pls-stat">
               <p className="pls-stat__label">{cd.label}</p>
               <p className="pls-stat__value" data-dir={cd.dir}>{cd.value}</p>
-              <p className="pls-stat__delta" data-dir={cd.dir}>{cd.delta}</p>
+              <p className="pls-stat__delta" data-dir={cd.dir}>{splitParen(cd.delta).map((x, j) => x.paren ? <span key={j} className="pls-nowrap">{x.text}</span> : x.text)}</p>
               {cd.notes.map((n, j) => <p key={j} className="pls-stat__note">{n}</p>)}
             </li>
           ))}
@@ -204,6 +204,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
             <li>角の見通しは、PLATEAUの建物の壁だけから計算しています。塀・街路樹・駐車車両は入っていないので、実際にはもっと見通しの悪い角があります。</li>
             <li>止まるまでの距離の反応時間は、自転車の設計値2.5秒を、すべての速さに当てています（遅い速さでは厳しめです）。</li>
             <li>歩道の幅は植樹帯を含みます。千代田区の道路モデルは、LOD3でも植樹帯を分けていないためです。</li>
+            {riskCornerNote(r) && <li>{riskCornerNote(r)}</li>}
             {(r.summary.notes ?? []).map((n, i) => <li key={`n${i}`}>{n}</li>)}
           </ul>
         </Banner>
@@ -289,7 +290,8 @@ function MetricRow({ v }: { v: MetricView }) {
   const cell = (x: number, isAfter: boolean) => {
     if (d.kind === "ratio") return `${num(x * 100, 1)}%`;
     if (d.kind === "los") return "ABCDEF"[Math.max(0, Math.min(5, Math.round(x) - 1))];
-    const main = v.idx == null ? (isAfter ? "—" : "ほぼ0") : isAfter ? idxText(v.idx) : "100";
+    // 現行法がほぼ0の件数は、現行法を100とした値を出さない（母数が小さいと大きく見えるため。監査 opus3 任-g）
+    const main = v.idx == null ? (x < NEAR_ZERO ? "ほぼ0" : "—") : isAfter ? idxText(v.idx) : "100";
     return <>{main}<br /><span className="pls-muted pls-small">目安 {est(x)}</span></>;
   };
   const moveWord = v.move === "same" ? "はっきりした差なし" : d.kind === "ratio" ? (v.move === "down" ? "下がる" : "上がる") : v.move === "down" ? "減る" : "増える";

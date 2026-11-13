@@ -8,7 +8,7 @@ import { loadCity } from "../src/city.ts";
 import { DEFAULT_BEHAVIOR, DEFAULT_DEMAND, DEFAULT_METRIC_CONFIG } from "../src/defaults.ts";
 import { runAmendment } from "../src/run.ts";
 import { changedPathsOf, draftArticles, draftSpec, parseKnobsId } from "../src/inverse/draft.ts";
-import { buildSummary } from "../../app/src/lib/summary.ts";
+import { NEAR_ZERO, buildSummary, metricViews, riskCornerNote, ruleDiffs, splitParen } from "../../app/src/lib/summary.ts";
 import type { RunResult } from "../../app/src/types.ts";
 
 const DATA = fileURLToPath(new URL("../../data/", import.meta.url));
@@ -37,7 +37,9 @@ describe.skipIf(!ok)("まとめの定型文（都市データがあるとき）"
     const cs = r.summary.city.corners!;
     expect(cs.dangerAfter).toBe(cs.byMobility.bicycle!.after);
     expect(t).not.toContain(`含めると、${cs.dangerBefore}か所から${cs.dangerAfter}か所`);
-    expect(t).toContain(`（現行法の${cs.dangerBefore}か所は自動配送ロボットの角で、改正案ではその角も歩道を走る自転車の${cs.dangerAfter}か所に含まれます）`);
+    // 長い括弧にせず、2 つの文に分ける（監査 opus3 任-b）
+    expect(t).toContain(`${cs.dangerAfter.toLocaleString("ja-JP")}か所に増えます。現行法の${cs.dangerBefore}か所（自動配送ロボットの角）も、この中に含まれます。`);
+    expect(t).not.toContain("改正案ではその角も");
     // 通行ルールの言い直しと坂の文は、1 段落目に入れない
     expect(b.paras[0].join("")).not.toMatch(/坂道|通れるようになります/);
     const km = b.cards.find((c) => c.label.startsWith("歩道を通れる道路"))!;
@@ -66,4 +68,48 @@ describe.skipIf(!ok)("まとめの定型文（都市データがあるとき）"
     expect(t).not.toMatch(/が、[^。]*でしたが、/);
     expect(t).toContain("一方、自転車などと車の50cm未満の接近は、現行法ではほぼ0でしたが、改正案では増えます。");
   }, 120000);
+
+  it("結論の文に、止まりきれない角の増減を入れる。簡易危険度が下がる案では「一方、」でつなぐ（監査 opus3 推-E）", async () => {
+    const r = await run("b00-k00-v04");
+    const c = r.summary.city, cs = c.corners!;
+    const lead = buildSummary(r, "テスト案", []).lead.join("");
+    const n = (x: number) => x.toLocaleString("ja-JP");
+    expect(cs.dangerAfter).toBeGreaterThan(cs.dangerBefore);
+    expect(lead).toContain(`止まりきれない角は${n(cs.dangerBefore)}か所から${n(cs.dangerAfter)}か所に増えます。`);
+    expect(lead).toContain(c.riskUp ? "また、建物で見通しの悪い角のうち" : "一方、建物で見通しの悪い角のうち");
+    // 簡易危険度の文 → 角の文 → 通りの文の順
+    expect(lead.indexOf("簡易危険度")).toBeLessThan(lead.indexOf("止まりきれない角"));
+    expect(lead.indexOf("止まりきれない角")).toBeLessThan(lead.indexOf("で確かめると"));
+    if (c.riskDown > 0) expect(riskCornerNote(r)).toContain("角が増えても、区間の値は下がることがあります");
+    // 角が変わらなければ結論に角の文を入れない
+    const r2 = { ...r, summary: { ...r.summary, city: { ...c, corners: { ...cs, dangerAfter: cs.dangerBefore } } } } as RunResult;
+    expect(buildSummary(r2, "テスト案", []).lead.join("")).not.toContain("止まりきれない角");
+    expect(riskCornerNote(r2)).toBeNull();
+  }, 120000);
+
+  it("速さの上限は、隣の行どうしで「以下」にそろえる（監査 opus3 任-a）", async () => {
+    const r = await run("b00-kxx-v06");
+    const sp = ruleDiffs(r, []).filter((d) => d.kind === "speed");
+    expect(sp.length).toBeGreaterThan(0);
+    for (const d of sp) { expect(d.change).toMatch(/時速6km以下に$/); expect(d.change).not.toContain("まで"); }
+  }, 120000);
+
+  it("現行法でほぼ0の件数の指標は、現行法を100とした値にしない（監査 opus3 任-g）", async () => {
+    const r = await run("b00-kxx-v06");
+    const m = structuredClone(r.summary.street!.metrics) as Record<string, { before: number; after: number; diff: number; significant: boolean }>;
+    m.micro_car_close_pass_same = { before: 0.3, after: 2.96, diff: 2.66, significant: false };
+    const r2 = { ...r, summary: { ...r.summary, street: { ...r.summary.street!, metrics: m } } } as RunResult;
+    const v = metricViews(r2).find((x) => x.key === "micro_car_close_pass_same")!;
+    expect(0.3).toBeLessThan(NEAR_ZERO);
+    expect(v.idx).toBeNull();
+    expect(v.move).toBe("same");
+  }, 120000);
+});
+
+describe("増減のピルの括弧（監査 opus3 推-C）", () => {
+  it("括弧の部分を 1 つの塊に分ける", () => {
+    expect(splitParen("▼ 91区間で下がる（改善）")).toEqual([{ text: "▼ 91区間で下がる", paren: false }, { text: "（改善）", paren: true }]);
+    expect(splitParen("▲ 1,082か所増える（悪化）").map((x) => x.text).join("")).toBe("▲ 1,082か所増える（悪化）");
+    expect(splitParen("変わりません")).toEqual([{ text: "変わりません", paren: false }]);
+  });
 });
