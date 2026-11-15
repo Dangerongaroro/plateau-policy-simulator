@@ -1,5 +1,5 @@
 {
- "generatedBy": "web/tools/calib/measure.ts --ped 0.5,1,2 --reaction 1,1.5,2,2.5 --seeds 20、uncalibrated は --ped 1/0.5282（2026-11-15、integ/next: calib・sight・roads・approach を統合したデータ）",
+ "generatedBy": "web/tools/calib/measure.ts --ped 0.5,1,2 --reaction 1,1.5,2,2.5 --seeds 20、uncalibrated は --ped 1/0.5282（2026-11-15、integ/next: calib・sight・roads・approach を統合したデータ。通りの選び方（pickStreet）を広げた後に作り直した）",
  "note": "見本 1・見本 2・見本 3 の感度分析。pedScale は建物から推計した歩行者の量に掛けた係数（較正値 0.528 が ×1）。reactionS は人が乗る主体（自転車・キックボード）の停止距離の反応時間 [秒]（既定は 2.5）。street の値は 20 シードの平均（件/時・100m）で、significant は対応のある差の 95% 信頼区間が 0 をまたがないこと",
  "uncalibrated": [
   {
@@ -10,7 +10,7 @@
     "note": "較正しない（係数 1.0）"
    },
    "pedScale": 1,
-   "pedTotalPerHour": 2821488,
+   "pedTotalPerHour": 2821532,
    "corners": {
     "assessed": 3937,
     "dangerBefore": 254,
@@ -71,7 +71,7 @@
     "note": "較正しない（係数 1.0）"
    },
    "pedScale": 1,
-   "pedTotalPerHour": 2821488,
+   "pedTotalPerHour": 2821532,
    "corners": {
     "assessed": 3937,
     "dangerBefore": 254,
@@ -97,30 +97,30 @@
    "riskDown": 149,
    "changedLinks": 1325,
    "street": {
-    "name": "丸の内仲通り",
-    "linkId": "chiyoda-g04185",
-    "side": "left",
-    "pedPerHour": 4286,
+    "name": "都道405号",
+    "linkId": "chiyoda-g04105",
+    "side": "right",
+    "pedPerHour": 741,
     "corner_conflict": {
-     "before": 64.2,
-     "after": 96,
-     "diff": 31.8,
-     "ci95": 20.292,
-     "significant": true
+     "before": 15,
+     "after": 14.7,
+     "diff": -0.3,
+     "ci95": 1.106,
+     "significant": false
     },
     "ped_conflict_near_miss": {
-     "before": 2480.553,
-     "after": 3881.046,
-     "diff": 1400.494,
-     "ci95": 557.849,
-     "significant": true
+     "before": 70.349,
+     "after": 88.372,
+     "diff": 18.023,
+     "ci95": 54.662,
+     "significant": false
     },
     "ped_conflict_severe": {
-     "before": 276.012,
-     "after": 128.825,
-     "diff": -147.187,
-     "ci95": 68.972,
-     "significant": true
+     "before": 0,
+     "after": 19.186,
+     "diff": 19.186,
+     "ci95": 40.156,
+     "significant": false
     }
    }
   },
@@ -132,7 +132,7 @@
     "note": "較正しない（係数 1.0）"
    },
    "pedScale": 1,
-   "pedTotalPerHour": 2821488,
+   "pedTotalPerHour": 2821532,
    "corners": {
     "assessed": 3937,
     "dangerBefore": 254,
@@ -158,10 +158,10 @@
    "riskDown": 11,
    "changedLinks": 1325,
    "street": {
-    "name": "都道409号",
-    "linkId": "chiyoda-g04713",
+    "name": "丸の内仲通り",
+    "linkId": "chiyoda-g04532",
     "side": "left",
-    "pedPerHour": 3461,
+    "pedPerHour": 2836,
     "corner_conflict": {
      "before": 0,
      "after": 0,
@@ -170,17 +170,17 @@
      "significant": false
     },
     "ped_conflict_near_miss": {
-     "before": 1801.788,
-     "after": 3588.599,
-     "diff": 1786.811,
-     "ci95": 489.085,
+     "before": 1263.181,
+     "after": 2526.361,
+     "diff": 1263.181,
+     "ci95": 467.114,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 208.793,
-     "after": 221.535,
-     "diff": 12.742,
-     "ci95": 46.868,
+     "before": 183.095,
+     "after": 143.553,
+     "diff": -39.542,
+     "ci95": 59.748,
      "significant": false
     }
    }
@@ -520,10 +520,10 @@
    "riskDown": 6,
    "changedLinks": 1325,
    "street": {
-    "name": null,
-    "linkId": "chiyoda-g03788",
-    "side": "left",
-    "pedPerHour": 2827,
+    "name": "国道1号",
+    "linkId": "chiyoda-g03953",
+    "side": "right",
+    "pedPerHour": 3250,
     "corner_conflict": {
      "before": 0,
      "after": 0,
@@ -532,17 +532,17 @@
      "significant": false
     },
     "ped_conflict_near_miss": {
-     "before": 1754.478,
-     "after": 3602.239,
-     "diff": 1847.761,
-     "ci95": 963.995,
+     "before": 1773.203,
+     "after": 3387.582,
+     "diff": 1614.379,
+     "ci95": 592.558,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 146.269,
-     "after": 161.94,
-     "diff": 15.672,
-     "ci95": 46.472,
+     "before": 184.967,
+     "after": 192.484,
+     "diff": 7.516,
+     "ci95": 60.549,
      "significant": false
     }
    }
@@ -640,30 +640,30 @@
    "riskDown": 157,
    "changedLinks": 1325,
    "street": {
-    "name": "丸の内仲通り",
-    "linkId": "chiyoda-g04185",
-    "side": "left",
-    "pedPerHour": 4528,
+    "name": "都道405号",
+    "linkId": "chiyoda-g04105",
+    "side": "right",
+    "pedPerHour": 782,
     "corner_conflict": {
-     "before": 63.6,
-     "after": 110.1,
-     "diff": 46.5,
-     "ci95": 21.672,
-     "significant": true
+     "before": 16.8,
+     "after": 16.2,
+     "diff": -0.6,
+     "ci95": 1.551,
+     "significant": false
     },
     "ped_conflict_near_miss": {
-     "before": 2495.36,
-     "after": 4976.802,
-     "diff": 2481.441,
-     "ci95": 731.294,
-     "significant": true
+     "before": 135.465,
+     "after": 81.977,
+     "diff": -53.488,
+     "ci95": 69.364,
+     "significant": false
     },
     "ped_conflict_severe": {
-     "before": 278.381,
-     "after": 123.198,
-     "diff": -155.183,
-     "ci95": 60.053,
-     "significant": true
+     "before": 7.558,
+     "after": 6.977,
+     "diff": -0.581,
+     "ci95": 1.217,
+     "significant": false
     }
    }
   },
@@ -700,10 +700,10 @@
    "riskDown": 11,
    "changedLinks": 1325,
    "street": {
-    "name": "都道409号",
-    "linkId": "chiyoda-g04713",
+    "name": "丸の内仲通り",
+    "linkId": "chiyoda-g04532",
     "side": "left",
-    "pedPerHour": 3657,
+    "pedPerHour": 2996,
     "corner_conflict": {
      "before": 0,
      "after": 0,
@@ -712,18 +712,18 @@
      "significant": false
     },
     "ped_conflict_near_miss": {
-     "before": 1684.426,
-     "after": 4655.589,
-     "diff": 2971.162,
-     "ci95": 589.515,
+     "before": 1403.725,
+     "after": 2525.501,
+     "diff": 1121.777,
+     "ci95": 742.156,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 180.402,
-     "after": 264.232,
-     "diff": 83.83,
-     "ci95": 64.052,
-     "significant": true
+     "before": 211.461,
+     "after": 128.51,
+     "diff": -82.951,
+     "ci95": 87.987,
+     "significant": false
     }
    }
   },
@@ -760,10 +760,10 @@
    "riskDown": 0,
    "changedLinks": 1325,
    "street": {
-    "name": null,
-    "linkId": "chiyoda-g03788",
-    "side": "left",
-    "pedPerHour": 2827,
+    "name": "国道1号",
+    "linkId": "chiyoda-g03953",
+    "side": "right",
+    "pedPerHour": 3250,
     "corner_conflict": {
      "before": 0,
      "after": 0,
@@ -772,17 +772,17 @@
      "significant": false
     },
     "ped_conflict_near_miss": {
-     "before": 1754.478,
-     "after": 3602.239,
-     "diff": 1847.761,
-     "ci95": 963.995,
+     "before": 1773.203,
+     "after": 3963.399,
+     "diff": 2190.196,
+     "ci95": 623.335,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 146.269,
-     "after": 161.94,
-     "diff": 15.672,
-     "ci95": 46.472,
+     "before": 184.967,
+     "after": 253.595,
+     "diff": 68.627,
+     "ci95": 69.375,
      "significant": false
     }
    }
@@ -880,10 +880,10 @@
    "riskDown": 0,
    "changedLinks": 1325,
    "street": {
-    "name": null,
-    "linkId": "chiyoda-g03788",
-    "side": "left",
-    "pedPerHour": 2827,
+    "name": "国道1号",
+    "linkId": "chiyoda-g03953",
+    "side": "right",
+    "pedPerHour": 3250,
     "corner_conflict": {
      "before": 0,
      "after": 0,
@@ -892,17 +892,17 @@
      "significant": false
     },
     "ped_conflict_near_miss": {
-     "before": 1754.478,
-     "after": 3602.239,
-     "diff": 1847.761,
-     "ci95": 963.995,
+     "before": 1773.203,
+     "after": 3387.582,
+     "diff": 1614.379,
+     "ci95": 592.558,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 146.269,
-     "after": 161.94,
-     "diff": 15.672,
-     "ci95": 46.472,
+     "before": 184.967,
+     "after": 192.484,
+     "diff": 7.516,
+     "ci95": 60.549,
      "significant": false
     }
    }
@@ -1060,10 +1060,10 @@
    "riskDown": 1,
    "changedLinks": 1325,
    "street": {
-    "name": null,
-    "linkId": "chiyoda-g03788",
-    "side": "left",
-    "pedPerHour": 2827,
+    "name": "国道1号",
+    "linkId": "chiyoda-g03953",
+    "side": "right",
+    "pedPerHour": 3250,
     "corner_conflict": {
      "before": 0,
      "after": 0,
@@ -1072,17 +1072,17 @@
      "significant": false
     },
     "ped_conflict_near_miss": {
-     "before": 1754.478,
-     "after": 3602.239,
-     "diff": 1847.761,
-     "ci95": 963.995,
+     "before": 1773.203,
+     "after": 3387.582,
+     "diff": 1614.379,
+     "ci95": 592.558,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 146.269,
-     "after": 161.94,
-     "diff": 15.672,
-     "ci95": 46.472,
+     "before": 184.967,
+     "after": 192.484,
+     "diff": 7.516,
+     "ci95": 60.549,
      "significant": false
     }
    }
@@ -1240,10 +1240,10 @@
    "riskDown": 3,
    "changedLinks": 1325,
    "street": {
-    "name": null,
-    "linkId": "chiyoda-g03788",
-    "side": "left",
-    "pedPerHour": 2827,
+    "name": "国道1号",
+    "linkId": "chiyoda-g03953",
+    "side": "right",
+    "pedPerHour": 3250,
     "corner_conflict": {
      "before": 0,
      "after": 0,
@@ -1252,17 +1252,17 @@
      "significant": false
     },
     "ped_conflict_near_miss": {
-     "before": 1754.478,
-     "after": 3602.239,
-     "diff": 1847.761,
-     "ci95": 963.995,
+     "before": 1773.203,
+     "after": 3387.582,
+     "diff": 1614.379,
+     "ci95": 592.558,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 146.269,
-     "after": 161.94,
-     "diff": 15.672,
-     "ci95": 46.472,
+     "before": 184.967,
+     "after": 192.484,
+     "diff": 7.516,
+     "ci95": 60.549,
      "significant": false
     }
    }
@@ -1420,10 +1420,10 @@
    "riskDown": 6,
    "changedLinks": 1325,
    "street": {
-    "name": null,
-    "linkId": "chiyoda-g03788",
-    "side": "left",
-    "pedPerHour": 2827,
+    "name": "国道1号",
+    "linkId": "chiyoda-g03953",
+    "side": "right",
+    "pedPerHour": 3250,
     "corner_conflict": {
      "before": 0,
      "after": 0,
@@ -1432,17 +1432,17 @@
      "significant": false
     },
     "ped_conflict_near_miss": {
-     "before": 1754.478,
-     "after": 3602.239,
-     "diff": 1847.761,
-     "ci95": 963.995,
+     "before": 1773.203,
+     "after": 3387.582,
+     "diff": 1614.379,
+     "ci95": 592.558,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 146.269,
-     "after": 161.94,
-     "diff": 15.672,
-     "ci95": 46.472,
+     "before": 184.967,
+     "after": 192.484,
+     "diff": 7.516,
+     "ci95": 60.549,
      "significant": false
     }
    }
