@@ -143,7 +143,9 @@ const statsPath = join(dirname(file), "roads.stats.json");
 if (existsSync(statsPath)) {
   const st = JSON.parse(readFileSync(statsPath, "utf-8"));
   console.log(`断面が取れなかった区間: ${st.failedLinks?.n}（${st.failedLinks?.lengthM}m）  短くて除いた区間: ${st.network?.ground?.droppedShort?.n}（${Math.round(st.network?.ground?.droppedShort?.lengthM ?? 0)}m）`);
-  console.log(`LOD1 だけで区間にしていない道路: ${st.lod1OnlyRoads?.roads} 件・中心線 約 ${((st.lod1OnlyRoads?.centerlineLengthMEstimated ?? 0) / 1000).toFixed(1)}km`);
+  const le = st.lod1Estimate;
+  console.log(`LOD1 だけの道路: ${st.lod1OnlyRoads?.roads} 件・中心線 約 ${((st.lod1OnlyRoads?.centerlineLengthMEstimated ?? 0) / 1000).toFixed(1)}km` +
+    (le ? ` → 推計の区間 ${le.links}（${(le.lengthM / 1000).toFixed(1)}km、歩道ありと推計 ${le.linksWithSidewalk}）。検証: 歩道の有無の一致 ${(le.validation.presenceAgree * 100).toFixed(1)}%・3m の判定の一致 ${(le.validation.thresholds["3"].agree * 100).toFixed(1)}%` : "（区間にしていない）"));
   console.log(`処理時間: ${st.seconds?.total}s（読み込み ${st.seconds?.load}s・骨格 ${st.seconds?.network}s・断面 ${st.seconds?.sections}s）`);
   if (st.lod3) {
     console.log(`LOD3: 道路の lodType ${JSON.stringify(st.lod3.lodTypeOfRoads)}・三角形 ${JSON.stringify(st.lod3.trianglesByFunction)}（重複を除いた数。重複 ${st.lod3.duplicateTrianglesRemoved}）・メッシュ ${Object.keys(st.lod3.trianglesByMesh ?? {}).length}`);

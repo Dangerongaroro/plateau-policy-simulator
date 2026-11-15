@@ -36,9 +36,18 @@ describe.skipIf(!ok)("まとめの定型文（都市データがあるとき）"
     const t = text(b);
     const cs = r.summary.city.corners!;
     expect(cs.dangerAfter).toBe(cs.byMobility.bicycle!.after);
-    expect(t).not.toContain(`含めると、${cs.dangerBefore}か所から${cs.dangerAfter}か所`);
-    // 長い括弧にせず、2 つの文に分ける（監査 opus3 任-b）
-    expect(t).toContain(`${cs.dangerAfter.toLocaleString("ja-JP")}か所に増えます。現行法の${cs.dangerBefore}か所（自動配送ロボットの角）も、この中に含まれます。`);
+    // 主な主体（変化のいちばん大きい主体）の角が、ほかの主体の角をすべて含むときは、足し算に見えない書き方にする。
+    // 2026-11-15: JARTIC の「普通自転車歩道通行可」を入れてから、現行法でも自転車の角があり、主な主体が歩道モードのキックボードになる
+    // （その角は全体を含まない）。そのときは「〜も含めると、A か所から B か所」と全体を添える
+    const by = cs.byMobility as Record<string, { before: number; after: number }>;
+    const main = Object.entries(by).filter(([, v]) => v.after !== v.before).sort((a, b) => Math.abs(b[1].after - b[1].before) - Math.abs(a[1].after - a[1].before))[0][1];
+    if (main.after === cs.dangerAfter) {
+      expect(t).not.toContain(`含めると、${cs.dangerBefore}か所から${cs.dangerAfter}か所`);
+      // 長い括弧にせず、2 つの文に分ける（監査 opus3 任-b）
+      expect(t).toContain(`${cs.dangerAfter.toLocaleString("ja-JP")}か所に増えます。現行法の${cs.dangerBefore}か所（`);
+    } else {
+      expect(t).toContain(`含めると、${cs.dangerBefore.toLocaleString("ja-JP")}か所から${cs.dangerAfter.toLocaleString("ja-JP")}か所）。`);
+    }
     expect(t).not.toContain("改正案ではその角も");
     // 通行ルールの言い直しと坂の文は、1 段落目に入れない
     expect(b.paras[0].join("")).not.toMatch(/坂道|通れるようになります/);
@@ -47,7 +56,9 @@ describe.skipIf(!ok)("まとめの定型文（都市データがあるとき）"
     expect(km.delta).toBe("▲ 長くなる（改善）");
     const corner = b.cards.find((c) => c.label === "止まりきれない角")!;
     expect(corner.notes.join("")).toContain(`歩道に面した${cs.assessed.toLocaleString("ja-JP")}か所の角のうち`);
-    expect(corner.notes.join("")).toContain("すべて自動配送ロボットの角");
+    // 現行法で主な主体の角が 0 のときだけ「すべて〜の角」と言う
+    if (main.before === 0) expect(corner.notes.join("")).toContain("すべて自動配送ロボットの角");
+    else expect(corner.notes.join("")).not.toContain("すべて");
     // 差がある量に灰色（same / neutral）を使わない
     for (const c of b.cards) if (c.dir === "same") expect(c.delta).not.toMatch(/[▲▼]/);
   }, 120000);

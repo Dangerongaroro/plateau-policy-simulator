@@ -98,6 +98,8 @@ export const ATTR = {
   gsiUrl: "https://maps.gsi.go.jp/development/ichiran.html",
   osm: "© OpenStreetMap contributors（ODbL）",
   osmUrl: "https://www.openstreetmap.org/copyright",
+  jartic: "「交通規制情報」（公益財団法人日本道路交通情報センター）を加工して作成",
+  jarticUrl: "https://www.jartic.or.jp/service/opendata/",
   egov: "e-Govの法令データを利用。表示する改正案は試案で、法的な効力はありません。",
   egovUrl: "https://laws.e-gov.go.jp/",
 };

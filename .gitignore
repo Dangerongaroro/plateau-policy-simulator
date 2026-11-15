@@ -17,7 +17,7 @@ LocalPackages/
 # ---- Web アプリ（web/） ----
 # 依存とビルド成果物
 web/node_modules/
-web/**/node_modules/
+web/**/node_modules
 web/**/dist/
 # 公開版（見本だけ動く静的版）のビルドと、その元の JSON（都市データを含むので 1MB を超える）
 web/**/dist-static/
@@ -26,9 +26,11 @@ web/app/demo-public/
 # LLM の解釈・e-Gov 応答のキャッシュ（再実行で作り直せる。利用枠を使った結果なので共有しない）
 web/data/cache/
 # 大きい都市データ（1MB 超）はコミットしない。web/tools/city/*/README.md の手順で再生成する
-#   roads.json（PLATEAU 道路モデルから約 7MB）、buildings-demand.json（PLATEAU 建物から約 2MB）、
-#   road-attrs.json（OSM から約 1.2MB、ODbL）、intersections.json（交差点と角の見通し、約 5MB）
+#   roads.json（PLATEAU 道路モデルから約 12MB。LOD1 だけの道路の推計の区間を含む）、buildings-demand.json（PLATEAU 建物から約 2MB）、
+#   road-attrs.json（OSM から約 1.2MB、ODbL）、intersections.json（交差点と角の見通し、約 5MB）、
+#   road-attrs-jartic.json（JARTIC の交通規制情報から約 0.8MB。web/tools/city/attrs/build_jartic_attrs.py で作り直す）
 web/data/city/roads.json
+web/data/city/road-attrs-jartic.json
 web/data/city/buildings-demand.json
 web/data/city/road-attrs.json
 web/data/city/intersections.json

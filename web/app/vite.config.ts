@@ -37,8 +37,10 @@ function cesiumAssets(): Plugin {
 // 公開版（VITE_STATIC=1）: サーバなしで見本だけ動く。相対パスで出すので、GitHub Pages などの下位パスにそのまま置ける。
 // 見本の結果などの JSON は tools/demo/build-static-data.ts が demo-public/demo/ に作る（Git に入れない）。
 const STATIC = process.env.VITE_STATIC === "1";
-/** ローカルサーバの場所（並行して開発するときに PLS_API_URL で変える。既定は 127.0.0.1:8787） */
-const API = process.env.PLS_API_URL ?? "http://127.0.0.1:8787";
+// ローカルサーバの場所と画面のポート（並行して開発するときに環境変数で変える。既定は 127.0.0.1:8787 と 5173）
+// API は PLS_API_URL（calib）と PLS_API（roads）のどちらでも指定できる。
+const API = process.env.PLS_API_URL ?? process.env.PLS_API ?? "http://127.0.0.1:8787";
+const PORT = Number(process.env.PLS_APP_PORT ?? 5173);
 
 export default defineConfig({
   base: STATIC ? "./" : "/",
@@ -46,7 +48,7 @@ export default defineConfig({
   plugins: [react(), cesiumAssets()],
   server: {
     host: "127.0.0.1",
-    port: 5173,
+    port: PORT,
     proxy: { "/api": { target: API, changeOrigin: false } },
   },
   preview: { host: "127.0.0.1", proxy: { "/api": { target: API } } },

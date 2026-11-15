@@ -48,7 +48,7 @@ export interface RunSummary {
     linkId: string; name: string | null; side: "left" | "right"; section: RoadSection; pedPerHour: number; demand: Demand;
     metrics: Partial<Record<MetricKey, { before: number; after: number; diff: number; ci95: number; significant: boolean }>>;
     /** 歩道の幅の出典（LOD3 / LOD2）と、LOD3 のときの LOD2 の値 */
-    width: { effectiveM: number; source: "lod3" | "lod2"; lod2EffectiveM: number | null };
+    width: { effectiveM: number; source: "lod3" | "lod2" | "lod1_estimated"; lod2EffectiveM: number | null };
     /** 区間の勾配 [%]（centerline の始点→終点で上りが正）と最大勾配。LOD3 がなければ null */
     grade: { pct: number; maxPct: number | null } | null;
     /** この側の両端の角（見通しと停止距離。ahead は通りのシミュレーションで車両が向かう先の角） */
@@ -63,11 +63,17 @@ export interface RunSummary {
 }
 
 /** 改正の中身に応じて、結果の読み方に関わるデータの限界を添える */
-function dataNotes(changes: RunSummary["ruleChanges"]): string[] {
+function dataNotes(changes: RunSummary["ruleChanges"], city?: CityModel): string[] {
   const notes: string[] = [];
   const text = JSON.stringify(changes);
+  const jartic = !!(city?.summary.attrsMatchedBySource as Record<string, number> | undefined)?.jartic;
   if (/bicycle_sidewalk_ok|通れる条件|bicycle/.test(text))
-    notes.push("「自転車通行可」の標識は、地図データ（OpenStreetMap）で確認できた一部の区間にしか反映していません。そのため、改正前に自転車が歩道を通れる道路の長さは、実際より短く表示されます。");
+    notes.push(jartic
+      ? "「自転車通行可」の標識は、警察の交通規制の公開データ（日本道路交通情報センター）と地図データ（OpenStreetMap）で確かめられた区間に反映しています。公開データにない標識や、区間との照合で外れた標識もあるため、改正前に自転車が歩道を通れる道路の長さは、実際より短く表示されることがあります。"
+      : "「自転車通行可」の標識は、地図データ（OpenStreetMap）で確認できた一部の区間にしか反映していません。そのため、改正前に自転車が歩道を通れる道路の長さは、実際より短く表示されます。");
+  const est = city ? city.links.filter((l) => l.sides.some((x) => x.widthSource === "lod1_estimated")) : [];
+  if (est.length)
+    notes.push(`番町・麹町など西側の${est.length.toLocaleString("ja-JP")}区間は、PLATEAUの道路モデルがLOD1だけで歩道と車道を分けられないため、歩道の幅を推計しています（道路の全幅から、区内のLOD2の道路の表で決めた値。地図では淡い線）。これらの区間の交差点の角の見通しは計算していません。`);
   if (/requirements|絞り込み/.test(text))
     notes.push("「〜に限る」という絞り込みは、その場所を通れるすべての場合にかかるものとして計算しています。");
   return notes;
@@ -311,7 +317,7 @@ export async function runAmendment(args: {
       "交差点は、角の見通しと出会い頭だけを扱い、信号や右左折は扱っていません。角の見通しは建物と、目の高さに届く都市設備・街路樹・植え込みから計算しています。都市設備と植生のモデルは区の一部にしかなく、そのほかの塀・街路樹と駐車車両は入っていません。逆走と時間帯による違いも扱っていません。",
     ],
     warnings: [...base.issues, ...amended.issues].filter((i) => i.level === "warning").map((i) => i.message).slice(0, 5),
-    notes: dataNotes(ruleChanges),
+    notes: dataNotes(ruleChanges, args.city),
   };
   const cityOut: RunResult["city"] = cityRes ? {
     links: cityRes.links.map((x) => ({

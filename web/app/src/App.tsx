@@ -209,6 +209,7 @@ export function App() {
             <li>3D都市モデル：<a href={ATTR.plateauUrl} target="_blank" rel="noopener">{ATTR.plateau}</a></li>
             <li>地図：<a href={ATTR.gsiUrl} target="_blank" rel="noopener">{ATTR.gsi}</a></li>
             <li>道路の属性：<a href={ATTR.osmUrl} target="_blank" rel="noopener">{ATTR.osm}</a></li>
+            <li>交通規制：<a href={ATTR.jarticUrl} target="_blank" rel="noopener">{ATTR.jartic}</a></li>
             <li>法令：<a href={ATTR.egovUrl} target="_blank" rel="noopener">e-Gov法令検索</a>。{ATTR.egov.replace("e-Govの法令データを利用。", "")}</li>
             <li>画面のデザイン：<a href="https://design.digital.go.jp/dads/" target="_blank" rel="noopener">デジタル庁デザインシステム</a>のトークンと部品のコード（MITライセンス）を基に加工して作成</li>
           </ul>

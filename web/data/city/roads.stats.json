@@ -394,7 +394,7 @@
   "構造種別 2 高架橋 / 7 橋・高架": 10
  },
  "lod1OnlyRoads": {
-  "note": "LOD2（歩道部・車道部の区分）がなく LOD1（道路全体の面）しかない道路。区間にしていない",
+  "note": "LOD2（歩道部・車道部の区分）がなく LOD1（道路全体の面）しかない道路。--no-lod1 でなければ、幅を推計した区間（widthSource: lod1_estimated）にする（lod1Estimate）",
   "roads": 2942,
   "areaM2": 1092299,
   "byMesh": {
@@ -416,6 +416,363 @@
   },
   "centerlineLengthMEstimated": 105188
  },
+ "lod1Estimate": {
+  "note": "LOD1 だけの道路の区間（widthSource: lod1_estimated）。歩道の幅は推計: LOD1 の面で測った道路の全幅と道路の種別から、区内の LOD2 の区間の表で決めた（全幅の区切りで歩道のある側が 50% 以上なら、その区切りの歩道のある側の幅の中央値。左右同じ）",
+  "polygons": {
+   "ground": 2936,
+   "elevatedExcluded": 6,
+   "junction": 1052
+  },
+  "network": {
+   "label": "lod1",
+   "rasterPx": [9077, 8170],
+   "resM": 0.5,
+   "skeletonEdgesRaw": 2780,
+   "edgesAfterPrune": 1875,
+   "pieces": 1447,
+   "droppedShort": {
+    "n": 378,
+    "lengthM": 4545.384235884282
+   },
+   "seconds": 20.9
+  },
+  "links": 1429,
+  "lengthM": 82441,
+  "linksWithSidewalk": 404,
+  "lengthWithSidewalkM": 27502,
+  "sidewalkWidthHist": {
+   "0.00": 2050,
+   "2.00": 44,
+   "2.20": 248,
+   "2.93": 36,
+   "2.95": 46,
+   "3.00": 90,
+   "3.01": 14,
+   "3.05": 94,
+   "3.52": 18,
+   "4.52": 90,
+   "4.70": 26,
+   "5.50": 10,
+   "5.70": 92
+  },
+  "failedLinks": {
+   "n": 18,
+   "reasons": {
+    "全幅が 2.0m 未満": 18
+   }
+  },
+  "calibration": {
+   "rows": 5393,
+   "lod1MinusLod2TotalM": {
+    "note": "分離帯のない LOD2 の区間で、LOD1 の全幅 − (車道幅 + 左右の歩道の幅)",
+    "n": 5138,
+    "p05": -0.01,
+    "median": 0.0,
+    "p95": 0.01
+   },
+   "table": [
+    {
+     "class": "all",
+     "bin": "0〜4m",
+     "sides": 1836,
+     "presentShare": 0.0,
+     "presentMedianM": 0.0
+    },
+    {
+     "class": "all",
+     "bin": "4〜5m",
+     "sides": 740,
+     "presentShare": 0.001,
+     "presentMedianM": 2.5
+    },
+    {
+     "class": "all",
+     "bin": "5〜6m",
+     "sides": 810,
+     "presentShare": 0.004,
+     "presentMedianM": 2.0
+    },
+    {
+     "class": "all",
+     "bin": "6〜7m",
+     "sides": 1290,
+     "presentShare": 0.01,
+     "presentMedianM": 1.67
+    },
+    {
+     "class": "all",
+     "bin": "7〜8m",
+     "sides": 852,
+     "presentShare": 0.06,
+     "presentMedianM": 2.0
+    },
+    {
+     "class": "all",
+     "bin": "8〜9m",
+     "sides": 1130,
+     "presentShare": 0.107,
+     "presentMedianM": 2.0
+    },
+    {
+     "class": "all",
+     "bin": "9〜10m",
+     "sides": 142,
+     "presentShare": 0.521,
+     "presentMedianM": 2.0
+    },
+    {
+     "class": "all",
+     "bin": "10〜12m",
+     "sides": 1248,
+     "presentShare": 0.901,
+     "presentMedianM": 2.2
+    },
+    {
+     "class": "all",
+     "bin": "12〜15m",
+     "sides": 444,
+     "presentShare": 0.912,
+     "presentMedianM": 3.01
+    },
+    {
+     "class": "all",
+     "bin": "15〜20m",
+     "sides": 628,
+     "presentShare": 0.97,
+     "presentMedianM": 3.04
+    },
+    {
+     "class": "all",
+     "bin": "20〜25m",
+     "sides": 526,
+     "presentShare": 0.952,
+     "presentMedianM": 3.5
+    },
+    {
+     "class": "all",
+     "bin": "25〜30m",
+     "sides": 428,
+     "presentShare": 0.953,
+     "presentMedianM": 4.53
+    },
+    {
+     "class": "all",
+     "bin": "30〜m",
+     "sides": 712,
+     "presentShare": 0.951,
+     "presentMedianM": 5.64
+    },
+    {
+     "class": "major",
+     "bin": "5〜6m",
+     "sides": 2,
+     "presentShare": 0.5,
+     "presentMedianM": 3.45
+    },
+    {
+     "class": "major",
+     "bin": "6〜7m",
+     "sides": 2,
+     "presentShare": 0.0,
+     "presentMedianM": 0.0
+    },
+    {
+     "class": "major",
+     "bin": "7〜8m",
+     "sides": 6,
+     "presentShare": 0.0,
+     "presentMedianM": 0.0
+    },
+    {
+     "class": "major",
+     "bin": "9〜10m",
+     "sides": 2,
+     "presentShare": 0.0,
+     "presentMedianM": 0.0
+    },
+    {
+     "class": "major",
+     "bin": "10〜12m",
+     "sides": 20,
+     "presentShare": 0.45,
+     "presentMedianM": 4.3
+    },
+    {
+     "class": "major",
+     "bin": "12〜15m",
+     "sides": 36,
+     "presentShare": 0.5,
+     "presentMedianM": 4.0
+    },
+    {
+     "class": "major",
+     "bin": "15〜20m",
+     "sides": 50,
+     "presentShare": 0.9,
+     "presentMedianM": 2.95
+    },
+    {
+     "class": "major",
+     "bin": "20〜25m",
+     "sides": 196,
+     "presentShare": 0.893,
+     "presentMedianM": 2.93
+    },
+    {
+     "class": "major",
+     "bin": "25〜30m",
+     "sides": 350,
+     "presentShare": 0.96,
+     "presentMedianM": 4.52
+    },
+    {
+     "class": "major",
+     "bin": "30〜m",
+     "sides": 662,
+     "presentShare": 0.955,
+     "presentMedianM": 5.7
+    },
+    {
+     "class": "minor",
+     "bin": "0〜4m",
+     "sides": 1836,
+     "presentShare": 0.0,
+     "presentMedianM": 0.0
+    },
+    {
+     "class": "minor",
+     "bin": "4〜5m",
+     "sides": 740,
+     "presentShare": 0.001,
+     "presentMedianM": 2.5
+    },
+    {
+     "class": "minor",
+     "bin": "5〜6m",
+     "sides": 808,
+     "presentShare": 0.002,
+     "presentMedianM": 1.77
+    },
+    {
+     "class": "minor",
+     "bin": "6〜7m",
+     "sides": 1288,
+     "presentShare": 0.01,
+     "presentMedianM": 1.67
+    },
+    {
+     "class": "minor",
+     "bin": "7〜8m",
+     "sides": 846,
+     "presentShare": 0.06,
+     "presentMedianM": 2.0
+    },
+    {
+     "class": "minor",
+     "bin": "8〜9m",
+     "sides": 1130,
+     "presentShare": 0.107,
+     "presentMedianM": 2.0
+    },
+    {
+     "class": "minor",
+     "bin": "9〜10m",
+     "sides": 140,
+     "presentShare": 0.529,
+     "presentMedianM": 2.0
+    },
+    {
+     "class": "minor",
+     "bin": "10〜12m",
+     "sides": 1228,
+     "presentShare": 0.908,
+     "presentMedianM": 2.2
+    },
+    {
+     "class": "minor",
+     "bin": "12〜15m",
+     "sides": 408,
+     "presentShare": 0.949,
+     "presentMedianM": 3.0
+    },
+    {
+     "class": "minor",
+     "bin": "15〜20m",
+     "sides": 578,
+     "presentShare": 0.976,
+     "presentMedianM": 3.05
+    },
+    {
+     "class": "minor",
+     "bin": "20〜25m",
+     "sides": 330,
+     "presentShare": 0.988,
+     "presentMedianM": 3.52
+    },
+    {
+     "class": "minor",
+     "bin": "25〜30m",
+     "sides": 78,
+     "presentShare": 0.923,
+     "presentMedianM": 4.7
+    },
+    {
+     "class": "minor",
+     "bin": "30〜m",
+     "sides": 50,
+     "presentShare": 0.9,
+     "presentMedianM": 5.5
+    }
+   ]
+  },
+  "validation": {
+   "method": "leave-one-mesh-out（21 メッシュ）。LOD2 の区間を、自分のメッシュを除いた表で推計し、LOD2（一部 LOD3）で測った歩道の幅と比べた",
+   "sides": 10786,
+   "presenceAgree": 0.952,
+   "presence": {
+    "bothYes": 3798,
+    "bothNo": 6469,
+    "estimatedOnly": 330,
+    "measuredOnly": 189
+   },
+   "absErrorWhenBothPresentM": {
+    "median": 0.33,
+    "p75": 0.74,
+    "p90": 1.4
+   },
+   "thresholds": {
+    "0.5": {
+     "agree": 0.952,
+     "bothAtLeast": 3798,
+     "bothBelow": 6469,
+     "estimatedOnly": 330,
+     "measuredOnly": 189
+    },
+    "2": {
+     "agree": 0.943,
+     "bothAtLeast": 3602,
+     "bothBelow": 6571,
+     "estimatedOnly": 476,
+     "measuredOnly": 137
+    },
+    "3": {
+     "agree": 0.919,
+     "bothAtLeast": 1923,
+     "bothBelow": 7988,
+     "estimatedOnly": 597,
+     "measuredOnly": 278
+    },
+    "3.5": {
+     "agree": 0.933,
+     "bothAtLeast": 1251,
+     "bothBelow": 8810,
+     "estimatedOnly": 219,
+     "measuredOnly": 506
+    }
+   }
+  },
+  "seconds": 25.0
+ },
  "network": {
   "ground": {
    "label": "ground",
@@ -428,7 +785,7 @@
     "n": 2147,
     "lengthM": 26493.58065189794
    },
-   "seconds": 34.3
+   "seconds": 59.7
   },
   "elevated": {
    "label": "elevated",
@@ -441,13 +798,14 @@
     "n": 14,
     "lengthM": 129.24604862646422
    },
-   "seconds": 21.2
+   "seconds": 26.3
   }
  },
  "links": {
-  "total": 5568,
+  "total": 6997,
   "ground": 5403,
-  "elevated": 165
+  "elevated": 165,
+  "lod1Estimated": 1429
  },
  "lengthM": {
   "ground": 250731,
@@ -729,11 +1087,12 @@
   "15": 1
  },
  "failedLinks": {
-  "n": 34,
-  "lengthM": 1239,
+  "n": 52,
+  "lengthM": 1898,
   "reasons": {
    "車道幅が 2.0m 未満": 32,
-   "車道交差部にかかる": 2
+   "車道交差部にかかる": 2,
+   "全幅が 2.0m 未満": 18
   },
   "items": [
    {
@@ -1075,6 +1434,204 @@
     },
     "cuts": 2,
     "midpoint": [139.739564, 35.66897]
+   },
+   {
+    "id": "chiyoda-l00037",
+    "lengthM": 36.5,
+    "elevated": false,
+    "lod1": true,
+    "reasons": {
+     "全幅が 2.0m 未満": 3
+    },
+    "cuts": 3,
+    "midpoint": [139.757032, 35.707749]
+   },
+   {
+    "id": "chiyoda-l00050",
+    "lengthM": 23.6,
+    "elevated": false,
+    "lod1": true,
+    "reasons": {
+     "全幅が 2.0m 未満": 2
+    },
+    "cuts": 2,
+    "midpoint": [139.765815, 35.707776]
+   },
+   {
+    "id": "chiyoda-l00056",
+    "lengthM": 20.3,
+    "elevated": false,
+    "lod1": true,
+    "reasons": {
+     "全幅が 2.0m 未満": 2
+    },
+    "cuts": 2,
+    "midpoint": [139.769527, 35.708064]
+   },
+   {
+    "id": "chiyoda-l00086",
+    "lengthM": 55.2,
+    "elevated": false,
+    "lod1": true,
+    "reasons": {
+     "全幅が 2.0m 未満": 5
+    },
+    "cuts": 5,
+    "midpoint": [139.7587, 35.707731]
+   },
+   {
+    "id": "chiyoda-l00116",
+    "lengthM": 49.6,
+    "elevated": false,
+    "lod1": true,
+    "reasons": {
+     "全幅が 2.0m 未満": 4
+    },
+    "cuts": 4,
+    "midpoint": [139.740725, 35.707073]
+   },
+   {
+    "id": "chiyoda-l00264",
+    "lengthM": 41.4,
+    "elevated": false,
+    "lod1": true,
+    "reasons": {
+     "全幅が 2.0m 未満": 4
+    },
+    "cuts": 4,
+    "midpoint": [139.740432, 35.705725]
+   },
+   {
+    "id": "chiyoda-l00267",
+    "lengthM": 30.5,
+    "elevated": false,
+    "lod1": true,
+    "reasons": {
+     "全幅が 2.0m 未満": 3
+    },
+    "cuts": 3,
+    "midpoint": [139.741349, 35.705392]
+   },
+   {
+    "id": "chiyoda-l00503",
+    "lengthM": 21.3,
+    "elevated": false,
+    "lod1": true,
+    "reasons": {
+     "全幅が 2.0m 未満": 2
+    },
+    "cuts": 2,
+    "midpoint": [139.766519, 35.703774]
+   },
+   {
+    "id": "chiyoda-l00701",
+    "lengthM": 26.0,
+    "elevated": false,
+    "lod1": true,
+    "reasons": {
+     "全幅が 2.0m 未満": 2
+    },
+    "cuts": 2,
+    "midpoint": [139.732401, 35.698317]
+   },
+   {
+    "id": "chiyoda-l00725",
+    "lengthM": 39.2,
+    "elevated": false,
+    "lod1": true,
+    "reasons": {
+     "全幅が 2.0m 未満": 3
+    },
+    "cuts": 3,
+    "midpoint": [139.725142, 35.698267]
+   },
+   {
+    "id": "chiyoda-l00726",
+    "lengthM": 32.2,
+    "elevated": false,
+    "lod1": true,
+    "reasons": {
+     "全幅が 2.0m 未満": 3
+    },
+    "cuts": 3,
+    "midpoint": [139.725187, 35.698114]
+   },
+   {
+    "id": "chiyoda-l00727",
+    "lengthM": 21.4,
+    "elevated": false,
+    "lod1": true,
+    "reasons": {
+     "全幅が 2.0m 未満": 2
+    },
+    "cuts": 2,
+    "midpoint": [139.726152, 35.697749]
+   },
+   {
+    "id": "chiyoda-l00729",
+    "lengthM": 38.0,
+    "elevated": false,
+    "lod1": true,
+    "reasons": {
+     "全幅が 2.0m 未満": 3
+    },
+    "cuts": 3,
+    "midpoint": [139.726687, 35.698258]
+   },
+   {
+    "id": "chiyoda-l01205",
+    "lengthM": 66.7,
+    "elevated": false,
+    "lod1": true,
+    "reasons": {
+     "全幅が 2.0m 未満": 6
+    },
+    "cuts": 6,
+    "midpoint": [139.726529, 35.685286]
+   },
+   {
+    "id": "chiyoda-l01221",
+    "lengthM": 31.1,
+    "elevated": false,
+    "lod1": true,
+    "reasons": {
+     "全幅が 2.0m 未満": 3
+    },
+    "cuts": 3,
+    "midpoint": [139.726302, 35.685046]
+   },
+   {
+    "id": "chiyoda-l01293",
+    "lengthM": 46.9,
+    "elevated": false,
+    "lod1": true,
+    "reasons": {
+     "全幅が 2.0m 未満": 4
+    },
+    "cuts": 4,
+    "midpoint": [139.726529, 35.683622]
+   },
+   {
+    "id": "chiyoda-l01326",
+    "lengthM": 34.8,
+    "elevated": false,
+    "lod1": true,
+    "reasons": {
+     "全幅が 2.0m 未満": 3
+    },
+    "cuts": 3,
+    "midpoint": [139.726545, 35.683121]
+   },
+   {
+    "id": "chiyoda-l01378",
+    "lengthM": 44.8,
+    "elevated": false,
+    "lod1": true,
+    "reasons": {
+     "全幅が 2.0m 未満": 4
+    },
+    "cuts": 4,
+    "midpoint": [139.725358, 35.681986]
    }
   ]
  },
@@ -1087,10 +1644,10 @@
   }
  },
  "seconds": {
-  "load": 6.0,
-  "network": 55.5,
-  "sections": 1.6,
-  "total": 89.7
+  "load": 8.0,
+  "network": 86.0,
+  "sections": 2.6,
+  "total": 179.5
  },
  "workers": 8
 }

@@ -38,7 +38,8 @@ export function loadCity(dataDir: string, opts: CityOptions = {}): CityModel {
   const rawRoads = readJson(join(dataDir, "city", "roads.json"));
   if (!rawRoads) return { ready: false, links: [], demand: new Map(), assumptions: DEFAULT_SCREEN_ASSUMPTIONS, summary: { ready: false, reason: "data/city/roads.json がまだない" }, corners: new Map(), cornerInfo: new Map() };
   let links = z.array(RoadLink).parse(rawRoads);
-  const attrs: RoadAttr[] = readJson(join(dataDir, "city", "road-attrs.json")) ?? [];
+  // OSM（road-attrs.json）と、JARTIC の交通規制情報（road-attrs-jartic.json。tools/city/attrs/build_jartic_attrs.py）
+  const attrs: RoadAttr[] = [...(readJson(join(dataDir, "city", "road-attrs.json")) ?? []), ...(readJson(join(dataDir, "city", "road-attrs-jartic.json")) ?? [])];
   const att = attachAttrs(links, attrs);
   links = att.links;
   const buildings = z.array(BuildingDemand).parse(readJson(join(dataDir, "city", "buildings-demand.json")) ?? []);
@@ -64,7 +65,8 @@ export function loadCity(dataDir: string, opts: CityOptions = {}): CityModel {
       links: links.length,
       elevated: links.filter((l) => l.elevated).length,
       totalLengthKm: +(links.reduce((s, l) => s + l.lengthM, 0) / 1000).toFixed(1),
-      attrsMatched: att.matched, attrsAvailable: attrs.length,
+      attrsMatched: att.matched, attrsAvailable: attrs.length, attrsMatchedBySource: att.matchedBySource,
+      lod1EstimatedLinks: links.filter((l) => l.sides.some((s) => s.widthSource === "lod1_estimated")).length,
       buildings: buildings.length, buildingsAssigned: assigned.filter((b) => b.nearestLinkId).length,
       pedTripsUnassignedPerHour: Math.round(unassignedTrips),
       pedTripsTotalPerHour: Math.round(buildings.reduce((a, b) => a + b.pedTripsPeakPerHour, 0)),

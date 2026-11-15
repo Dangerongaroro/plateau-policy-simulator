@@ -98,6 +98,51 @@ describe("属性の誤照合を防ぐ（監査 C-3）", () => {
   });
 });
 
+describe("JARTIC の交通規制情報を重ねる（2026-11-15）", () => {
+  const geom = [[139.76301, 35.6799], [139.76301, 35.6814]] as [number, number][];
+  const j = (id: string, over: Record<string, unknown>) => ({ id, source: "jartic", geometry: geom, maxspeedKmh: null, oneway: null, bicycleOnSidewalk: null, bikeLane: null, sourceId: `ユニークキー ${id}`, ...over });
+  const osm = { id: "o", source: "osm", geometry: geom, maxspeedKmh: 40, oneway: false, bicycleOnSidewalk: null, bikeLane: "lane" as const };
+  it("規制ごとの JARTIC の線をすべて重ね、速度・一方通行は OSM より優先し、標識は OSM と合わせる", () => {
+    const attrs = [osm, j("s", { maxspeedKmh: 30, regulation: "最高速度（５０㎞/h未満）" }), j("w", { oneway: true, regulation: "一方通行" }),
+      j("b", { bicycleOnSidewalk: "yes", regulation: "普通自転車歩道通行可" })] as Parameters<typeof attachAttrs>[1];
+    const r = attachAttrs([link()], attrs);
+    expect(r.matched).toBe(1);
+    expect(r.matchedBySource).toEqual({ osm: 1, jartic: 1 });
+    const l = r.links[0];
+    expect(l.speedLimitKmh).toBe(30);
+    expect(l.oneWay).toBe(true);
+    expect([...l.signs].sort()).toEqual(["bicycle_sidewalk_ok", "bike_lane_designated"]);
+    expect(l.source.speedLimitKmh).toContain("JARTIC");
+    expect(l.source.signs).toContain("普通自転車歩道通行可");
+  });
+  it("JARTIC に規制がない区間は OSM の値のまま。遠い・向きの違う規制は付けない", () => {
+    const far = j("far", { geometry: [[139.7640, 35.6799], [139.7640, 35.6814]], bicycleOnSidewalk: "yes" });
+    const cross = j("x", { geometry: [[139.7620, 35.6807], [139.7640, 35.6807]], oneway: true });
+    const l = attachAttrs([link()], [osm, far, cross] as Parameters<typeof attachAttrs>[1]).links[0];
+    expect(l.speedLimitKmh).toBe(40);
+    expect(l.oneWay).toBe(false);
+    expect(l.signs).toEqual(["bike_lane_designated"]);
+  });
+  it("分離帯のある道路には JARTIC の一方通行も付けない（上下線の片方の区間なので）", () => {
+    const l = attachAttrs([link({ hasMedian: true })], [j("w", { oneway: true })] as Parameters<typeof attachAttrs>[1]).links[0];
+    expect(l.oneWay).toBeNull();
+  });
+});
+
+describe("LOD1 しかない道路の推計の区間", () => {
+  it("横断面の出典に「推計」と全幅を書く", () => {
+    const est = link({
+      lod1TotalWidthM: 16.2,
+      sides: (["left", "right"] as const).map((side) => ({ side, sidewalkWidthM: 3.05, effectiveSidewalkWidthM: 3.05, obstructionWidthM: 0, widthSource: "lod1_estimated" as const })),
+    });
+    const sec = linkToSection(est, 0)!;
+    expect(sec.zones[0].widthM).toBe(3.05);
+    expect(sec.source).toContain("推計");
+    expect(sec.source).toContain("16.20m");
+    expect(sec.source).not.toContain("植樹帯を含む");
+  });
+});
+
 describe("勾配と角の見通し（PLATEAU LOD3 の標高・建物 LOD2 の壁から）", () => {
   const { demand } = assignBuildings([link()], [bldg("W", 139.7627, 35.6807, 2000), bldg("E", 139.7633, 35.6807, 800)]);
   const d = demand.get("L1");
