@@ -63,15 +63,25 @@ export const IntersectionApproach = z.object({
 });
 export type IntersectionApproach = z.infer<typeof IntersectionApproach>;
 
+/** 見通しをさえぎる物の種類（building: 建物 LOD2/LOD1、tree: 街路樹（植生の単独木）、planting: 植え込み・生け垣（植生の植被）、furniture: 都市設備） */
+export const SightBlocker = z.enum(["building", "tree", "planting", "furniture"]);
+export type SightBlocker = z.infer<typeof SightBlocker>;
+
 /** 交差点の角（隣り合う 2 本の枝の間）の見通し */
 export const CornerSight = z.object({
   distanceM: z.number().nonnegative()
-    .describe("2 本の通り道の交点から同じ距離 d にいる 2 人が、建物の壁にさえぎられずに見える最大の d（目の高さ 1.0m と 1.5m の小さい方。0.5m 刻み）"),
+    .describe("2 本の通り道の交点から同じ距離 d にいる 2 人が、建物の壁・目の高さに届く都市設備と植生にさえぎられずに見える最大の d（目の高さ 1.0m と 1.5m の小さい方。0.5m 刻み）"),
   paths: z.tuple([z.enum(["sidewalk", "roadway_edge"]), z.enum(["sidewalk", "roadway_edge"])])
     .describe("通り道: 歩道の中央、または歩道がない側は車道の端から 0.75m"),
   byEyeHeightM: z.record(z.string(), z.number().nonnegative()).describe("目の高さごとの値 {\"1.0\": d, \"1.5\": d}"),
   capped: z.boolean().describe("true なら 40m まで見通せた（40m 以上）"),
   conflictPoint: z.tuple([z.number(), z.number()]).describe("2 本の通り道の交点 [経度, 緯度]"),
+  blockedBy: SightBlocker.nullable().optional()
+    .describe("見通しをさえぎった物の種類（40m まで見通せたときは null）。建物・街路樹（植生 SolitaryVegetationObject）・植え込み（植生 PlantCover）・設備（都市設備 frn）"),
+  blockPoint: z.tuple([z.number(), z.number()]).optional().describe("見通しの線が最初にさえぎられた所 [経度, 緯度]（d + 0.5m の線の上）"),
+  blockerId: z.string().optional().describe("さえぎった都市設備・植生の gml:id（建物のときはない）。3D Tiles の地物の gml_id と同じ"),
+  blockerLabel: z.string().optional().describe("さえぎった都市設備・植生の区分（frn:function・veg:class のコードの名前。例: 地下出入口・高木（3m以上））"),
+  buildingOnlyM: z.number().nonnegative().optional().describe("建物だけで計算したときの見通し（前の版の値。都市設備・植生を足す前）"),
 });
 export type CornerSight = z.infer<typeof CornerSight>;
 

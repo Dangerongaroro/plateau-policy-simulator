@@ -46,8 +46,8 @@ export function popupText(l: CityLink | undefined, r: CityRow | undefined): stri
 export function cornerPopup(c: ChangedCorner): string {
   const who = c.by.length ? c.by.map((m) => MOB_LABEL[m as Mob]).join("・") : "歩道を走る車両";
   return c.s === "new"
-    ? `<strong>▲ 止まりきれない角になります</strong><br>建物で見通しが${num(c.d, 1)}mの角です（PLATEAUの建物から計算）。改正案では、歩道を走る${esc(who)}が人に気づいてから止まりきれません。`
-    : `<strong>▼ 止まりきれない角ではなくなります</strong><br>建物で見通しが${num(c.d, 1)}mの角です（PLATEAUの建物から計算）。改正案では、歩道を走る${esc(who)}が見通しの中で止まれるようになります。`;
+    ? `<strong>▲ 止まりきれない角になります</strong><br>見通しが${num(c.d, 1)}mの角です（PLATEAUの建物・都市設備・植生から計算）。改正案では、歩道を走る${esc(who)}が人に気づいてから止まりきれません。`
+    : `<strong>▼ 止まりきれない角ではなくなります</strong><br>見通しが${num(c.d, 1)}mの角です（PLATEAUの建物・都市設備・植生から計算）。改正案では、歩道を走る${esc(who)}が見通しの中で止まれるようになります。`;
 }
 /** 角の印を出すズーム（区全体では印が多すぎるため） */
 const CORNER_MIN_ZOOM = 15;
@@ -240,7 +240,7 @@ export default function CityMap2D({ rows, top, selected, onSelect, corners = [] 
         {nRes > 0 && <li><span className="pls-corner-mark pls-corner-mark--legend" aria-hidden="true"><span data-s="resolved">▼</span></span>止まりきれない角ではなくなる（{num(nRes)}か所）</li>}
         <li><span className="pls-map-pin pls-map-pin--legend" aria-hidden="true"><span>1</span></span>影響の大きい通り</li>
       </ul>
-      {corners.length > 0 && <p className="pls-small">{far && showCorners ? "区全体では角を小さな点で示し、拡大すると▲▼の印に替わります。" : ""}角の印は、建物で見通しが悪く、歩道を走る車両が人に気づいてから止まりきれない角を示します。見通しはPLATEAUの建物（LOD2）の壁から計算した値で、塀・街路樹・駐車車両は入っていません。</p>}
+      {corners.length > 0 && <p className="pls-small">{far && showCorners ? "区全体では角を小さな点で示し、拡大すると▲▼の印に替わります。" : ""}角の印は、建物などで見通しが悪く、歩道を走る車両が人に気づいてから止まりきれない角を示します。見通しはPLATEAUの建物（LOD2）の壁と、目の高さに届く都市設備・街路樹・植え込みから計算した値です（都市設備と植生は区の一部だけ。駐車車両は入っていません）。</p>}
     </div>
   );
 }

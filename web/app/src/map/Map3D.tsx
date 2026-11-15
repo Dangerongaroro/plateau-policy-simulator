@@ -2,6 +2,8 @@
 // 「3Dで見る」を押したときだけ動的 import で読む。requestRenderMode で、再生中だけ描き直す（C2 §3-2）。
 // 2026-11-11: 通りの両端の角の見通しを描く。見通しの線（建物にさえぎられずに見える所どうし）と、歩道を走る車両が止まるのに要る距離の所どうしの線、
 // その線をさえぎる建物を色で示す（見通しの計算は tools/city/intersections、建物 LOD2 の壁を目の高さで切った線から）。
+// 2026-11-15: 見通しの計算に、目の高さに届く都市設備（frn）と植生（veg）を足した。角の場面では frn・veg の LOD3 を読み、
+// さえぎった物の種類（建物・街路樹・植え込み・設備）と、その所を示す。
 import { useEffect, useRef, useState } from "react";
 import {
   ArcType, BoundingSphere, Cartesian2, Cartesian3, Cartographic, Color, Credit, Cesium3DTileFeature, Cesium3DTileset, Cesium3DTileStyle, Ellipsoid, Entity,
@@ -13,9 +15,10 @@ import { MOBILITIES, sectionTotalWidth, type Demand, type RoadSection, type Rule
 import { MOBILITY_COLORS, VIOLATION_COLOR, ZONE_COLORS } from "../colors.ts";
 import { ATTR, MOB_LABEL, num, type Mob } from "../copy.ts";
 import { bandPolygon, makeTrack, toLonLat } from "../lib/geo.ts";
-import { cornerViews, type CornerView } from "../lib/corners.ts";
+import { BLOCKER_LABEL, cornerViews, shortenedByStreetObjects, type CornerView } from "../lib/corners.ts";
 import type { StreetEnd } from "../types.ts";
-import { BLDG_LOD2, GEOID_OFFSET_M, GSI_PALE, ROAD_HEIGHT_FALLBACK_M, TRAN_LOD3 } from "./plateau.ts";
+import { BLDG_LOD2, FRN_LOD3, GEOID_OFFSET_M, GSI_PALE, ROAD_HEIGHT_FALLBACK_M, TRAN_LOD3, VEG_COVER_LOD3, VEG_TREE_LOD3 } from "./plateau.ts";
+import type { SightBlocker } from "@pls/schema";
 import { STRIDE, type WorkerIn, type WorkerOut } from "./simWorker.ts";
 
 const MOB_C = MOBILITIES.map((m) => Color.fromCssColorString(MOBILITY_COLORS[m]));
@@ -46,18 +49,20 @@ export const BLOCKER_TIMEOUT_MS = 8000;
 /** 路面の高さの測定の上限 */
 const HEIGHT_TIMEOUT_MS = 6000;
 
-/** 角の見通しの説明（3D の下に出す文）。さえぎる建物に色を付けられたかで、言い方を変える */
+/** 角の見通しの説明（3D の下に出す文）。さえぎる物に色を付けられたかで、言い方を変える */
 export function cornerCaption(cv: CornerView, blocker: BlockerState = "found"): string {
   const where = cv.ahead ? "通りの先の角" : "通りの手前の角";
   const other = `（${cv.otherName ? `${cv.otherName}との角` : "名前のない通りとの角"}）`;
-  const sight = cv.capped ? `${num(cv.sightM, 0)}m以上` : `${num(cv.sightM, 1)}m`;
+  const what = BLOCKER_LABEL[cv.blockedBy ?? "building"];
+  const sight = (cv.capped ? `${num(cv.sightM, 0)}m以上` : `${num(cv.sightM, 1)}m`)
+    + (shortenedByStreetObjects(cv) ? `、${what}でさえぎられる。建物だけなら${num(cv.buildingOnlyM, 1)}m` : "");
   if (!cv.mob || cv.stopAfter == null) return `${where}${other}：見通し${sight}。改正案では、この側の歩道を走れる車両はありません。`;
   const who = MOB_LABEL[cv.mob as Mob];
   if (!cv.dangerAfter) return `${where}${other}：見通し${sight}（青い線）。改正案で歩道を走る${who}が止まるまでの約${num(cv.stopAfter, 1)}m（緑の点）は、見通しの中に収まります。`;
   const head = `${where}${other}：見通し${sight}（青い線）。改正案で歩道を走る${who}は止まるまでに約${num(cv.stopAfter, 1)}m要ります。その距離にある2つの点を結ぶ赤い点線は、`;
-  if (blocker === "found") return `${head}建物（赤）にさえぎられて見えません。`;
-  if (blocker === "searching") return `${head}建物にさえぎられて見えません（さえぎる建物を探しています）。`;
-  return `${head}建物にさえぎられて見えません。さえぎる建物は色分けできませんでした（見通しの値は計算済みです）。`;
+  if (blocker === "found") return `${head}${what}（赤）にさえぎられて見えません。`;
+  if (blocker === "searching") return `${head}${what}にさえぎられて見えません（さえぎる${what}を探しています）。`;
+  return `${head}${what}にさえぎられて見えません。さえぎる${what}は色分けできませんでした（見通しの値は計算済みです）。`;
 }
 
 export default function Map3D({ section, spec, demand, ends, focus = "street" }: {
@@ -166,6 +171,12 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
       line(A, B, eye, SEE, 4);
       dot(A, eye, SEE); dot(B, eye, SEE);
       label(Cartesian3.fromDegrees((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, eye), `見通し ${cv.capped ? `${num(cv.sightM, 0)}m以上` : `${num(cv.sightM, 1)}m`}`, SEE, 12, true);
+      // 見通しの線が最初にさえぎられた所（計算で求めた所）。建物は色で分かるので、建物以外の物（小さく見落としやすい）だけ印と名前を出す
+      if (cv.blockPoint && cv.blockedBy && cv.blockedBy !== "building") {
+        const col = cv.dangerAfter ? BAD : Color.fromCssColorString("#8a6d00");
+        dot(cv.blockPoint, eye, col);
+        label(Cartesian3.fromDegrees(cv.blockPoint[0], cv.blockPoint[1], eye), `さえぎる物：${BLOCKER_LABEL[cv.blockedBy]}${cv.blockerLabel && cv.blockedBy === "furniture" ? `（${cv.blockerLabel}）` : ""}`, col, 10);
+      }
       // 止まるのに要る距離 s の所どうし（改正案）
       if (cv.mob && cv.stopAfter != null) {
         const s = cv.stopAfter;
@@ -179,12 +190,27 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
     };
 
     /** 見通しをさえぎる建物を、見通しのすぐ外の線（d + 0.5m）で探して色を付ける */
-    const blockers: { id: string; prop: string; danger: boolean }[] = [];
-    const bldgStyle = () => new Cesium3DTileStyle({ color: { conditions: [
-      ...blockers.map((b) => [`\${feature['${b.prop}']} === '${b.id.replace(/'/g, "\\'")}'`, b.danger ? "color('#ff3b3b', 0.9)" : "color('#e0b000', 0.9)"] as [string, string]),
-      ["true", "color('#ffffff', 0.55)"],
+    const blockers: { id: string; prop: string; danger: boolean; kind: SightBlocker }[] = [];
+    /** 種類ごとの、さえぎらない物の色（建物は白く透かし、植生は緑、設備は灰） */
+    const BASE: Record<SightBlocker, string> = { building: "color('#ffffff', 0.55)", tree: "color('#6f9e63', 0.85)", planting: "color('#8fb87f', 0.85)", furniture: "color('#7a7f86', 0.9)" };
+    const styleOf = (kind: SightBlocker) => new Cesium3DTileStyle({ color: { conditions: [
+      ...blockers.filter((b) => b.kind === kind).map((b) => [`\${feature['${b.prop}']} === '${b.id.replace(/'/g, "\\'")}'`, b.danger ? "color('#ff3b3b', 0.9)" : "color('#e0b000', 0.9)"] as [string, string]),
+      ["true", BASE[kind]],
     ] } });
-    async function findBlocker(cv: CornerView, h: number, exclude: object[]): Promise<boolean> {
+    const bldgStyle = () => styleOf("building");
+    /** 角の場面で読む都市設備・植生の LOD3（種類ごと） */
+    const extra = new Map<SightBlocker, Cesium3DTileset>();
+    async function findBlocker(cv: CornerView, h: number, excludeBase: object[], bldg: Cesium3DTileset): Promise<boolean> {
+      // 計算でさえぎった種類のタイルだけに当てる（ほかの種類のタイルは除く）
+      const kind: SightBlocker = cv.blockedBy ?? "building";
+      const target = kind === "building" ? bldg : extra.get(kind);
+      if (!target) return false;
+      // 都市設備・植生は、計算でさえぎった物の gml:id が分かっているので、その地物に色を付ける（光線で探さない。細い物は当たりにくい）
+      if (kind !== "building" && cv.blockerId && !cv.capped) {
+        blockers.push({ id: cv.blockerId, prop: "gml_id", danger: cv.dangerAfter, kind });
+        return true;
+      }
+      const exclude = [...excludeBase, ...[bldg, ...extra.values()].filter((t) => t !== target)];
       const pick = (viewer.scene as unknown as { pickFromRayMostDetailed?: (r: Ray, ex: object[], w?: number) => Promise<{ object?: unknown; position?: Cartesian3 } | undefined> }).pickFromRayMostDetailed;
       if (!pick) return false;
       if (cv.capped) return false; // 40m まで見通せた角には、さえぎる建物がない
@@ -200,7 +226,7 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
         if (!(f instanceof Cesium3DTileFeature)) continue;
         const prop = ["gml_id", "id", "_gml_id"].find((k) => f.getProperty(k) != null);
         if (!prop) continue;
-        blockers.push({ id: String(f.getProperty(prop)), prop, danger: cv.dangerAfter });
+        blockers.push({ id: String(f.getProperty(prop)), prop, danger: cv.dangerAfter, kind });
         return true;
       }
       return false;
@@ -248,7 +274,19 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
         viewer.scene.primitives.add(bldg);
         viewer.scene.requestRender();
         if (views.length) {
-          setStatus("見通しをさえぎる建物を探しています");
+          // 角の場面: 都市設備・街路樹・植え込みの LOD3 も読む（読めなくても建物の表示は続ける）
+          setStatus("街路樹と設備を読み込んでいます");
+          for (const [kind, url] of [["tree", VEG_TREE_LOD3], ["planting", VEG_COVER_LOD3], ["furniture", FRN_LOD3]] as const) {
+            const t = await Cesium3DTileset.fromUrl(url, { maximumScreenSpaceError: 16, cullRequestsWhileMoving: true }).catch(() => null);
+            if (!live || viewer.isDestroyed()) { t?.destroy(); return; }
+            if (!t) continue;
+            t.modelMatrix = down;
+            t.style = styleOf(kind);
+            viewer.scene.primitives.add(t);
+            extra.set(kind, t);
+          }
+          viewer.scene.requestRender();
+          setStatus("見通しをさえぎる物を探しています");
           setBlk(Object.fromEntries(views.map((v) => [v.id, "searching" as const])));
           // 全体で BLOCKER_TIMEOUT_MS まで。見つからない・時間切れの角は「色分けできませんでした」と書く
           const deadline = Date.now() + BLOCKER_TIMEOUT_MS;
@@ -260,14 +298,14 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
               if (left <= 0 || (tries > 0 && (!v.dangerAfter || v.capped))) break;
               if (tries > 0) { await new Promise((r) => setTimeout(r, Math.min(1000, left))); viewer.scene.requestRender(); }
               found = await Promise.race([
-                findBlocker(v, cornerH.get(v.id)!, [road, ...sightEntities]).catch(() => false),
+                findBlocker(v, cornerH.get(v.id)!, [road, ...sightEntities], bldg).catch(() => false),
                 new Promise<false>((r) => setTimeout(() => r(false), Math.max(0, deadline - Date.now()))),
               ]);
               if (!live || viewer.isDestroyed()) return;
             }
             setBlk((b) => ({ ...b, [v.id]: found ? "found" : "none" }));
           }
-          if (blockers.length) bldg.style = bldgStyle();
+          if (blockers.length) { bldg.style = bldgStyle(); for (const [k, t] of extra) t.style = styleOf(k); }
         }
         setStatus("");
         viewer.scene.requestRender();
@@ -322,7 +360,7 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
       <div ref={el} className="pls-map3d__view" role="region" aria-label="通りの3D表示。通りの両端の角の見通しと、改正案のルールで動く歩行者と車両を示します。" />
       <figcaption className="pls-small">
         {views.length > 0 && <ul className="pls-sight-notes">{views.map((v) => <li key={v.id}>{cornerCaption(v, blk[v.id] ?? "searching")}</li>)}</ul>}
-        {views.length > 0 && <span>見通しはPLATEAUの建物（LOD2）の壁を目の高さで切った線から計算した値です。塀・街路樹・駐車車両は入っていません。{Object.values(blk).includes("found") ? "色の付いた建物は見通しをさえぎっている建物です（止まりきれない角では赤、ほかは黄色）。" : ""}</span>}
+        {views.length > 0 && <span>見通しはPLATEAUの建物（LOD2）の壁と、目の高さに届く都市設備・街路樹・植え込みを、目の高さで切った線から計算した値です。都市設備と植生のモデルは区の一部（東京駅のまわりなど）にしかなく、駐車車両は入っていません。街路樹と植え込みは緑、設備は灰色で示します（PLATEAUの都市設備・植生モデルLOD3）。{Object.values(blk).includes("found") ? "色の付いた物は見通しをさえぎっている物です（止まりきれない角では赤、ほかは黄色）。" : ""}</span>}
         {demand ? "「再生」を押すと、改正案のルールで歩行者と車両が動きます。" : ""}
       </figcaption>
     </figure>

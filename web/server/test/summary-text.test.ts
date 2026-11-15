@@ -76,7 +76,7 @@ describe.skipIf(!ok)("まとめの定型文（都市データがあるとき）"
     const n = (x: number) => x.toLocaleString("ja-JP");
     expect(cs.dangerAfter).toBeGreaterThan(cs.dangerBefore);
     expect(lead).toContain(`止まりきれない角は${n(cs.dangerBefore)}か所から${n(cs.dangerAfter)}か所に増えます。`);
-    expect(lead).toContain(c.riskUp ? "また、建物で見通しの悪い角のうち" : "一方、建物で見通しの悪い角のうち");
+    expect(lead).toContain(c.riskUp ? "また、建物などで見通しの悪い角のうち" : "一方、建物などで見通しの悪い角のうち");
     // 簡易危険度の文 → 角の文 → 通りの文の順
     expect(lead.indexOf("簡易危険度")).toBeLessThan(lead.indexOf("止まりきれない角"));
     expect(lead.indexOf("止まりきれない角")).toBeLessThan(lead.indexOf("で確かめると"));

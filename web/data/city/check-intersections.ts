@@ -56,6 +56,10 @@ for (const [i, item] of raw.entries()) {
     if (c.sight) {
       if (c.sight.distanceM > 40 || (c.sight.capped && c.sight.distanceM !== 40)) ng(`${x.id}: 見通しの値が範囲外`);
       if (Math.min(...Object.values(c.sight.byEyeHeightM)) !== c.sight.distanceM) ng(`${x.id}: distanceM が目の高さごとの最小でない`);
+      // 都市設備・植生を足した版: 見通しは建物だけのときより長くならない。さえぎった物は、40m まで見通せたときだけ null
+      if (c.sight.buildingOnlyM != null && c.sight.distanceM > c.sight.buildingOnlyM) ng(`${x.id}: 見通しが建物だけのときより長い`);
+      if (c.sight.blockedBy !== undefined && (c.sight.blockedBy === null) !== c.sight.capped) ng(`${x.id}: さえぎった物と、40m まで見通せたかが合わない`);
+      if (c.sight.blockedBy && c.sight.blockedBy !== "building" && !c.sight.blockerId) ng(`${x.id}: 建物以外がさえぎったのに gml:id がない`);
     } else if (!c.sightNote) ng(`${x.id}: 見通しが null なのに理由がない`);
   }
   items.push(x);
@@ -84,6 +88,11 @@ console.log(`見通しの分布: ${bins.map((a, i) => {
   return `${a}${b === undefined ? "m 以上" : `〜${b}m`} ${n}`;
 }).join(" / ")}（40m 以上は打ち切り ${withSight.filter((c) => c.sight!.capped).length}）`);
 console.log(`目の高さ 1.0m と 1.5m で値が違う角: ${withSight.filter((c) => new Set(Object.values(c.sight!.byEyeHeightM)).size > 1).length}`);
+const by = new Map<string, number>();
+for (const c of withSight) { const k = c.sight!.blockedBy === undefined ? "（種類なし: 前の版）" : c.sight!.blockedBy ?? "なし（40m 以上）"; by.set(k, (by.get(k) ?? 0) + 1); }
+console.log(`さえぎった物: ${[...by].map(([k, v]) => `${k} ${v}`).join(" / ")}`);
+const shorter = withSight.filter((c) => c.sight!.buildingOnlyM != null && c.sight!.distanceM < c.sight!.buildingOnlyM);
+console.log(`建物だけのときより見通しが短い角: ${shorter.length}${shorter.length ? `（${shorter.map((c) => `${c.sight!.blockerLabel ?? c.sight!.blockedBy} ${c.sight!.buildingOnlyM}→${c.sight!.distanceM}m`).join("、")}）` : ""}`);
 
 console.log(failed ? `\n${failed} 件の問題あり` : "\nすべて OK");
 process.exit(failed ? 1 : 0);

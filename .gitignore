@@ -46,3 +46,5 @@ __pycache__/
 *.gml
 *.osm.pbf
 *.tgz
+# 角の見通しの前の版の控え（tools/city/intersections の比べ直し用）
+web/data/city/prev-*/

@@ -1,0 +1,3725 @@
+{
+ "furniture/柵・壁": {
+  "cat": "furniture",
+  "label": "柵・壁",
+  "n": 2612,
+  "lods": {
+   "lod3": 90,
+   "lod1+lod3": 2522
+  },
+  "groundFrom": {
+   "near": 2612
+  },
+  "use": {
+   "目の高さに届かない": 1463,
+   "細い（0.5m 未満）": 314,
+   "さえぎる物に入れる": 8,
+   "平らな物（高さ 0.3m 未満）": 827
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 2522,
+    "p10": 0.5,
+    "median": 0.95,
+    "p90": 1.2,
+    "max": 1.44
+   },
+   "baseAboveGroundM": {
+    "n": 2522,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.03
+   },
+   "planWidthM": {
+    "n": 2522,
+    "p10": 0.02,
+    "median": 0.02,
+    "p90": 2.48,
+    "max": 25.16
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 2522,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.02,
+    "max": 25.16
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 2612,
+    "p10": 0.52,
+    "median": 0.99,
+    "p90": 1.23,
+    "max": 3.12
+   },
+   "baseAboveGroundM": {
+    "n": 2612,
+    "p10": 0.0,
+    "median": 0.45,
+    "p90": 0.87,
+    "max": 1.4
+   },
+   "planWidthM": {
+    "n": 2612,
+    "p10": 0.02,
+    "median": 0.02,
+    "p90": 2.48,
+    "max": 71.98
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 2612,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.02,
+    "max": 8.36
+   }
+  }
+ },
+ "furniture/規制標示": {
+  "cat": "furniture",
+  "label": "規制標示",
+  "n": 670,
+  "lods": {
+   "lod3": 632,
+   "lod1+lod3": 38
+  },
+  "groundFrom": {
+   "near": 670
+  },
+  "use": {
+   "路面の物（標示・マンホールなど）": 670
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 38,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "baseAboveGroundM": {
+    "n": 38,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 38,
+    "p10": 5.0,
+    "median": 5.0,
+    "p90": 11.07,
+    "max": 50.28
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 38,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 670,
+    "p10": 0.01,
+    "median": 0.05,
+    "p90": 0.24,
+    "max": 3.96
+   },
+   "baseAboveGroundM": {
+    "n": 670,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.59
+   },
+   "planWidthM": {
+    "n": 670,
+    "p10": 5.0,
+    "median": 10.99,
+    "p90": 37.77,
+    "max": 119.74
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 670,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.41
+   }
+  }
+ },
+ "furniture/照明施設": {
+  "cat": "furniture",
+  "label": "照明施設",
+  "n": 479,
+  "lods": {
+   "lod3": 28,
+   "lod1+lod3": 451
+  },
+  "groundFrom": {
+   "near": 479
+  },
+  "use": {
+   "細い（0.5m 未満）": 98,
+   "さえぎる物に入れる": 12,
+   "目の高さより上だけ": 142,
+   "平らな物（高さ 0.3m 未満）": 209,
+   "目の高さに届かない": 18
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 451,
+    "p10": 1.37,
+    "median": 9.34,
+    "p90": 10.6,
+    "max": 11.37
+   },
+   "baseAboveGroundM": {
+    "n": 451,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.01
+   },
+   "planWidthM": {
+    "n": 451,
+    "p10": 0.2,
+    "median": 0.76,
+    "p90": 2.63,
+    "max": 6.27
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 451,
+    "p10": 0.18,
+    "median": 0.76,
+    "p90": 2.63,
+    "max": 6.27
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 479,
+    "p10": 1.39,
+    "median": 9.56,
+    "p90": 10.71,
+    "max": 13.54
+   },
+   "baseAboveGroundM": {
+    "n": 479,
+    "p10": 0.0,
+    "median": 4.31,
+    "p90": 9.8,
+    "max": 10.32
+   },
+   "planWidthM": {
+    "n": 479,
+    "p10": 0.2,
+    "median": 0.76,
+    "p90": 2.63,
+    "max": 6.27
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 479,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.39,
+    "max": 2.26
+   }
+  }
+ },
+ "furniture/マンホール": {
+  "cat": "furniture",
+  "label": "マンホール",
+  "n": 406,
+  "lods": {
+   "lod3": 342,
+   "lod1+lod3": 64
+  },
+  "groundFrom": {
+   "near": 406
+  },
+  "use": {
+   "路面の物（標示・マンホールなど）": 406
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 64,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.01
+   },
+   "baseAboveGroundM": {
+    "n": 64,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.01
+   },
+   "planWidthM": {
+    "n": 64,
+    "p10": 0.6,
+    "median": 0.75,
+    "p90": 1.39,
+    "max": 2.19
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 64,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 406,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.01,
+    "max": 0.7
+   },
+   "baseAboveGroundM": {
+    "n": 406,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.69
+   },
+   "planWidthM": {
+    "n": 406,
+    "p10": 0.6,
+    "median": 0.7,
+    "p90": 1.36,
+    "max": 2.19
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 406,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "furniture/横断歩道": {
+  "cat": "furniture",
+  "label": "横断歩道",
+  "n": 315,
+  "lods": {
+   "lod3": 306,
+   "lod1+lod3": 9
+  },
+  "groundFrom": {
+   "near": 315
+  },
+  "use": {
+   "路面の物（標示・マンホールなど）": 315
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 9,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "baseAboveGroundM": {
+    "n": 9,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 9,
+    "p10": 9.25,
+    "median": 16.8,
+    "p90": 23.73,
+    "max": 23.73
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 9,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 315,
+    "p10": 0.01,
+    "median": 0.05,
+    "p90": 0.18,
+    "max": 1.38
+   },
+   "baseAboveGroundM": {
+    "n": 315,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.09
+   },
+   "planWidthM": {
+    "n": 315,
+    "p10": 7.14,
+    "median": 12.34,
+    "p90": 23.6,
+    "max": 42.43
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 315,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 2.53
+   }
+  }
+ },
+ "furniture/車線境界線": {
+  "cat": "furniture",
+  "label": "車線境界線",
+  "n": 274,
+  "lods": {
+   "lod3": 264,
+   "lod1+lod3": 10
+  },
+  "groundFrom": {
+   "near": 274
+  },
+  "use": {
+   "路面の物（標示・マンホールなど）": 274
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 10,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "baseAboveGroundM": {
+    "n": 10,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 10,
+    "p10": 45.11,
+    "median": 55.54,
+    "p90": 60.3,
+    "max": 60.3
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 10,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 274,
+    "p10": 0.02,
+    "median": 0.13,
+    "p90": 0.58,
+    "max": 3.58
+   },
+   "baseAboveGroundM": {
+    "n": 274,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.39
+   },
+   "planWidthM": {
+    "n": 274,
+    "p10": 8.36,
+    "median": 30.73,
+    "p90": 87.66,
+    "max": 170.75
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 274,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 1.07
+   }
+  }
+ },
+ "furniture/停止線": {
+  "cat": "furniture",
+  "label": "停止線",
+  "n": 245,
+  "lods": {
+   "lod3": 239,
+   "lod1+lod3": 6
+  },
+  "groundFrom": {
+   "near": 245
+  },
+  "use": {
+   "路面の物（標示・マンホールなど）": 245
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 6,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.03,
+    "max": 0.03
+   },
+   "baseAboveGroundM": {
+    "n": 6,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.03,
+    "max": 0.03
+   },
+   "planWidthM": {
+    "n": 6,
+    "p10": 5.28,
+    "median": 10.78,
+    "p90": 11.74,
+    "max": 11.74
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 6,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 245,
+    "p10": 0.0,
+    "median": 0.02,
+    "p90": 0.08,
+    "max": 0.44
+   },
+   "baseAboveGroundM": {
+    "n": 245,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.01,
+    "max": 0.08
+   },
+   "planWidthM": {
+    "n": 245,
+    "p10": 3.0,
+    "median": 7.29,
+    "p90": 11.96,
+    "max": 17.47
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 245,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "furniture/規制標識": {
+  "cat": "furniture",
+  "label": "規制標識",
+  "n": 211,
+  "lods": {
+   "lod3": 101,
+   "lod1+lod3": 110
+  },
+  "groundFrom": {
+   "near": 211
+  },
+  "use": {
+   "目の高さより上だけ": 191,
+   "平らな物（高さ 0.3m 未満）": 6,
+   "さえぎる物に入れる": 14
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 110,
+    "p10": 2.05,
+    "median": 3.44,
+    "p90": 6.25,
+    "max": 7.0
+   },
+   "baseAboveGroundM": {
+    "n": 110,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 4.09,
+    "max": 6.1
+   },
+   "planWidthM": {
+    "n": 110,
+    "p10": 0.4,
+    "median": 0.6,
+    "p90": 0.89,
+    "max": 1.13
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 110,
+    "p10": 0.0,
+    "median": 0.59,
+    "p90": 0.6,
+    "max": 0.9
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 211,
+    "p10": 2.47,
+    "median": 3.56,
+    "p90": 6.25,
+    "max": 7.37
+   },
+   "baseAboveGroundM": {
+    "n": 211,
+    "p10": 2.0,
+    "median": 3.12,
+    "p90": 5.27,
+    "max": 6.47
+   },
+   "planWidthM": {
+    "n": 211,
+    "p10": 0.4,
+    "median": 0.6,
+    "p90": 0.89,
+    "max": 1.81
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 211,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.6
+   }
+  }
+ },
+ "furniture/柱": {
+  "cat": "furniture",
+  "label": "柱",
+  "n": 170,
+  "lods": {
+   "lod3": 29,
+   "lod1+lod3": 141
+  },
+  "groundFrom": {
+   "near": 170
+  },
+  "use": {
+   "細い（0.5m 未満）": 106,
+   "目の高さより上だけ": 7,
+   "平らな物（高さ 0.3m 未満）": 53,
+   "さえぎる物に入れる": 3,
+   "目の高さに届かない": 1
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 141,
+    "p10": 2.97,
+    "median": 4.11,
+    "p90": 7.71,
+    "max": 11.87
+   },
+   "baseAboveGroundM": {
+    "n": 141,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 6.11
+   },
+   "planWidthM": {
+    "n": 141,
+    "p10": 0.05,
+    "median": 0.56,
+    "p90": 4.15,
+    "max": 11.86
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 141,
+    "p10": 0.05,
+    "median": 0.25,
+    "p90": 4.13,
+    "max": 11.86
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 170,
+    "p10": 3.01,
+    "median": 5.59,
+    "p90": 8.18,
+    "max": 11.89
+   },
+   "baseAboveGroundM": {
+    "n": 170,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 5.66,
+    "max": 6.46
+   },
+   "planWidthM": {
+    "n": 170,
+    "p10": 0.05,
+    "median": 0.99,
+    "p90": 5.3,
+    "max": 11.86
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 170,
+    "p10": 0.0,
+    "median": 0.05,
+    "p90": 0.25,
+    "max": 3.01
+   }
+  }
+ },
+ "furniture/その他": {
+  "cat": "furniture",
+  "label": "その他",
+  "n": 166,
+  "lods": {
+   "lod3": 37,
+   "lod1+lod3": 129
+  },
+  "groundFrom": {
+   "near": 166
+  },
+  "use": {
+   "目の高さより上だけ": 29,
+   "さえぎる物に入れる": 27,
+   "細い（0.5m 未満）": 16,
+   "平らな物（高さ 0.3m 未満）": 4,
+   "目の高さに届かない": 90
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 129,
+    "p10": 0.65,
+    "median": 0.72,
+    "p90": 5.55,
+    "max": 7.83
+   },
+   "baseAboveGroundM": {
+    "n": 129,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 2.01
+   },
+   "planWidthM": {
+    "n": 129,
+    "p10": 0.08,
+    "median": 0.08,
+    "p90": 1.42,
+    "max": 8.25
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 129,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 1.0,
+    "max": 8.25
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 166,
+    "p10": 0.68,
+    "median": 1.09,
+    "p90": 4.44,
+    "max": 11.72
+   },
+   "baseAboveGroundM": {
+    "n": 166,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 3.51,
+    "max": 11.52
+   },
+   "planWidthM": {
+    "n": 166,
+    "p10": 0.08,
+    "median": 0.08,
+    "p90": 1.24,
+    "max": 9.74
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 166,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 1.19,
+    "max": 9.74
+   }
+  }
+ },
+ "furniture/ハンドホール": {
+  "cat": "furniture",
+  "label": "ハンドホール",
+  "n": 164,
+  "lods": {
+   "lod3": 137,
+   "lod1+lod3": 27
+  },
+  "groundFrom": {
+   "near": 164
+  },
+  "use": {
+   "路面の物（標示・マンホールなど）": 164
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 27,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "baseAboveGroundM": {
+    "n": 27,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 27,
+    "p10": 0.2,
+    "median": 0.3,
+    "p90": 0.55,
+    "max": 1.03
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 27,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 164,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.01,
+    "max": 0.02
+   },
+   "baseAboveGroundM": {
+    "n": 164,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.01
+   },
+   "planWidthM": {
+    "n": 164,
+    "p10": 0.2,
+    "median": 0.4,
+    "p90": 0.72,
+    "max": 1.03
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 164,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "furniture/交通信号機": {
+  "cat": "furniture",
+  "label": "交通信号機",
+  "n": 134,
+  "lods": {
+   "lod3": 58,
+   "lod1+lod3": 76
+  },
+  "groundFrom": {
+   "near": 134
+  },
+  "use": {
+   "目の高さより上だけ": 134
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 76,
+    "p10": 3.49,
+    "median": 5.37,
+    "p90": 6.02,
+    "max": 6.58
+   },
+   "baseAboveGroundM": {
+    "n": 76,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 5.34,
+    "max": 5.65
+   },
+   "planWidthM": {
+    "n": 76,
+    "p10": 0.38,
+    "median": 0.62,
+    "p90": 1.26,
+    "max": 1.26
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 76,
+    "p10": 0.0,
+    "median": 0.38,
+    "p90": 1.26,
+    "max": 1.26
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 134,
+    "p10": 3.52,
+    "median": 5.41,
+    "p90": 6.31,
+    "max": 6.74
+   },
+   "baseAboveGroundM": {
+    "n": 134,
+    "p10": 2.82,
+    "median": 4.94,
+    "p90": 5.65,
+    "max": 6.15
+   },
+   "planWidthM": {
+    "n": 134,
+    "p10": 0.38,
+    "median": 1.2,
+    "p90": 1.26,
+    "max": 1.26
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 134,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "furniture/区画線": {
+  "cat": "furniture",
+  "label": "区画線",
+  "n": 125,
+  "lods": {
+   "lod3": 123,
+   "lod1+lod3": 2
+  },
+  "groundFrom": {
+   "near": 125
+  },
+  "use": {
+   "路面の物（標示・マンホールなど）": 125
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 2,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "baseAboveGroundM": {
+    "n": 2,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 2,
+    "p10": 17.1,
+    "median": 28.62,
+    "p90": 28.62,
+    "max": 28.62
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 2,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 125,
+    "p10": 0.02,
+    "median": 0.09,
+    "p90": 0.46,
+    "max": 1.26
+   },
+   "baseAboveGroundM": {
+    "n": 125,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.01
+   },
+   "planWidthM": {
+    "n": 125,
+    "p10": 6.24,
+    "median": 20.99,
+    "p90": 62.24,
+    "max": 124.52
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 125,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.66
+   }
+  }
+ },
+ "furniture/補助標識": {
+  "cat": "furniture",
+  "label": "補助標識",
+  "n": 124,
+  "lods": {
+   "lod3": 57,
+   "lod1+lod3": 67
+  },
+  "groundFrom": {
+   "near": 124
+  },
+  "use": {
+   "平らな物（高さ 0.3m 未満）": 109,
+   "目の高さより上だけ": 14,
+   "細い（0.5m 未満）": 1
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 67,
+    "p10": 1.38,
+    "median": 2.97,
+    "p90": 4.76,
+    "max": 6.08
+   },
+   "baseAboveGroundM": {
+    "n": 67,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 3.5,
+    "max": 5.78
+   },
+   "planWidthM": {
+    "n": 67,
+    "p10": 0.4,
+    "median": 0.6,
+    "p90": 0.6,
+    "max": 0.9
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 67,
+    "p10": 0.0,
+    "median": 0.4,
+    "p90": 0.6,
+    "max": 0.9
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 124,
+    "p10": 1.46,
+    "median": 2.99,
+    "p90": 4.85,
+    "max": 6.45
+   },
+   "baseAboveGroundM": {
+    "n": 124,
+    "p10": 1.34,
+    "median": 2.84,
+    "p90": 4.56,
+    "max": 6.2
+   },
+   "planWidthM": {
+    "n": 124,
+    "p10": 0.4,
+    "median": 0.6,
+    "p90": 0.6,
+    "max": 0.9
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 124,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.33
+   }
+  }
+ },
+ "furniture/指示標示": {
+  "cat": "furniture",
+  "label": "指示標示",
+  "n": 120,
+  "lods": {
+   "lod3": 102,
+   "lod1+lod3": 18
+  },
+  "groundFrom": {
+   "near": 120
+  },
+  "use": {
+   "路面の物（標示・マンホールなど）": 120
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 18,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.01,
+    "max": 0.02
+   },
+   "baseAboveGroundM": {
+    "n": 18,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.01,
+    "max": 0.02
+   },
+   "planWidthM": {
+    "n": 18,
+    "p10": 3.99,
+    "median": 13.5,
+    "p90": 59.04,
+    "max": 59.5
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 18,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 120,
+    "p10": 0.0,
+    "median": 0.03,
+    "p90": 0.13,
+    "max": 1.66
+   },
+   "baseAboveGroundM": {
+    "n": 120,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.02
+   },
+   "planWidthM": {
+    "n": 120,
+    "p10": 3.89,
+    "median": 4.97,
+    "p90": 22.21,
+    "max": 88.5
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 120,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "furniture/車道中央線": {
+  "cat": "furniture",
+  "label": "車道中央線",
+  "n": 91,
+  "lods": {
+   "lod3": 86,
+   "lod1+lod3": 5
+  },
+  "groundFrom": {
+   "near": 91
+  },
+  "use": {
+   "路面の物（標示・マンホールなど）": 91
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 5,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.01,
+    "max": 0.01
+   },
+   "baseAboveGroundM": {
+    "n": 5,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.01,
+    "max": 0.01
+   },
+   "planWidthM": {
+    "n": 5,
+    "p10": 1.78,
+    "median": 5.93,
+    "p90": 52.48,
+    "max": 52.48
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 5,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 91,
+    "p10": 0.01,
+    "median": 0.07,
+    "p90": 0.31,
+    "max": 1.95
+   },
+   "baseAboveGroundM": {
+    "n": 91,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.66
+   },
+   "planWidthM": {
+    "n": 91,
+    "p10": 3.78,
+    "median": 13.18,
+    "p90": 76.03,
+    "max": 155.35
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 91,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.95
+   }
+  }
+ },
+ "furniture/看板（自立式）": {
+  "cat": "furniture",
+  "label": "看板（自立式）",
+  "n": 82,
+  "lods": {
+   "lod3": 28,
+   "lod1+lod3": 54
+  },
+  "groundFrom": {
+   "near": 82
+  },
+  "use": {
+   "さえぎる物に入れる": 37,
+   "目の高さに届かない": 3,
+   "細い（0.5m 未満）": 24,
+   "目の高さより上だけ": 18
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 54,
+    "p10": 1.9,
+    "median": 3.26,
+    "p90": 4.84,
+    "max": 5.75
+   },
+   "baseAboveGroundM": {
+    "n": 54,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.01,
+    "max": 3.32
+   },
+   "planWidthM": {
+    "n": 54,
+    "p10": 0.36,
+    "median": 0.89,
+    "p90": 3.64,
+    "max": 4.82
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 54,
+    "p10": 0.3,
+    "median": 0.89,
+    "p90": 3.64,
+    "max": 4.82
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 82,
+    "p10": 1.83,
+    "median": 3.09,
+    "p90": 4.74,
+    "max": 5.77
+   },
+   "baseAboveGroundM": {
+    "n": 82,
+    "p10": 0.0,
+    "median": 0.06,
+    "p90": 3.72,
+    "max": 5.08
+   },
+   "planWidthM": {
+    "n": 82,
+    "p10": 0.3,
+    "median": 0.89,
+    "p90": 1.7,
+    "max": 4.82
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 82,
+    "p10": 0.0,
+    "median": 0.3,
+    "p90": 1.42,
+    "max": 4.04
+   }
+  }
+ },
+ "furniture/案内標識": {
+  "cat": "furniture",
+  "label": "案内標識",
+  "n": 81,
+  "lods": {
+   "lod3": 23,
+   "lod1+lod3": 58
+  },
+  "groundFrom": {
+   "near": 81
+  },
+  "use": {
+   "目の高さより上だけ": 64,
+   "平らな物（高さ 0.3m 未満）": 16,
+   "細い（0.5m 未満）": 1
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 58,
+    "p10": 2.19,
+    "median": 3.42,
+    "p90": 6.71,
+    "max": 7.18
+   },
+   "baseAboveGroundM": {
+    "n": 58,
+    "p10": 0.0,
+    "median": 2.01,
+    "p90": 5.63,
+    "max": 6.5
+   },
+   "planWidthM": {
+    "n": 58,
+    "p10": 0.6,
+    "median": 1.2,
+    "p90": 1.71,
+    "max": 2.8
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 58,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 1.4,
+    "max": 2.0
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 81,
+    "p10": 2.24,
+    "median": 4.28,
+    "p90": 6.73,
+    "max": 7.78
+   },
+   "baseAboveGroundM": {
+    "n": 81,
+    "p10": 1.96,
+    "median": 3.9,
+    "p90": 5.99,
+    "max": 6.89
+   },
+   "planWidthM": {
+    "n": 81,
+    "p10": 0.6,
+    "median": 1.24,
+    "p90": 1.6,
+    "max": 2.82
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 81,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.05
+   }
+  }
+ },
+ "furniture/点字ブロック": {
+  "cat": "furniture",
+  "label": "点字ブロック",
+  "n": 79,
+  "lods": {
+   "lod3": 64,
+   "lod1+lod3": 15
+  },
+  "groundFrom": {
+   "near": 79
+  },
+  "use": {
+   "路面の物（標示・マンホールなど）": 79
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 15,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.02,
+    "max": 0.02
+   },
+   "baseAboveGroundM": {
+    "n": 15,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.02,
+    "max": 0.02
+   },
+   "planWidthM": {
+    "n": 15,
+    "p10": 1.22,
+    "median": 17.69,
+    "p90": 63.39,
+    "max": 79.88
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 15,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 79,
+    "p10": 0.0,
+    "median": 0.03,
+    "p90": 0.21,
+    "max": 0.68
+   },
+   "baseAboveGroundM": {
+    "n": 79,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.22
+   },
+   "planWidthM": {
+    "n": 79,
+    "p10": 1.67,
+    "median": 4.67,
+    "p90": 53.27,
+    "max": 161.02
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 79,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "furniture/側溝": {
+  "cat": "furniture",
+  "label": "側溝",
+  "n": 75,
+  "lods": {
+   "lod3": 47,
+   "lod1+lod3": 28
+  },
+  "groundFrom": {
+   "near": 75
+  },
+  "use": {
+   "平らな物（高さ 0.3m 未満）": 71,
+   "目の高さに届かない": 4
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 28,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.05
+   },
+   "baseAboveGroundM": {
+    "n": 28,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.05
+   },
+   "planWidthM": {
+    "n": 28,
+    "p10": 9.85,
+    "median": 17.28,
+    "p90": 23.74,
+    "max": 28.59
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 28,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 75,
+    "p10": 0.01,
+    "median": 0.1,
+    "p90": 0.76,
+    "max": 0.96
+   },
+   "baseAboveGroundM": {
+    "n": 75,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.5,
+    "max": 0.94
+   },
+   "planWidthM": {
+    "n": 75,
+    "p10": 2.8,
+    "median": 14.09,
+    "p90": 83.91,
+    "max": 201.5
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 75,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "furniture/車道外側線": {
+  "cat": "furniture",
+  "label": "車道外側線",
+  "n": 71,
+  "lods": {
+   "lod3": 68,
+   "lod1+lod3": 3
+  },
+  "groundFrom": {
+   "near": 71
+  },
+  "use": {
+   "路面の物（標示・マンホールなど）": 71
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 3,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "baseAboveGroundM": {
+    "n": 3,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 3,
+    "p10": 2.04,
+    "median": 5.62,
+    "p90": 12.23,
+    "max": 12.23
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 3,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 71,
+    "p10": 0.01,
+    "median": 0.08,
+    "p90": 0.53,
+    "max": 3.28
+   },
+   "baseAboveGroundM": {
+    "n": 71,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.19
+   },
+   "planWidthM": {
+    "n": 71,
+    "p10": 3.4,
+    "median": 10.62,
+    "p90": 87.27,
+    "max": 121.61
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 71,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 1.86
+   }
+  }
+ },
+ "furniture/路側": {
+  "cat": "furniture",
+  "label": "路側",
+  "n": 70,
+  "lods": {
+   "lod3": 51,
+   "lod1+lod3": 19
+  },
+  "groundFrom": {
+   "near": 70
+  },
+  "use": {
+   "細い（0.5m 未満）": 68,
+   "さえぎる物に入れる": 2
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 19,
+    "p10": 2.82,
+    "median": 3.26,
+    "p90": 6.54,
+    "max": 6.54
+   },
+   "baseAboveGroundM": {
+    "n": 19,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 19,
+    "p10": 0.08,
+    "median": 0.1,
+    "p90": 4.45,
+    "max": 4.65
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 19,
+    "p10": 0.08,
+    "median": 0.1,
+    "p90": 4.45,
+    "max": 4.65
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 70,
+    "p10": 2.8,
+    "median": 3.75,
+    "p90": 6.54,
+    "max": 6.91
+   },
+   "baseAboveGroundM": {
+    "n": 70,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.56,
+    "max": 0.83
+   },
+   "planWidthM": {
+    "n": 70,
+    "p10": 0.07,
+    "median": 0.07,
+    "p90": 2.95,
+    "max": 4.65
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 70,
+    "p10": 0.07,
+    "median": 0.07,
+    "p90": 0.18,
+    "max": 1.27
+   }
+  }
+ },
+ "furniture/道路標示": {
+  "cat": "furniture",
+  "label": "道路標示",
+  "n": 70,
+  "lods": {
+   "lod3": 57,
+   "lod1+lod3": 13
+  },
+  "groundFrom": {
+   "near": 70
+  },
+  "use": {
+   "路面の物（標示・マンホールなど）": 70
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 13,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "baseAboveGroundM": {
+    "n": 13,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 13,
+    "p10": 0.96,
+    "median": 2.93,
+    "p90": 12.95,
+    "max": 12.99
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 13,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 70,
+    "p10": 0.01,
+    "median": 0.04,
+    "p90": 0.42,
+    "max": 1.14
+   },
+   "baseAboveGroundM": {
+    "n": 70,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 70,
+    "p10": 4.06,
+    "median": 8.11,
+    "p90": 19.92,
+    "max": 215.42
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 70,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "furniture/指示標識": {
+  "cat": "furniture",
+  "label": "指示標識",
+  "n": 39,
+  "lods": {
+   "lod3": 28,
+   "lod1+lod3": 11
+  },
+  "groundFrom": {
+   "near": 39
+  },
+  "use": {
+   "目の高さより上だけ": 39
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 11,
+    "p10": 2.69,
+    "median": 3.13,
+    "p90": 6.34,
+    "max": 6.34
+   },
+   "baseAboveGroundM": {
+    "n": 11,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 2.15,
+    "max": 2.47
+   },
+   "planWidthM": {
+    "n": 11,
+    "p10": 0.4,
+    "median": 0.6,
+    "p90": 0.9,
+    "max": 0.9
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 11,
+    "p10": 0.0,
+    "median": 0.6,
+    "p90": 0.9,
+    "max": 0.9
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 39,
+    "p10": 2.61,
+    "median": 3.18,
+    "p90": 6.36,
+    "max": 6.36
+   },
+   "baseAboveGroundM": {
+    "n": 39,
+    "p10": 2.06,
+    "median": 2.72,
+    "p90": 5.26,
+    "max": 5.26
+   },
+   "planWidthM": {
+    "n": 39,
+    "p10": 0.4,
+    "median": 0.46,
+    "p90": 0.9,
+    "max": 0.9
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 39,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "furniture/地下出入口": {
+  "cat": "furniture",
+  "label": "地下出入口",
+  "n": 29,
+  "lods": {
+   "lod3": 1,
+   "lod1+lod3": 28
+  },
+  "groundFrom": {
+   "near": 29
+  },
+  "use": {
+   "さえぎる物に入れる": 18,
+   "目の高さに届かない": 7,
+   "細い（0.5m 未満）": 4
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 28,
+    "p10": 0.9,
+    "median": 3.22,
+    "p90": 4.98,
+    "max": 5.43
+   },
+   "baseAboveGroundM": {
+    "n": 28,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.01,
+    "max": 0.02
+   },
+   "planWidthM": {
+    "n": 28,
+    "p10": 6.84,
+    "median": 10.31,
+    "p90": 19.96,
+    "max": 21.76
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 28,
+    "p10": 0.0,
+    "median": 9.78,
+    "p90": 11.21,
+    "max": 19.96
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 29,
+    "p10": 0.92,
+    "median": 3.24,
+    "p90": 4.98,
+    "max": 5.43
+   },
+   "baseAboveGroundM": {
+    "n": 29,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.21,
+    "max": 0.33
+   },
+   "planWidthM": {
+    "n": 29,
+    "p10": 6.84,
+    "median": 10.31,
+    "p90": 19.96,
+    "max": 21.76
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 29,
+    "p10": 0.0,
+    "median": 0.86,
+    "p90": 9.46,
+    "max": 12.7
+   }
+  }
+ },
+ "furniture/停留所": {
+  "cat": "furniture",
+  "label": "停留所",
+  "n": 28,
+  "lods": {
+   "lod1+lod3": 28
+  },
+  "groundFrom": {
+   "near": 28
+  },
+  "use": {
+   "平らな物（高さ 0.3m 未満）": 6,
+   "細い（0.5m 未満）": 13,
+   "さえぎる物に入れる": 9
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 28,
+    "p10": 2.54,
+    "median": 3.08,
+    "p90": 3.34,
+    "max": 4.98
+   },
+   "baseAboveGroundM": {
+    "n": 28,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.05,
+    "max": 0.54
+   },
+   "planWidthM": {
+    "n": 28,
+    "p10": 0.2,
+    "median": 0.53,
+    "p90": 6.9,
+    "max": 8.68
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 28,
+    "p10": 0.2,
+    "median": 0.53,
+    "p90": 6.9,
+    "max": 8.68
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 28,
+    "p10": 2.54,
+    "median": 3.1,
+    "p90": 3.36,
+    "max": 4.98
+   },
+   "baseAboveGroundM": {
+    "n": 28,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 2.89,
+    "max": 2.9
+   },
+   "planWidthM": {
+    "n": 28,
+    "p10": 0.2,
+    "median": 0.53,
+    "p90": 6.9,
+    "max": 8.68
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 28,
+    "p10": 0.0,
+    "median": 0.45,
+    "p90": 0.91,
+    "max": 2.36
+   }
+  }
+ },
+ "furniture/集水桝": {
+  "cat": "furniture",
+  "label": "集水桝",
+  "n": 24,
+  "lods": {
+   "lod3": 24
+  },
+  "groundFrom": {
+   "near": 24
+  },
+  "use": {
+   "平らな物（高さ 0.3m 未満）": 23,
+   "目の高さに届かない": 1
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 24,
+    "p10": 0.0,
+    "median": 0.05,
+    "p90": 0.84,
+    "max": 0.89
+   },
+   "baseAboveGroundM": {
+    "n": 24,
+    "p10": 0.0,
+    "median": 0.03,
+    "p90": 0.84,
+    "max": 0.89
+   },
+   "planWidthM": {
+    "n": 24,
+    "p10": 0.75,
+    "median": 0.78,
+    "p90": 0.78,
+    "max": 73.68
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 24,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "furniture/視線誘導標": {
+  "cat": "furniture",
+  "label": "視線誘導標",
+  "n": 22,
+  "lods": {
+   "lod3": 14,
+   "lod1+lod3": 8
+  },
+  "groundFrom": {
+   "near": 22
+  },
+  "use": {
+   "細い（0.5m 未満）": 21,
+   "さえぎる物に入れる": 1
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 8,
+    "p10": 1.3,
+    "median": 2.06,
+    "p90": 2.33,
+    "max": 2.33
+   },
+   "baseAboveGroundM": {
+    "n": 8,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.06,
+    "max": 0.06
+   },
+   "planWidthM": {
+    "n": 8,
+    "p10": 0.39,
+    "median": 0.47,
+    "p90": 0.63,
+    "max": 0.63
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 8,
+    "p10": 0.39,
+    "median": 0.47,
+    "p90": 0.63,
+    "max": 0.63
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 22,
+    "p10": 1.72,
+    "median": 2.08,
+    "p90": 3.64,
+    "max": 3.74
+   },
+   "baseAboveGroundM": {
+    "n": 22,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 1.23,
+    "max": 1.46
+   },
+   "planWidthM": {
+    "n": 22,
+    "p10": 0.35,
+    "median": 0.47,
+    "p90": 0.72,
+    "max": 0.74
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 22,
+    "p10": 0.07,
+    "median": 0.31,
+    "p90": 0.39,
+    "max": 0.66
+   }
+  }
+ },
+ "furniture/コード7200": {
+  "cat": "furniture",
+  "label": "コード7200",
+  "n": 21,
+  "lods": {
+   "lod1+lod3": 21
+  },
+  "groundFrom": {
+   "near": 21
+  },
+  "use": {
+   "平らな物（高さ 0.3m 未満）": 21
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 21,
+    "p10": 0.0,
+    "median": 0.01,
+    "p90": 0.02,
+    "max": 0.18
+   },
+   "baseAboveGroundM": {
+    "n": 21,
+    "p10": 0.0,
+    "median": 0.01,
+    "p90": 0.02,
+    "max": 0.18
+   },
+   "planWidthM": {
+    "n": 21,
+    "p10": 0.78,
+    "median": 0.78,
+    "p90": 0.78,
+    "max": 0.8
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 21,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 21,
+    "p10": 0.0,
+    "median": 0.01,
+    "p90": 0.02,
+    "max": 0.18
+   },
+   "baseAboveGroundM": {
+    "n": 21,
+    "p10": 0.0,
+    "median": 0.01,
+    "p90": 0.02,
+    "max": 0.18
+   },
+   "planWidthM": {
+    "n": 21,
+    "p10": 0.78,
+    "median": 0.78,
+    "p90": 0.78,
+    "max": 0.8
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 21,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "furniture/道路情報管理施設": {
+  "cat": "furniture",
+  "label": "道路情報管理施設",
+  "n": 20,
+  "lods": {
+   "lod3": 10,
+   "lod1+lod3": 10
+  },
+  "groundFrom": {
+   "near": 20
+  },
+  "use": {
+   "平らな物（高さ 0.3m 未満）": 16,
+   "目の高さより上だけ": 4
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 10,
+    "p10": 3.94,
+    "median": 6.03,
+    "p90": 9.34,
+    "max": 9.34
+   },
+   "baseAboveGroundM": {
+    "n": 10,
+    "p10": 3.82,
+    "median": 5.78,
+    "p90": 9.21,
+    "max": 9.21
+   },
+   "planWidthM": {
+    "n": 10,
+    "p10": 0.17,
+    "median": 0.17,
+    "p90": 6.04,
+    "max": 6.04
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 10,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 20,
+    "p10": 4.14,
+    "median": 6.03,
+    "p90": 9.34,
+    "max": 11.72
+   },
+   "baseAboveGroundM": {
+    "n": 20,
+    "p10": 4.02,
+    "median": 5.78,
+    "p90": 9.21,
+    "max": 11.33
+   },
+   "planWidthM": {
+    "n": 20,
+    "p10": 0.17,
+    "median": 0.45,
+    "p90": 7.57,
+    "max": 13.03
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 20,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "furniture/消火栓": {
+  "cat": "furniture",
+  "label": "消火栓",
+  "n": 12,
+  "lods": {
+   "lod3": 6,
+   "lod1+lod3": 6
+  },
+  "groundFrom": {
+   "near": 12
+  },
+  "use": {
+   "平らな物（高さ 0.3m 未満）": 3,
+   "細い（0.5m 未満）": 9
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 6,
+    "p10": 1.55,
+    "median": 2.05,
+    "p90": 5.03,
+    "max": 5.03
+   },
+   "baseAboveGroundM": {
+    "n": 6,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 6,
+    "p10": 0.24,
+    "median": 0.24,
+    "p90": 0.85,
+    "max": 0.85
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 6,
+    "p10": 0.24,
+    "median": 0.24,
+    "p90": 0.85,
+    "max": 0.85
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 12,
+    "p10": 0.01,
+    "median": 1.61,
+    "p90": 5.03,
+    "max": 6.03
+   },
+   "baseAboveGroundM": {
+    "n": 12,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.47,
+    "max": 0.67
+   },
+   "planWidthM": {
+    "n": 12,
+    "p10": 0.24,
+    "median": 0.6,
+    "p90": 0.86,
+    "max": 1.15
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 12,
+    "p10": 0.0,
+    "median": 0.24,
+    "p90": 0.36,
+    "max": 0.36
+   }
+  }
+ },
+ "furniture/電線共同溝": {
+  "cat": "furniture",
+  "label": "電線共同溝",
+  "n": 11,
+  "lods": {
+   "lod1+lod3": 11
+  },
+  "groundFrom": {
+   "near": 11
+  },
+  "use": {
+   "さえぎる物に入れる": 11
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 11,
+    "p10": 1.27,
+    "median": 1.42,
+    "p90": 1.47,
+    "max": 1.51
+   },
+   "baseAboveGroundM": {
+    "n": 11,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.01,
+    "max": 0.03
+   },
+   "planWidthM": {
+    "n": 11,
+    "p10": 1.15,
+    "median": 1.17,
+    "p90": 1.21,
+    "max": 1.21
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 11,
+    "p10": 1.15,
+    "median": 1.17,
+    "p90": 1.21,
+    "max": 1.21
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 11,
+    "p10": 1.29,
+    "median": 1.44,
+    "p90": 1.49,
+    "max": 1.53
+   },
+   "baseAboveGroundM": {
+    "n": 11,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.01,
+    "max": 0.03
+   },
+   "planWidthM": {
+    "n": 11,
+    "p10": 1.15,
+    "median": 1.17,
+    "p90": 1.21,
+    "max": 1.21
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 11,
+    "p10": 1.15,
+    "median": 1.17,
+    "p90": 1.21,
+    "max": 1.21
+   }
+  }
+ },
+ "furniture/道路標識": {
+  "cat": "furniture",
+  "label": "道路標識",
+  "n": 9,
+  "lods": {
+   "lod1+lod3": 9
+  },
+  "groundFrom": {
+   "near": 9
+  },
+  "use": {
+   "目の高さより上だけ": 7,
+   "平らな物（高さ 0.3m 未満）": 2
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 9,
+    "p10": 2.08,
+    "median": 3.51,
+    "p90": 6.34,
+    "max": 6.34
+   },
+   "baseAboveGroundM": {
+    "n": 9,
+    "p10": 0.0,
+    "median": 2.1,
+    "p90": 5.64,
+    "max": 5.64
+   },
+   "planWidthM": {
+    "n": 9,
+    "p10": 0.12,
+    "median": 0.55,
+    "p90": 0.65,
+    "max": 0.65
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 9,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.18,
+    "max": 0.18
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 9,
+    "p10": 2.08,
+    "median": 3.51,
+    "p90": 6.34,
+    "max": 6.34
+   },
+   "baseAboveGroundM": {
+    "n": 9,
+    "p10": 1.83,
+    "median": 2.76,
+    "p90": 5.64,
+    "max": 5.64
+   },
+   "planWidthM": {
+    "n": 9,
+    "p10": 0.12,
+    "median": 0.55,
+    "p90": 0.65,
+    "max": 0.65
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 9,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "furniture/管理用地上施設": {
+  "cat": "furniture",
+  "label": "管理用地上施設",
+  "n": 9,
+  "lods": {
+   "lod1+lod3": 9
+  },
+  "groundFrom": {
+   "near": 9
+  },
+  "use": {
+   "さえぎる物に入れる": 9
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 9,
+    "p10": 1.57,
+    "median": 1.81,
+    "p90": 2.88,
+    "max": 2.88
+   },
+   "baseAboveGroundM": {
+    "n": 9,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 9,
+    "p10": 0.52,
+    "median": 1.19,
+    "p90": 3.69,
+    "max": 3.69
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 9,
+    "p10": 0.52,
+    "median": 1.19,
+    "p90": 3.69,
+    "max": 3.69
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 9,
+    "p10": 1.57,
+    "median": 1.81,
+    "p90": 2.9,
+    "max": 2.9
+   },
+   "baseAboveGroundM": {
+    "n": 9,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.05,
+    "max": 0.05
+   },
+   "planWidthM": {
+    "n": 9,
+    "p10": 0.52,
+    "median": 1.19,
+    "p90": 3.69,
+    "max": 3.69
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 9,
+    "p10": 0.52,
+    "median": 1.19,
+    "p90": 3.05,
+    "max": 3.05
+   }
+  }
+ },
+ "furniture/郵便ポスト": {
+  "cat": "furniture",
+  "label": "郵便ポスト",
+  "n": 5,
+  "lods": {
+   "lod1+lod3": 5
+  },
+  "groundFrom": {
+   "near": 5
+  },
+  "use": {
+   "目の高さに届かない": 1,
+   "さえぎる物に入れる": 4
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 5,
+    "p10": 1.13,
+    "median": 1.27,
+    "p90": 1.41,
+    "max": 1.41
+   },
+   "baseAboveGroundM": {
+    "n": 5,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 5,
+    "p10": 0.57,
+    "median": 0.93,
+    "p90": 0.94,
+    "max": 0.94
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 5,
+    "p10": 0.0,
+    "median": 0.93,
+    "p90": 0.93,
+    "max": 0.93
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 5,
+    "p10": 1.15,
+    "median": 1.29,
+    "p90": 1.43,
+    "max": 1.43
+   },
+   "baseAboveGroundM": {
+    "n": 5,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 5,
+    "p10": 0.57,
+    "median": 0.93,
+    "p90": 0.94,
+    "max": 0.94
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 5,
+    "p10": 0.0,
+    "median": 0.93,
+    "p90": 0.93,
+    "max": 0.93
+   }
+  }
+ },
+ "furniture/電話ボックス": {
+  "cat": "furniture",
+  "label": "電話ボックス",
+  "n": 5,
+  "lods": {
+   "lod1+lod3": 5
+  },
+  "groundFrom": {
+   "near": 5
+  },
+  "use": {
+   "さえぎる物に入れる": 5
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 5,
+    "p10": 2.23,
+    "median": 2.55,
+    "p90": 2.55,
+    "max": 2.55
+   },
+   "baseAboveGroundM": {
+    "n": 5,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 5,
+    "p10": 1.22,
+    "median": 1.28,
+    "p90": 1.28,
+    "max": 1.28
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 5,
+    "p10": 1.22,
+    "median": 1.28,
+    "p90": 1.28,
+    "max": 1.28
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 5,
+    "p10": 2.25,
+    "median": 2.55,
+    "p90": 2.55,
+    "max": 2.55
+   },
+   "baseAboveGroundM": {
+    "n": 5,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 5,
+    "p10": 1.22,
+    "median": 1.28,
+    "p90": 1.28,
+    "max": 1.28
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 5,
+    "p10": 1.22,
+    "median": 1.28,
+    "p90": 1.28,
+    "max": 1.28
+   }
+  }
+ },
+ "furniture/情報BOX": {
+  "cat": "furniture",
+  "label": "情報BOX",
+  "n": 4,
+  "lods": {
+   "lod1+lod3": 4
+  },
+  "groundFrom": {
+   "near": 4
+  },
+  "use": {
+   "目の高さに届かない": 1,
+   "さえぎる物に入れる": 1,
+   "細い（0.5m 未満）": 2
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 4,
+    "p10": 0.75,
+    "median": 1.65,
+    "p90": 1.74,
+    "max": 1.74
+   },
+   "baseAboveGroundM": {
+    "n": 4,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 4,
+    "p10": 0.34,
+    "median": 0.5,
+    "p90": 0.88,
+    "max": 0.88
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 4,
+    "p10": 0.0,
+    "median": 0.36,
+    "p90": 0.88,
+    "max": 0.88
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 4,
+    "p10": 0.77,
+    "median": 1.67,
+    "p90": 1.76,
+    "max": 1.76
+   },
+   "baseAboveGroundM": {
+    "n": 4,
+    "p10": 0.04,
+    "median": 0.47,
+    "p90": 0.56,
+    "max": 0.56
+   },
+   "planWidthM": {
+    "n": 4,
+    "p10": 0.34,
+    "median": 0.5,
+    "p90": 0.88,
+    "max": 0.88
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 4,
+    "p10": 0.0,
+    "median": 0.36,
+    "p90": 0.88,
+    "max": 0.88
+   }
+  }
+ },
+ "furniture/ベンチ": {
+  "cat": "furniture",
+  "label": "ベンチ",
+  "n": 4,
+  "lods": {
+   "lod1+lod3": 4
+  },
+  "groundFrom": {
+   "near": 4
+  },
+  "use": {
+   "目の高さに届かない": 4
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 4,
+    "p10": 0.69,
+    "median": 0.79,
+    "p90": 0.97,
+    "max": 0.97
+   },
+   "baseAboveGroundM": {
+    "n": 4,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 4,
+    "p10": 1.25,
+    "median": 1.77,
+    "p90": 1.84,
+    "max": 1.84
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 4,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 4,
+    "p10": 0.7,
+    "median": 0.79,
+    "p90": 0.97,
+    "max": 0.97
+   },
+   "baseAboveGroundM": {
+    "n": 4,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 4,
+    "p10": 1.25,
+    "median": 1.77,
+    "p90": 1.84,
+    "max": 1.84
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 4,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "furniture/片持": {
+  "cat": "furniture",
+  "label": "片持",
+  "n": 3,
+  "lods": {
+   "lod3": 1,
+   "lod1+lod3": 2
+  },
+  "groundFrom": {
+   "near": 3
+  },
+  "use": {
+   "細い（0.5m 未満）": 3
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 2,
+    "p10": 8.34,
+    "median": 9.51,
+    "p90": 9.51,
+    "max": 9.51
+   },
+   "baseAboveGroundM": {
+    "n": 2,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 2,
+    "p10": 4.71,
+    "median": 5.69,
+    "p90": 5.69,
+    "max": 5.69
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 2,
+    "p10": 4.71,
+    "median": 5.69,
+    "p90": 5.69,
+    "max": 5.69
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 3,
+    "p10": 7.85,
+    "median": 8.34,
+    "p90": 9.51,
+    "max": 9.51
+   },
+   "baseAboveGroundM": {
+    "n": 3,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.45,
+    "max": 0.45
+   },
+   "planWidthM": {
+    "n": 3,
+    "p10": 4.4,
+    "median": 4.71,
+    "p90": 5.69,
+    "max": 5.69
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 3,
+    "p10": 0.2,
+    "median": 0.36,
+    "p90": 0.4,
+    "max": 0.4
+   }
+  }
+ },
+ "furniture/道路情報板": {
+  "cat": "furniture",
+  "label": "道路情報板",
+  "n": 2,
+  "lods": {
+   "lod3": 2
+  },
+  "groundFrom": {
+   "near": 2
+  },
+  "use": {
+   "目の高さより上だけ": 2
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 2,
+    "p10": 5.14,
+    "median": 7.32,
+    "p90": 7.32,
+    "max": 7.32
+   },
+   "baseAboveGroundM": {
+    "n": 2,
+    "p10": 1.68,
+    "median": 6.21,
+    "p90": 6.21,
+    "max": 6.21
+   },
+   "planWidthM": {
+    "n": 2,
+    "p10": 1.04,
+    "median": 2.02,
+    "p90": 2.02,
+    "max": 2.02
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 2,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "furniture/警戒標識": {
+  "cat": "furniture",
+  "label": "警戒標識",
+  "n": 2,
+  "lods": {
+   "lod3": 2
+  },
+  "groundFrom": {
+   "near": 2
+  },
+  "use": {
+   "目の高さより上だけ": 2
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 2,
+    "p10": 4.16,
+    "median": 4.26,
+    "p90": 4.26,
+    "max": 4.26
+   },
+   "baseAboveGroundM": {
+    "n": 2,
+    "p10": 3.34,
+    "median": 3.65,
+    "p90": 3.65,
+    "max": 3.65
+   },
+   "planWidthM": {
+    "n": 2,
+    "p10": 0.62,
+    "median": 0.82,
+    "p90": 0.82,
+    "max": 0.82
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 2,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "furniture/道路反射鏡": {
+  "cat": "furniture",
+  "label": "道路反射鏡",
+  "n": 2,
+  "lods": {
+   "lod1+lod3": 2
+  },
+  "groundFrom": {
+   "near": 2
+  },
+  "use": {
+   "目の高さより上だけ": 2
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 2,
+    "p10": 2.98,
+    "median": 3.49,
+    "p90": 3.49,
+    "max": 3.49
+   },
+   "baseAboveGroundM": {
+    "n": 2,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 2,
+    "p10": 0.99,
+    "median": 1.0,
+    "p90": 1.0,
+    "max": 1.0
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 2,
+    "p10": 0.99,
+    "median": 1.0,
+    "p90": 1.0,
+    "max": 1.0
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 2,
+    "p10": 3.0,
+    "median": 3.51,
+    "p90": 3.51,
+    "max": 3.51
+   },
+   "baseAboveGroundM": {
+    "n": 2,
+    "p10": 2.0,
+    "median": 2.53,
+    "p90": 2.53,
+    "max": 2.53
+   },
+   "planWidthM": {
+    "n": 2,
+    "p10": 0.99,
+    "median": 1.0,
+    "p90": 1.0,
+    "max": 1.0
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 2,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "furniture/門型": {
+  "cat": "furniture",
+  "label": "門型",
+  "n": 1,
+  "lods": {
+   "lod3": 1
+  },
+  "groundFrom": {
+   "near": 1
+  },
+  "use": {
+   "さえぎる物に入れる": 1
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 1,
+    "p10": 6.74,
+    "median": 6.74,
+    "p90": 6.74,
+    "max": 6.74
+   },
+   "baseAboveGroundM": {
+    "n": 1,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 1,
+    "p10": 20.48,
+    "median": 20.48,
+    "p90": 20.48,
+    "max": 20.48
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 1,
+    "p10": 0.68,
+    "median": 0.68,
+    "p90": 0.68,
+    "max": 0.68
+   }
+  }
+ },
+ "furniture/建造物": {
+  "cat": "furniture",
+  "label": "建造物",
+  "n": 1,
+  "lods": {
+   "lod3": 1
+  },
+  "groundFrom": {
+   "near": 1
+  },
+  "use": {
+   "さえぎる物に入れる": 1
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 1,
+    "p10": 4.13,
+    "median": 4.13,
+    "p90": 4.13,
+    "max": 4.13
+   },
+   "baseAboveGroundM": {
+    "n": 1,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 1,
+    "p10": 5.19,
+    "median": 5.19,
+    "p90": 5.19,
+    "max": 5.19
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 1,
+    "p10": 5.19,
+    "median": 5.19,
+    "p90": 5.19,
+    "max": 5.19
+   }
+  }
+ },
+ "furniture/距離標": {
+  "cat": "furniture",
+  "label": "距離標",
+  "n": 1,
+  "lods": {
+   "lod3": 1
+  },
+  "groundFrom": {
+   "near": 1
+  },
+  "use": {
+   "目の高さに届かない": 1
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 1,
+    "p10": 0.31,
+    "median": 0.31,
+    "p90": 0.31,
+    "max": 0.31
+   },
+   "baseAboveGroundM": {
+    "n": 1,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 1,
+    "p10": 0.1,
+    "median": 0.1,
+    "p90": 0.1,
+    "max": 0.1
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 1,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   }
+  }
+ },
+ "furniture/掲示板": {
+  "cat": "furniture",
+  "label": "掲示板",
+  "n": 1,
+  "lods": {
+   "lod1+lod3": 1
+  },
+  "groundFrom": {
+   "near": 1
+  },
+  "use": {
+   "さえぎる物に入れる": 1
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 1,
+    "p10": 3.42,
+    "median": 3.42,
+    "p90": 3.42,
+    "max": 3.42
+   },
+   "baseAboveGroundM": {
+    "n": 1,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+   },
+   "planWidthM": {
+    "n": 1,
+    "p10": 5.32,
+    "median": 5.32,
+    "p90": 5.32,
+    "max": 5.32
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 1,
+    "p10": 5.32,
+    "median": 5.32,
+    "p90": 5.32,
+    "max": 5.32
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 1,
+    "p10": 3.44,
+    "median": 3.44,
+    "p90": 3.44,
+    "max": 3.44
+   },
+   "baseAboveGroundM": {
+    "n": 1,
+    "p10": 0.14,
+    "median": 0.14,
+    "p90": 0.14,
+    "max": 0.14
+   },
+   "planWidthM": {
+    "n": 1,
+    "p10": 5.32,
+    "median": 5.32,
+    "p90": 5.32,
+    "max": 5.32
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 1,
+    "p10": 5.32,
+    "median": 5.32,
+    "p90": 5.32,
+    "max": 5.32
+   }
+  }
+ },
+ "planting/不明": {
+  "cat": "planting",
+  "label": "不明",
+  "n": 66,
+  "lods": {
+   "lod1+lod3": 66
+  },
+  "groundFrom": {
+   "near": 66
+  },
+  "use": {
+   "目の高さに届かない": 49,
+   "平らな物（高さ 0.3m 未満）": 3,
+   "さえぎる物に入れる": 14
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 66,
+    "p10": 0.37,
+    "median": 0.96,
+    "p90": 1.55,
+    "max": 4.19
+   },
+   "baseAboveGroundM": {
+    "n": 66,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.01,
+    "max": 0.03
+   },
+   "planWidthM": {
+    "n": 66,
+    "p10": 1.36,
+    "median": 4.64,
+    "p90": 21.81,
+    "max": 47.3
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 66,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 14.4,
+    "max": 40.53
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 66,
+    "p10": 0.37,
+    "median": 0.96,
+    "p90": 1.55,
+    "max": 4.19
+   },
+   "baseAboveGroundM": {
+    "n": 66,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.01,
+    "max": 0.03
+   },
+   "planWidthM": {
+    "n": 66,
+    "p10": 1.36,
+    "median": 4.64,
+    "p90": 21.81,
+    "max": 47.3
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 66,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 14.4,
+    "max": 40.53
+   }
+  },
+  "attr": {
+   "averageHeight": null
+  }
+ },
+ "planting/中木（1〜3m）": {
+  "cat": "planting",
+  "label": "中木（1〜3m）",
+  "n": 37,
+  "lods": {
+   "lod3": 37
+  },
+  "groundFrom": {
+   "near": 37
+  },
+  "use": {
+   "さえぎる物に入れる": 33,
+   "目の高さに届かない": 4
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 37,
+    "p10": 1.16,
+    "median": 1.66,
+    "p90": 2.58,
+    "max": 3.49
+   },
+   "baseAboveGroundM": {
+    "n": 37,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.94,
+    "max": 1.45
+   },
+   "planWidthM": {
+    "n": 37,
+    "p10": 3.18,
+    "median": 5.42,
+    "p90": 25.31,
+    "max": 28.79
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 37,
+    "p10": 0.0,
+    "median": 3.8,
+    "p90": 17.71,
+    "max": 28.79
+   }
+  },
+  "attr": {
+   "averageHeight": {
+    "n": 37,
+    "p10": 1.1,
+    "median": 1.4,
+    "p90": 1.8,
+    "max": 2.03
+   }
+  }
+ },
+ "planting/低木（1m未満）": {
+  "cat": "planting",
+  "label": "低木（1m未満）",
+  "n": 8,
+  "lods": {
+   "lod3": 8
+  },
+  "groundFrom": {
+   "near": 8
+  },
+  "use": {
+   "目の高さに届かない": 7,
+   "さえぎる物に入れる": 1
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 8,
+    "p10": 0.7,
+    "median": 0.86,
+    "p90": 1.67,
+    "max": 1.67
+   },
+   "baseAboveGroundM": {
+    "n": 8,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 0.81,
+    "max": 0.81
+   },
+   "planWidthM": {
+    "n": 8,
+    "p10": 3.69,
+    "median": 13.22,
+    "p90": 19.88,
+    "max": 19.88
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 8,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 13.22,
+    "max": 13.22
+   }
+  },
+  "attr": {
+   "averageHeight": {
+    "n": 8,
+    "p10": 0.7,
+    "median": 0.86,
+    "p90": 0.96,
+    "max": 0.96
+   }
+  }
+ },
+ "planting/高木（3m以上）": {
+  "cat": "planting",
+  "label": "高木（3m以上）",
+  "n": 1,
+  "lods": {
+   "lod3": 1
+  },
+  "groundFrom": {
+   "near": 1
+  },
+  "use": {
+   "さえぎる物に入れる": 1
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 1,
+    "p10": 7.62,
+    "median": 7.62,
+    "p90": 7.62,
+    "max": 7.62
+   },
+   "baseAboveGroundM": {
+    "n": 1,
+    "p10": 1.39,
+    "median": 1.39,
+    "p90": 1.39,
+    "max": 1.39
+   },
+   "planWidthM": {
+    "n": 1,
+    "p10": 15.17,
+    "median": 15.17,
+    "p90": 15.17,
+    "max": 15.17
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 1,
+    "p10": 15.17,
+    "median": 15.17,
+    "p90": 15.17,
+    "max": 15.17
+   }
+  },
+  "attr": {
+   "averageHeight": {
+    "n": 1,
+    "p10": 6.23,
+    "median": 6.23,
+    "p90": 6.23,
+    "max": 6.23
+   }
+  }
+ },
+ "tree/不明": {
+  "cat": "tree",
+  "label": "不明",
+  "n": 98,
+  "lods": {
+   "lod1+lod3": 98
+  },
+  "groundFrom": {
+   "near": 98
+  },
+  "use": {
+   "細い（0.5m 未満）": 90,
+   "さえぎる物に入れる": 8
+  },
+  "lod1": {
+   "topAboveGroundM": {
+    "n": 98,
+    "p10": 6.81,
+    "median": 8.58,
+    "p90": 14.15,
+    "max": 15.17
+   },
+   "baseAboveGroundM": {
+    "n": 98,
+    "p10": 0.0,
+    "median": 0.05,
+    "p90": 0.45,
+    "max": 0.74
+   },
+   "planWidthM": {
+    "n": 98,
+    "p10": 2.0,
+    "median": 3.25,
+    "p90": 4.34,
+    "max": 4.59
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 98,
+    "p10": 2.0,
+    "median": 3.25,
+    "p90": 4.34,
+    "max": 4.59
+   }
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 98,
+    "p10": 6.81,
+    "median": 8.58,
+    "p90": 14.15,
+    "max": 15.17
+   },
+   "baseAboveGroundM": {
+    "n": 98,
+    "p10": 0.0,
+    "median": 0.05,
+    "p90": 0.45,
+    "max": 0.74
+   },
+   "planWidthM": {
+    "n": 98,
+    "p10": 2.0,
+    "median": 3.25,
+    "p90": 4.34,
+    "max": 4.59
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 98,
+    "p10": 0.3,
+    "median": 0.3,
+    "p90": 0.37,
+    "max": 3.0
+   }
+  },
+  "attr": {
+   "height": null,
+   "crownDiameter": null,
+   "trunkDiameter": null
+  }
+ },
+ "tree/高木（3m以上）": {
+  "cat": "tree",
+  "label": "高木（3m以上）",
+  "n": 74,
+  "lods": {
+   "lod3": 74
+  },
+  "groundFrom": {
+   "near": 74
+  },
+  "use": {
+   "細い（0.5m 未満）": 66,
+   "さえぎる物に入れる": 8
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 74,
+    "p10": 5.65,
+    "median": 8.05,
+    "p90": 11.18,
+    "max": 15.2
+   },
+   "baseAboveGroundM": {
+    "n": 74,
+    "p10": 0.0,
+    "median": 0.0,
+    "p90": 1.16,
+    "max": 1.46
+   },
+   "planWidthM": {
+    "n": 74,
+    "p10": 2.49,
+    "median": 4.29,
+    "p90": 5.9,
+    "max": 19.32
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 74,
+    "p10": 0.12,
+    "median": 0.26,
+    "p90": 0.52,
+    "max": 1.45
+   }
+  },
+  "attr": {
+   "height": {
+    "n": 74,
+    "p10": 3.88,
+    "median": 5.92,
+    "p90": 7.99,
+    "max": 12.38
+   },
+   "crownDiameter": null,
+   "trunkDiameter": null
+  }
+ },
+ "tree/中木（1〜3m）": {
+  "cat": "tree",
+  "label": "中木（1〜3m）",
+  "n": 10,
+  "lods": {
+   "lod3": 10
+  },
+  "groundFrom": {
+   "near": 10
+  },
+  "use": {
+   "さえぎる物に入れる": 3,
+   "細い（0.5m 未満）": 7
+  },
+  "lod3": {
+   "topAboveGroundM": {
+    "n": 10,
+    "p10": 3.84,
+    "median": 4.67,
+    "p90": 5.63,
+    "max": 5.63
+   },
+   "baseAboveGroundM": {
+    "n": 10,
+    "p10": 0.0,
+    "median": 0.1,
+    "p90": 1.46,
+    "max": 1.46
+   },
+   "planWidthM": {
+    "n": 10,
+    "p10": 1.82,
+    "median": 2.25,
+    "p90": 2.98,
+    "max": 2.98
+   },
+   "eyeWidthM（目の高さで切った幅の大きい方）": {
+    "n": 10,
+    "p10": 0.12,
+    "median": 0.18,
+    "p90": 1.21,
+    "max": 1.21
+   }
+  },
+  "attr": {
+   "height": {
+    "n": 10,
+    "p10": 2.2,
+    "median": 2.61,
+    "p90": 2.98,
+    "max": 2.98
+   },
+   "crownDiameter": null,
+   "trunkDiameter": null
+  }
+ }
+}

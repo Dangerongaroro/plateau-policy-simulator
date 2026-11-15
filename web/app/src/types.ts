@@ -1,6 +1,6 @@
 // サーバ（web/server/src/main.ts・run.ts）の応答の型を写したもの。サーバはアプリの依存にしない。
 // @pls/schema からは型だけを読む（値を読むと zod が最初の JS に入るため）。
-import type { Amendment, Demand, MetricKey, Mobility, RoadSection, RuleSpec } from "@pls/schema";
+import type { Amendment, Demand, MetricKey, Mobility, RoadSection, RuleSpec, SightBlocker } from "@pls/schema";
 
 export interface ArticleInput { docId: string; lawTitle: string; articlePath: string; text: string; }
 export interface Issue { path: string; level: "error" | "warning"; message: string; }
@@ -54,6 +54,8 @@ export interface StreetEnd {
   before: Partial<Record<Mobility, { speedKmh: number; stopM: number }>>; after: Partial<Record<Mobility, { speedKmh: number; stopM: number }>>;
   dangerBefore: Mobility[]; dangerAfter: Mobility[];
   geom: { p: [number, number]; bearings: [number, number]; paths: [string, string]; otherLinkId: string; otherName: string | null };
+  /** 見通しをさえぎった物（建物・街路樹・植え込み・設備）と、建物だけで計算したときの見通し。前の版の結果にはない */
+  blocker?: { kind: SightBlocker | null; p: [number, number] | null; buildingOnlyM: number; id?: string | null; label?: string | null };
 }
 
 /** 改正の前後で、出会い頭の危険な角かどうかが変わった角（p: 交点、s: new=危険になる・resolved=危険でなくなる、d: 見通し m） */

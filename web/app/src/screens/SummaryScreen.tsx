@@ -131,7 +131,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
       <section className="pls-city" aria-labelledby="city-h">
         <div className="pls-city__map">
           <h2 className="pls-h2" id="city-h">千代田区の道路</h2>
-          <p className="pls-city__about">歩道の幅と坂の勾配はPLATEAUの道路モデルから、角の見通しと歩行者の量は建物モデルから求めています。簡易危険度は歩行者の混み具合、歩道を通る車両の量と速さ（坂では向きで変わります）、通りの両端の角で止まりきれるかから出した値です。</p>
+          <p className="pls-city__about">歩道の幅と坂の勾配はPLATEAUの道路モデルから、角の見通しは建物・都市設備・植生のモデルから、歩行者の量は建物モデルから求めています。簡易危険度は歩行者の混み具合、歩道を通る車両の量と速さ（坂では向きで変わります）、通りの両端の角で止まりきれるかから出した値です。</p>
           {st && (
             <div className="pls-seg pls-no-print" role="group" aria-label="地図の表示">
               <button type="button" className="pls-seg__btn" aria-pressed={view === "2d"} onClick={() => setView("2d")}>千代田区の全体（2D）</button>
@@ -201,7 +201,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
             <li>交通量は建物の用途と床面積から見積もった値で、実測ではありません。</li>
             <li>ルールを守る人の割合なども仮の値にして、現行法と改正案でそろえています。</li>
             <li>交差点は角の見通しと出会い頭だけを扱っています。信号と右左折は扱っていません。件数は増えたか減ったかの向きを見てください。</li>
-            <li>角の見通しはPLATEAUの建物の壁だけから計算しています。塀・街路樹・駐車車両は入っていないので、実際にはもっと見通しの悪い角があります。</li>
+            <li>角の見通しはPLATEAUの建物の壁と、目の高さに届く都市設備・街路樹・植え込みから計算しています。都市設備と植生のモデルがあるのは区の一部（東京駅のまわりなど）だけです。そのほかの場所の塀・街路樹と、駐車車両は入っていないので、実際にはもっと見通しの悪い角があります。</li>
             <li>止まるまでの距離の計算では、自転車の設計値の反応時間2.5秒を、すべての速さに当てています（遅い速さでは厳しめです）。</li>
             <li>歩道の幅は植樹帯を含みます。千代田区の道路モデルはLOD3でも植樹帯を分けていないためです。</li>
             {riskCornerNote(r) && <li>{riskCornerNote(r)}</li>}
@@ -260,7 +260,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
               <div className="dads-description-list__item"><dt>処理にかかった時間</dt><dd>{(["base", "amend", "city", "street"] as const).filter((k) => r.timings[k] != null).map((k) => `${{ base: "現行法の読み取り", amend: "改正の読み取り", city: "千代田区の道路への当てはめ", street: "通りのシミュレーション" }[k]} ${fmtDuration(r.timings[k]!)}`).join("、") || "—"}{IS_STATIC ? "（公開版の結果を作ったときの時間）" : ""}</dd></div>
               <div className="dads-description-list__item"><dt>読み取りの確かさ（測定）</dt><dd>{evalText()}</dd></div>
               <div className="dads-description-list__item"><dt>千代田区の道路</dt><dd>歩道のある{num(c.screened)}区間。3D都市モデル（Project PLATEAU）の道路モデルと建物モデルから作りました。</dd></div>
-              <div className="dads-description-list__item"><dt>坂と角</dt><dd>勾配は道路モデル（LOD3）の路面の標高から求めました（LOD3のある区間だけ）。角の見通しは建物モデル（LOD2）の壁を目の高さで切った線から計算しました{c.corners ? `（歩道に面した角${num(c.corners.assessed)}か所）` : ""}。止まるまでの距離は自転車の設計で使われる式（反応2.5秒、濡れた路面）で見積もっています。</dd></div>
+              <div className="dads-description-list__item"><dt>坂と角</dt><dd>勾配は道路モデル（LOD3）の路面の標高から求めました（LOD3のある区間だけ）。角の見通しは建物モデル（LOD2）の壁と、都市設備・植生モデル（LOD3）のうち目の高さに届く物を、目の高さで切った線から計算しました{c.corners ? `（歩道に面した角${num(c.corners.assessed)}か所）` : ""}。止まるまでの距離は自転車の設計で使われる式（反応2.5秒、濡れた路面）で見積もっています。</dd></div>
               <div className="dads-description-list__item"><dt>出典</dt><dd>
                 3D都市モデル（Project PLATEAU）千代田区（2025年度）（国土交通省）を加工して作成／地理院タイル（国土地理院）／© OpenStreetMap contributors（ODbL）／e-Govの法令データ
               </dd></div>
