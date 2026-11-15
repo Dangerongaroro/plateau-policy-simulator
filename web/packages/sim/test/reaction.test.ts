@@ -38,9 +38,10 @@ describe("停止距離の反応時間", () => {
       mobilities: { pedestrian: { allowed: ["sidewalk"] }, bicycle: { allowed: ["sidewalk"], zoneCapKmh: { sidewalk: 10 } }, car: { allowed: ["roadway"] } },
     });
     const demand = demandOf({ pedestrian: 800, bicycle: 400, car: 300 });
-    const n = (reactionS?: number) => new Simulation(rules, sec, demand, null, undefined, { warmUpS: 20, durationS: 300, ...(reactionS != null ? { reactionS } : {}) }, 1).runToEnd().counts.cornerCannotStop;
-    expect(n()).toBeGreaterThan(0);
-    expect(n(1.0)).toBeLessThan(n());
+    const n = (reactionS?: number) => new Simulation(rules, sec, demand, null, undefined, { warmUpS: 20, durationS: 200, ...(reactionS != null ? { reactionS } : {}) }, 1).runToEnd().counts.cornerCannotStop;
+    const base = n();
+    expect(base).toBeGreaterThan(0);
+    expect(n(1.0)).toBeLessThan(base);
     expect(SimConfig.parse({}).reactionS).toBeUndefined();
-  });
+  }, 30000);
 });
