@@ -9,25 +9,25 @@
   "minAreaM2": 10.0
  },
  "approachesPerIntersection": {
-  "0": 115,
-  "1": 791,
-  "2": 1391,
-  "3": 1368,
-  "4": 624,
+  "0": 111,
+  "1": 776,
+  "2": 1380,
+  "3": 1385,
+  "4": 636,
   "5": 22,
-  "6": 13
+  "6": 14
  },
  "linkEnds": {
-  "total": 10806,
-  "attached": 10361,
-  "unattached": 445,
+  "total": 13664,
+  "attached": 10429,
+  "unattached": 3235,
   "maxGapM": 12.0
  },
  "corners": {
-  "total": 9570,
-  "withSight": 6348,
+  "total": 9653,
+  "withSight": 6439,
   "noSightReasons": {
-   "角でない": 3219,
+   "角でない": 3211,
    "通り道の交点が求まらない": 3
   }
  },
@@ -37,67 +37,67 @@
    "min": 0.0,
    "p10": 2.0,
    "median": 4.5,
-   "p90": 17.5,
+   "p90": 18.0,
    "max": 40.0
   },
   "bothSidewalk": {
-   "n": 1178,
+   "n": 1190,
    "min": 0.5,
    "p10": 5.0,
    "median": 9.5,
-   "p90": 33.5,
+   "p90": 35.0,
    "max": 40.0
   },
   "atLeastOneRoadwayEdge": {
-   "n": 5170,
+   "n": 5249,
    "min": 0.0,
    "p10": 2.0,
-   "median": 3.5,
-   "p90": 14.0,
+   "median": 4.0,
+   "p90": 14.5,
    "max": 40.0
   },
   "hist": [
    {
     "from": 0,
     "to": 5,
-    "corners": 3367,
+    "corners": 3393,
     "cornersBothSidewalk": 110
    },
    {
     "from": 5,
     "to": 10,
-    "corners": 1544,
-    "cornersBothSidewalk": 499
+    "corners": 1568,
+    "cornersBothSidewalk": 500
    },
    {
     "from": 10,
     "to": 15,
-    "corners": 580,
-    "cornersBothSidewalk": 200
+    "corners": 594,
+    "cornersBothSidewalk": 203
    },
    {
     "from": 15,
     "to": 20,
-    "corners": 312,
-    "cornersBothSidewalk": 124
+    "corners": 315,
+    "cornersBothSidewalk": 125
    },
    {
     "from": 20,
     "to": 30,
-    "corners": 215,
+    "corners": 220,
     "cornersBothSidewalk": 107
    },
    {
     "from": 30,
     "to": 40.0,
-    "corners": 94,
-    "cornersBothSidewalk": 45
+    "corners": 100,
+    "cornersBothSidewalk": 46
    },
    {
     "from": 40.0,
     "to": null,
-    "corners": 236,
-    "cornersBothSidewalk": 93
+    "corners": 249,
+    "cornersBothSidewalk": 99
    }
   ],
   "eyeHeightDiffers": 11
@@ -541,7 +541,7 @@
   "cornersInCoverage": 250,
   "coverageNote": "都市設備・植生が 1 つでもある 50m の升（286 升）の中に交点がある角の数。ほかの角には frn・veg のデータがない",
   "shorter": 11,
-  "same": 6337,
+  "same": 6428,
   "shorterBy": {
    "furniture": 8,
    "tree": 2,
@@ -560,9 +560,9 @@
   },
   "shorterMeanM": 9.09,
   "blockedBy": {
-   "building": 6101,
+   "building": 6179,
    "furniture": 8,
-   "none": 236,
+   "none": 249,
    "tree": 2,
    "planting": 1
   }
@@ -575,5 +575,5 @@
   "1.0": 247917,
   "1.5": 247920
  },
- "seconds": 108.6
+ "seconds": 86.6
 }

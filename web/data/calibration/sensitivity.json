@@ -1,59 +1,64 @@
 {
- "generatedBy": "web/tools/calib/measure.ts --ped 0.5,1,2 --reaction 1,1.5,2,2.5 --seeds 20（2026-11-15）",
- "note": "見本 1・見本 2 の感度分析。pedScale は建物から推計した歩行者の量に掛けた係数（較正値 0.528 が ×1）。reactionS は人が乗る主体（自転車・キックボード）の停止距離の反応時間 [秒]（既定は 2.5）。street の値は 20 シードの平均（件/時・100m）で、significant は対応のある差の 95% 信頼区間が 0 をまたがないこと",
+ "generatedBy": "web/tools/calib/measure.ts --ped 0.5,1,2 --reaction 1,1.5,2,2.5 --seeds 20、uncalibrated は --ped 1/0.5282（2026-11-15、integ/next: calib・sight・roads・approach を統合したデータ）",
+ "note": "見本 1・見本 2・見本 3 の感度分析。pedScale は建物から推計した歩行者の量に掛けた係数（較正値 0.528 が ×1）。reactionS は人が乗る主体（自転車・キックボード）の停止距離の反応時間 [秒]（既定は 2.5）。street の値は 20 シードの平均（件/時・100m）で、significant は対応のある差の 95% 信頼区間が 0 をまたがないこと",
  "uncalibrated": [
   {
    "sample": 1,
    "sampleId": "bike-sidewalk-3m",
    "cond": {
-    "pedScaleMult": 1
+    "pedScaleMult": 1.8932,
+    "note": "較正しない（係数 1.0）"
    },
    "pedScale": 1,
-   "pedTotalPerHour": 2623292,
+   "pedTotalPerHour": 2821488,
    "corners": {
-    "assessed": 3888,
-    "dangerBefore": 64,
-    "dangerAfter": 985,
-    "newlyDanger": 921,
+    "assessed": 3937,
+    "dangerBefore": 254,
+    "dangerAfter": 1025,
+    "newlyDanger": 771,
     "resolved": 0,
     "byMobility": {
-     "delivery_robot": {
-      "before": 64,
-      "after": 64
-     },
      "bicycle": {
-      "before": 0,
-      "after": 935
+      "before": 192,
+      "after": 975
+     },
+     "escooter_sidewalk": {
+      "before": 111,
+      "after": 111
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
      }
     }
    },
-   "riskUp": 544,
+   "riskUp": 520,
    "riskDown": 0,
-   "changedLinks": 1283,
+   "changedLinks": 1325,
    "street": {
     "name": "都道406号",
     "linkId": "chiyoda-g04286",
     "side": "left",
-    "pedPerHour": 2839,
+    "pedPerHour": 2751,
     "corner_conflict": {
-     "before": 22.8,
-     "after": 49.8,
-     "diff": 27,
-     "ci95": 13.528,
+     "before": 23.7,
+     "after": 39.3,
+     "diff": 15.6,
+     "ci95": 12.1,
      "significant": true
     },
     "ped_conflict_near_miss": {
-     "before": 1199.75,
-     "after": 2736.06,
-     "diff": 1536.311,
-     "ci95": 383.946,
+     "before": 1175.96,
+     "after": 2603.589,
+     "diff": 1427.629,
+     "ci95": 326.282,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 173.539,
-     "after": 191.068,
-     "diff": 17.529,
-     "ci95": 49.381,
+     "before": 179.048,
+     "after": 183.055,
+     "diff": 4.007,
+     "ci95": 53.063,
      "significant": false
     }
    }
@@ -62,55 +67,121 @@
    "sample": 2,
    "sampleId": "bike-sidewalk-3m-6kmh",
    "cond": {
-    "pedScaleMult": 1
+    "pedScaleMult": 1.8932,
+    "note": "較正しない（係数 1.0）"
    },
    "pedScale": 1,
-   "pedTotalPerHour": 2623292,
+   "pedTotalPerHour": 2821488,
    "corners": {
-    "assessed": 3888,
-    "dangerBefore": 64,
-    "dangerAfter": 592,
-    "newlyDanger": 528,
-    "resolved": 0,
+    "assessed": 3937,
+    "dangerBefore": 254,
+    "dangerAfter": 620,
+    "newlyDanger": 445,
+    "resolved": 79,
     "byMobility": {
-     "delivery_robot": {
-      "before": 64,
-      "after": 64
-     },
      "bicycle": {
-      "before": 0,
-      "after": 542
+      "before": 192,
+      "after": 570
+     },
+     "escooter_sidewalk": {
+      "before": 111,
+      "after": 111
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
      }
     }
    },
    "riskUp": 0,
-   "riskDown": 60,
-   "changedLinks": 1283,
+   "riskDown": 149,
+   "changedLinks": 1325,
    "street": {
     "name": "丸の内仲通り",
     "linkId": "chiyoda-g04185",
     "side": "left",
-    "pedPerHour": 4431,
+    "pedPerHour": 4286,
     "corner_conflict": {
-     "before": 57.6,
-     "after": 105,
-     "diff": 47.4,
-     "ci95": 20.853,
+     "before": 64.2,
+     "after": 96,
+     "diff": 31.8,
+     "ci95": 20.292,
      "significant": true
     },
     "ped_conflict_near_miss": {
-     "before": 2272.952,
-     "after": 4283.514,
-     "diff": 2010.563,
-     "ci95": 785.026,
+     "before": 2480.553,
+     "after": 3881.046,
+     "diff": 1400.494,
+     "ci95": 557.849,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 249.951,
-     "after": 106.022,
-     "diff": -143.929,
-     "ci95": 69.723,
+     "before": 276.012,
+     "after": 128.825,
+     "diff": -147.187,
+     "ci95": 68.972,
      "significant": true
+    }
+   }
+  },
+  {
+   "sample": 3,
+   "sampleId": "bike-sidewalk-3m-corner4kmh",
+   "cond": {
+    "pedScaleMult": 1.8932,
+    "note": "較正しない（係数 1.0）"
+   },
+   "pedScale": 1,
+   "pedTotalPerHour": 2821488,
+   "corners": {
+    "assessed": 3937,
+    "dangerBefore": 254,
+    "dangerAfter": 249,
+    "newlyDanger": 150,
+    "resolved": 155,
+    "byMobility": {
+     "bicycle": {
+      "before": 192,
+      "after": 199
+     },
+     "escooter_sidewalk": {
+      "before": 111,
+      "after": 37
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
+     }
+    }
+   },
+   "riskUp": 475,
+   "riskDown": 11,
+   "changedLinks": 1325,
+   "street": {
+    "name": "都道409号",
+    "linkId": "chiyoda-g04713",
+    "side": "left",
+    "pedPerHour": 3461,
+    "corner_conflict": {
+     "before": 0,
+     "after": 0,
+     "diff": 0,
+     "ci95": 0,
+     "significant": false
+    },
+    "ped_conflict_near_miss": {
+     "before": 1801.788,
+     "after": 3588.599,
+     "diff": 1786.811,
+     "ci95": 489.085,
+     "significant": true
+    },
+    "ped_conflict_severe": {
+     "before": 208.793,
+     "after": 221.535,
+     "diff": 12.742,
+     "ci95": 46.868,
+     "significant": false
     }
    }
   }
@@ -123,51 +194,55 @@
     "pedScaleMult": 0.5
    },
    "pedScale": 0.2641,
-   "pedTotalPerHour": 692830,
+   "pedTotalPerHour": 745175,
    "corners": {
-    "assessed": 3888,
-    "dangerBefore": 64,
-    "dangerAfter": 985,
-    "newlyDanger": 921,
+    "assessed": 3937,
+    "dangerBefore": 254,
+    "dangerAfter": 1025,
+    "newlyDanger": 771,
     "resolved": 0,
     "byMobility": {
-     "delivery_robot": {
-      "before": 64,
-      "after": 64
-     },
      "bicycle": {
-      "before": 0,
-      "after": 935
+      "before": 192,
+      "after": 975
+     },
+     "escooter_sidewalk": {
+      "before": 111,
+      "after": 111
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
      }
     }
    },
-   "riskUp": 93,
+   "riskUp": 84,
    "riskDown": 0,
-   "changedLinks": 1283,
+   "changedLinks": 1325,
    "street": {
     "name": null,
     "linkId": "chiyoda-g03902",
     "side": "right",
-    "pedPerHour": 1602,
+    "pedPerHour": 1600,
     "corner_conflict": {
      "before": 8.4,
-     "after": 20.4,
-     "diff": 12,
-     "ci95": 5.39,
+     "after": 21.3,
+     "diff": 12.9,
+     "ci95": 5.255,
      "significant": true
     },
     "ped_conflict_near_miss": {
-     "before": 563.578,
-     "after": 1344.968,
-     "diff": 781.39,
-     "ci95": 257.029,
+     "before": 596.166,
+     "after": 1363.658,
+     "diff": 767.492,
+     "ci95": 247.557,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 85.783,
-     "after": 123.403,
-     "diff": 37.62,
-     "ci95": 33.086,
+     "before": 90.096,
+     "after": 126.997,
+     "diff": 36.901,
+     "ci95": 33.092,
      "significant": true
     }
    }
@@ -179,51 +254,115 @@
     "pedScaleMult": 0.5
    },
    "pedScale": 0.2641,
-   "pedTotalPerHour": 692830,
+   "pedTotalPerHour": 745175,
    "corners": {
-    "assessed": 3888,
-    "dangerBefore": 64,
-    "dangerAfter": 592,
-    "newlyDanger": 528,
-    "resolved": 0,
+    "assessed": 3937,
+    "dangerBefore": 254,
+    "dangerAfter": 620,
+    "newlyDanger": 445,
+    "resolved": 79,
     "byMobility": {
-     "delivery_robot": {
-      "before": 64,
-      "after": 64
-     },
      "bicycle": {
-      "before": 0,
-      "after": 542
+      "before": 192,
+      "after": 570
+     },
+     "escooter_sidewalk": {
+      "before": 111,
+      "after": 111
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
      }
     }
    },
    "riskUp": 0,
-   "riskDown": 15,
-   "changedLinks": 1283,
+   "riskDown": 14,
+   "changedLinks": 1325,
    "street": {
     "name": "丸の内仲通り",
     "linkId": "chiyoda-g04383",
     "side": "right",
-    "pedPerHour": 1127,
+    "pedPerHour": 1059,
     "corner_conflict": {
-     "before": 7.8,
-     "after": 13.5,
-     "diff": 5.7,
-     "ci95": 5.349,
+     "before": 6.3,
+     "after": 11.7,
+     "diff": 5.4,
+     "ci95": 4.36,
      "significant": true
     },
     "ped_conflict_near_miss": {
-     "before": 249.448,
-     "after": 393.581,
-     "diff": 144.132,
-     "ci95": 115.866,
+     "before": 173.621,
+     "after": 293.982,
+     "diff": 120.361,
+     "ci95": 116.012,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 51.454,
-     "after": 16.851,
-     "diff": -34.604,
-     "ci95": 19.85,
+     "before": 42.126,
+     "after": 22.869,
+     "diff": -19.258,
+     "ci95": 34.186,
+     "significant": false
+    }
+   }
+  },
+  {
+   "sample": 3,
+   "sampleId": "bike-sidewalk-3m-corner4kmh",
+   "cond": {
+    "pedScaleMult": 0.5
+   },
+   "pedScale": 0.2641,
+   "pedTotalPerHour": 745175,
+   "corners": {
+    "assessed": 3937,
+    "dangerBefore": 254,
+    "dangerAfter": 249,
+    "newlyDanger": 150,
+    "resolved": 155,
+    "byMobility": {
+     "bicycle": {
+      "before": 192,
+      "after": 199
+     },
+     "escooter_sidewalk": {
+      "before": 111,
+      "after": 37
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
+     }
+    }
+   },
+   "riskUp": 67,
+   "riskDown": 0,
+   "changedLinks": 1325,
+   "street": {
+    "name": null,
+    "linkId": "chiyoda-g03683",
+    "side": "left",
+    "pedPerHour": 2275,
+    "corner_conflict": {
+     "before": 0.9,
+     "after": 0.6,
+     "diff": -0.3,
+     "ci95": 1.433,
+     "significant": false
+    },
+    "ped_conflict_near_miss": {
+     "before": 1159.665,
+     "after": 2720.396,
+     "diff": 1560.731,
+     "ci95": 395.552,
+     "significant": true
+    },
+    "ped_conflict_severe": {
+     "before": 127.702,
+     "after": 162.557,
+     "diff": 34.855,
+     "ci95": 28.794,
      "significant": true
     }
    }
@@ -235,51 +374,55 @@
     "pedScaleMult": 1
    },
    "pedScale": 0.5282,
-   "pedTotalPerHour": 1385661,
+   "pedTotalPerHour": 1490351,
    "corners": {
-    "assessed": 3888,
-    "dangerBefore": 64,
-    "dangerAfter": 985,
-    "newlyDanger": 921,
+    "assessed": 3937,
+    "dangerBefore": 254,
+    "dangerAfter": 1025,
+    "newlyDanger": 771,
     "resolved": 0,
     "byMobility": {
-     "delivery_robot": {
-      "before": 64,
-      "after": 64
-     },
      "bicycle": {
-      "before": 0,
-      "after": 935
+      "before": 192,
+      "after": 975
+     },
+     "escooter_sidewalk": {
+      "before": 111,
+      "after": 111
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
      }
     }
    },
-   "riskUp": 255,
+   "riskUp": 234,
    "riskDown": 0,
-   "changedLinks": 1283,
+   "changedLinks": 1325,
    "street": {
     "name": "都道402号",
     "linkId": "chiyoda-g04384",
     "side": "right",
-    "pedPerHour": 2046,
+    "pedPerHour": 1973,
     "corner_conflict": {
-     "before": 22.2,
-     "after": 60,
-     "diff": 37.8,
-     "ci95": 14.494,
+     "before": 23.1,
+     "after": 63,
+     "diff": 39.9,
+     "ci95": 10.752,
      "significant": true
     },
     "ped_conflict_near_miss": {
-     "before": 833.165,
-     "after": 1949.698,
-     "diff": 1116.532,
-     "ci95": 471.729,
+     "before": 908.165,
+     "after": 2253.024,
+     "diff": 1344.859,
+     "ci95": 393.107,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 120.363,
-     "after": 135.786,
-     "diff": 15.423,
-     "ci95": 54.065,
+     "before": 140.323,
+     "after": 174.798,
+     "diff": 34.476,
+     "ci95": 56.256,
      "significant": false
     }
    }
@@ -291,52 +434,116 @@
     "pedScaleMult": 1
    },
    "pedScale": 0.5282,
-   "pedTotalPerHour": 1385661,
+   "pedTotalPerHour": 1490351,
    "corners": {
-    "assessed": 3888,
-    "dangerBefore": 64,
-    "dangerAfter": 592,
-    "newlyDanger": 528,
-    "resolved": 0,
+    "assessed": 3937,
+    "dangerBefore": 254,
+    "dangerAfter": 620,
+    "newlyDanger": 445,
+    "resolved": 79,
     "byMobility": {
-     "delivery_robot": {
-      "before": 64,
-      "after": 64
-     },
      "bicycle": {
-      "before": 0,
-      "after": 542
+      "before": 192,
+      "after": 570
+     },
+     "escooter_sidewalk": {
+      "before": 111,
+      "after": 111
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
      }
     }
    },
    "riskUp": 0,
-   "riskDown": 30,
-   "changedLinks": 1283,
+   "riskDown": 63,
+   "changedLinks": 1325,
    "street": {
     "name": "丸の内仲通り",
     "linkId": "chiyoda-g04185",
     "side": "left",
-    "pedPerHour": 2341,
+    "pedPerHour": 2264,
     "corner_conflict": {
-     "before": 24.9,
-     "after": 44.7,
-     "diff": 19.8,
-     "ci95": 9.984,
+     "before": 30,
+     "after": 40.8,
+     "diff": 10.8,
+     "ci95": 7.655,
      "significant": true
     },
     "ped_conflict_near_miss": {
-     "before": 697.433,
-     "after": 1322.014,
-     "diff": 624.58,
-     "ci95": 318.437,
+     "before": 825.074,
+     "after": 1091.017,
+     "diff": 265.943,
+     "ci95": 208.091,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 109.872,
-     "after": 60.118,
-     "diff": -49.753,
-     "ci95": 49.721,
+     "before": 143.337,
+     "after": 40.573,
+     "diff": -102.764,
+     "ci95": 36.877,
      "significant": true
+    }
+   }
+  },
+  {
+   "sample": 3,
+   "sampleId": "bike-sidewalk-3m-corner4kmh",
+   "cond": {
+    "pedScaleMult": 1
+   },
+   "pedScale": 0.5282,
+   "pedTotalPerHour": 1490351,
+   "corners": {
+    "assessed": 3937,
+    "dangerBefore": 254,
+    "dangerAfter": 249,
+    "newlyDanger": 150,
+    "resolved": 155,
+    "byMobility": {
+     "bicycle": {
+      "before": 192,
+      "after": 199
+     },
+     "escooter_sidewalk": {
+      "before": 111,
+      "after": 37
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
+     }
+    }
+   },
+   "riskUp": 218,
+   "riskDown": 6,
+   "changedLinks": 1325,
+   "street": {
+    "name": null,
+    "linkId": "chiyoda-g03788",
+    "side": "left",
+    "pedPerHour": 2827,
+    "corner_conflict": {
+     "before": 0,
+     "after": 0,
+     "diff": 0,
+     "ci95": 0,
+     "significant": false
+    },
+    "ped_conflict_near_miss": {
+     "before": 1754.478,
+     "after": 3602.239,
+     "diff": 1847.761,
+     "ci95": 963.995,
+     "significant": true
+    },
+    "ped_conflict_severe": {
+     "before": 146.269,
+     "after": 161.94,
+     "diff": 15.672,
+     "ci95": 46.472,
+     "significant": false
     }
    }
   },
@@ -347,27 +554,151 @@
     "pedScaleMult": 2
    },
    "pedScale": 1.0564,
-   "pedTotalPerHour": 2771322,
+   "pedTotalPerHour": 2980701,
    "corners": {
-    "assessed": 3888,
-    "dangerBefore": 64,
-    "dangerAfter": 985,
-    "newlyDanger": 921,
+    "assessed": 3937,
+    "dangerBefore": 254,
+    "dangerAfter": 1025,
+    "newlyDanger": 771,
     "resolved": 0,
     "byMobility": {
-     "delivery_robot": {
-      "before": 64,
-      "after": 64
-     },
      "bicycle": {
-      "before": 0,
-      "after": 935
+      "before": 192,
+      "after": 975
+     },
+     "escooter_sidewalk": {
+      "before": 111,
+      "after": 111
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
      }
     }
    },
-   "riskUp": 564,
+   "riskUp": 544,
    "riskDown": 0,
-   "changedLinks": 1283,
+   "changedLinks": 1325,
+   "street": {
+    "name": "都道406号",
+    "linkId": "chiyoda-g04286",
+    "side": "left",
+    "pedPerHour": 2906,
+    "corner_conflict": {
+     "before": 26.7,
+     "after": 44.7,
+     "diff": 18,
+     "ci95": 11.703,
+     "significant": true
+    },
+    "ped_conflict_near_miss": {
+     "before": 1335.977,
+     "after": 2867.279,
+     "diff": 1531.302,
+     "ci95": 378.697,
+     "significant": true
+    },
+    "ped_conflict_severe": {
+     "before": 189.816,
+     "after": 211.102,
+     "diff": 21.285,
+     "ci95": 54.239,
+     "significant": false
+    }
+   }
+  },
+  {
+   "sample": 2,
+   "sampleId": "bike-sidewalk-3m-6kmh",
+   "cond": {
+    "pedScaleMult": 2
+   },
+   "pedScale": 1.0564,
+   "pedTotalPerHour": 2980701,
+   "corners": {
+    "assessed": 3937,
+    "dangerBefore": 254,
+    "dangerAfter": 620,
+    "newlyDanger": 445,
+    "resolved": 79,
+    "byMobility": {
+     "bicycle": {
+      "before": 192,
+      "after": 570
+     },
+     "escooter_sidewalk": {
+      "before": 111,
+      "after": 111
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
+     }
+    }
+   },
+   "riskUp": 1,
+   "riskDown": 157,
+   "changedLinks": 1325,
+   "street": {
+    "name": "丸の内仲通り",
+    "linkId": "chiyoda-g04185",
+    "side": "left",
+    "pedPerHour": 4528,
+    "corner_conflict": {
+     "before": 63.6,
+     "after": 110.1,
+     "diff": 46.5,
+     "ci95": 21.672,
+     "significant": true
+    },
+    "ped_conflict_near_miss": {
+     "before": 2495.36,
+     "after": 4976.802,
+     "diff": 2481.441,
+     "ci95": 731.294,
+     "significant": true
+    },
+    "ped_conflict_severe": {
+     "before": 278.381,
+     "after": 123.198,
+     "diff": -155.183,
+     "ci95": 60.053,
+     "significant": true
+    }
+   }
+  },
+  {
+   "sample": 3,
+   "sampleId": "bike-sidewalk-3m-corner4kmh",
+   "cond": {
+    "pedScaleMult": 2
+   },
+   "pedScale": 1.0564,
+   "pedTotalPerHour": 2980701,
+   "corners": {
+    "assessed": 3937,
+    "dangerBefore": 254,
+    "dangerAfter": 249,
+    "newlyDanger": 150,
+    "resolved": 155,
+    "byMobility": {
+     "bicycle": {
+      "before": 192,
+      "after": 199
+     },
+     "escooter_sidewalk": {
+      "before": 111,
+      "after": 37
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
+     }
+    }
+   },
+   "riskUp": 502,
+   "riskDown": 11,
+   "changedLinks": 1325,
    "street": {
     "name": "都道409号",
     "linkId": "chiyoda-g04713",
@@ -397,89 +728,37 @@
    }
   },
   {
-   "sample": 2,
-   "sampleId": "bike-sidewalk-3m-6kmh",
-   "cond": {
-    "pedScaleMult": 2
-   },
-   "pedScale": 1.0564,
-   "pedTotalPerHour": 2771322,
-   "corners": {
-    "assessed": 3888,
-    "dangerBefore": 64,
-    "dangerAfter": 592,
-    "newlyDanger": 528,
-    "resolved": 0,
-    "byMobility": {
-     "delivery_robot": {
-      "before": 64,
-      "after": 64
-     },
-     "bicycle": {
-      "before": 0,
-      "after": 542
-     }
-    }
-   },
-   "riskUp": 1,
-   "riskDown": 61,
-   "changedLinks": 1283,
-   "street": {
-    "name": "丸の内仲通り",
-    "linkId": "chiyoda-g04185",
-    "side": "left",
-    "pedPerHour": 4681,
-    "corner_conflict": {
-     "before": 73.8,
-     "after": 114.6,
-     "diff": 40.8,
-     "ci95": 26.866,
-     "significant": true
-    },
-    "ped_conflict_near_miss": {
-     "before": 2874.729,
-     "after": 4891.807,
-     "diff": 2017.078,
-     "ci95": 1114.793,
-     "significant": true
-    },
-    "ped_conflict_severe": {
-     "before": 312.438,
-     "after": 126.456,
-     "diff": -185.982,
-     "ci95": 78.869,
-     "significant": true
-    }
-   }
-  },
-  {
    "sample": 1,
    "sampleId": "bike-sidewalk-3m",
    "cond": {
     "reactionS": 1
    },
    "pedScale": 0.5282,
-   "pedTotalPerHour": 1385661,
+   "pedTotalPerHour": 1490351,
    "corners": {
-    "assessed": 3888,
-    "dangerBefore": 64,
-    "dangerAfter": 588,
-    "newlyDanger": 524,
+    "assessed": 3937,
+    "dangerBefore": 174,
+    "dangerAfter": 616,
+    "newlyDanger": 442,
     "resolved": 0,
     "byMobility": {
-     "delivery_robot": {
-      "before": 64,
-      "after": 64
-     },
      "bicycle": {
-      "before": 0,
-      "after": 538
+      "before": 112,
+      "after": 566
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
+     },
+     "escooter_sidewalk": {
+      "before": 15,
+      "after": 15
      }
     }
    },
-   "riskUp": 260,
+   "riskUp": 241,
    "riskDown": 0,
-   "changedLinks": 1283,
+   "changedLinks": 1325,
    "street": {
     "name": null,
     "linkId": "chiyoda-g03788",
@@ -515,52 +794,116 @@
     "reactionS": 1
    },
    "pedScale": 0.5282,
-   "pedTotalPerHour": 1385661,
+   "pedTotalPerHour": 1490351,
    "corners": {
-    "assessed": 3888,
-    "dangerBefore": 64,
-    "dangerAfter": 148,
-    "newlyDanger": 84,
-    "resolved": 0,
+    "assessed": 3937,
+    "dangerBefore": 174,
+    "dangerAfter": 160,
+    "newlyDanger": 81,
+    "resolved": 95,
     "byMobility": {
-     "delivery_robot": {
-      "before": 64,
-      "after": 64
-     },
      "bicycle": {
-      "before": 0,
-      "after": 98
+      "before": 112,
+      "after": 110
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
+     },
+     "escooter_sidewalk": {
+      "before": 15,
+      "after": 15
      }
     }
    },
    "riskUp": 0,
-   "riskDown": 13,
-   "changedLinks": 1283,
+   "riskDown": 47,
+   "changedLinks": 1325,
    "street": {
     "name": "都道402号",
     "linkId": "chiyoda-g04384",
     "side": "right",
-    "pedPerHour": 2046,
+    "pedPerHour": 1973,
     "corner_conflict": {
      "before": 15.3,
-     "after": 15.3,
+     "after": 21.3,
+     "diff": 6,
+     "ci95": 5.834,
+     "significant": true
+    },
+    "ped_conflict_near_miss": {
+     "before": 908.165,
+     "after": 1957.863,
+     "diff": 1049.698,
+     "ci95": 382.871,
+     "significant": true
+    },
+    "ped_conflict_severe": {
+     "before": 140.323,
+     "after": 54.435,
+     "diff": -85.887,
+     "ci95": 51.493,
+     "significant": true
+    }
+   }
+  },
+  {
+   "sample": 3,
+   "sampleId": "bike-sidewalk-3m-corner4kmh",
+   "cond": {
+    "reactionS": 1
+   },
+   "pedScale": 0.5282,
+   "pedTotalPerHour": 1490351,
+   "corners": {
+    "assessed": 3937,
+    "dangerBefore": 174,
+    "dangerAfter": 78,
+    "newlyDanger": 12,
+    "resolved": 108,
+    "byMobility": {
+     "bicycle": {
+      "before": 112,
+      "after": 20
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
+     },
+     "escooter_sidewalk": {
+      "before": 15,
+      "after": 2
+     }
+    }
+   },
+   "riskUp": 237,
+   "riskDown": 0,
+   "changedLinks": 1325,
+   "street": {
+    "name": null,
+    "linkId": "chiyoda-g03788",
+    "side": "left",
+    "pedPerHour": 2827,
+    "corner_conflict": {
+     "before": 0,
+     "after": 0,
      "diff": 0,
-     "ci95": 7.288,
+     "ci95": 0,
      "significant": false
     },
     "ped_conflict_near_miss": {
-     "before": 833.165,
-     "after": 1620.665,
-     "diff": 787.5,
-     "ci95": 402.681,
+     "before": 1754.478,
+     "after": 3602.239,
+     "diff": 1847.761,
+     "ci95": 963.995,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 120.363,
-     "after": 60.786,
-     "diff": -59.577,
-     "ci95": 46.288,
-     "significant": true
+     "before": 146.269,
+     "after": 161.94,
+     "diff": 15.672,
+     "ci95": 46.472,
+     "significant": false
     }
    }
   },
@@ -571,51 +914,55 @@
     "reactionS": 1.5
    },
    "pedScale": 0.5282,
-   "pedTotalPerHour": 1385661,
+   "pedTotalPerHour": 1490351,
    "corners": {
-    "assessed": 3888,
-    "dangerBefore": 64,
-    "dangerAfter": 793,
-    "newlyDanger": 729,
+    "assessed": 3937,
+    "dangerBefore": 222,
+    "dangerAfter": 830,
+    "newlyDanger": 608,
     "resolved": 0,
     "byMobility": {
-     "delivery_robot": {
-      "before": 64,
-      "after": 64
-     },
      "bicycle": {
-      "before": 0,
-      "after": 743
+      "before": 160,
+      "after": 780
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
+     },
+     "escooter_sidewalk": {
+      "before": 37,
+      "after": 37
      }
     }
    },
-   "riskUp": 259,
+   "riskUp": 239,
    "riskDown": 0,
-   "changedLinks": 1283,
+   "changedLinks": 1325,
    "street": {
     "name": "都道402号",
     "linkId": "chiyoda-g04384",
     "side": "right",
-    "pedPerHour": 2046,
+    "pedPerHour": 1973,
     "corner_conflict": {
-     "before": 18.3,
-     "after": 44.7,
-     "diff": 26.4,
-     "ci95": 12.472,
+     "before": 19.5,
+     "after": 49.5,
+     "diff": 30,
+     "ci95": 9.685,
      "significant": true
     },
     "ped_conflict_near_miss": {
-     "before": 833.165,
-     "after": 1949.698,
-     "diff": 1116.532,
-     "ci95": 471.729,
+     "before": 908.165,
+     "after": 2253.024,
+     "diff": 1344.859,
+     "ci95": 393.107,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 120.363,
-     "after": 135.786,
-     "diff": 15.423,
-     "ci95": 54.065,
+     "before": 140.323,
+     "after": 174.798,
+     "diff": 34.476,
+     "ci95": 56.256,
      "significant": false
     }
    }
@@ -627,52 +974,116 @@
     "reactionS": 1.5
    },
    "pedScale": 0.5282,
-   "pedTotalPerHour": 1385661,
+   "pedTotalPerHour": 1490351,
    "corners": {
-    "assessed": 3888,
-    "dangerBefore": 64,
-    "dangerAfter": 234,
-    "newlyDanger": 170,
-    "resolved": 0,
+    "assessed": 3937,
+    "dangerBefore": 222,
+    "dangerAfter": 251,
+    "newlyDanger": 151,
+    "resolved": 122,
     "byMobility": {
-     "delivery_robot": {
-      "before": 64,
-      "after": 64
-     },
      "bicycle": {
-      "before": 0,
-      "after": 184
+      "before": 160,
+      "after": 201
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
+     },
+     "escooter_sidewalk": {
+      "before": 37,
+      "after": 37
      }
     }
    },
    "riskUp": 0,
-   "riskDown": 18,
-   "changedLinks": 1283,
+   "riskDown": 52,
+   "changedLinks": 1325,
    "street": {
     "name": "都道402号",
     "linkId": "chiyoda-g04384",
     "side": "right",
-    "pedPerHour": 2046,
+    "pedPerHour": 1973,
     "corner_conflict": {
-     "before": 18.3,
-     "after": 43.5,
-     "diff": 25.2,
-     "ci95": 9.45,
+     "before": 19.5,
+     "after": 50.4,
+     "diff": 30.9,
+     "ci95": 8.846,
      "significant": true
     },
     "ped_conflict_near_miss": {
-     "before": 833.165,
-     "after": 1620.665,
-     "diff": 787.5,
-     "ci95": 402.681,
+     "before": 908.165,
+     "after": 1957.863,
+     "diff": 1049.698,
+     "ci95": 382.871,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 120.363,
-     "after": 60.786,
-     "diff": -59.577,
-     "ci95": 46.288,
+     "before": 140.323,
+     "after": 54.435,
+     "diff": -85.887,
+     "ci95": 51.493,
      "significant": true
+    }
+   }
+  },
+  {
+   "sample": 3,
+   "sampleId": "bike-sidewalk-3m-corner4kmh",
+   "cond": {
+    "reactionS": 1.5
+   },
+   "pedScale": 0.5282,
+   "pedTotalPerHour": 1490351,
+   "corners": {
+    "assessed": 3937,
+    "dangerBefore": 222,
+    "dangerAfter": 103,
+    "newlyDanger": 35,
+    "resolved": 154,
+    "byMobility": {
+     "bicycle": {
+      "before": 160,
+      "after": 53
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
+     },
+     "escooter_sidewalk": {
+      "before": 37,
+      "after": 6
+     }
+    }
+   },
+   "riskUp": 231,
+   "riskDown": 1,
+   "changedLinks": 1325,
+   "street": {
+    "name": null,
+    "linkId": "chiyoda-g03788",
+    "side": "left",
+    "pedPerHour": 2827,
+    "corner_conflict": {
+     "before": 0,
+     "after": 0,
+     "diff": 0,
+     "ci95": 0,
+     "significant": false
+    },
+    "ped_conflict_near_miss": {
+     "before": 1754.478,
+     "after": 3602.239,
+     "diff": 1847.761,
+     "ci95": 963.995,
+     "significant": true
+    },
+    "ped_conflict_severe": {
+     "before": 146.269,
+     "after": 161.94,
+     "diff": 15.672,
+     "ci95": 46.472,
+     "significant": false
     }
    }
   },
@@ -683,51 +1094,55 @@
     "reactionS": 2
    },
    "pedScale": 0.5282,
-   "pedTotalPerHour": 1385661,
+   "pedTotalPerHour": 1490351,
    "corners": {
-    "assessed": 3888,
-    "dangerBefore": 64,
-    "dangerAfter": 919,
-    "newlyDanger": 855,
+    "assessed": 3937,
+    "dangerBefore": 245,
+    "dangerAfter": 958,
+    "newlyDanger": 713,
     "resolved": 0,
     "byMobility": {
-     "delivery_robot": {
-      "before": 64,
-      "after": 64
-     },
      "bicycle": {
-      "before": 0,
-      "after": 869
+      "before": 183,
+      "after": 908
+     },
+     "escooter_sidewalk": {
+      "before": 71,
+      "after": 71
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
      }
     }
    },
-   "riskUp": 258,
+   "riskUp": 237,
    "riskDown": 0,
-   "changedLinks": 1283,
+   "changedLinks": 1325,
    "street": {
     "name": "都道402号",
     "linkId": "chiyoda-g04384",
     "side": "right",
-    "pedPerHour": 2046,
+    "pedPerHour": 1973,
     "corner_conflict": {
-     "before": 21.6,
-     "after": 56.4,
-     "diff": 34.8,
-     "ci95": 12.774,
+     "before": 21.9,
+     "after": 59.1,
+     "diff": 37.2,
+     "ci95": 10.726,
      "significant": true
     },
     "ped_conflict_near_miss": {
-     "before": 833.165,
-     "after": 1949.698,
-     "diff": 1116.532,
-     "ci95": 471.729,
+     "before": 908.165,
+     "after": 2253.024,
+     "diff": 1344.859,
+     "ci95": 393.107,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 120.363,
-     "after": 135.786,
-     "diff": 15.423,
-     "ci95": 54.065,
+     "before": 140.323,
+     "after": 174.798,
+     "diff": 34.476,
+     "ci95": 56.256,
      "significant": false
     }
    }
@@ -739,52 +1154,116 @@
     "reactionS": 2
    },
    "pedScale": 0.5282,
-   "pedTotalPerHour": 1385661,
+   "pedTotalPerHour": 1490351,
    "corners": {
-    "assessed": 3888,
-    "dangerBefore": 64,
-    "dangerAfter": 437,
-    "newlyDanger": 373,
-    "resolved": 0,
+    "assessed": 3937,
+    "dangerBefore": 245,
+    "dangerAfter": 459,
+    "newlyDanger": 324,
+    "resolved": 110,
     "byMobility": {
-     "delivery_robot": {
-      "before": 64,
-      "after": 64
-     },
      "bicycle": {
-      "before": 0,
-      "after": 387
+      "before": 183,
+      "after": 409
+     },
+     "escooter_sidewalk": {
+      "before": 71,
+      "after": 71
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
      }
     }
    },
    "riskUp": 0,
-   "riskDown": 24,
-   "changedLinks": 1283,
+   "riskDown": 58,
+   "changedLinks": 1325,
    "street": {
     "name": "丸の内仲通り",
     "linkId": "chiyoda-g04383",
     "side": "right",
-    "pedPerHour": 2254,
+    "pedPerHour": 2119,
     "corner_conflict": {
      "before": 22.5,
-     "after": 41.4,
-     "diff": 18.9,
-     "ci95": 7.745,
+     "after": 39.6,
+     "diff": 17.1,
+     "ci95": 8.413,
      "significant": true
     },
     "ped_conflict_near_miss": {
-     "before": 965.296,
-     "after": 1494.283,
-     "diff": 528.987,
-     "ci95": 345.061,
+     "before": 850.351,
+     "after": 1408.526,
+     "diff": 558.175,
+     "ci95": 273.282,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 128.485,
-     "after": 39.719,
-     "diff": -88.766,
-     "ci95": 38.671,
+     "before": 128.786,
+     "after": 32.798,
+     "diff": -95.988,
+     "ci95": 47.195,
      "significant": true
+    }
+   }
+  },
+  {
+   "sample": 3,
+   "sampleId": "bike-sidewalk-3m-corner4kmh",
+   "cond": {
+    "reactionS": 2
+   },
+   "pedScale": 0.5282,
+   "pedTotalPerHour": 1490351,
+   "corners": {
+    "assessed": 3937,
+    "dangerBefore": 245,
+    "dangerAfter": 165,
+    "newlyDanger": 86,
+    "resolved": 166,
+    "byMobility": {
+     "bicycle": {
+      "before": 183,
+      "after": 115
+     },
+     "escooter_sidewalk": {
+      "before": 71,
+      "after": 17
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
+     }
+    }
+   },
+   "riskUp": 226,
+   "riskDown": 3,
+   "changedLinks": 1325,
+   "street": {
+    "name": null,
+    "linkId": "chiyoda-g03788",
+    "side": "left",
+    "pedPerHour": 2827,
+    "corner_conflict": {
+     "before": 0,
+     "after": 0,
+     "diff": 0,
+     "ci95": 0,
+     "significant": false
+    },
+    "ped_conflict_near_miss": {
+     "before": 1754.478,
+     "after": 3602.239,
+     "diff": 1847.761,
+     "ci95": 963.995,
+     "significant": true
+    },
+    "ped_conflict_severe": {
+     "before": 146.269,
+     "after": 161.94,
+     "diff": 15.672,
+     "ci95": 46.472,
+     "significant": false
     }
    }
   },
@@ -795,51 +1274,55 @@
     "reactionS": 2.5
    },
    "pedScale": 0.5282,
-   "pedTotalPerHour": 1385661,
+   "pedTotalPerHour": 1490351,
    "corners": {
-    "assessed": 3888,
-    "dangerBefore": 64,
-    "dangerAfter": 985,
-    "newlyDanger": 921,
+    "assessed": 3937,
+    "dangerBefore": 254,
+    "dangerAfter": 1025,
+    "newlyDanger": 771,
     "resolved": 0,
     "byMobility": {
-     "delivery_robot": {
-      "before": 64,
-      "after": 64
-     },
      "bicycle": {
-      "before": 0,
-      "after": 935
+      "before": 192,
+      "after": 975
+     },
+     "escooter_sidewalk": {
+      "before": 111,
+      "after": 111
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
      }
     }
    },
-   "riskUp": 255,
+   "riskUp": 234,
    "riskDown": 0,
-   "changedLinks": 1283,
+   "changedLinks": 1325,
    "street": {
     "name": "都道402号",
     "linkId": "chiyoda-g04384",
     "side": "right",
-    "pedPerHour": 2046,
+    "pedPerHour": 1973,
     "corner_conflict": {
-     "before": 22.2,
-     "after": 60,
-     "diff": 37.8,
-     "ci95": 14.494,
+     "before": 23.1,
+     "after": 63,
+     "diff": 39.9,
+     "ci95": 10.752,
      "significant": true
     },
     "ped_conflict_near_miss": {
-     "before": 833.165,
-     "after": 1949.698,
-     "diff": 1116.532,
-     "ci95": 471.729,
+     "before": 908.165,
+     "after": 2253.024,
+     "diff": 1344.859,
+     "ci95": 393.107,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 120.363,
-     "after": 135.786,
-     "diff": 15.423,
-     "ci95": 54.065,
+     "before": 140.323,
+     "after": 174.798,
+     "diff": 34.476,
+     "ci95": 56.256,
      "significant": false
     }
    }
@@ -851,52 +1334,116 @@
     "reactionS": 2.5
    },
    "pedScale": 0.5282,
-   "pedTotalPerHour": 1385661,
+   "pedTotalPerHour": 1490351,
    "corners": {
-    "assessed": 3888,
-    "dangerBefore": 64,
-    "dangerAfter": 592,
-    "newlyDanger": 528,
-    "resolved": 0,
+    "assessed": 3937,
+    "dangerBefore": 254,
+    "dangerAfter": 620,
+    "newlyDanger": 445,
+    "resolved": 79,
     "byMobility": {
-     "delivery_robot": {
-      "before": 64,
-      "after": 64
-     },
      "bicycle": {
-      "before": 0,
-      "after": 542
+      "before": 192,
+      "after": 570
+     },
+     "escooter_sidewalk": {
+      "before": 111,
+      "after": 111
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
      }
     }
    },
    "riskUp": 0,
-   "riskDown": 30,
-   "changedLinks": 1283,
+   "riskDown": 63,
+   "changedLinks": 1325,
    "street": {
     "name": "丸の内仲通り",
     "linkId": "chiyoda-g04185",
     "side": "left",
-    "pedPerHour": 2341,
+    "pedPerHour": 2264,
     "corner_conflict": {
-     "before": 24.9,
-     "after": 44.7,
-     "diff": 19.8,
-     "ci95": 9.984,
+     "before": 30,
+     "after": 40.8,
+     "diff": 10.8,
+     "ci95": 7.655,
      "significant": true
     },
     "ped_conflict_near_miss": {
-     "before": 697.433,
-     "after": 1322.014,
-     "diff": 624.58,
-     "ci95": 318.437,
+     "before": 825.074,
+     "after": 1091.017,
+     "diff": 265.943,
+     "ci95": 208.091,
      "significant": true
     },
     "ped_conflict_severe": {
-     "before": 109.872,
-     "after": 60.118,
-     "diff": -49.753,
-     "ci95": 49.721,
+     "before": 143.337,
+     "after": 40.573,
+     "diff": -102.764,
+     "ci95": 36.877,
      "significant": true
+    }
+   }
+  },
+  {
+   "sample": 3,
+   "sampleId": "bike-sidewalk-3m-corner4kmh",
+   "cond": {
+    "reactionS": 2.5
+   },
+   "pedScale": 0.5282,
+   "pedTotalPerHour": 1490351,
+   "corners": {
+    "assessed": 3937,
+    "dangerBefore": 254,
+    "dangerAfter": 249,
+    "newlyDanger": 150,
+    "resolved": 155,
+    "byMobility": {
+     "bicycle": {
+      "before": 192,
+      "after": 199
+     },
+     "escooter_sidewalk": {
+      "before": 111,
+      "after": 37
+     },
+     "delivery_robot": {
+      "before": 65,
+      "after": 65
+     }
+    }
+   },
+   "riskUp": 218,
+   "riskDown": 6,
+   "changedLinks": 1325,
+   "street": {
+    "name": null,
+    "linkId": "chiyoda-g03788",
+    "side": "left",
+    "pedPerHour": 2827,
+    "corner_conflict": {
+     "before": 0,
+     "after": 0,
+     "diff": 0,
+     "ci95": 0,
+     "significant": false
+    },
+    "ped_conflict_near_miss": {
+     "before": 1754.478,
+     "after": 3602.239,
+     "diff": 1847.761,
+     "ci95": 963.995,
+     "significant": true
+    },
+    "ped_conflict_severe": {
+     "before": 146.269,
+     "after": 161.94,
+     "diff": 15.672,
+     "ci95": 46.472,
+     "significant": false
     }
    }
   }

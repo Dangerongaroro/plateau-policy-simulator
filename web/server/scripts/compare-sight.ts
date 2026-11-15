@@ -16,7 +16,7 @@ if (!existsSync(prev)) throw new Error("前の版の intersections.json を指�
 function dataWith(ix: string): string {
   const d = join(tmpdir(), `pls-sight-${process.pid}-${Math.random().toString(36).slice(2)}`);
   mkdirSync(join(d, "city"), { recursive: true });
-  for (const f of ["roads.json", "road-attrs.json", "buildings-demand.json"]) if (existsSync(join(DATA, "city", f))) symlinkSync(join(DATA, "city", f), join(d, "city", f));
+  for (const f of ["roads.json", "road-attrs.json", "road-attrs-jartic.json", "buildings-demand.json", "buildings-demand.stats.json"]) if (existsSync(join(DATA, "city", f))) symlinkSync(join(DATA, "city", f), join(d, "city", f));
   symlinkSync(ix, join(d, "city", "intersections.json"));
   symlinkSync(join(DATA, "calibration"), join(d, "calibration"));
   return d;

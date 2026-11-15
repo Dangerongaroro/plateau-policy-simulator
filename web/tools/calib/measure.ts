@@ -1,9 +1,9 @@
-// 見本 1・見本 2 と区内の主な数値を、サーバを立てずに計算して表にする（較正の前後比較と感度分析）。
-// 使い方（web/ で）: npx tsx tools/calib/measure.ts OUT.json [--ped 0.5,1,2] [--reaction 1,1.5,2,2.5] [--seeds 20]
+// 見本（既定はすべて）と区内の主な数値を、サーバを立てずに計算して表にする（較正の前後比較と感度分析）。
+// 使い方（web/ で）: npx tsx tools/calib/measure.ts OUT.json [--ped 0.5,1,2] [--reaction 1,1.5,2,2.5] [--seeds 20] [--samples id1,id2]
 //   --ped      : 歩行者の量に掛ける倍率（較正した値を 1 とする）。複数書くと感度分析
 //   --reaction : 停止距離の反応時間 [秒] をすべての車両系でこの値にする（感度分析）。書かなければ主体ごとの既定値
 // 出力: OUT.json（行ごとに 見本・条件・止まりきれない角・簡易危険度・通りの 3 指標）。標準出力にも表を出す。
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { RuleSpec, SimConfig, type Demand, type RoadSection, type ScenarioResult } from "@pls/schema";
 import { aggregate, seedFor, withDefaults } from "@pls/sim";
@@ -23,7 +23,10 @@ const seeds = Number(opt("--seeds") ?? 20);
 const conds: CityOptions[] = [...peds.map((k) => ({ pedScaleMult: k })), ...reactions.map((r) => ({ reactionS: r }))];
 
 const articles = JSON.parse(readFileSync(join(DATA, "baseline", "current-law.articles.json"), "utf8"));
-const samples = ["bike-sidewalk-3m", "bike-sidewalk-3m-6kmh"].map((f) => JSON.parse(readFileSync(join(DATA, "samples", `${f}.json`), "utf8")));
+// 見本は --samples で id を選ぶ（既定は data/samples のすべてを order の順に。2026-11-15 の統合で見本 3 が加わった）
+const sampleIds = opt("--samples")?.split(",");
+const samples = readdirSync(join(DATA, "samples")).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(DATA, "samples", f), "utf8")))
+  .filter((s) => !sampleIds || sampleIds.includes(s.id)).sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
 const pool = new SimPool();
 
 async function simulate(spec: RuleSpec, section: RoadSection, demand: Demand, reactionS?: number): Promise<ScenarioResult> {
