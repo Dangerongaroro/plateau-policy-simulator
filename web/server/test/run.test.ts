@@ -5,13 +5,15 @@ import { runScenario } from "@pls/sim";
 import type { RuleSpec } from "@pls/schema";
 import { loadCity, screenCity } from "../src/city.ts";
 import { DEFAULT_BEHAVIOR, DEFAULT_DEMAND, DEFAULT_METRIC_CONFIG } from "../src/defaults.ts";
-import { pedNote, runAmendment } from "../src/run.ts";
+import { cornerShifts, pedNote, pickStreetSide, runAmendment, type StreetCandidate } from "../src/run.ts";
+import type { SideCornerScreening } from "@pls/city";
 
 const DATA = fileURLToPath(new URL("../../data/", import.meta.url));
 const hasCity = existsSync(DATA + "city/roads.json");
 const sample = existsSync(DATA + "samples/bike-sidewalk-3m.json") ? JSON.parse(readFileSync(DATA + "samples/bike-sidewalk-3m.json", "utf8")) : null;
 const sample2 = existsSync(DATA + "samples/bike-sidewalk-3m-6kmh.json") ? JSON.parse(readFileSync(DATA + "samples/bike-sidewalk-3m-6kmh.json", "utf8")) : null;
 const hasX = existsSync(DATA + "city/intersections.json");
+const sample3 = existsSync(DATA + "samples/bike-sidewalk-3m-corner4kmh.json") ? JSON.parse(readFileSync(DATA + "samples/bike-sidewalk-3m-corner4kmh.json", "utf8")) : null;
 
 // 都市データ（Git に入れていない）と見本がないときは飛ばす
 describe.skipIf(!hasCity || !sample)("シミュレーション実行（見本・AI を呼ばない）", () => {
@@ -75,4 +77,51 @@ describe("仮定の文（歩行者の量の較正）", () => {
     expect(pedNote({ method: "area_station_ridership", pedScale: 0.528, ridershipPerDay: 1_170_000, railShare: 0.801 })).toContain("0.53倍");
     expect(pedNote({ method: "none", pedScale: 1 })).toContain("実測による補正はしていません");
   });
+});
+
+describe("通りの選び方（pickStreet）", () => {
+  const corner = (danger: SideCornerScreening["danger"], legal: SideCornerScreening["legal"]): SideCornerScreening =>
+    ({ id: "c", end: "end", sightM: 5, approachGradePct: 0, legal, danger, raw: 0 });
+  const sec = (id: string) => ({ id }) as never;
+
+  it("止まりきれない主体の顔ぶれが変わるか、停止距離が変わると、角の判定が変わったとみなす", () => {
+    const bike = (stopM: number) => ({ bicycle: { speedKmh: 10, stopM } });
+    expect(cornerShifts(corner([], bike(8)), corner(["bicycle"], bike(8)))).toBe(true);
+    // 交差点の手前の減速：顔ぶれは同じ（止まりきれる）でも、停止距離が短くなる
+    expect(cornerShifts(corner([], bike(8.3)), corner([], bike(3.17)))).toBe(true);
+    expect(cornerShifts(corner(["bicycle"], bike(8.3)), corner(["bicycle"], bike(6)))).toBe(true);
+    expect(cornerShifts(corner([], bike(8)), corner([], bike(8)))).toBe(false);
+    // 歩道を新たに通れるようになっただけ（前に値がない）なら、顔ぶれが変わったときだけ
+    expect(cornerShifts(corner([], {}), corner([], bike(3)))).toBe(false);
+    expect(cornerShifts(undefined, corner([], bike(3)))).toBe(false);
+  });
+
+  it("判定の変わる角 → 角があり交わる通りに歩行者がいる側 → いちばん上の通り、の順に選ぶ", () => {
+    const side = (id: string, hasCorner: boolean, crossPedPerHour: number, shifts: boolean) => ({ section: sec(id), hasCorner, crossPedPerHour, shifts });
+    const noCorner: StreetCandidate = { linkId: "a", sides: [side("a:left", false, 0, false), side("a:right", false, 0, false)] };
+    const noPed: StreetCandidate = { linkId: "b", sides: [side("b:left", true, 0, true)] };
+    const plain: StreetCandidate = { linkId: "c", sides: [side("c:left", true, 120, false), side("c:right", true, 80, false)] };
+    const shifted: StreetCandidate = { linkId: "d", sides: [side("d:left", true, 0, false), side("d:right", true, 50, true)] };
+    expect(pickStreetSide([noCorner, noPed, plain, shifted])).toMatchObject({ linkId: "d", reason: "shifts", section: { id: "d:right" } });
+    // 判定の変わる角がなければ、角のない通り（いちばん上）ではなく、角があり歩行者のいる側
+    expect(pickStreetSide([noCorner, noPed, plain])).toMatchObject({ linkId: "c", reason: "corner", section: { id: "c:left" } });
+    expect(pickStreetSide([noCorner, noPed])).toMatchObject({ linkId: "a", reason: "first", section: { id: "a:left" } });
+    expect(pickStreetSide([])).toBeNull();
+  });
+});
+
+describe.skipIf(!hasCity || !hasX || !sample3)("見本 3（交差点の手前 30m は時速 4km）の通り", () => {
+  it("進む先に角があり、交わる通りに歩行者がいる通りを選ぶ", async () => {
+    const city = loadCity(DATA);
+    const r = await runAmendment({
+      provider: null as never, interpreter: null as never, city,
+      baseArticles: [], newArticles: sample3.newArticles, behavior: DEFAULT_BEHAVIOR, baseDemand: DEFAULT_DEMAND,
+      fixed: sample3.fixed as { base: RuleSpec; amended: RuleSpec; changedPaths: string[] },
+      simulate: async (spec, section, demand) => runScenario(spec, section, demand, DEFAULT_BEHAVIOR, DEFAULT_METRIC_CONFIG, { seeds: 2, durationS: 60, warmUpS: 20, seedOffset: 1 }) as never,
+      onStage: () => {},
+    });
+    const ahead = r.summary.street?.ends.find((e) => e.ahead);
+    expect(ahead).toBeDefined();
+    expect(ahead!.crossPedPerHour).toBeGreaterThan(0);
+  }, 120000);
 });

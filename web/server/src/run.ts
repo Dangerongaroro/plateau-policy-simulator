@@ -99,6 +99,43 @@ export interface StreetEnd {
   blocker: { kind: SightBlocker | null; p: [number, number] | null; buildingOnlyM: number; id: string | null; label: string | null };
 }
 
+/**
+ * 角の判定が改正で変わるか（通りを選ぶため）。
+ * 止まりきれない主体（danger）の顔ぶれが変わるか、改正の前後とも規則どおりに歩道を走る主体の停止距離（stopM）が変わると true。
+ * 交差点の手前の減速のように、角を安全にするが顔ぶれは変えない規定も拾う。
+ */
+export function cornerShifts(before: SideCornerScreening | undefined, after: SideCornerScreening | undefined): boolean {
+  if (!before || !after) return false;
+  const key = (x: SideCornerScreening) => [...x.danger].sort().join();
+  if (key(before) !== key(after)) return true;
+  for (const m of Object.keys(after.legal) as Mobility[]) {
+    const b = before.legal[m], a = after.legal[m];
+    if (b && a && Math.abs(a.stopM - b.stopM) > 0.005) return true;
+  }
+  return false;
+}
+
+export interface StreetCandidate {
+  linkId: string;
+  /** 歩行者の多い側から順に */
+  sides: { section: RoadSection; hasCorner: boolean; crossPedPerHour: number; shifts: boolean }[];
+}
+
+/**
+ * 候補（変化の大きい順）から通りと側を選ぶ。
+ * 1. 進む先に角があり、交わる通りに歩行者がいて、角の判定が変わる（cornerShifts）最初の側
+ * 2. なければ、進む先に角があり、交わる通りに歩行者がいる最初の側
+ * 3. それもなければ、いちばん上の通りの最初の側
+ */
+export function pickStreetSide(cands: StreetCandidate[]): { linkId: string; section: RoadSection; reason: "shifts" | "corner" | "first" } | null {
+  const usable = (s: StreetCandidate["sides"][number]) => s.hasCorner && s.crossPedPerHour > 0;
+  for (const reason of ["shifts", "corner"] as const)
+    for (const c of cands) for (const s of c.sides)
+      if (usable(s) && (reason === "corner" || s.shifts)) return { linkId: c.linkId, section: s.section, reason };
+  const top = cands.find((c) => c.sides.length);
+  return top ? { linkId: top.linkId, section: top.sides[0].section, reason: "first" } : null;
+}
+
 export interface RunResult {
   base: Pick<InterpretOutcome, "ok" | "cached" | "issues"> & { spec: RuleSpec };
   amended: Pick<AmendOutcome, "ok" | "cached" | "issues" | "changedPaths" | "autoReverted"> & { spec: RuleSpec };
@@ -228,12 +265,13 @@ export async function runAmendment(args: {
 
   // 影響の大きい通り 1 本を、改正前と改正後で同じ乱数でシミュレーション
   let street: RunSummary["street"] = null;
-  // 通りを選ぶ（2026-11-11）: 変化の大きい上位 STREET_POOL 区間を変化の大きい順に見て、シミュレーションで車両が進む先の角で
-  // 改正により「止まりきれない（停止距離 > 角の見通し）」かどうかが変わり、交わる通りに歩行者がいる最初の通りと側を選ぶ
-  // （角での出会い頭を通りのシミュレーションで確かめるため）。なければ、いちばん上の通りの歩行者の多い側（以前と同じ）。
+  // 通りを選ぶ（2026-11-11、2026-11-15 に広げた）: 変化の大きい上位 STREET_POOL 区間を変化の大きい順に見て、
+  // シミュレーションで車両が進む先の角について、交わる通りに歩行者がいて、改正により
+  // 「止まりきれない主体の顔ぶれ」か「主体の止まるのに要る距離」が変わる最初の通りと側を選ぶ（cornerShifts）。
+  // なければ、進む先に角があり交わる通りに歩行者がいる最初の側、それもなければいちばん上の通りの歩行者の多い側（pickStreetSide）。
   const STREET_POOL = 30;
   const pickStreet = () => {
-    let first: { linkId: string; section: RoadSection } | null = null;
+    const cands: StreetCandidate[] = [];
     for (const cand of ranked.slice(0, STREET_POOL)) {
       const link = args.city.links.find((l) => l.id === cand.linkId);
       if (!link) continue;
@@ -241,16 +279,18 @@ export async function runAmendment(args: {
       const pref: "left" | "right" = (d?.pedRight ?? 0) > (d?.pedLeft ?? 0) && link.sides.some((s) => s.side === "right") ? "right" : "left";
       const secs = [citySection(args.city, link.id, pref), citySection(args.city, link.id, pref === "left" ? "right" : "left")].filter((x): x is RoadSection => !!x);
       if (!secs.length) continue;
-      first ??= { linkId: link.id, section: secs[0] };
-      for (const sec of secs) {
-        const ec = sec.endCorner;
-        if (!ec || !(ec.crossPedPerHour > 0)) continue;
-        const idx = link.sides.findIndex((x) => sec.id.endsWith(`:${x.side}`));
-        const danger = (spec: RuleSpec) => (screenSide(spec, link, idx, d, args.behavior, args.city.assumptions, args.city.corners)?.corners.find((c) => c.id === ec.id)?.danger ?? []).join();
-        if (danger(amended.spec) !== danger(base.spec)) return { linkId: link.id, section: sec };
-      }
+      cands.push({
+        linkId: link.id,
+        sides: secs.map((sec) => {
+          const ec = sec.endCorner;
+          if (!ec) return { section: sec, crossPedPerHour: 0, hasCorner: false, shifts: false };
+          const idx = link.sides.findIndex((x) => sec.id.endsWith(`:${x.side}`));
+          const corner = (spec: RuleSpec) => screenSide(spec, link, idx, d, args.behavior, args.city.assumptions, args.city.corners)?.corners.find((c) => c.id === ec.id);
+          return { section: sec, crossPedPerHour: ec.crossPedPerHour, hasCorner: true, shifts: cornerShifts(corner(base.spec), corner(amended.spec)) };
+        }),
+      });
     }
-    return first;
+    return pickStreetSide(cands);
   };
   const picked = ranked.length ? pickStreet() : null;
   // 選んだ通りが一覧（上位 5 本）になければ、一覧の最後に足す（地図の番号と通りの詳細を合わせる）
