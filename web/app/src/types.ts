@@ -37,7 +37,7 @@ export interface RunSummary {
     demand?: Demand;
     metrics: Partial<Record<MetricKey, StreetMetric>>;
     /** 歩道の幅の出典（LOD3 / LOD2） */
-    width?: { effectiveM: number; source: "lod3" | "lod2"; lod2EffectiveM: number | null };
+    width?: { effectiveM: number; source: "lod3" | "lod2" | "lod1_estimated"; lod2EffectiveM: number | null };
     /** 勾配 [%]（centerline の始点→終点で上りが正）。LOD3 がなければ null */
     grade?: { pct: number; maxPct: number | null } | null;
     ends?: StreetEnd[];
@@ -88,7 +88,7 @@ export interface ProviderInfo {
 /** /api/city/links の 1 区間（地図用） */
 export interface CityLink {
   id: string; name: string | null; centerline: [number, number][]; lengthM: number; elevated: boolean;
-  roadwayWidthM: number; sides: { side: "left" | "right"; w: number; eff: number; ped: number; /** 幅を測った面（LOD3 / LOD2） */ src?: "lod3" | "lod2" }[];
+  roadwayWidthM: number; sides: { side: "left" | "right"; w: number; eff: number; ped: number; /** 幅を測った面（LOD3 / LOD2）。lod1_estimated は推計（LOD1 しかない道路） */ src?: "lod3" | "lod2" | "lod1_estimated" }[];
   pedPerHour: number;
   /** 勾配 [%]（centerline の始点→終点で上りが正）と最大勾配。LOD3 の標高から。ない区間もある */
   g?: number; gMax?: number | null;

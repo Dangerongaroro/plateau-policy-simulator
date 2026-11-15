@@ -20,6 +20,9 @@ export const MAP_STYLE = {
   out: { color: tok("--color-neutral-solid-gray-200", "#cccccc"), weight: 1, dashArray: undefined, label: "対象外（歩道なし）" },
 };
 type Kind = keyof typeof MAP_STYLE;
+/** 幅を推計した区間（PLATEAU の道路モデルが LOD1 だけ）。線を淡くする */
+const EST_OPACITY = 0.4;
+const isEstimated = (l: CityLink | undefined) => !!l?.sides.some((s) => s.src === "lod1_estimated");
 const kindOf = (r: CityRow | undefined): Kind => {
   if (!r) return "out";
   const d = r.r - r.b;
@@ -30,16 +33,17 @@ const kindOf = (r: CityRow | undefined): Kind => {
 
 export function popupText(l: CityLink | undefined, r: CityRow | undefined): string {
   const name = l?.name ?? "名前のない道路";
-  if (!r) return `<strong>${esc(name)}</strong><br>歩道がないため、試算の対象外です。`;
+  const est = isEstimated(l);
+  if (!r) return `<strong>${esc(name)}</strong><br>${est ? "歩道がないと推計したため（LOD1の道路モデルしかない区間）、試算の対象外です。" : "歩道がないため、試算の対象外です。"}`;
   const d = r.r - r.b;
   const move = d > 0.02 ? "上がります" : d < -0.02 ? "下がります" : "ほとんど変わりません";
   // 狭い側の幅をどの面で測ったか（LOD3 / LOD2）
   const narrow = l?.sides.filter((s) => s.eff > 0.5).sort((a, b) => a.eff - b.eff)[0];
-  const src = narrow?.src === "lod3" ? "LOD3で測定" : narrow?.src === "lod2" ? "LOD2で測定" : "";
+  const src = narrow?.src === "lod3" ? "LOD3で測定" : narrow?.src === "lod2" ? "LOD2で測定" : narrow?.src === "lod1_estimated" ? "推計" : "";
   const grade = l?.g != null ? `<br>勾配：${gradeText(l.g)}（始点から終点へ。LOD3の標高から）` : "";
   const cb = r.cb ?? 0, ca = r.ca ?? 0;
   const corner = ca || cb ? `<br>両端の止まりきれない角：${cb === ca ? `${num(ca)}か所のまま` : `${num(cb)}か所から${num(ca)}か所に${ca > cb ? "増えます（▲）" : "減ります（▼）"}`}` : "";
-  return `<strong>${esc(name)}</strong><br>簡易危険度：${num(r.b, 2)}から${num(r.r, 2)}に${move}。<br>通行ルール：${r.changed ? "変わります" : "変わりません"}。<br>歩道の幅：${num(r.w, 1)}m（狭い側。${src ? `${src}、` : ""}植樹帯を含みます）${grade}${corner}<br>歩行者：${num(r.ped)}人/時（建物から見積もった値）`;
+  return `<strong>${esc(name)}</strong><br>簡易危険度：${num(r.b, 2)}から${num(r.r, 2)}に${move}。<br>通行ルール：${r.changed ? "変わります" : "変わりません"}。<br>歩道の幅：${num(r.w, 1)}m（${est ? "推計。LOD1の道路モデルしかないため、道路の全幅から決めた値です" : `狭い側。${src ? `${src}、` : ""}植樹帯を含みます`}）${grade}${corner}<br>歩行者：${num(r.ped)}人/時（建物から見積もった値）`;
 }
 
 /** 止まりきれない角の印の説明 */
@@ -77,12 +81,14 @@ function drawPrint(cv: HTMLCanvasElement, links: CityLink[], rows: CityRow[], to
     g.strokeStyle = st.color; g.lineWidth = st.weight * 1.1; g.setLineDash(st.dashArray ? st.dashArray.split(" ").map(Number) : []);
     for (const l of links) {
       if (l.elevated || l.centerline.length < 2 || kindOf(byId.get(l.id)) !== k) continue;
+      g.globalAlpha = isEstimated(l) ? EST_OPACITY : 1;
       g.beginPath();
       l.centerline.forEach(([x, y], i) => { const [px, py] = P(x, y); if (i) g.lineTo(px, py); else g.moveTo(px, py); });
       g.stroke();
     }
   }
   g.setLineDash([]);
+  g.globalAlpha = 1;
   for (const c of corners) {
     const [px, py] = P(c.p[0], c.p[1]);
     g.fillStyle = c.s === "new" ? MAP_STYLE.up.color : MAP_STYLE.down.color;
@@ -143,7 +149,7 @@ export default function CityMap2D({ rows, top, selected, onSelect, corners = [] 
       for (const l of groups[k]) {
         const ll = l.centerline.map(([x, y]) => L.latLng(y, x));
         ll.forEach((p) => bounds.extend(p));
-        const pl = L.polyline(ll, { renderer, color: st.color, weight: st.weight, dashArray: st.dashArray, opacity: 0.95, lineCap: "butt" });
+        const pl = L.polyline(ll, { renderer, color: st.color, weight: st.weight, dashArray: st.dashArray, opacity: isEstimated(l) ? EST_OPACITY : 0.95, lineCap: "butt" });
         pl.on("click", () => { onSelectRef.current(l.id); });
         pl.bindPopup(() => popupText(linkById.get(l.id), byId.get(l.id)));
         pl.addTo(map);
@@ -238,6 +244,7 @@ export default function CityMap2D({ rows, top, selected, onSelect, corners = [] 
         })}
         {nNew > 0 && <li><span className="pls-corner-mark pls-corner-mark--legend" aria-hidden="true"><span data-s="new">▲</span></span>止まりきれない角になる（改正案・{num(nNew)}か所）</li>}
         {nRes > 0 && <li><span className="pls-corner-mark pls-corner-mark--legend" aria-hidden="true"><span data-s="resolved">▼</span></span>止まりきれない角ではなくなる（{num(nRes)}か所）</li>}
+        {links?.some(isEstimated) && <li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke={MAP_STYLE.same.color} strokeWidth={3} opacity={EST_OPACITY} /></svg>淡い線：歩道の幅は推計（LOD1の道路モデルしかない区間）</li>}
         <li><span className="pls-map-pin pls-map-pin--legend" aria-hidden="true"><span>1</span></span>影響の大きい通り</li>
       </ul>
       {corners.length > 0 && <p className="pls-small">{far && showCorners ? "区全体では角を小さな点で示し、拡大すると▲▼の印に替わります。" : ""}角の印は、建物で見通しが悪く、歩道を走る車両が人に気づいてから止まりきれない角を示します。見通しはPLATEAUの建物（LOD2）の壁から計算した値で、塀・街路樹・駐車車両は入っていません。</p>}

@@ -61,9 +61,10 @@ export function assignBuildings(links: RoadLink[], buildings: BuildingDemand[]):
   return { demand, assigned, unassignedTrips };
 }
 
-/** 外部の道路属性（OSM など）。web/data/city/road-attrs.json の形 */
+/** 外部の道路属性（OSM・JARTIC の交通規制情報など）。web/data/city/road-attrs.json・road-attrs-jartic.json の形 */
 export interface RoadAttr {
   id: string;
+  /** "osm" | "jartic"（"jartic" は警視庁の交通規制を JARTIC が公開したもの。規制ごとに 1 件） */
   source: string;
   geometry: LonLat[];
   name?: string | null;
@@ -74,50 +75,77 @@ export interface RoadAttr {
   highway?: string;
   sourceId?: string;
   license?: string;
+  /** JARTIC の県別規制種別名称（例: 普通自転車歩道通行可） */
+  regulation?: string;
 }
+
+/** 照合の条件: 向きの差 [度] と、区間の中心線上の点からの平均距離 [m] */
+const MATCH_BEARING_DEG = 20;
+const MATCH_DIST_M = 15;
 
 /**
  * 道路区間に外部の属性を重ねる。向きが近く（20 度以内）、区間の中心線上の点の平均距離が 15m 以内の属性を採る。
+ * - OSM（source が jartic 以外）: いちばん近い 1 本の way の属性を採る（以前と同じ）。
+ * - JARTIC（source: jartic）: 規制ごとに 1 件なので、条件に合うものをすべて採って重ねる。警察の規制（公式）なので、
+ *   規制速度・一方通行は OSM より優先し、標識（自転車の歩道通行可・専用通行帯）は OSM と合わせる。
+ *   JARTIC に規制がない区間は OSM の値のまま（JARTIC にないことを「規制がない」とはみなさない）。
  * 採った属性と出どころを RoadLink.source に記録する。
  */
-export function attachAttrs(links: RoadLink[], attrs: RoadAttr[]): { links: RoadLink[]; matched: number } {
-  const idx = new GridIndex<RoadAttr>();
-  for (const a of attrs) if (a.geometry.length >= 2) idx.add(a, a.geometry);
+export function attachAttrs(links: RoadLink[], attrs: RoadAttr[]): { links: RoadLink[]; matched: number; matchedBySource: Record<string, number> } {
+  const idxOsm = new GridIndex<RoadAttr>(), idxJ = new GridIndex<RoadAttr>();
+  for (const a of attrs) if (a.geometry.length >= 2) (a.source === "jartic" ? idxJ : idxOsm).add(a, a.geometry);
   let matched = 0;
+  const bySource: Record<string, number> = {};
   const out = links.map((l) => {
     const samples = sample(l.centerline, 5);
     const lb = bearing(l.centerline);
-    let best: { a: RoadAttr; d: number } | null = null;
-    for (const a of idx.near(samples[Math.floor(samples.length / 2)], 1)) {
-      // 地上の道路に高速道路（首都高）の属性を付けない。高架の区間には一般道の属性を付けない（監査 C-3）
-      const isMotorway = /^motorway/.test(a.highway ?? "");
-      if (isMotorway !== l.elevated) continue;
-      if (bearingDiff(lb, bearing(a.geometry)) > 20) continue;
-      const d = samples.reduce((s, p) => s + pointToPolyline(p, a.geometry).dist, 0) / samples.length;
-      if (d <= 15 && (!best || d < best.d)) best = { a, d };
-    }
-    if (!best) return l;
-    matched++;
-    const a = best.a;
-    const signs = new Set<SignType>(l.signs);
-    if (a.bicycleOnSidewalk === "designated" || a.bicycleOnSidewalk === "yes") signs.add("bicycle_sidewalk_ok");
-    if (a.bikeLane === "lane") signs.add("bike_lane_designated");
-    const src = { ...l.source };
-    const tag = `${a.source}${a.sourceId ? ` ${a.sourceId}` : ""}（平均距離 ${best.d.toFixed(1)}m で照合）`;
-    if (a.maxspeedKmh != null) src.speedLimitKmh = tag;
-    if (a.oneway != null && !l.hasMedian) src.oneWay = tag;
-    if (a.bicycleOnSidewalk != null || a.bikeLane != null) src.signs = tag;
-    return {
-      ...l,
-      name: l.name ?? a.name ?? undefined,
-      speedLimitKmh: a.maxspeedKmh ?? l.speedLimitKmh,
-      // 中央分離帯のある道路では、OSM の oneway は上下線を別々の線で描いたためのもの（一方通行の規制ではない）
-      oneWay: l.hasMedian ? l.oneWay : (a.oneway ?? l.oneWay),
-      signs: [...signs],
-      source: src,
+    const cands = (idx: GridIndex<RoadAttr>) => {
+      const res: { a: RoadAttr; d: number }[] = [];
+      for (const a of idx.near(samples[Math.floor(samples.length / 2)], 1)) {
+        // 地上の道路に高速道路（首都高）の属性を付けない。高架の区間には一般道の属性を付けない（監査 C-3）
+        const isMotorway = /^motorway/.test(a.highway ?? "");
+        if (isMotorway !== l.elevated) continue;
+        if (bearingDiff(lb, bearing(a.geometry)) > MATCH_BEARING_DEG) continue;
+        const d = samples.reduce((s, p) => s + pointToPolyline(p, a.geometry).dist, 0) / samples.length;
+        if (d <= MATCH_DIST_M) res.push({ a, d });
+      }
+      return res.sort((x, y) => x.d - y.d || x.a.id.localeCompare(y.a.id));
     };
+    const best = cands(idxOsm)[0] ?? null;
+    const js = cands(idxJ);
+    if (!best && !js.length) return l;
+    matched++;
+    if (best) bySource[best.a.source] = (bySource[best.a.source] ?? 0) + 1;
+    if (js.length) bySource.jartic = (bySource.jartic ?? 0) + 1;
+    const signs = new Set<SignType>(l.signs);
+    const src = { ...l.source };
+    let speed = l.speedLimitKmh, oneWay = l.oneWay, name = l.name;
+    if (best) {
+      const a = best.a;
+      if (a.bicycleOnSidewalk === "designated" || a.bicycleOnSidewalk === "yes") signs.add("bicycle_sidewalk_ok");
+      if (a.bikeLane === "lane") signs.add("bike_lane_designated");
+      const tag = `${a.source}${a.sourceId ? ` ${a.sourceId}` : ""}（平均距離 ${best.d.toFixed(1)}m で照合）`;
+      if (a.maxspeedKmh != null) src.speedLimitKmh = tag;
+      if (a.oneway != null && !l.hasMedian) src.oneWay = tag;
+      if (a.bicycleOnSidewalk != null || a.bikeLane != null) src.signs = tag;
+      name = name ?? a.name ?? undefined;
+      speed = a.maxspeedKmh ?? speed;
+      // 中央分離帯のある道路では、OSM の oneway は上下線を別々の線で描いたためのもの（一方通行の規制ではない）
+      oneWay = l.hasMedian ? oneWay : (a.oneway ?? oneWay);
+    }
+    if (js.length) {
+      const jtag = (x: { a: RoadAttr; d: number }) => `JARTIC 交通規制情報「${x.a.regulation ?? ""}」${x.a.sourceId ?? x.a.id}（平均距離 ${x.d.toFixed(1)}m で照合）`;
+      const sp = js.find((x) => x.a.maxspeedKmh != null);
+      if (sp) { speed = sp.a.maxspeedKmh; src.speedLimitKmh = jtag(sp); }
+      const ow = js.find((x) => x.a.oneway === true);
+      if (ow && !l.hasMedian) { oneWay = true; src.oneWay = jtag(ow); }
+      const bs = js.filter((x) => x.a.bicycleOnSidewalk === "yes" || x.a.bikeLane === "lane");
+      for (const x of bs) signs.add(x.a.bikeLane === "lane" ? "bike_lane_designated" : "bicycle_sidewalk_ok");
+      if (bs.length) src.signs = [src.signs && best && (best.a.bicycleOnSidewalk != null || best.a.bikeLane != null) ? src.signs : null, ...bs.map(jtag)].filter(Boolean).join("／");
+    }
+    return { ...l, name, speedLimitKmh: speed, oneWay, signs: [...signs], source: src };
   });
-  return { links: out, matched };
+  return { links: out, matched, matchedBySource: bySource };
 }
 
 function sample(line: LonLat[], n: number): LonLat[] {

@@ -50,10 +50,13 @@ OBSTRUCTION = {
 }
 VEG = "V"            # 植生モデル（veg:PlantCover）の植栽の足元。歩道部と重なる部分を歩行に使えないとみなす
 LABEL = {"T1000": "車道部", "T1020": "車道交差部", "T2000": "歩道部", "A3000": "島"}
+# LOD1（道路全体の面。歩道と車道の区分なし）。構造種別（uro:sectionType）4 交差部の道路は交差点として扱う
+L1_ROAD = "L1"
+L1_JUNCTION = "L1J"
 
 
 def priority(k):
-    if k == JUNCTION:
+    if k == JUNCTION or k == L1_JUNCTION:
         return 6
     if k in OBSTRUCTION:
         return 5
@@ -125,6 +128,7 @@ def load_tran(path):
     lod_types = Counter()
     lod1_only = {"roads": 0, "areaM2": 0.0}
     lod1_polys = []
+    lod1_all = []
     for _, el in ET.iterparse(path, events=("end",)):
         if el.tag != T + "Road":
             continue
@@ -188,20 +192,27 @@ def load_tran(path):
                                   "holes": [r for p, r in rings if p == "interior"],
                                   "z": statistics.median(zs) if zs else 0.0,
                                   "mesh": os.path.basename(path)[:8]})
-        if n2 == 0:
-            ms = el.find(T + "lod1MultiSurface")
-            if ms is not None:
+        ms = el.find(T + "lod1MultiSurface")
+        if ms is not None:
+            if n2 == 0:
                 lod1_only["roads"] += 1
-                for pg in ms.iter(G + "Polygon"):
-                    rings, _ = _rings(pg)
+            for pg in ms.iter(G + "Polygon"):
+                rings, _ = _rings(pg)
+                ext = [r for p, r in rings if p == "exterior"]
+                holes = [r for p, r in rings if p == "interior"]
+                if n2 == 0:
                     for p, r in rings:
                         a = abs(ring_area(r))
                         lod1_only["areaM2"] += a if p == "exterior" else -a
-                    ext = [r for p, r in rings if p == "exterior"]
                     if ext and len(ext[0]) >= 4:
-                        lod1_polys.append({"kind": "L1", "ext": ext[0], "holes": [r for p, r in rings if p == "interior"]})
+                        lod1_polys.append({"kind": "L1", "ext": ext[0], "holes": holes})
+                # LOD1 の面（道路全体の面）は、LOD2 のある道路も含めてすべて集める（LOD1 だけの道路の幅の推計と、その較正に使う）
+                if ext and len(ext[0]) >= 4:
+                    lod1_all.append({"kind": L1_JUNCTION if "4" in sec else L1_ROAD, "name": name, "fn": road_fn, "sec": sec,
+                                     "has2": n2 > 0, "ext": ext[0], "holes": holes, "mesh": os.path.basename(path)[:8]})
         el.clear()
     lod1_only["polys"] = lod1_polys
+    lod1_only["all"] = lod1_all
     lod1_only["polys3"] = polys3
     flat = [c for e, cs in tri3 if not e for c in cs]
     lod1_only["tri3"] = np.array(flat, dtype=np.float64).reshape(-1, 9)
@@ -776,15 +787,16 @@ def at_s(pts, cs, s):
     return (pts[lo][0] + (pts[hi][0] - pts[lo][0]) * t, pts[lo][1] + (pts[hi][1] - pts[lo][1]) * t)
 
 
-def network(polys, bounds, res, label):
-    """車道部（＋車道交差部・島）の面を画像にして骨格を取り、交差点で切った中心線の区間を返す。"""
+def network(polys, bounds, res, label, kinds=None, junction=None):
+    """車道部（＋車道交差部・島）の面を画像にして骨格を取り、交差点で切った中心線の区間を返す。
+    LOD1 の網では kinds = 道路全体の面（交差部を含む）、junction = 構造種別 4 交差部 の道路の面。"""
     t0 = time.time()
-    kinds = set(CARRIAGE) | ISLAND | {JUNCTION}
+    kinds = kinds or (set(CARRIAGE) | ISLAND | {JUNCTION})
     mask = rasterize(polys, bounds, res, kinds)
     mask = ndi.binary_closing(mask, structure=np.ones((3, 3)), iterations=1)
     mask = remove_small_holes(mask, area_threshold=int(80 / res ** 2))
     mask = remove_small_objects(mask, min_size=int(40 / res ** 2))
-    junc = rasterize(polys, bounds, res, {JUNCTION})
+    junc = rasterize(polys, bounds, res, junction or {JUNCTION})
     dist = ndi.distance_transform_edt(mask) * res
     nodes, edges = skeleton_graph(mask)
     n_raw = len(edges)
@@ -908,13 +920,61 @@ def section_piece(piece):
         perp = (-ty, tx)  # 進行方向の左
         c = at_s(run, cs, s)
         segs, veg = cut(c, perp, index)
-        m = measure(segs, veg)
+        m = measure_l1(segs) if piece["net"] == "lod1" else measure(segs, veg)
         m["s"] = round(s - s0, 1)
         if m["ok"] and piece["net"] == "ground" and "ground3" in _IDX:
             m["lod3"] = lod3_cut(c, perp, m)
         cuts.append(m)
     grade = link_grade(piece) if piece["net"] == "ground" and "tri3" in _IDX else {"skip": "nolod3"}
     return cuts, grade
+
+
+def l1_cuts(piece, index):
+    """LOD2 の区間の中心線（piece）に沿って、section_piece と同じ位置の断面で LOD1 の面の全幅を測る（推計の較正用）。"""
+    run = piece["ctx"]
+    cs = cumlen(run)
+    s0, s1 = piece["ctxS"]
+    L = s1 - s0
+    n = max(1, int(L // STEP_M))
+    first = s0 + (L - (n - 1) * STEP_M) / 2 if n > 1 else s0 + L / 2
+    out = []
+    for k in range(n):
+        s = first + k * STEP_M
+        a = at_s(run, cs, s - 6.0)
+        b = at_s(run, cs, s + 6.0)
+        tx, ty = b[0] - a[0], b[1] - a[1]
+        tl = math.hypot(tx, ty) or 1e-9
+        segs, _ = cut(at_s(run, cs, s), (-ty / tl, tx / tl), index)
+        out.append(measure_l1(segs))
+    return out
+
+
+def measure_l1(segs, half=HALF_CUT_M):
+    """LOD1 の道路の面（歩道と車道の区分なし）の断面から、道路の全幅（歩道＋車道＋島）を測る。"""
+    i0, best = None, None
+    for i, (a, b, k, _) in enumerate(segs):
+        if k in (L1_ROAD, L1_JUNCTION):
+            d = 0.0 if a <= 0 <= b else min(abs(a), abs(b))
+            if d <= 3.0 and (best is None or d < best):
+                best, i0 = d, i
+    if i0 is None:
+        return {"ok": False, "reason": "中心線が LOD1 の道路の面の上にない"}
+    lo = hi = i0
+    l1 = (L1_ROAD, L1_JUNCTION)
+    while lo > 0 and segs[lo - 1][2] in l1 and segs[lo][0] - segs[lo - 1][1] < GAP_M:
+        lo -= 1
+    while hi < len(segs) - 1 and segs[hi + 1][2] in l1 and segs[hi + 1][0] - segs[hi][1] < GAP_M:
+        hi += 1
+    band = segs[lo:hi + 1]
+    if any(k == L1_JUNCTION for _, _, k, _ in band):
+        return {"ok": False, "reason": "交差部（LOD1 の構造種別 4）にかかる"}
+    if band[0][0] <= -half + 0.01 or band[-1][1] >= half - 0.01:
+        return {"ok": False, "reason": "道路の面が断面線の端まで続く"}
+    w = band[-1][1] - band[0][0]
+    if w < MIN_CARRIAGE_M:
+        return {"ok": False, "reason": "全幅が %.1fm 未満" % MIN_CARRIAGE_M}
+    names = Counter(n for a, b, k, n in band if n)
+    return {"ok": True, "total": w, "name": names.most_common(1)[0][0] if names else ""}
 
 
 LOD3_COVER = 0.95      # LOD2 で測った車道と歩道の範囲を、LOD3 の面がこの割合以上覆っていれば LOD3 で測り直す
@@ -1100,6 +1160,151 @@ def summarize_link(piece, cuts, lid, mesh_names, grade=None):
     return link, None
 
 
+# ---------------------------------------------------------------- LOD1 だけの道路（歩道の幅の推計）
+L1_EDGES = [0, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30]   # 全幅の区切り [m]
+L1_MIN_SIDES = 40       # 種別（国道・都道／それ以外）ごとの区切りに、これ未満の側しかなければ種別を分けない値を使う
+L1_PRESENT_SHARE = 0.5  # 歩道のある側の割合がこれ以上なら「歩道あり」と推計する
+
+
+def l1_bin(w):
+    i = 0
+    while i + 1 < len(L1_EDGES) and w >= L1_EDGES[i + 1]:
+        i += 1
+    return i
+
+
+def l1_bin_label(i):
+    return "%g〜%sm" % (L1_EDGES[i], "%g" % L1_EDGES[i + 1] if i + 1 < len(L1_EDGES) else "")
+
+
+def l1_class(name):
+    """道路の種別のまとまり。千代田区の LOD1 の名前は国道・都道の路線名だけ（区道は名前なし・function 9020 不明）。"""
+    return "major" if name else "minor"
+
+
+def l1_fit(rows):
+    """LOD2 の区間（同じ LOD1 の面で測った全幅 W・種別・左右の歩道の幅）から、全幅の区切りごとの歩道の幅の表を作る。"""
+    groups = defaultdict(list)
+    for r in rows:
+        for sw in (r["left"], r["right"]):
+            groups[(r["cls"], l1_bin(r["W"]))].append(sw)
+            groups[("all", l1_bin(r["W"]))].append(sw)
+    table = {}
+    for k, v in groups.items():
+        pres = sorted(x for x in v if x > MIN_SIDEWALK_M)
+        table[k] = {"sides": len(v), "presentShare": round(len(pres) / len(v), 3),
+                    "presentMedianM": round(statistics.median(pres), 2) if pres else 0.0}
+    return table
+
+
+def l1_predict(table, w, cls):
+    b = l1_bin(w)
+    e = table.get((cls, b))
+    used = cls
+    if not e or e["sides"] < L1_MIN_SIDES:
+        e, used = table.get(("all", b)), "all"
+    if not e:
+        return 0.0, None, used
+    sw = e["presentMedianM"] if e["presentShare"] >= L1_PRESENT_SHARE else 0.0
+    return sw, e, used
+
+
+def l1_validate(rows):
+    """メッシュごとに 1 つ除いて表を作り、除いたメッシュの LOD2 の区間を推計して、測った値と比べる（leave-one-mesh-out）。"""
+    meshes = sorted({r["mesh"] for r in rows})
+    pairs = []
+    for m in meshes:
+        table = l1_fit([r for r in rows if r["mesh"] != m])
+        for r in rows:
+            if r["mesh"] != m:
+                continue
+            sw, _, _ = l1_predict(table, r["W"], r["cls"])
+            for true in (r["left"], r["right"]):
+                pairs.append((true, sw, r["lengthM"]))
+    n = len(pairs)
+    out = {"method": "leave-one-mesh-out（%d メッシュ）。LOD2 の区間を、自分のメッシュを除いた表で推計し、LOD2（一部 LOD3）で測った歩道の幅と比べた" % len(meshes),
+           "sides": n}
+    if not n:
+        return out
+    pres_ok = sum(1 for t, p, _ in pairs if (t > MIN_SIDEWALK_M) == (p > MIN_SIDEWALK_M))
+    out["presenceAgree"] = round(pres_ok / n, 3)
+    out["presence"] = {"bothYes": sum(1 for t, p, _ in pairs if t > MIN_SIDEWALK_M and p > MIN_SIDEWALK_M),
+                       "bothNo": sum(1 for t, p, _ in pairs if t <= MIN_SIDEWALK_M and p <= MIN_SIDEWALK_M),
+                       "estimatedOnly": sum(1 for t, p, _ in pairs if t <= MIN_SIDEWALK_M < p),
+                       "measuredOnly": sum(1 for t, p, _ in pairs if p <= MIN_SIDEWALK_M < t)}
+    both = sorted(abs(t - p) for t, p, _ in pairs if t > MIN_SIDEWALK_M and p > MIN_SIDEWALK_M)
+    if both:
+        out["absErrorWhenBothPresentM"] = {"median": round(both[len(both) // 2], 2), "p75": round(both[len(both) * 3 // 4], 2),
+                                           "p90": round(both[len(both) * 9 // 10], 2)}
+    out["thresholds"] = {}
+    for th in (MIN_SIDEWALK_M, 2.0, 3.0, 3.5):
+        tp = sum(1 for t, p, _ in pairs if t >= th and p >= th)
+        tn = sum(1 for t, p, _ in pairs if t < th and p < th)
+        fp = sum(1 for t, p, _ in pairs if t < th <= p)
+        fn = sum(1 for t, p, _ in pairs if p < th <= t)
+        out["thresholds"]["%g" % th] = {"agree": round((tp + tn) / n, 3), "bothAtLeast": tp, "bothBelow": tn,
+                                        "estimatedOnly": fp, "measuredOnly": fn}
+    return out
+
+
+def summarize_lod1_link(piece, cuts, lid, table, meshes):
+    good = [c for c in cuts if c["ok"]]
+    pts = dp_simplify(piece["pts"], 0.3)
+    ll = [PROJ.ll(x, y) for x, y in pts]
+    cl = []
+    for la, lo in ll:
+        p = [round(lo, 6), round(la, 6)]
+        if not cl or p != cl[-1]:
+            cl.append(p)
+    if len(cl) < 2:
+        cl = [[round(ll[0][1], 6), round(ll[0][0], 6)], [round(ll[-1][1], 6), round(ll[-1][0], 6)]]
+    length = cumlen(pts)[-1]
+    if not good:
+        return None, {"id": lid, "lengthM": round(length, 1), "elevated": False, "lod1": True,
+                      "reasons": dict(Counter(c["reason"] for c in cuts)), "cuts": len(cuts), "midpoint": cl[len(cl) // 2]}
+    w = med([c["total"] for c in good])
+    names = Counter(c["name"] for c in good if c["name"])
+    name = names.most_common(1)[0][0] if names else None
+    cls = l1_class(name)
+    sw, e, used = l1_predict(table, w, cls)
+    rw = round(max(MIN_CARRIAGE_M, w - 2 * sw), 2)
+    side = {"sidewalkWidthM": sw, "effectiveSidewalkWidthM": sw, "obstructionWidthM": 0.0,
+            "widthSource": "lod1_estimated", "obstructions": []}
+    grp = {"major": "国道・都道", "minor": "名前のない道路（区道など）", "all": "種別を分けない"}[used]
+    link = {
+        "id": lid,
+        **({"name": name} if name else {}),
+        "centerline": cl,
+        "lengthM": round(length, 1),
+        "roadwayWidthM": rw,
+        "hasMedian": False,
+        "lanesEstimated": max(1, int(math.floor(rw / LANE_W + 0.5))),
+        "oneWay": None,
+        "speedLimitKmh": None,
+        "signs": [],
+        "sides": [dict(side, side="left"), dict(side, side="right")],
+        "elevated": False,
+        "lod1TotalWidthM": w,
+        "source": {
+            "centerline": "PLATEAU tran LOD1（道路全体の面）を %.1fm 画素にして骨格を取り、交差点（構造種別 4 交差部の道路・分岐点）で切った中心線" % RES_M,
+            "widths": ("推計: LOD1 しかないため歩道と車道を分けられない。中心線に垂直な断面を %dm おきに %d 本引き（有効 %d 本）、"
+                       "LOD1 の面で道路の全幅 %.2fm を測り、区内の LOD2 の区間のうち同じ全幅（%s）・同じ種別（%s）の %d 側で"
+                       "歩道のある側の割合 %.0f%%%s。左右とも同じ値。車道幅 = 全幅 − 歩道 × 2（島・分離帯は分けられない）"
+                       % (int(STEP_M), len(cuts), len(good), w, l1_bin_label(l1_bin(w)), grp, e["sides"] if e else 0,
+                          100 * (e["presentShare"] if e else 0),
+                          "、歩道ありとして幅は中央値 %.2fm" % sw if sw > 0 else "のため、歩道なしとした")),
+            "obstruction": "推計の区間のため 0（植樹帯などは分からない）",
+            "lanesEstimated": "推定: 車道幅 ÷ 3.25m を四捨五入（車道幅も推計）",
+            "name": "PLATEAU tran:Road の gml:name" if name else "名称なし（区道など）",
+            "elevated": "地上（PLATEAU tran の属性。首都高・高架橋・トンネルなどの LOD1 の道路は除いた）",
+            "oneWay": "未取得（null）", "speedLimitKmh": "未取得（null）", "signs": "未取得（空）",
+            "meshes": "・".join(sorted(meshes)),
+            "grade": "未取得: LOD1 の面には勾配に使える標高がなく、LOD3 の面もない",
+        },
+    }
+    return link, None
+
+
 def mesh_of(piece, index):
     out = set()
     run = piece["pts"]
@@ -1165,6 +1370,77 @@ def hist(vals, edges):
 RES_M = 0.5
 
 
+def build_lod1(lod1_all, pieces_g, args, ctx):
+    """LOD1 だけの道路（LOD2 の区分がない西側）から区間を作り、歩道の幅を LOD2 の区間の表で推計する。
+    表は、LOD2 のある道路の LOD1 の面で LOD2 の区間と同じ位置の全幅を測り、LOD2 で測った歩道の幅と組にして作る。"""
+    t0 = time.time()
+    ground1 = [p for p in lod1_all if not p["has2"] and not elevated_by_attr(p)]
+    calib1 = [p for p in lod1_all if p["has2"] and not elevated_by_attr(p)]
+    elev1 = sum(1 for p in lod1_all if not p["has2"] and elevated_by_attr(p))
+    # 較正: LOD2 の地上の区間ごとに、同じ断面の位置で LOD1 の全幅を測る
+    cidx = Index(calib1)
+    rows = []
+    diffs = []
+    for piece in pieces_g:
+        link = piece.get("link")
+        if not link:
+            continue
+        ms = [m for m in l1_cuts(piece, cidx) if m["ok"]]
+        if not ms:
+            continue
+        w = med([m["total"] for m in ms])
+        sd = {s["side"]: s["sidewalkWidthM"] for s in link["sides"]}
+        rows.append({"W": w, "cls": l1_class(link.get("name")), "left": sd["left"], "right": sd["right"],
+                     "mesh": link["source"]["meshes"].split("・")[0], "lengthM": link["lengthM"]})
+        if not link["hasMedian"]:
+            diffs.append(w - (link["roadwayWidthM"] + sd["left"] + sd["right"]))
+    table = l1_fit(rows)
+    validation = l1_validate(rows)
+    diffs.sort()
+    # LOD1 の網
+    xs = [p["bbox"][0] for p in ground1] + [p["bbox"][2] for p in ground1]
+    ys = [p["bbox"][1] for p in ground1] + [p["bbox"][3] for p in ground1]
+    bounds = (min(xs) - 5, min(ys) - 5, max(xs) + 5, max(ys) + 5)
+    pieces, info, _ = network(ground1, bounds, args.res, "lod1", kinds={L1_ROAD, L1_JUNCTION}, junction={L1_JUNCTION})
+    pieces.sort(key=lambda p: (-round(p["pts"][len(p["pts"]) // 2][1] / 50), p["pts"][len(p["pts"]) // 2][0]))
+    with ctx.Pool(args.workers, initializer=_init, initargs=({"lod1": Index(ground1)},)) as pool:
+        allcuts = pool.map(section_piece, pieces, chunksize=16)
+    links, failed = [], []
+    gidx = Index(ground1)
+    for i, (piece, (cuts, _)) in enumerate(zip(pieces, allcuts)):
+        mid = piece["pts"][len(piece["pts"]) // 2]
+        meshes = {p["mesh"] for p in gidx.along(mid, mid) if p["kind"] == L1_ROAD and in_poly(mid, p)}
+        link, fail = summarize_lod1_link(piece, cuts, "chiyoda-l%05d" % (i + 1), table, meshes)
+        if link:
+            links.append(link)
+        else:
+            failed.append(fail)
+    sw = [s["sidewalkWidthM"] for l in links for s in l["sides"]]
+    est = {
+        "note": "LOD1 だけの道路の区間（widthSource: lod1_estimated）。歩道の幅は推計: LOD1 の面で測った道路の全幅と道路の種別から、"
+                "区内の LOD2 の区間の表で決めた（全幅の区切りで歩道のある側が %d%% 以上なら、その区切りの歩道のある側の幅の中央値。左右同じ）"
+                % round(100 * L1_PRESENT_SHARE),
+        "polygons": {"ground": len(ground1), "elevatedExcluded": elev1, "junction": sum(1 for p in ground1 if p["kind"] == L1_JUNCTION)},
+        "network": info,
+        "links": len(links), "lengthM": round(sum(l["lengthM"] for l in links)),
+        "linksWithSidewalk": sum(1 for l in links if l["sides"][0]["sidewalkWidthM"] > 0),
+        "lengthWithSidewalkM": round(sum(l["lengthM"] for l in links if l["sides"][0]["sidewalkWidthM"] > 0)),
+        "sidewalkWidthHist": dict(sorted(Counter("%.2f" % x for x in sw).items())),
+        "failedLinks": {"n": len(failed), "reasons": dict(Counter(r for f in failed for r in f["reasons"]))},
+        "calibration": {
+            "rows": len(rows),
+            "lod1MinusLod2TotalM": {"note": "分離帯のない LOD2 の区間で、LOD1 の全幅 − (車道幅 + 左右の歩道の幅)",
+                                    "n": len(diffs), "p05": round(diffs[len(diffs) // 20], 2), "median": round(diffs[len(diffs) // 2], 2),
+                                    "p95": round(diffs[len(diffs) * 19 // 20], 2)} if diffs else None,
+            "table": [{"class": k[0], "bin": l1_bin_label(k[1]), **v} for k, v in sorted(table.items(), key=lambda kv: (kv[0][0], kv[0][1]))],
+        },
+        "validation": validation,
+        "seconds": round(time.time() - t0, 1),
+    }
+    print("lod1 estimated links %d / failed %d / %.0fs" % (len(links), len(failed), time.time() - t0), file=sys.stderr)
+    return links, failed, est
+
+
 def main():
     global RES_M
     t_start = time.time()
@@ -1177,6 +1453,7 @@ def main():
     ap.add_argument("--no-download", action="store_true")
     ap.add_argument("--no-veg", action="store_true", help="植生モデル（veg）を使わない")
     ap.add_argument("--no-lod3", action="store_true", help="LOD3 の面を使わない（以前の LOD2 だけの出力になる）")
+    ap.add_argument("--no-lod1", action="store_true", help="LOD1 だけの道路（西側）を推計の区間として足さない（2026-11-15 より前の出力になる）")
     ap.add_argument("--out", default=os.path.join(data, "roads.json"))
     ap.add_argument("--stats", default=os.path.join(data, "roads.stats.json"))
     ap.add_argument("--res", type=float, default=0.5, help="骨格を取る画素の大きさ [m]")
@@ -1194,6 +1471,7 @@ def main():
         vegs = pool.map(load_veg, veg_paths) if veg_paths else []
     polys = [p for ps, _ in loaded for p in ps]
     lod1_polys = [p for _, l in loaded for p in l.pop("polys")]
+    lod1_all = [finalize(p) for _, l in loaded for p in l.pop("all")]
     polys3 = [] if args.no_lod3 else [p for _, l in loaded for p in l["polys3"]]
     tri3 = np.concatenate([l.pop("tri3") for _, l in loaded]) if not args.no_lod3 else np.zeros((0, 9))
     lod3_by_mesh, lod_types, tri_by_kind = {}, Counter(), Counter()
@@ -1206,7 +1484,7 @@ def main():
             lod3_by_mesh[os.path.basename(pa)[:8]] = lt["lod3Triangles"]
         lod_types.update({k: v for k, v in lt.items() if not k.startswith(("lod3", "nonTri", "tri:"))})
         tri_by_kind.update({k[4:]: v for k, v in lt.items() if k.startswith("tri:")})
-    lod1_only = {"note": "LOD2（歩道部・車道部の区分）がなく LOD1（道路全体の面）しかない道路。区間にしていない",
+    lod1_only = {"note": "LOD2（歩道部・車道部の区分）がなく LOD1（道路全体の面）しかない道路。--no-lod1 でなければ、幅を推計した区間（widthSource: lod1_estimated）にする（lod1Estimate）",
                  "roads": sum(l["roads"] for _, l in loaded), "areaM2": round(sum(l["areaM2"] for _, l in loaded)),
                  "byMesh": {os.path.basename(pa)[:8]: l["roads"] for pa, (_, l) in zip(tran_paths, loaded) if l["roads"]}}
     veg = [finalize(p) for vs in vegs for p in vs]
@@ -1263,12 +1541,20 @@ def main():
         link, fail = summarize_link(piece, cuts, lid, mesh_of(piece, idx[piece["net"]]), grade)
         if link:
             links.append(link)
+            piece["link"] = link
         else:
             failed.append(fail)
 
+    # ---------------------------------------------------------- LOD1 だけの道路（推計の区間。2026-11-15）
+    lod1_est = None
+    if not args.no_lod1 and lod1_all:
+        lod1_links, lod1_failed, lod1_est = build_lod1(lod1_all, pieces_g, args, ctx)
+        links += lod1_links
+        failed += lod1_failed
+
     # ---------------------------------------------------------- 統計
     print("links summarized / %.0fs" % (time.time() - t_start), file=sys.stderr)
-    gl = [l for l in links if not l["elevated"]]
+    gl = [l for l in links if not l["elevated"] and "lod1TotalWidthM" not in l]   # LOD2 の地上の区間（推計の区間は lod1Estimate に）
     sw_side = [(s["sidewalkWidthM"], l["lengthM"]) for l in gl for s in l["sides"]]
     ef_side = [(s["effectiveSidewalkWidthM"], l["lengthM"]) for l in gl for s in l["sides"]]
     rw = [(l["roadwayWidthM"], l["lengthM"]) for l in gl]
@@ -1296,8 +1582,10 @@ def main():
         "obstructionCodesFound": {k: kinds[k] for k in OBSTRUCTION if kinds.get(k)},
         "elevatedPolygons": dict(elev_why),
         "lod1OnlyRoads": lod1_only,
+        **({"lod1Estimate": lod1_est} if lod1_est else {}),
         "network": {"ground": info_g, "elevated": info_e},
-        "links": {"total": len(links), "ground": len(gl), "elevated": len(links) - len(gl)},
+        "links": {"total": len(links), "ground": len(gl), "elevated": sum(1 for l in links if l["elevated"]),
+                  "lod1Estimated": sum(1 for l in links if "lod1TotalWidthM" in l)},
         "lengthM": {"ground": round(tot_g), "elevated": round(sum(l["lengthM"] for l in links if l["elevated"]))},
         "linkLengthM": q([(l["lengthM"], 1) for l in gl]),
         "roadwayWidthM": {"quantiles": q(rw), "hist": hist(rw, [0, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30])},
@@ -1329,8 +1617,9 @@ def main():
         txt = json.dumps(stats, ensure_ascii=False, indent=1)
         txt = re.sub(r"\[\s+(-?[\d.]+),\s+(-?[\d.]+)\s+\]", r"[\1, \2]", txt)
         f.write(txt + "\n")
-    print("links %d (ground %d, elevated %d) / failed %d / ground %.1f km / %.0fs"
-          % (len(links), len(gl), len(links) - len(gl), len(failed), tot_g / 1000, time.time() - t_start), file=sys.stderr)
+    print("links %d (ground %d, elevated %d, lod1 estimated %d) / failed %d / ground %.1f km / %.0fs"
+          % (len(links), len(gl), sum(1 for l in links if l["elevated"]), sum(1 for l in links if "lod1TotalWidthM" in l),
+             len(failed), tot_g / 1000, time.time() - t_start), file=sys.stderr)
     print("wrote", args.out, "%.1fMB" % (os.path.getsize(args.out) / 1e6), args.stats, file=sys.stderr)
 
     if args.debug_png:

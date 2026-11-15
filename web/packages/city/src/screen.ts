@@ -80,7 +80,10 @@ export function linkToSection(link: RoadLink, sideIdx: number, a: ScreenAssumpti
   const forward = side.side === "left";
   const gradePct = link.gradePct != null ? +(forward ? link.gradePct : -link.gradePct).toFixed(2) : undefined;
   const endC = corners?.get(cornerKey(link.id, side.side))?.find((c) => c.end === (forward ? "end" : "start"));
-  const src = side.widthSource === "lod3" ? "LOD3 の歩道部の面で測った値" : "LOD2 の歩道部の面で測った値";
+  const est = side.widthSource === "lod1_estimated";
+  const src = side.widthSource === "lod3" ? "LOD3 の歩道部の面で測った値" : est
+    ? `推計の値。LOD1 しかない道路のため、道路の全幅${link.lod1TotalWidthM != null ? ` ${link.lod1TotalWidthM.toFixed(2)}m` : ""}から区内の LOD2 の区間の表で決めた`
+    : "LOD2 の歩道部の面で測った値";
   return {
     id: `${link.id}:${side.side}`,
     name: `${link.name ?? link.id}（${side.side === "left" ? "左" : "右"}側）`,
@@ -90,7 +93,8 @@ export function linkToSection(link: RoadLink, sideIdx: number, a: ScreenAssumpti
     signs: link.signs,
     speedLimitKmh: link.speedLimitKmh ?? a.fallbackSpeedLimitKmh,
     centerline,
-    source: `PLATEAU 道路区間 ${link.id}（歩道の幅 ${side.effectiveSidewalkWidthM.toFixed(2)}m、${src}。道路モデルでは植樹帯が分かれていないため植樹帯を含む。植生モデルで植栽が分かる一部の区間だけ差し引いた）` +
+    source: `PLATEAU 道路区間 ${link.id}（歩道の幅 ${side.effectiveSidewalkWidthM.toFixed(2)}m、${src}。` +
+      (est ? "植樹帯などは分からない）" : "道路モデルでは植樹帯が分かれていないため植樹帯を含む。植生モデルで植栽が分かる一部の区間だけ差し引いた）") +
       (gradePct != null ? `。勾配 ${gradePct.toFixed(1)}%（LOD3 の標高から、進む向きに上りが正）` : "") +
       (link.speedLimitKmh == null ? `。規制速度は不明のため ${a.fallbackSpeedLimitKmh}km/h（仮）` : "") +
       (link.oneWay == null ? "。一方通行かは不明のため対面通行とみなした" : ""),

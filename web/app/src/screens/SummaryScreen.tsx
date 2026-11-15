@@ -259,10 +259,10 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
               <div className="dads-description-list__item"><dt>条文の読み取り</dt><dd>{done.fixed ? (done.inverse ? "ひな形で書き起こした条文なので、ひな形から決まる読み取り結果を使いました（AIは使っていません）。" : "見本に同梱した読み取り結果を使いました（AIは使っていません）。") : `${done.providerLabel}。${r.amended.cached ? "前回の読み取り結果を使いました。" : r.timings.amend ? `読み取りに${fmtDuration(r.timings.amend)}かかりました。` : ""}`}</dd></div>
               <div className="dads-description-list__item"><dt>処理にかかった時間</dt><dd>{(["base", "amend", "city", "street"] as const).filter((k) => r.timings[k] != null).map((k) => `${{ base: "現行法の読み取り", amend: "改正の読み取り", city: "千代田区の道路への当てはめ", street: "通りのシミュレーション" }[k]} ${fmtDuration(r.timings[k]!)}`).join("、") || "—"}{IS_STATIC ? "（公開版の結果を作ったときの時間）" : ""}</dd></div>
               <div className="dads-description-list__item"><dt>読み取りの確かさ（測定）</dt><dd>{evalText()}</dd></div>
-              <div className="dads-description-list__item"><dt>千代田区の道路</dt><dd>歩道のある{num(c.screened)}区間。3D都市モデル（Project PLATEAU）の道路モデルと建物モデルから作りました。</dd></div>
+              <div className="dads-description-list__item"><dt>千代田区の道路</dt><dd>歩道のある{num(c.screened)}区間。3D都市モデル（Project PLATEAU）の道路モデルと建物モデルから作りました。西側の道路モデルがLOD1だけの区間は、歩道の幅を推計しています。</dd></div>
               <div className="dads-description-list__item"><dt>坂と角</dt><dd>勾配は道路モデル（LOD3）の路面の標高から求めました（LOD3のある区間だけ）。角の見通しは建物モデル（LOD2）の壁を目の高さで切った線から計算しました{c.corners ? `（歩道に面した角${num(c.corners.assessed)}か所）` : ""}。止まるまでの距離は自転車の設計で使われる式（反応2.5秒、濡れた路面）で見積もっています。</dd></div>
               <div className="dads-description-list__item"><dt>出典</dt><dd>
-                3D都市モデル（Project PLATEAU）千代田区（2025年度）（国土交通省）を加工して作成／地理院タイル（国土地理院）／© OpenStreetMap contributors（ODbL）／e-Govの法令データ
+                3D都市モデル（Project PLATEAU）千代田区（2025年度）（国土交通省）を加工して作成／地理院タイル（国土地理院）／© OpenStreetMap contributors（ODbL）／「交通規制情報」（公益財団法人日本道路交通情報センター）を加工して作成／e-Govの法令データ
               </dd></div>
             </dl>
           </Disclosure>

@@ -19,8 +19,9 @@ export const LinkSide = z.object({
   /** 沿道の建物から推計した、この側の歩道のピーク時の歩行者交通量（両方向計）[人/時] */
   pedestrianPeakPerHour: z.number().nonnegative().optional(),
   // ---- 2026-11-11 追加（省略可。古い roads.json にはない）
-  widthSource: z.enum(["lod3", "lod2"]).optional()
-    .describe("幅をどの面で測ったか。lod3 = PLATEAU tran LOD3（lodType 3.0）の歩道部の面、lod2 = LOD2 の歩道部の面"),
+  widthSource: z.enum(["lod3", "lod2", "lod1_estimated"]).optional()
+    .describe("幅をどの面で測ったか。lod3 = PLATEAU tran LOD3（lodType 3.0）の歩道部の面、lod2 = LOD2 の歩道部の面、" +
+      "lod1_estimated = 推計（LOD1 しかない道路。LOD1 の面で測った全幅から、区内の LOD2 の区間の表で決めた値。測った値ではない）"),
   obstructions: z.array(SidewalkObstruction).optional().describe("obstructionWidthM の内訳。区分どうしが重なると合計が obstructionWidthM を超えうる"),
   lod2SidewalkWidthM: z.number().nonnegative().optional().describe("widthSource が lod3 のとき、比べるための LOD2 の歩道の幅"),
   lod2EffectiveSidewalkWidthM: z.number().nonnegative().optional().describe("widthSource が lod3 のとき、LOD2 の有効幅員"),
@@ -48,6 +49,9 @@ export const RoadLink = z.object({
     .describe("縦断勾配 [%]。中心線に沿った LOD3 の面の標高の一次回帰の傾き。centerline の始点→終点で上りが正"),
   gradeMaxPct: z.number().nonnegative().optional().describe("20m の窓ごとの傾きの絶対値の最大 [%]"),
   gradeSource: z.literal("lod3").optional().describe("勾配の出どころ（LOD2 の面は標高がすべて 0 のため LOD3 だけ）"),
+  // ---- 2026-11-15 追加（LOD1 しかない道路の推計の区間だけ）
+  lod1TotalWidthM: z.number().positive().optional()
+    .describe("LOD1 しかない道路で、LOD1 の面（道路全体の面）で測った全幅 [m]。歩道と車道の幅は、ここから推計した"),
 });
 export type RoadLink = z.infer<typeof RoadLink>;
 

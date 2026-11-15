@@ -82,7 +82,9 @@ export default function StreetDetail({ result }: { result: RunResult }) {
       <div>
       <h4 className="pls-h5">横断面</h4>
       <div className="pls-xsec"><CrossSectionSvg section={st.section} /></div>
-      <p className="pls-small">歩道の幅はPLATEAUの道路モデル{w ? `（${w.source === "lod3" ? "LOD3" : "LOD2"}）` : ""}の歩道部の面から測った値です。千代田区の道路モデルはLOD3でも植樹帯を分けていないため、植樹帯を含みます。</p>
+      <p className="pls-small">{w?.source === "lod1_estimated"
+        ? "この通りはPLATEAUの道路モデルがLOD1だけで、歩道と車道を分けられません。歩道の幅は、道路の全幅から区内のLOD2の道路の表で決めた推計の値です。"
+        : <>歩道の幅はPLATEAUの道路モデル{w ? `（${w.source === "lod3" ? "LOD3" : "LOD2"}）` : ""}の歩道部の面から測った値です。千代田区の道路モデルはLOD3でも植樹帯を分けていないため、植樹帯を含みます。</>}</p>
       </div>
       <div>
       <h4 className="pls-h5">横断面で見る</h4>
@@ -105,7 +107,7 @@ export default function StreetDetail({ result }: { result: RunResult }) {
       <h4 className="pls-h5">PLATEAUから測った通りの形</h4>
       <dl className="dads-description-list pls-dl pls-street-shape">
         <div className="dads-description-list__item"><dt>歩道の幅（条文の判定に使った値）</dt><dd>
-          {w ? <>{num(w.effectiveM, 2)}m（{w.source === "lod3" ? "LOD3の歩道部の面で測定" : "LOD2の歩道部の面で測定"}{w.source === "lod3" && w.lod2EffectiveM != null ? `。LOD2では${num(w.lod2EffectiveM, 2)}m` : ""}）</> : `${num(st.section.zones[0].widthM, 2)}m`}
+          {w ? <>{num(w.effectiveM, 2)}m（{w.source === "lod3" ? "LOD3の歩道部の面で測定" : w.source === "lod1_estimated" ? "推計。LOD1の道路の全幅から" : "LOD2の歩道部の面で測定"}{w.source === "lod3" && w.lod2EffectiveM != null ? `。LOD2では${num(w.lod2EffectiveM, 2)}m` : ""}）</> : `${num(st.section.zones[0].widthM, 2)}m`}
         </dd></div>
         <div className="dads-description-list__item"><dt>勾配</dt><dd>
           {g != null ? <>{gradeText(g)}（シミュレーションで車両が進む向き。LOD3の路面の標高から）{st.grade?.maxPct != null && <>、最も急な所で{num(st.grade.maxPct, 1)}%</>}</> : "LOD3の路面がない区間のため、平らとして計算しています。"}
