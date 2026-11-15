@@ -6,7 +6,7 @@
 //   4. 影響の大きい通りを選び、改正前と改正後を同じ乱数でシミュレーション
 //   5. まとめに差し込む数値をそろえる
 // まとめの文章は画面が定型文で作る（LLM には書かせない）。比較の基準は、改正前の条文を同じ方法で読んだ規則（監査 S-2）。
-import { pairedDiff, type BehaviorAssumptions, type Demand, type MetricKey, type Mobility, type RoadSection, type RuleSpec, type ScenarioResult } from "@pls/schema";
+import { pairedDiff, type BehaviorAssumptions, type Demand, type MetricKey, type Mobility, type RoadSection, type RuleSpec, type ScenarioResult, type SightBlocker } from "@pls/schema";
 import { robotFlowPerHour, screenSide, type SideCornerScreening } from "@pls/city";
 import type { CityModel } from "./city.ts";
 import { citySection, screenCity } from "./city.ts";
@@ -87,6 +87,8 @@ export interface StreetEnd {
   dangerBefore: Mobility[]; dangerAfter: Mobility[];
   /** 3D の見通しの線: 交点と、2 本の通り道の向き（交差点から外へ、北から時計回り）。交わる通りの名前 */
   geom: { p: [number, number]; bearings: [number, number]; paths: [string, string]; otherLinkId: string; otherName: string | null };
+  /** 見通しをさえぎった物（種類・所）と、建物だけで計算したときの見通し */
+  blocker: { kind: SightBlocker | null; p: [number, number] | null; buildingOnlyM: number; id: string | null; label: string | null };
 }
 
 export interface RunResult {
@@ -284,6 +286,7 @@ export async function runAmendment(args: {
           crossPedPerHour: Math.round(args.city.corners.get(`${link.id}:${usedSide}`)?.find((x) => x.id === ca.id)?.crossPedPerHour ?? 0),
           approachGradePct: ca.approachGradePct, before: cb?.legal ?? {}, after: ca.legal, dangerBefore: cb?.danger ?? [], dangerAfter: ca.danger,
           geom: { p: info.conflictPoint, bearings: [own.bearingDeg, other.bearingDeg], paths: [own.path, other.path], otherLinkId: other.linkId, otherName: args.city.links.find((l) => l.id === other.linkId)?.name ?? null },
+          blocker: { kind: info.blockedBy, p: info.blockPoint, buildingOnlyM: info.buildingOnlyM, id: info.blockerId, label: info.blockerLabel },
         };
       });
       street = {
@@ -305,7 +308,7 @@ export async function runAmendment(args: {
     assumptions: [
       "人の行動（規則を守る人の割合、通る場所の選び方）は仮の値で、改正の前後で同じにしています。",
       pedNote(pedCal),
-      "交差点は、角の見通しと出会い頭だけを扱い、信号や右左折は扱っていません。角の見通しは建物だけから計算していて、塀・街路樹・駐車車両は入っていません。逆走と時間帯による違いも扱っていません。",
+      "交差点は、角の見通しと出会い頭だけを扱い、信号や右左折は扱っていません。角の見通しは建物と、目の高さに届く都市設備・街路樹・植え込みから計算しています。都市設備と植生のモデルは区の一部にしかなく、そのほかの塀・街路樹と駐車車両は入っていません。逆走と時間帯による違いも扱っていません。",
     ],
     warnings: [...base.issues, ...amended.issues].filter((i) => i.level === "warning").map((i) => i.message).slice(0, 5),
     notes: dataNotes(ruleChanges),

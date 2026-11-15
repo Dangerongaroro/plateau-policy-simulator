@@ -8,7 +8,7 @@
 import type { MetricKey, RuleSpec } from "@pls/schema";
 import { MOB_LABEL, MOBS, METRICS, SIGN_LABEL, ZONE_LABEL, num, pathJa, type Mob, type ZoneKey } from "../copy.ts";
 import type { RunResult, StreetMetric } from "../types.ts";
-import { cornerViews } from "./corners.ts";
+import { BLOCKER_LABEL, cornerViews } from "./corners.ts";
 
 type Cond = { type: string; [k: string]: unknown };
 
@@ -362,7 +362,7 @@ export function cornerLead(r: RunResult): string {
   // 簡易危険度が良くなる（下がるだけ・変わらない）のに角が増える、またはその逆のとき
   const riskBetter = !c.riskUp;
   const head = up === riskBetter ? "一方、" : "また、";
-  return `${head}建物で見通しの悪い角のうち、止まりきれない角は${num(cs.dangerBefore)}か所から${num(cs.dangerAfter)}か所に${up ? "増えます" : "減ります"}。`;
+  return `${head}建物などで見通しの悪い角のうち、止まりきれない角は${num(cs.dangerBefore)}か所から${num(cs.dangerAfter)}か所に${up ? "増えます" : "減ります"}。`;
 }
 
 /** 簡易危険度が下がる区間があるのに角が増える案への注記（「仮定と限界」に出す。監査 opus3 推-E） */
@@ -391,7 +391,7 @@ export function cornerSentences(r: RunResult): string[] {
         ? (ob.length && cs.dangerBefore > v.before ? `。現行法の${num(cs.dangerBefore)}か所（${ob.join("・")}の角）も、この中に含まれます。` : "。")
         : `（${others.join("・")}も含めると、${num(cs.dangerBefore)}か所から${num(cs.dangerAfter)}か所）。`;
     }
-    out.push(`建物で見通しが悪く、${who}が人に気づいてから止まりきれない角は、${num(v.before)}か所から${num(v.after)}か所に${v.after > v.before ? "増えます" : "減ります"}${tail}`);
+    out.push(`建物などで見通しが悪く、${who}が人に気づいてから止まりきれない角は、${num(v.before)}か所から${num(v.after)}か所に${v.after > v.before ? "増えます" : "減ります"}${tail}`);
   }
   return out;
 }
@@ -429,7 +429,7 @@ function streetCornerSentences(r: RunResult, views: MetricView[], imp?: MetricVi
   if (st && cv && cv.mob && cv.stopAfter != null) {
     const sight = cv.capped ? `${num(cv.sightM, 0)}m以上` : `${m1(cv.sightM)}m`;
     const who = `歩道を走る${MOB_LABEL[cv.mob as Mob]}`;
-    if (cv.dangerAfter) out.push(`この通りの先の角は、建物で見通しが${sight}しかありません。改正案では、${who}が止まるまでに約${num(cv.stopAfter, 1)}m要るので、人が見えてからでは止まりきれません。`);
+    if (cv.dangerAfter) out.push(`この通りの先の角は、${BLOCKER_LABEL[cv.blockedBy ?? "building"]}で見通しが${sight}しかありません。改正案では、${who}が止まるまでに約${num(cv.stopAfter, 1)}m要るので、人が見えてからでは止まりきれません。`);
     else out.push(`この通りの先の角は、見通しが${sight}あります。改正案では、${who}は約${num(cv.stopAfter, 1)}mで止まれるので、人が見えてからでも間に合います。`);
   }
   const v = views.find((x) => x.key === "corner_conflict");
@@ -511,7 +511,7 @@ function buildCards(r: RunResult, improved: MetricView[], worsened: MetricView[]
       notes: [
         (() => { const ob = othersBefore(cs.byMobility, m); return `現行法では${num(cs.dangerBefore)}か所です${ob.length && m && cs.byMobility[m]!.before === 0 ? `（すべて${ob.join("・")}の角）` : ""}。`; })(),
         ...(m && Object.keys(cs.byMobility).length > 1 ? [`うち${MOB_LABEL[m]}は${num(cs.byMobility[m]!.before)}か所から${num(cs.byMobility[m]!.after)}か所になります。`] : []),
-        `建物で見通しが悪く、歩道を走る自転車などが人に気づいてから止まりきれない角です（歩道に面した${num(cs.assessed)}か所の角のうち）。`,
+        `建物などで見通しが悪く、歩道を走る自転車などが人に気づいてから止まりきれない角です（歩道に面した${num(cs.assessed)}か所の角のうち）。`,
         ...slopeSentences(r)],
     });
   }

@@ -1,6 +1,6 @@
 // 交差点の角（data/city/intersections.json。PLATEAU の道路 LOD2 の車道交差部と、建物 LOD2 の壁を目の高さで切った線から計算した見通し）を、
 // 区間の側ごとの「端の角」に直す。スクリーニング（screen.ts）と通りのシミュレーション（横断面の endCorner）で使う。
-import type { Intersection, Mobility, RoadLink } from "@pls/schema";
+import type { Intersection, Mobility, RoadLink, SightBlocker } from "@pls/schema";
 import { cornerKey, type CornerIndex, type SideCorner, type SideScreening } from "./screen.ts";
 import type { LinkDemand } from "./join.ts";
 
@@ -13,6 +13,15 @@ export interface CornerInfo {
   sightM: number;
   /** 40m まで見通せた */
   capped: boolean;
+  /** 見通しをさえぎった物の種類（40m まで見通せた角・前の版のデータでは null） */
+  blockedBy: SightBlocker | null;
+  /** 見通しの線が最初にさえぎられた所 [経度, 緯度]（なければ null） */
+  blockPoint: [number, number] | null;
+  /** 建物だけで計算したときの見通し（前の版のデータでは sightM と同じ） */
+  buildingOnlyM: number;
+  /** さえぎった都市設備・植生の gml:id と区分の名前（建物のとき・前の版では null） */
+  blockerId: string | null;
+  blockerLabel: string | null;
   /** 角に面する 2 本の区間の側。bearingDeg は交差点から区間へ向かう向き（北から時計回り）。通り道はこの向きに伸びる */
   sides: [CornerSideInfo, CornerSideInfo];
 }
@@ -47,6 +56,10 @@ export function buildCornerIndex(intersections: Intersection[], links: RoadLink[
       const id = `${x.id}#${i}`;
       const info: CornerInfo = {
         id, intersectionId: x.id, conflictPoint: c.sight.conflictPoint, sightM: c.sight.distanceM, capped: c.sight.capped,
+        // 前の版（建物だけ）のデータには種類がないので、さえぎったのは建物とする
+        blockedBy: c.sight.blockedBy !== undefined ? c.sight.blockedBy : c.sight.capped ? null : "building",
+        blockPoint: c.sight.blockPoint ?? null, buildingOnlyM: c.sight.buildingOnlyM ?? c.sight.distanceM,
+        blockerId: c.sight.blockerId ?? null, blockerLabel: c.sight.blockerLabel ?? null,
         sides: [
           { linkId: s0.linkId, side: s0.side, end: a0.end, bearingDeg: a0.bearingDeg, widthM: s0.effectiveSidewalkWidthM, path: c.sight.paths[0] },
           { linkId: s1.linkId, side: s1.side, end: a1.end, bearingDeg: a1.bearingDeg, widthM: s1.effectiveSidewalkWidthM, path: c.sight.paths[1] },

@@ -46,7 +46,7 @@ export interface SideCorner {
   id: string;
   /** 区間の centerline のどちらの端にあるか */
   end: "start" | "end";
-  /** 見通し距離 [m]（建物だけ。塀・街路樹・駐車車両は入っていない） */
+  /** 見通し距離 [m]（建物と、目の高さに届く都市設備・植生。frn・veg のない場所の塀・街路樹と駐車車両は入っていない） */
   sightM: number;
   /** 交わる通りの、角に面した側の歩行者 [人/時]（両方向計） */
   crossPedPerHour: number;

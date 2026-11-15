@@ -10,7 +10,7 @@ import { MOB_LABEL, MOBS, num } from "../copy.ts";
 import { MOBILITY_COLORS } from "../colors.ts";
 import { Button } from "../components/dads.tsx";
 import type { RunResult } from "../types.ts";
-import { cornerViews, gradeText, type CornerView } from "../lib/corners.ts";
+import { BLOCKER_LABEL, cornerViews, gradeText, shortenedByStreetObjects, type CornerView } from "../lib/corners.ts";
 import type { Mob } from "../copy.ts";
 
 const SPEEDS = [1, 2, 4];
@@ -135,7 +135,7 @@ function CornerTable({ corners }: { corners: CornerView[] }) {
     <div className="pls-scroll">
       <figure className="dads-table">
         <table className="dads-table__table" data-cell-border="bottom" data-size="dense">
-          <caption className="pls-small pls-caption-left">通りの両端の角（見通しはPLATEAUの建物の壁から計算。塀・街路樹・駐車車両は入っていません）</caption>
+          <caption className="pls-small pls-caption-left">通りの両端の角（見通しはPLATEAUの建物の壁と、目の高さに届く都市設備・街路樹・植え込みから計算。都市設備と植生は区の一部だけ。駐車車両は入っていません）</caption>
           <thead><tr>
             <th className="dads-table__col-header" scope="col">角</th>
             <th className="dads-table__col-header" scope="col">見通し</th>
@@ -150,7 +150,8 @@ function CornerTable({ corners }: { corners: CornerView[] }) {
               return (
                 <tr key={c.id}>
                   <th scope="row" className="dads-table__row-header">{c.ahead ? "先の角" : "手前の角"}<br /><span className="pls-muted">{c.otherName ? `${c.otherName}との角` : "名前のない通りとの角"}</span><br /><span className="pls-muted">角への勾配：{gradeText(c.gradePct)}</span></th>
-                  <td>{c.capped ? `${num(c.sightM, 0)}m以上` : `${num(c.sightM, 1)}m`}<br /><span className="pls-muted">交わる通りの歩行者 {num(c.crossPedPerHour)}人/時</span></td>
+                  <td>{c.capped ? `${num(c.sightM, 0)}m以上` : `${num(c.sightM, 1)}m`}<br />
+                    <span className="pls-muted">{c.blockedBy ? `さえぎる物：${BLOCKER_LABEL[c.blockedBy]}${c.blockerLabel && c.blockedBy === "furniture" ? `（${c.blockerLabel}）` : ""}` : "さえぎる物なし"}{shortenedByStreetObjects(c) ? `（建物だけなら${num(c.buildingOnlyM, 1)}m）` : ""}</span><br /><span className="pls-muted">交わる通りの歩行者 {num(c.crossPedPerHour)}人/時</span></td>
                   <td>{c.mob ? <>{MOB_LABEL[c.mob as Mob]}：{stop(c.stopBefore, c.speedBefore)}</> : "—"}</td>
                   <td>{c.mob ? <>{MOB_LABEL[c.mob as Mob]}：{stop(c.stopAfter, c.speedAfter)}</> : "—"}</td>
                   <td><span className="pls-delta" data-dir={dir}>{judge}</span></td>
