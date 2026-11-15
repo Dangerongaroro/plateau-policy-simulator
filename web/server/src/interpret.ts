@@ -8,7 +8,10 @@ import type { LlmProvider } from "./llm/provider.ts";
 import { type ArticleInput, type Issue, numbersIn, validateRuleSpec, walkParams } from "./validate.ts";
 import { affectedPaths, assemble, diffArticles, paramCatalog, pruneStaleEvidence, SparsePatch, SparseSpec, sparseJsonSchema, templateFromBaseline } from "./sparse.ts";
 
-export const INTERPRET_PROMPT_VERSION = "interpret-v2.2";
+export const INTERPRET_PROMPT_VERSION = "interpret-v2.3";
+
+/** 交差点の手前の速さの規定の書き方（2026-11-15 追加） */
+const CORNER_APPROACH_RULE = `交差点の手前でだけ速さを落とす規定（例:「交差点の手前の側端から前に三十メートル以内の歩道の部分を通行するときは、時速四キロメートル以下で徐行しなければならない」）は、その区画の cornerApproach に {"required": true, "distanceM": 距離[m], "speedKmh": 速さ[km/h]} で書く。距離や速さの数値がなければ null（「徐行」だけなら speedKmh は null）。区画全体の上限 speedLimitKmh には書かない。定めがなければ書かない。`;
 
 export const INTERPRET_SYSTEM = `あなたは日本の交通法令を、道路 1 区間の交通シミュレーション用の規則（RuleSpec）に変換する担当です。
 規則:
@@ -23,7 +26,8 @@ export const INTERPRET_SYSTEM = `あなたは日本の交通法令を、道路 1
 5. 区画の通行が標識・年齢・車体のモード・幅員などの条件つきなら access を "conditional" にし、conditions に書く（いずれか 1 つを満たせば通れる）。「幅員○メートル以上の歩道」のような幅の条件は min_width（zone と minWidthM）で表す。
 6. 7 主体（pedestrian, bicycle, escooter, escooter_sidewalk, delivery_robot, car, av_l4）すべて、各主体の 4 区画（sidewalk, sidewalk_bike, bike_lane, roadway）すべてを書く。
 7. 遵守率など人の行動は書かない（この型にはない）。罰則・手続など横断面の動きに効かない規定は outOfScope に書く。
-8. 曖昧な点は黙って補わず interpretationChoices か openQuestions に書く。`;
+8. 曖昧な点は黙って補わず interpretationChoices か openQuestions に書く。
+9. ${CORNER_APPROACH_RULE}`;
 
 export function formatArticles(articles: ArticleInput[]): string {
   return articles.map((a, i) =>
@@ -132,7 +136,7 @@ export function fillFromBaseline(spec: RuleSpec, baseline: RuleSpec | null): { s
 }
 
 
-export const SPARSE_PROMPT_VERSION = "sparse-v6";
+export const SPARSE_PROMPT_VERSION = "sparse-v7";
 
 const SPARSE_RULES = `値の出どころ source:
 - "law": 引用した文言から直接読める。
@@ -140,7 +144,8 @@ const SPARSE_RULES = `値の出どころ source:
 引用 evidence.quote は入力の条文の文言を一字一句そのまま 6 文字以上で書く（要約・言い換え・省略記号は禁止）。docId と articlePath は入力の見出しのものを使う。
 source が "law" の数値は、引用の中に同じ数が単位つきで含まれていなければならない。
 通行が標識・年齢・車体のモード・幅員などの条件つきなら、その区画の access を "conditional" にし、conditions に条件を書く（いずれか 1 つを満たせば通れる）。「〜に限る」「〜の場合に限り」のような絞り込みが、ある号（ある場合）にだけかかるときは、その号の条件と絞り込みを all_of（すべてを同時に満たす組）にまとめて conditions に入れる。区画を通れるすべての場合にかかる絞り込みだけを requirements に書く。幅員の条件は min_width で表す。
-遵守率など人の行動は書かない。罰則・手続など横断面の動きに効かない規定は outOfScope に書く。曖昧な点は黙って補わず interpretationChoices か openQuestions に書く。`;
+遵守率など人の行動は書かない。罰則・手続など横断面の動きに効かない規定は outOfScope に書く。曖昧な点は黙って補わず interpretationChoices か openQuestions に書く。
+${CORNER_APPROACH_RULE}`;
 
 const SPARSE_SYSTEM = `あなたは日本の交通法令を、道路 1 区間の交通シミュレーション用の規則に変換する担当です。
 入力された条文に定めのある値だけを、値の場所と値の一覧（entries）で返します。定めのない値は書きません（現行法の基準線で埋めます）。

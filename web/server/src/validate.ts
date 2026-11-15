@@ -112,6 +112,24 @@ export function validateRuleSpec(raw: unknown, articles: ArticleInput[], opts: {
       }
     }
   }
+  // 交差点の手前の速さ（cornerApproach）: 数値の定め（距離・速さ）が引用から読めるか（上の数値の検査は数の値だけを見るので、ここで見る）
+  for (const { path, p } of walkParams(spec)) {
+    if (!path.endsWith("/cornerApproach")) continue;
+    if (opts.onlyPaths && !opts.onlyPaths.has(path)) continue;
+    const v = p.value as { required: boolean; distanceM: number | null; speedKmh: number | null };
+    if (!v.required && (v.distanceM != null || v.speedKmh != null))
+      issues.push({ path, level: "warning", message: "交差点の手前の義務がない（required が false）のに、距離か速さの数値がある" });
+    if (p.source !== "law" && p.source !== "interpretation") continue;
+    const nums = p.evidence.flatMap((e) => numbersIn(e.quote));
+    for (const [k, label] of [["distanceM", "距離"], ["speedKmh", "速さ"]] as const) {
+      const n = v[k];
+      if (n == null || nums.some((x) => Math.abs(x - n) < 1e-9)) continue;
+      issues.push({
+        path: `${path}/${k}`, level: p.source === "law" ? "error" : "warning",
+        message: `交差点の手前の${label} ${n} が引用の中の数（${nums.join(", ") || "なし"}）と一致しない`,
+      });
+    }
+  }
   // 区画の条件つき許可には条件が必要
   for (const [m, rule] of Object.entries(spec.mobilities)) {
     for (const [z, zr] of Object.entries(rule.zones)) {

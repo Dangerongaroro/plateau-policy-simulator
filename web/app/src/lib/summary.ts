@@ -61,7 +61,7 @@ const HELMET: Record<string, string> = { required: "義務", effort: "努力義�
 const FIELD: Record<string, string> = {
   access: "通行", conditions: "通れる条件", requirements: "通れる場合の絞り込み", speedLimitKmh: "上限の速さ", pedestrianDuty: "歩行者への配慮", position: "通る位置",
   status: "制度上の扱い", vehicleMaxSpeedKmh: "車体の最高速度", minAge: "年齢", helmet: "ヘルメット",
-  minLateralClearanceM: "車が追い越すときの間隔", slowWhenClose: "間隔がないときの減速",
+  minLateralClearanceM: "車が追い越すときの間隔", slowWhenClose: "間隔がないときの減速", cornerApproach: "交差点の手前の速さ",
 };
 const SLOW = "徐行（すぐ止まれる速さ）";
 
@@ -94,8 +94,17 @@ function valueText(field: string, v: unknown, conds?: Cond[]): string {
     case "minAge": return `${v}歳以上`;
     case "minLateralClearanceM": return `${num(Number(v), 1)}m`;
     case "slowWhenClose": { const o = v as { required: boolean; speedKmh: number | null }; return o.required ? (o.speedKmh ? `時速${o.speedKmh}kmまで減速` : "減速する") : "定めなし"; }
+    case "cornerApproach": return approachValueText(v as ApproachValue);
     default: return typeof v === "number" ? num(v, 1) : typeof v === "string" && !/[A-Za-z_]/.test(v) ? v : "条文に定めるとおり";
   }
+}
+
+type ApproachValue = { required: boolean; distanceM: number | null; speedKmh: number | null };
+/** 交差点の手前の速さ（2026-11-15）:「交差点の手前30m以内は時速4km以下」 */
+function approachValueText(o: ApproachValue | null | undefined): string {
+  if (!o?.required) return "定めなし";
+  const where = o.distanceM != null ? `交差点の手前${m1(o.distanceM)}m以内` : "交差点の手前";
+  return o.speedKmh != null ? `${where}は時速${m1(o.speedKmh)}km以下` : `${where}は${SLOW}`;
 }
 
 const condSets = (b: unknown, a: unknown) => {
@@ -154,6 +163,13 @@ export function ruleDiffs(r: RunResult, changedPaths?: string[]): RuleDiff[] {
       } else {
         s = `${who}が${where}を通るときの速さの上限の定めがなくなります。`;
       }
+    } else if (field === "cornerApproach" && zone) {
+      // 交差点の手前の速さ（2026-11-15）
+      const a = c.after as ApproachValue | null;
+      if (a?.required) {
+        const where2 = a.distanceM != null ? `交差点の手前${m1(a.distanceM)}m以内` : "交差点の手前";
+        s = `${who}が${where}を通るとき、${where2}では、${a.speedKmh != null ? `時速${m1(a.speedKmh)}km以下で徐行します` : "徐行します"}。`;
+      } else s = `${who}が${where}を通るときの、交差点の手前の速さの定めがなくなります。`;
     } else {
       s = `${who}の${FIELD[field] ?? "通行ルール"}が変わります。`;
     }
@@ -392,6 +408,9 @@ export function cornerSentences(r: RunResult): string[] {
         : `（${others.join("・")}も含めると、${num(cs.dangerBefore)}か所から${num(cs.dangerAfter)}か所）。`;
     }
     out.push(`建物で見通しが悪く、${who}が人に気づいてから止まりきれない角は、${num(v.before)}か所から${num(v.after)}か所に${v.after > v.before ? "増えます" : "減ります"}${tail}`);
+    // 交差点の手前の速さの規定があれば、止まるまでの距離をその速さで計算したことを書く（2026-11-15）
+    const ap = (r.amended.spec.mobilities.bicycle.zones.sidewalk.cornerApproach?.value ?? null) as ApproachValue | null;
+    if (ap?.required) out.push(`止まるまでの距離は、改正案の上限（${approachValueText(ap)}）の速さで計算しています。`);
   }
   return out;
 }

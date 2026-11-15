@@ -126,7 +126,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 該当なし（第四十二条・第三十六条の徐行は車両等の義務で、歩行者にはかからない）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "sidewalk_bike": {
           "access": {
@@ -175,7 +187,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 該当なし（第四十二条・第三十六条の徐行は車両等の義務で、歩行者にはかからない）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "bike_lane": {
           "access": {
@@ -218,7 +242,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 該当なし（第四十二条・第三十六条の徐行は車両等の義務で、歩行者にはかからない）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "roadway": {
           "access": {
@@ -261,7 +297,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 該当なし（第四十二条・第三十六条の徐行は車両等の義務で、歩行者にはかからない）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         }
       }
     },
@@ -413,7 +461,19 @@
             "confidence": "high",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 交差点の手前の何メートル以内を時速何キロメートル以下とする数値の定めはない（定めなし）。交差点での徐行は道路交通法第四十二条第一号（左右の見とおしがきかない交差点に入ろうとするとき。交通整理が行なわれている場合と優先道路を通行している場合を除く）と第三十六条第三項に、できる限り安全な速度は第三十六条第四項にあるが、どれも条文の束に入っておらず、数値もない。歩道では第六十三条の四第二項・第十七条の二第二項で歩道の全体がすでに徐行なので、第四十二条の徐行を入れても速さは変わらない。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "sidewalk_bike": {
           "access": {
@@ -538,7 +598,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 交差点の手前の何メートル以内を時速何キロメートル以下とする数値の定めはない（定めなし）。交差点での徐行は道路交通法第四十二条第一号（左右の見とおしがきかない交差点に入ろうとするとき。交通整理が行なわれている場合と優先道路を通行している場合を除く）と第三十六条第三項に、できる限り安全な速度は第三十六条第四項にあるが、どれも条文の束に入っておらず、数値もない。歩道では第六十三条の四第二項・第十七条の二第二項で歩道の全体がすでに徐行なので、第四十二条の徐行を入れても速さは変わらない。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "bike_lane": {
           "access": {
@@ -608,7 +680,19 @@
             "confidence": "medium",
             "choiceId": "left_edge_with_lanes"
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 交差点の手前の何メートル以内を時速何キロメートル以下とする数値の定めはない（定めなし）。交差点での徐行は道路交通法第四十二条第一号（左右の見とおしがきかない交差点に入ろうとするとき。交通整理が行なわれている場合と優先道路を通行している場合を除く）と第三十六条第三項に、できる限り安全な速度は第三十六条第四項にあるが、どれも条文の束に入っておらず、数値もない。車道の角はシミュレーションで扱わない（角の計算は歩道を走る車両だけ）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "roadway": {
           "access": {
@@ -684,7 +768,19 @@
             "confidence": "medium",
             "choiceId": "left_edge_with_lanes"
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 交差点の手前の何メートル以内を時速何キロメートル以下とする数値の定めはない（定めなし）。交差点での徐行は道路交通法第四十二条第一号（左右の見とおしがきかない交差点に入ろうとするとき。交通整理が行なわれている場合と優先道路を通行している場合を除く）と第三十六条第三項に、できる限り安全な速度は第三十六条第四項にあるが、どれも条文の束に入っておらず、数値もない。車道の角はシミュレーションで扱わない（角の計算は歩道を走る車両だけ）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         }
       }
     },
@@ -790,7 +886,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 該当なし（通行できない区画）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "sidewalk_bike": {
           "access": {
@@ -833,7 +941,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 該当なし（通行できない区画）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "bike_lane": {
           "access": {
@@ -903,7 +1023,19 @@
             "confidence": "medium",
             "choiceId": "left_edge_with_lanes"
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 交差点の手前の何メートル以内を時速何キロメートル以下とする数値の定めはない（定めなし）。交差点での徐行は道路交通法第四十二条第一号（左右の見とおしがきかない交差点に入ろうとするとき。交通整理が行なわれている場合と優先道路を通行している場合を除く）と第三十六条第三項に、できる限り安全な速度は第三十六条第四項にあるが、どれも条文の束に入っておらず、数値もない。車道の角はシミュレーションで扱わない（角の計算は歩道を走る車両だけ）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "roadway": {
           "access": {
@@ -973,7 +1105,19 @@
             "confidence": "medium",
             "choiceId": "left_edge_with_lanes"
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 交差点の手前の何メートル以内を時速何キロメートル以下とする数値の定めはない（定めなし）。交差点での徐行は道路交通法第四十二条第一号（左右の見とおしがきかない交差点に入ろうとするとき。交通整理が行なわれている場合と優先道路を通行している場合を除く）と第三十六条第三項に、できる限り安全な速度は第三十六条第四項にあるが、どれも条文の束に入っておらず、数値もない。車道の角はシミュレーションで扱わない（角の計算は歩道を走る車両だけ）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         }
       }
     },
@@ -1123,7 +1267,19 @@
             "confidence": "high",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 交差点の手前の何メートル以内を時速何キロメートル以下とする数値の定めはない（定めなし）。交差点での徐行は道路交通法第四十二条第一号（左右の見とおしがきかない交差点に入ろうとするとき。交通整理が行なわれている場合と優先道路を通行している場合を除く）と第三十六条第三項に、できる限り安全な速度は第三十六条第四項にあるが、どれも条文の束に入っておらず、数値もない。歩道では第六十三条の四第二項・第十七条の二第二項で歩道の全体がすでに徐行なので、第四十二条の徐行を入れても速さは変わらない。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "sidewalk_bike": {
           "access": {
@@ -1220,7 +1376,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 交差点の手前の何メートル以内を時速何キロメートル以下とする数値の定めはない（定めなし）。交差点での徐行は道路交通法第四十二条第一号（左右の見とおしがきかない交差点に入ろうとするとき。交通整理が行なわれている場合と優先道路を通行している場合を除く）と第三十六条第三項に、できる限り安全な速度は第三十六条第四項にあるが、どれも条文の束に入っておらず、数値もない。歩道では第六十三条の四第二項・第十七条の二第二項で歩道の全体がすでに徐行なので、第四十二条の徐行を入れても速さは変わらない。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "bike_lane": {
           "access": {
@@ -1290,7 +1458,19 @@
             "confidence": "medium",
             "choiceId": "left_edge_with_lanes"
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 交差点の手前の何メートル以内を時速何キロメートル以下とする数値の定めはない（定めなし）。交差点での徐行は道路交通法第四十二条第一号（左右の見とおしがきかない交差点に入ろうとするとき。交通整理が行なわれている場合と優先道路を通行している場合を除く）と第三十六条第三項に、できる限り安全な速度は第三十六条第四項にあるが、どれも条文の束に入っておらず、数値もない。車道の角はシミュレーションで扱わない（角の計算は歩道を走る車両だけ）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "roadway": {
           "access": {
@@ -1360,7 +1540,19 @@
             "confidence": "medium",
             "choiceId": "left_edge_with_lanes"
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 交差点の手前の何メートル以内を時速何キロメートル以下とする数値の定めはない（定めなし）。交差点での徐行は道路交通法第四十二条第一号（左右の見とおしがきかない交差点に入ろうとするとき。交通整理が行なわれている場合と優先道路を通行している場合を除く）と第三十六条第三項に、できる限り安全な速度は第三十六条第四項にあるが、どれも条文の束に入っておらず、数値もない。車道の角はシミュレーションで扱わない（角の計算は歩道を走る車両だけ）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         }
       }
     },
@@ -1478,7 +1670,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 該当なし（第四十二条・第三十六条の徐行は車両等の義務で、遠隔操作型小型車（歩行者と同じ扱い）にはかからない）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "sidewalk_bike": {
           "access": {
@@ -1534,7 +1738,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 該当なし（第四十二条・第三十六条の徐行は車両等の義務で、遠隔操作型小型車（歩行者と同じ扱い）にはかからない）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "bike_lane": {
           "access": {
@@ -1583,7 +1799,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 該当なし（第四十二条・第三十六条の徐行は車両等の義務で、遠隔操作型小型車（歩行者と同じ扱い）にはかからない）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "roadway": {
           "access": {
@@ -1632,7 +1860,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 該当なし（第四十二条・第三十六条の徐行は車両等の義務で、遠隔操作型小型車（歩行者と同じ扱い）にはかからない）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         }
       }
     },
@@ -1711,7 +1951,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 該当なし（通行できない区画）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "sidewalk_bike": {
           "access": {
@@ -1754,7 +2006,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 該当なし（通行できない区画）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "bike_lane": {
           "access": {
@@ -1790,7 +2054,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 該当なし（通行できない区画）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "roadway": {
           "access": {
@@ -1878,7 +2154,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 交差点の手前の何メートル以内を時速何キロメートル以下とする数値の定めはない（定めなし）。交差点での徐行は道路交通法第四十二条第一号（左右の見とおしがきかない交差点に入ろうとするとき。交通整理が行なわれている場合と優先道路を通行している場合を除く）と第三十六条第三項に、できる限り安全な速度は第三十六条第四項にあるが、どれも条文の束に入っておらず、数値もない。車道の角はシミュレーションで扱わない（角の計算は歩道を走る車両だけ）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         }
       }
     },
@@ -1964,7 +2252,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 該当なし（通行できない区画）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "sidewalk_bike": {
           "access": {
@@ -2007,7 +2307,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 該当なし（通行できない区画）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "bike_lane": {
           "access": {
@@ -2043,7 +2355,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 該当なし（通行できない区画）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         },
         "roadway": {
           "access": {
@@ -2137,7 +2461,19 @@
             "confidence": "medium",
             "choiceId": null
           },
-          "requirements": []
+          "requirements": [],
+          "cornerApproach": {
+            "value": {
+              "required": false,
+              "distanceM": null,
+              "speedKmh": null
+            },
+            "source": "unspecified",
+            "evidence": [],
+            "note": "条文外の一般的な扱い: 交差点の手前の何メートル以内を時速何キロメートル以下とする数値の定めはない（定めなし）。交差点での徐行は道路交通法第四十二条第一号（左右の見とおしがきかない交差点に入ろうとするとき。交通整理が行なわれている場合と優先道路を通行している場合を除く）と第三十六条第三項に、できる限り安全な速度は第三十六条第四項にあるが、どれも条文の束に入っておらず、数値もない。車道の角はシミュレーションで扱わない（角の計算は歩道を走る車両だけ）。",
+            "confidence": "high",
+            "choiceId": null
+          }
         }
       }
     }
@@ -2521,7 +2857,8 @@
     "車体の大きさの基準（施行規則第一条の二の二第一号・第九条の二の二・第一条の六第一号、保安基準）",
     "遠隔操作型小型車の届出事項・標識・非常停止装置、特定自動運行の許可申請事項・主任者・遵守事項",
     "道路の設計（施行令第一条の二の路側帯・車両通行帯の幅員）",
-    "警察官等の指示で歩道通行が禁止される場合（第十七条の二第一項・第六十三条の四第一項のただし書）"
+    "警察官等の指示で歩道通行が禁止される場合（第十七条の二第一項・第六十三条の四第一項のただし書）",
+    "交差点での徐行（道路交通法第四十二条第一号・第三十六条第三項）と、できる限り安全な速度（第三十六条第四項）。条文の束になく、数値の定めもない。歩道はすでに全体が徐行なので、交差点の手前の速さは歩道の速さと同じとした"
   ],
   "openQuestions": [
     "第十条第三項（歩行者等は普通自転車通行指定部分をできるだけ避ける努力義務）が束にない。歩行者・ロボットの sidewalk_bike を allowed としたが、避ける行動は表せない。",

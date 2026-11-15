@@ -41,6 +41,13 @@ export const MOBILITY_PARAMS: Record<Mobility, MobilityParams> = {
 export const CAR_DESIRED_RATIO: [mean: number, sd: number, lo: number, hi: number] = [1.0, 0.1, 0.7, 1.3];
 /** 徐行（mustSlow）を速度上限に置き換えた値。仮定: 10km/h（「直ちに停止できる速度」の実務上の目安） */
 export const SLOW_CAP_MS = kmh(10);
+/**
+ * 交差点の手前の速さの規定（RuleSpec の cornerApproach）で、範囲の数値がないときに使う距離 [m]（仮定）。
+ * 道路交通法第三十条第三号・第三十八条第三項の「手前の側端から前に三十メートル以内」にそろえた。
+ */
+export const APPROACH_DEFAULT_M = 30;
+/** 交差点の手前の範囲に入る前に速さを落とすときの減速度 [m/s²]（仮定。自転車の快適な減速の目安） */
+export const APPROACH_DECEL_MS2 = 1.5;
 /** 区画の選び直し（歩道⇔車道の行き来）の頻度 [回/秒]。仮定: 120 秒に 1 回（移植元シナリオ B の値） */
 export const ZONE_REDRAW_RATE = 1 / 120;
 /** 車両系が歩道（歩行者用部分）を走るときの行動上の減速率（移植元と同じ 0.75） */

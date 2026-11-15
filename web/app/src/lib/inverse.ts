@@ -4,12 +4,19 @@ import type { ArticleInput } from "../types.ts";
 
 export interface InvMetrics {
   convKm: number;
+  /** 歩道での速さ・交差点の手前の速さの上限 [km/h]（交差点の手前は 2026-11-15 から。古い JSON にはない） */
+  sidewalkKmh?: number;
+  cornerKmh?: number;
   km: Record<"bicycle" | "escooter_sidewalk" | "delivery_robot", { before: number; after: number }>;
   riskUp: number; riskDown: number; changedLinks: number; changedLengthKm: number;
   corners: { before: number; after: number; newlyDanger: number; resolved: number };
   slope: { links: number; riskUp: number; riskDown: number; cornersBefore: number; cornersAfter: number };
 }
-export interface InvKnobs { bicycle: number | null; scooter: number | null; speedKmh: number | null }
+export interface InvKnobs {
+  bicycle: number | null; scooter: number | null; speedKmh: number | null;
+  /** 交差点の手前 30m での速さの上限 [km/h]（2026-11-15）。ない・null は定めなし */
+  approachKmh?: number | null;
+}
 export interface InvRow { docId: string; lawTitle: string; articlePath: string; oldText: string; newText: string; after?: string }
 export interface InvCheck {
   ok: boolean;
@@ -57,7 +64,11 @@ export interface InverseData {
   base: InvMetrics;
   samples: { id: string; title: string; metrics: InvMetrics; candidateId: string | null }[];
   goals: InvGoal[];
-  facts: { openWithoutMoreCorners: number; openWithoutRiskUp: number; open: number };
+  facts: {
+    openWithoutMoreCorners: number; openWithoutRiskUp: number; open: number;
+    /** 交差点の手前の速さごと（2026-11-15）。minAdded は止まりきれない角の増え方のいちばん小さい値 */
+    byApproach?: { approachKmh: number | null; open: number; withoutMoreCorners: number; minAdded: number | null; pareto: number }[];
+  };
   candidates: InvCandidate[];
   /** 通りのシミュレーションまで確かめた案（公開版で「この案で試す」から実行できる） */
   verified: string[];
@@ -86,3 +97,16 @@ export function sameArticles(a: ArticleInput[], b: ArticleInput[]): boolean {
 }
 
 export const INV_PREFIX = "inv:";
+
+/**
+ * explore.json の新旧対照表の行は、同じ行を何度も書かないよう rowTable にまとめ、案には番号（rowRefs）だけを入れている
+ * （2026-11-15。候補が 636 通りになり、そのままだと 1MB を超えるため）。読んだら rows に戻す。古い JSON（rows を直接持つ）はそのまま
+ */
+export function expandInverse(d: InverseData & { rowTable?: InvRow[] }): InverseData {
+  if (!d.rowTable) return d;
+  for (const c of d.candidates) {
+    const dr = c.draft as (InvCandidate["draft"] & { rowRefs?: number[] }) | undefined;
+    if (dr?.rowRefs && !dr.rows) dr.rows = dr.rowRefs.map((i) => d.rowTable![i]);
+  }
+  return d;
+}

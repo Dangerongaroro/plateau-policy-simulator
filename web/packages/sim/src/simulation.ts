@@ -7,6 +7,7 @@ import { Rng } from "./rng.ts";
 import { isResolved, resolveRules, type ResolvedMobility, type ResolvedRules } from "./rules.ts";
 import type { CrossSectionZone } from "./crossSection.ts";
 import {
+  APPROACH_DECEL_MS2,
   CAR_DESIRED_RATIO,
   IDM_AV,
   IDM_HUMAN,
@@ -357,7 +358,19 @@ export class Simulation {
     const R = this.R[a.m];
     // その区画を通ってはいけない人（規則に反して走っている人）は、その区画の速度の規則にも従わないとみなす（監査 v4 重大 2）
     if (!R.allowed[a.zone]) return R.vehicleCapMs;
-    return Math.min(R.vehicleCapMs, R.zoneCapMs[a.zone]);
+    return Math.min(R.vehicleCapMs, R.zoneCapMs[a.zone], this.approachCap(a, R));
+  }
+
+  /**
+   * 交差点の手前の速さの規定（cornerApproach）。区間の向きに進んだ先に角（endCorner）がある通りで、歩道側の車両系が
+   * 角の手前 approachDistM メートル以内にいる間は approachCapMs まで。その手前からは減速度 APPROACH_DECEL_MS2 で滑らかに落とす
+   * （範囲の入口で上限の速さになる）。規定がなければ Infinity（以前と同じ）。乱数は使わない。
+   */
+  private approachCap(a: Agent, R: ResolvedMobility): number {
+    const cap = R.approachCapMs[a.zone];
+    if (!(cap < Infinity) || !this.section.endCorner || !a.sidewalkSide || !isVehSocialIdx(a.m)) return Infinity;
+    const toZone = this.L - R.approachDistM[a.zone] - a.x; // 範囲の入口までの距離（負なら範囲の中）
+    return toZone <= 0 ? cap : Math.sqrt(cap * cap + 2 * APPROACH_DECEL_MS2 * toZone);
   }
 
   private makeAgent(m: number, id: number): Agent {

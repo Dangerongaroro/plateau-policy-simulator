@@ -8,6 +8,7 @@ import { numbersIn, parseKanjiNumber } from "../src/validate.ts";
 import {
   applyDraftRows, articleMap, changedPathsOf, checkDraft, draftArticles, draftSpec, enumerateKnobs, kanjiNum, knobsId, parseKnobsId, planName, readBackKnobs,
 } from "../src/inverse/draft.ts";
+import { expandInverse } from "../../app/src/lib/inverse.ts";
 import { GOALS, cityMetrics, dominates, isRealistic, paretoFront, rankForGoal, type CityMetrics } from "../src/inverse/explore.ts";
 
 const DATA = fileURLToPath(new URL("../../data/", import.meta.url));
@@ -19,12 +20,20 @@ const hasCity = existsSync(DATA + "city/roads.json") && existsSync(DATA + "city/
 describe("候補の組み合わせ", () => {
   it("数百通りで、id は重ならず、読み戻せる。現行法と同じ組は入れない", () => {
     const ks = enumerateKnobs();
-    expect(ks.length).toBe(195);
+    // 2026-11-12 までの 195 通り ＋ 交差点の手前の速さ（時速6km: 98・4km: 147・2km: 196。歩道での速さより低いときだけ）
+    expect(ks.length).toBe(636);
+    expect(ks.filter((k) => k.approachKmh == null).length).toBe(195);
     const ids = ks.map(knobsId);
     expect(new Set(ids).size).toBe(ids.length);
     for (const k of ks) expect(parseKnobsId(knobsId(k))).toEqual(k);
     expect(ids).not.toContain("bxx-kxx-vsl");
     expect(parseKnobsId("b31-kxx-vsl")).toBeNull();
+    // 交差点の手前の軸がない案の id は前と同じ形。効き目のない組（歩道の速さ以上）は読めない
+    expect(knobsId({ bicycle: 3, scooter: null, speedKmh: null })).toBe("b30-kxx-vsl");
+    expect(knobsId({ bicycle: 3, scooter: null, speedKmh: null, approachKmh: 4 })).toBe("b30-kxx-vsl-a04");
+    expect(parseKnobsId("b30-kxx-v06-a06")).toBeNull();
+    expect(parseKnobsId("b30-kxx-v04-a04")).toBeNull();
+    expect(parseKnobsId("b30-kxx-vsl-a05")).toBeNull();
   });
   it("漢数字は法令の書き方で、検査の数の読み取りと往復する", () => {
     for (const n of [2, 2.5, 3, 3.5, 4, 6, 8, 10, 12, 20]) {
@@ -47,9 +56,45 @@ describe("条文への書き起こしと、条文 → RuleSpec の決定的な�
     expect(JSON.stringify(draftArticles(base, parseKnobsId("b30-kxx-vsl")!).newArticles)).toBe(JSON.stringify(sample("bike-sidewalk-3m").newArticles));
     expect(JSON.stringify(draftArticles(base, parseKnobsId("b30-kxx-v06")!).newArticles)).toBe(JSON.stringify(sample("bike-sidewalk-3m-6kmh").newArticles));
   });
+  it("交差点の手前の軸がない案は、軸を足す前とまったく同じ条文（AI の読み返しの使い回しの鍵が変わらない）", () => {
+    for (const k of enumerateKnobs().filter((x) => x.approachKmh == null)) {
+      const withUndefined = draftArticles(base, { ...k, approachKmh: undefined });
+      expect(JSON.stringify(withUndefined.newArticles)).toBe(JSON.stringify(draftArticles(base, k).newArticles));
+      expect(withUndefined.rows.some((r) => r.articlePath.endsWith("第三項"))).toBe(false);
+    }
+  });
+  it("交差点の手前は、第六十三条の四・第十七条の二に第三項を加え、道路交通法の「手前の側端から前に三十メートル以内」の書き方にする", () => {
+    const k = parseKnobsId("b30-kxx-vsl-a04")!;
+    const d = draftArticles(base, k);
+    const added = d.rows.filter((r) => !r.oldText).map((r) => [r.articlePath, r.newText]);
+    expect(added).toContainEqual(["第六十三条の四第三項", "第一項の場合において、普通自転車は、交差点の手前の側端から前に三十メートル以内の歩道の部分においては、時速四キロメートル以下で徐行しなければならない。"]);
+    expect(added).toContainEqual(["第十七条の二第三項", "第一項の場合において、特例特定小型原動機付自転車は、交差点の手前の側端から前に三十メートル以内の歩道の部分においては、時速四キロメートル以下で徐行しなければならない。"]);
+    // 第三項は第二項のすぐ後ろ
+    const i = d.newArticles.findIndex((a) => a.articlePath === "第六十三条の四第三項");
+    expect(d.newArticles[i - 1].articlePath).toBe("第六十三条の四第二項");
+    const s = draftSpec(gold, k);
+    expect(s.mobilities.bicycle.zones.sidewalk.cornerApproach.value).toEqual({ required: true, distanceM: 30, speedKmh: 4 });
+    expect(s.mobilities.escooter_sidewalk.zones.sidewalk_bike.cornerApproach.value).toEqual({ required: true, distanceM: 30, speedKmh: 4 });
+    expect(s.mobilities.bicycle.zones.roadway.cornerApproach.value.required).toBe(false);
+    expect(readBackKnobs(d.newArticles)).toMatchObject({ approachKmh: 4, approachDistanceM: 30, scooterApproachKmh: 4 });
+    expect(planName(k)).toBe("幅3m以上の歩道で自転車を通す案（交差点の手前は時速4km）");
+    // 時速6kmはキックボードの車体の上限と同じなので、キックボードの項は加えない
+    const d6 = draftArticles(base, parseKnobsId("b30-kxx-vsl-a06")!);
+    expect(d6.rows.map((r) => r.articlePath)).not.toContain("第十七条の二第三項");
+    expect(draftSpec(gold, parseKnobsId("b30-kxx-vsl-a06")!).mobilities.escooter_sidewalk.zones.sidewalk.cornerApproach.value.required).toBe(false);
+  });
+  it("交差点の手前の速さが条文と合わない読み取りは、検査で落ちる（距離・速さの数が引用にない）", () => {
+    const k = parseKnobsId("b30-kxx-vsl-a04")!;
+    const d = draftArticles(base, k);
+    const s = draftSpec(gold, k);
+    s.mobilities.bicycle.zones.sidewalk.cornerApproach.value = { required: true, distanceM: 30, speedKmh: 5 };
+    const c = checkDraft(base, gold, k, d, s);
+    expect(c.ok).toBe(false);
+    expect(c.issues.some((i) => i.path.endsWith("/cornerApproach/speedKmh") && i.level === "error")).toBe(true);
+  });
   it("新旧対照表の行から改正後の束を作り直せる。基準の束は変えない", () => {
     const before = JSON.stringify(base);
-    for (const id of ["b00-k00-v04", "b25-k35-v06", "bxx-k00-vsl", "b40-kxx-v08"]) {
+    for (const id of ["b00-k00-v04", "b25-k35-v06", "bxx-k00-vsl", "b40-kxx-v08", "b30-k30-v06-a04", "bxx-kxx-v08-a02"]) {
       const d = draftArticles(base, parseKnobsId(id)!);
       expect(articleMap(applyDraftRows(base, d.rows))).toBe(articleMap(d.newArticles));
     }
@@ -98,13 +143,24 @@ describe("パレート最適と目標", () => {
     expect(isRealistic(fast)).toBe(true);
     expect(isRealistic(M(1, 0, 64, 10))).toBe(true); // 徐行のまま（時速10kmとみなす）は含む
   });
+  it("交差点の手前の速さは便利さの指標。規定のない案どうしの勝ち負けは変わらず、手前を遅くした案は角が減っても速さで負ける", () => {
+    const at = (m: CityMetrics, cornerKmh: number) => ({ ...m, cornerKmh });
+    const plain = M(70, 0, 592, 6), slowCorner = at(M(70, 0, 232, 6), 4);
+    expect(dominates(slowCorner, plain)).toBe(false);
+    expect(dominates(plain, slowCorner)).toBe(false);
+    // 古い指標（cornerKmh がない）は sidewalkKmh と同じとみなす
+    expect(dominates(M(10, 5, 100), M(10, 6, 100))).toBe(dominates(at(M(10, 5, 100), 10), at(M(10, 6, 100), 10)));
+    // 交差点の手前の時速2kmは「現実的か要検討」
+    expect(isRealistic(at(M(70, 0, 70, 6), 2))).toBe(false);
+    expect(isRealistic(at(M(70, 0, 232, 6), 4))).toBe(true);
+  });
 });
 
 describe.skipIf(!hasCity)("区内での評価（都市データがあるとき）", () => {
   it("見本と同じ組のひな形の読み取りは、見本の AI の読み取りと区内の指標がすべて同じ", () => {
     const city = loadCity(DATA);
     const before = screenCity(city, gold, gold, DEFAULT_BEHAVIOR);
-    for (const [sid, id] of [["bike-sidewalk-3m", "b30-kxx-vsl"], ["bike-sidewalk-3m-6kmh", "b30-kxx-v06"]]) {
+    for (const [sid, id] of [["bike-sidewalk-3m", "b30-kxx-vsl"], ["bike-sidewalk-3m-6kmh", "b30-kxx-v06"], ["bike-sidewalk-3m-corner4kmh", "b30-kxx-vsl-a04"]]) {
       const a = cityMetrics(city, sample(sid).fixed.amended, gold, DEFAULT_BEHAVIOR, before);
       const b = cityMetrics(city, draftSpec(gold, parseKnobsId(id)!), gold, DEFAULT_BEHAVIOR, before);
       expect(b).toEqual(a);
@@ -124,7 +180,12 @@ describe.skipIf(!existsSync(EXPLORE))("探索の結果（data/inverse/explore.js
   });
   it("パレート最適の案はすべて条文に書き起こしてあり、検査に通っている。既定の並び（時速6km以上）の上位 3 案は通りで確かめてある", () => {
     for (const x of d.candidates) if (x.pareto) expect(x.draft?.check.ok).toBe(true);
-    expect(d.verified.length).toBeLessThanOrEqual(6 + 9);
+    // 並びの上位（6 + 9 件まで）に、前回までに確かめた案（keptFromPrevious）を足したもの
+    expect(d.verified.length - (d.keptFromPrevious ?? []).length).toBeLessThanOrEqual(6 + 9);
+    // 前の 13 件の AI の読み返しは、交差点の手前の軸を足した後も残っている
+    expect(d.candidates.filter((x: any) => x.ai?.status === "done").length).toBeGreaterThanOrEqual(13);
+    // 交差点の手前の速さの軸（2026-11-15）
+    expect(d.counts.candidates).toBe(636);
     const byId = new Map(d.candidates.map((x: any) => [x.id, x]));
     for (const g of d.goals) {
       expect(g.rankingMin6.length).toBeGreaterThan(0);
@@ -134,7 +195,11 @@ describe.skipIf(!existsSync(EXPLORE))("探索の結果（data/inverse/explore.js
     // 新しく AI に読み返させるのは 1 回 6 件まで。読み返していない案は「未実施」と書く
     for (const id of d.verified) expect(["done", "not_run", "error"]).toContain((byId.get(id) as any).ai?.status);
     for (const id of d.verified) expect(d.candidates.find((x: any) => x.id === id).street).toBeDefined();
-    expect(d.samples.map((s: any) => s.candidateId)).toEqual(["b30-kxx-vsl", "b30-kxx-v06"]);
+    expect(d.samples.map((s: any) => s.candidateId)).toEqual(["b30-kxx-vsl", "b30-kxx-v06", "b30-kxx-vsl-a04"]);
+  });
+  it("新旧対照表の行は rowTable にまとめてあり、画面で戻すと、ひな形の書き起こしとまったく同じ行になる", () => {
+    const e = expandInverse(structuredClone(d));
+    for (const c of e.candidates) if (c.draft) expect(JSON.stringify(c.draft.rows)).toBe(JSON.stringify(draftArticles(base, parseKnobsId(c.id)!).rows));
   });
   it("目標の名前と説明は、explore.ts の GOALS と同じ。目標 1 の説明は、角が増えることを主語つきで先に言う（監査 opus3 任-d）", () => {
     expect(d.goals.map((g: any) => [g.id, g.label, g.description, g.axis])).toEqual(GOALS.map((g) => [g.id, g.label, g.description, g.axis]));

@@ -172,6 +172,7 @@ export function screenSides(spec: RuleSpec, link: RoadLink, d: LinkDemand | unde
  * 区間の片側の当てはめ。危険の目安 = 区間の途中（歩行者の密度 × 歩道の車両の量 × 速さ）＋ 両端の角。
  * - 勾配: 歩道の車両は両方向に走るとみなし（量は半分ずつ）、向きごとに勾配で速さを変える（sim の gradeSpeedMs。上限は規則のとおり）。
  * - 角: 角へ向かう車両（量の半分）の停止距離（sim の stoppingDistanceM）が見通しより長い分の割合 max(0, 1 − 見通し/停止距離) を、
+ *   （交差点の手前の速さの規定 cornerApproach があれば、規則どおりに歩道を走る車両は角へ向かう速さをその上限まで落とす。区間の途中 midRaw には入れない）
  *   交わる通りの歩行者の密度 × 車両の量 × 速さ に掛けて足す（重みは cornerWeight）。
  */
 export function screenSide(spec: RuleSpec, link: RoadLink, sideIdx: number, d: LinkDemand | undefined, behavior: BehaviorAssumptions, a: ScreenAssumptions = DEFAULT_SCREEN_ASSUMPTIONS, corners?: CornerIndex): SideScreening | null {
@@ -207,14 +208,16 @@ export function screenSide(spec: RuleSpec, link: RoadLink, sideIdx: number, d: L
   let midRaw = 0;
   const illegal = illegalSidewalkFlows(r, flows, behavior);
   const g = link.gradePct ?? 0;
-  const split: { m: Mobility; fLegal: number; fIllegal: number; capLegal: number; capIllegal: number; typical: number }[] = [];
+  const split: { m: Mobility; fLegal: number; fIllegal: number; capLegal: number; capIllegal: number; capApproach: number; typical: number }[] = [];
   for (const [m, f] of Object.entries(sidewalkMicro) as [Mobility, number][]) {
     // 規則に反して歩道にいる人は、歩道の速度の上限に従わない（シミュレーションと同じ扱い）
     const fIllegal = Math.min(f, illegal[m] ?? 0), fLegal = f - fIllegal;
     const capLegal = Math.min(r.mobilities[m].zoneCapMs.sidewalk, r.mobilities[m].vehicleCapMs);
     const capIllegal = r.mobilities[m].vehicleCapMs;
     const typical = TYPICAL_SPEED[m] ?? 3;
-    split.push({ m, fLegal, fIllegal, capLegal, capIllegal, typical });
+    // 交差点の手前の速さの規定（cornerApproach）。規則どおりに歩道を走る人だけが、角の手前でこの上限まで落とす
+    const capApproach = r.mobilities[m].approachCapMs.sidewalk;
+    split.push({ m, fLegal, fIllegal, capLegal, capIllegal, capApproach, typical });
     // 両方向に半分ずつ。始点→終点の向きの勾配は g、逆向きは −g（勾配がなければ以前と同じ値）
     for (const dir of [1, -1]) {
       const v = gradeSpeedMs(m, typical, dir * g);
@@ -232,7 +235,7 @@ export function screenSide(spec: RuleSpec, link: RoadLink, sideIdx: number, d: L
     let raw = 0;
     for (const x of split) {
       const v0 = gradeSpeedMs(x.m, x.typical, ga);
-      for (const [f, cap, isLegal] of [[x.fLegal, x.capLegal, true], [x.fIllegal, x.capIllegal, false]] as const) {
+      for (const [f, cap, isLegal] of [[x.fLegal, Math.min(x.capLegal, x.capApproach), true], [x.fIllegal, x.capIllegal, false]] as const) {
         if (!(f > 1e-9)) continue;
         const v = Math.min(v0, cap);
         const stop = stoppingDistanceM(x.m, v, ga);
