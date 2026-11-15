@@ -50,3 +50,5 @@ __pycache__/
 *.tgz
 # 角の見通しの前の版の控え（tools/city/intersections の比べ直し用）
 web/data/city/prev-*/
+# 提出版 v8（submission-v8）の生成データの控え（integ/next を tomoya_dev に統合したときに退避。比べ直し用）
+web/data/_prev-submission-v8/
