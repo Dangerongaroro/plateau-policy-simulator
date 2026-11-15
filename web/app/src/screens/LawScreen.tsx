@@ -146,7 +146,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
               <figure className="pls-samples__fig">
                 {/* 角に寄せて斜め上から撮り、建物の高さが見えるようにした。出典は絵に重ねず、説明の末尾に置く（監査 opus3 推-D） */}
                 <img src={cornerImg} width={640} height={400} alt="PLATEAUの3D都市モデルで、交差点の角を斜め上から見た図。角の赤い建物にさえぎられて、見通しは4.5m（青い線）しかなく、自転車が止まるのに要る5.1mに足りない。" />
-                <figcaption className="pls-small">PLATEAUの建物から角の見通しを測り、止まりきれない角を数えます（図は見本2の角）。<span className="pls-samples__credit">出典：PLATEAU（国土交通省）を加工して作成・地理院タイル</span></figcaption>
+                <figcaption className="pls-small">PLATEAUの建物などから角の見通しを測り、止まりきれない角を数えます（図は見本2の角）。<span className="pls-samples__credit">出典：PLATEAU（国土交通省）を加工して作成・地理院タイル</span></figcaption>
               </figure>
             </div>
             {!busy && <ExploreEntry lab={lab} />}

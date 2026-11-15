@@ -92,7 +92,7 @@ export class Interpreter {
       lastIssues = result.issues;
       if (result.ok) break;
     }
-    if (!result?.spec) throw new Error(`RuleSpec の形が壊れていた: ${lastIssues.slice(0, 5).map((i) => `${i.path} ${i.message}`).join(" / ")}`);
+    if (!result?.spec) throw new Error(`RuleSpec の形が正しくなかった: ${lastIssues.slice(0, 5).map((i) => `${i.path} ${i.message}`).join(" / ")}`);
     const { spec, filled } = fillFromBaseline(result.spec, this.baseline);
     const out: InterpretOutcome = {
       doc: { spec, meta: { specVersion: 2, promptVersion: INTERPRET_PROMPT_VERSION, provider: provider.id, model, inputHash, basis, createdAt: new Date().toISOString() } },

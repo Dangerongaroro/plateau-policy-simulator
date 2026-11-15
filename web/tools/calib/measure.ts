@@ -46,6 +46,7 @@ for (const c of conds) {
       behavior: DEFAULT_BEHAVIOR, baseDemand: DEFAULT_DEMAND,
       fixed: { base: RuleSpec.parse(s.fixed.base), amended: RuleSpec.parse(s.fixed.amended), changedPaths: s.fixed.changedPaths },
       simulate: (spec, section, demand) => simulate(spec, section, demand, c.reactionS), onStage: () => {},
+      street: s.street, // 見本の定義の通り（見本 3 は見本 1 と同じ通り。2026-11-15）
     });
     const sc = r.summary.city, st = r.summary.street;
     const m = (k: string) => { const x = (st?.metrics as any)?.[k]; return x ? { before: +x.before.toFixed(3), after: +x.after.toFixed(3), diff: +x.diff.toFixed(3), ci95: +x.ci95.toFixed(3), significant: x.significant } : null; };

@@ -116,12 +116,12 @@ export function keyPoints(k: Knobs): string[] {
   if (k.bicycle != null) pts.push(open("自転車", k.bicycle));
   if (k.scooter != null) pts.push(open("電動キックボード（歩道モード）", k.scooter));
   if (k.speedKmh != null) {
-    pts.push(`歩道を通る自転車は、時速${k.speedKmh}km以下で徐行します（今は「徐行」とだけ定めていて、数値はありません）。`);
-    if (k.speedKmh < SCOOTER_VEHICLE_MAX) pts.push(`電動キックボード（歩道モード）も、歩道では時速${k.speedKmh}km以下で徐行します。`);
+    pts.push(`歩道を通る自転車は時速${k.speedKmh}km以下で徐行します（今は「徐行」とだけ定めていて、数値はありません）。`);
+    if (k.speedKmh < SCOOTER_VEHICLE_MAX) pts.push(`電動キックボード（歩道モード）も歩道では時速${k.speedKmh}km以下で徐行します。`);
   }
   if (k.approachKmh != null) {
-    pts.push(`歩道を通る自転車は、交差点の手前${APPROACH_M}mでは、時速${k.approachKmh}km以下で徐行します（今は、交差点の手前の速さに数値の定めがありません）。`);
-    if (scooterApproach(k)) pts.push(`電動キックボード（歩道モード）も、交差点の手前${APPROACH_M}mでは、時速${k.approachKmh}km以下で徐行します。`);
+    pts.push(`歩道を通る自転車は交差点の手前${APPROACH_M}mでは時速${k.approachKmh}km以下で徐行します（今は交差点の手前の速さに数値の定めがありません）。`);
+    if (scooterApproach(k)) pts.push(`電動キックボード（歩道モード）も交差点の手前${APPROACH_M}mでは時速${k.approachKmh}km以下で徐行します。`);
   }
   if (k.bicycle == null && k.scooter == null) pts.push("歩道を通れる場所は今と同じです（標識のある歩道など）。");
   return pts;

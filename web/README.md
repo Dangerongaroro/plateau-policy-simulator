@@ -13,7 +13,7 @@
 | `packages/schema` | 型（RuleSpec・RoadSection・都市の型）。zod が正。LLM へ渡す JSON Schema もここから作る |
 | `packages/sim` | シミュレーション本体（社会力モデル＋IDM、7 主体）。DOM に依存しない |
 | `packages/city` | 条文を区内の全道路に当てるスクリーニング、建物の需要の配分、OSM 属性の重ね合わせ |
-| `server` | ローカルサーバ（Hono）。/api/run（読み取り → 区内 → 通り → まとめ）、/api/draft（AI の文案、1 回）、引用と数値の検査、e-Gov 中継。シミュレーションはシードごとに別スレッドで並列 |
+| `server` | ローカルサーバ（Hono）。/api/run（読み取り → 区内 → 通り → まとめ。通りは影響の大きい所を自動で選ぶ。見本の定義の `street` か body の `street` で指定もできる。見本 3 は見本 1 と同じ都道402号の右側で比べる）、/api/draft（AI の文案、1 回）、引用と数値の検査、e-Gov 中継。シミュレーションはシードごとに別スレッドで並列 |
 | `app` | 画面（Vite + React、デジタル庁デザインシステム、Leaflet の 2D 地図、3D は CesiumJS を遅延読み込み）。条文・シミュレーション・まとめ |
 | `data/baseline` | 現行法（2026-11-07 時点）の条文の束と、正解の RuleSpec（**人の最終確認は未了**、確認箇所は README） |
 | `data/sections` | 丸の内・大手町の 4 区間（PLATEAU 道路モデルから計測） |

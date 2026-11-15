@@ -13,12 +13,15 @@ const articles = JSON.parse(readFileSync(join(WEB, "data/baseline/current-law.ar
 const gold = RuleSpec.parse(JSON.parse(readFileSync(join(WEB, "data/baseline/current-law.rulespec.json"), "utf8")));
 const sample1 = JSON.parse(readFileSync(join(WEB, "data/samples/bike-sidewalk-3m.json"), "utf8"));
 
-const samples: { id: string; order: number; title: string; description: string; knobs: Knobs; extends: string }[] = [
+// street: 通りのシミュレーションをする通り（2026-11-15）。見本 3 は、見本 1 で自動に選ばれる通り（都道402号の右側）で比べる。
+// 自動で選ぶと見通しの長い角の通り（国道1号）になり、手前の減速の効き目が角での出会い頭に出ないため。
+const samples: { id: string; order: number; title: string; description: string; knobs: Knobs; extends: string; street?: { linkId: string; side: "left" | "right"; reason: string } }[] = [
   {
     id: "bike-sidewalk-3m-corner4kmh", order: 3, extends: "bike-sidewalk-3m",
     title: "広い歩道は自転車が通れるようにし、交差点の手前では時速4キロメートルまでにする",
-    description: "見本1と同じく有効幅員3メートル以上の歩道では標識がなくても自転車が通れるようにし、あわせて第63条の4・第17条の2に第3項を加え、交差点の手前30メートル以内の歩道では時速4キロメートル以下で徐行させる改正の試案です。見本1と比べると、交差点の手前で速さを落とす規定の効き目が分かります。",
+    description: "見本1と同じく有効幅員3メートル以上の歩道では標識がなくても自転車が通れるようにし、あわせて第63条の4・第17条の2に第3項を加え、交差点の手前30メートル以内の歩道では時速4キロメートル以下で徐行させる改正の試案です。見本1と比べると、交差点の手前で速さを落とす規定の効き目が分かります。通りのシミュレーションも見本1と同じ通りで比べます。",
     knobs: { bicycle: 3, scooter: null, speedKmh: null, approachKmh: 4 },
+    street: { linkId: "chiyoda-g04384", side: "right", reason: "見本1と同じ通りで比べる" },
   },
 ];
 
@@ -33,6 +36,7 @@ for (const s of samples) {
   amended.title = s.title;
   writeFileSync(join(WEB, `data/samples/${s.id}.json`), JSON.stringify({
     id: s.id, order: s.order, title: s.title, description: s.description, newArticles: d.newArticles,
+    ...(s.street ? { street: s.street } : {}),
     fixed: { base: gold, amended, changedPaths: changedPathsOf(gold, amended) },
     meta: { provider: "human", model: "template（server/src/inverse/draft.ts のひな形。AI は使っていない）", createdAt: new Date().toISOString(), extends: s.extends, check: { ...check, issues: [] } },
   }, null, 1));

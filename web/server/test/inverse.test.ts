@@ -203,6 +203,6 @@ describe.skipIf(!existsSync(EXPLORE))("探索の結果（data/inverse/explore.js
   });
   it("目標の名前と説明は、explore.ts の GOALS と同じ。目標 1 の説明は、角が増えることを主語つきで先に言う（監査 opus3 任-d）", () => {
     expect(d.goals.map((g: any) => [g.id, g.label, g.description, g.axis])).toEqual(GOALS.map((g) => [g.id, g.label, g.description, g.axis]));
-    expect(GOALS[0].description.startsWith("この目標の上位の案でも、止まりきれない角は増えます。")).toBe(true);
+    expect(GOALS[0].description.startsWith("この目標の上位の案でも、新たに止まりきれなくなる角は出ます。")).toBe(true);
   });
 });

@@ -83,7 +83,7 @@ export default function StreetDetail({ result }: { result: RunResult }) {
       <h4 className="pls-h5">横断面</h4>
       <div className="pls-xsec"><CrossSectionSvg section={st.section} /></div>
       <p className="pls-small">{w?.source === "lod1_estimated"
-        ? "この通りはPLATEAUの道路モデルがLOD1だけで、歩道と車道を分けられません。歩道の幅は、道路の全幅から区内のLOD2の道路の表で決めた推計の値です。"
+        ? "この通りはPLATEAUの道路モデルがLOD1だけで、歩道と車道を分けられません。歩道の幅は推計の値です。区内のLOD2の道路のうち、全幅と種類（国道・都道か、名前のない道路か）が近い区間で測った歩道の幅の中央値を当てています。"
         : <>歩道の幅はPLATEAUの道路モデル{w ? `（${w.source === "lod3" ? "LOD3" : "LOD2"}）` : ""}の歩道部の面から測った値です。千代田区の道路モデルはLOD3でも植樹帯を分けていないため、植樹帯を含みます。</>}</p>
       </div>
       <div>

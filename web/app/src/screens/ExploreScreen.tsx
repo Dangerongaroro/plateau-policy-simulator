@@ -13,7 +13,7 @@ import type { Lab } from "../App.tsx";
 type Axis = InvGoal["axis"];
 const AXES: { id: Axis; label: string; short: string; get: (m: InvMetrics) => number }[] = [
   { id: "riskUp", label: "簡易危険度が上がる区間の数", short: "簡易危険度が上がる区間", get: (m) => m.riskUp },
-  { id: "corners", label: "止まりきれない角の数（PLATEAUの建物から）", short: "止まりきれない角", get: (m) => m.corners.after },
+  { id: "corners", label: "止まりきれない角の数（PLATEAUの建物などから）", short: "止まりきれない角", get: (m) => m.corners.after },
   { id: "slopeRiskUp", label: "坂の区間で簡易危険度が上がる区間の数", short: "坂で簡易危険度が上がる区間", get: (m) => m.slope.riskUp },
 ];
 const SPEED_FILTERS: { id: string; label: string; match: (c: InvCandidate) => boolean }[] = [
@@ -85,7 +85,7 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
             <li><strong>{num(data.counts.candidates)}通り</strong>の通行ルールを区内の{num(data.counts.screened)}区間で評価</li>
             <li>{data.facts.byApproach ? "6" : "5"}つの指標すべてで比べて、ほかの案に負けていない案：<strong>{num(data.counts.pareto)}通り</strong></li>
             <li>通りのシミュレーション（20回）で確かめた案：<strong>{data.counts.verified}通り</strong></li>
-            <li>歩道を開く{num(data.facts.open)}通りのうち、止まりきれない角が今より増えない案：<strong>{num(data.facts.openWithoutMoreCorners)}通り</strong></li>
+            <li>歩道を開く{num(data.facts.open)}通りのうち、止まりきれない角が今より増えない案：<strong>{num(data.facts.openWithoutMoreCorners)}通り</strong>{newlyNote(data)}</li>
             {approachFact(data) && <li>{approachFact(data)}</li>}
           </ul>
           <fieldset className="dads-form-control-label pls-explore__goals" data-size="md">
@@ -184,11 +184,11 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
           <Disclosure summary="探し方と、数値の読み方">
             <ul className="pls-body">
               <li>候補は今の通行ルールの型（RuleSpec）で表せる組み合わせです。自転車と電動キックボード（歩道モード）のそれぞれについて「今のまま（標識のある歩道だけ）／幅の条件なしで歩道を通れる／有効幅員2m・2.5m・3m・3.5m・4m以上の歩道を通れる」、歩道での速さは「徐行のまま／時速8km・6km・4km」、交差点の手前30mの速さは「定めなし／時速6km・4km・2km」（歩道での速さより遅いときだけ）。合わせて{num(data.counts.candidates)}通りです。配送ロボットは今の法律ですでに歩道を通れるので、変えていません。</li>
-              <li>指標は6つです。便利さは「歩道を通れるようになる道路の長さ」「歩道で出せる速さ」「交差点の手前で出せる速さ」、安全は「簡易危険度が上がる区間の数」「止まりきれない角の数」「坂の区間で簡易危険度が上がる区間の数」。止まりきれない角は、PLATEAUの建物の壁から計算した角の見通しより止まるまでの距離が長い角です。交差点の手前の速さの規定がある案では、角へ向かう速さをその上限にして止まるまでの距離を計算します。坂はPLATEAUの道路（LOD3）の標高から求めた勾配が2%以上の区間です。</li>
+              <li>指標は6つです。便利さは「歩道を通れるようになる道路の長さ」「歩道で出せる速さ」「交差点の手前で出せる速さ」、安全は「簡易危険度が上がる区間の数」「止まりきれない角の数」「坂の区間で簡易危険度が上がる区間の数」。止まりきれない角は、角の見通しより止まるまでの距離が長い角です。見通しはPLATEAUの建物の壁と、目の高さに届く都市設備・街路樹・植え込みから計算しています（都市設備と植生のモデルは区の一部だけ）。交差点の手前の速さの規定がある案では、角へ向かう速さをその上限にして止まるまでの距離を計算します。坂はPLATEAUの道路（LOD3）の標高から求めた勾配が2%以上の区間です。</li>
               <li>速さを便利さに入れているのは、入れないと「時速4km」がどの指標でも損をしない案になってしまうからです。実際には、時速4kmで自転車に乗り続けるのは難しく、守る人の割合も変わるはずです。その違いは計算に入っていません（守る人の割合は今と同じと仮定）。「徐行」は時速10kmとみなしています。</li>
               <li>区内の評価は影響の大きい所を見つけるための簡易な指標です。数値は比べるための目安で、実際の事故の件数ではありません。上位の案は通りのシミュレーション（20回）でも確かめました。</li>
               <li>改正案の条文は決まったひな形で書き起こしました（AIは使っていません）。条文の文言と通行ルールの対応は、引用の文言・数値・条文からの読み返しで機械的に確かめています。AIを使ったのは、通りで確かめた案の読み返しだけです。書き起こした条文がねらいどおりのルールに読めるかを、1回ずつ確かめました。</li>
-              <li>歩道を開く{num(data.facts.open)}通りは、どれも止まりきれない角が今より増えます。幅や速さの条件だけでは、角の危険は消せませんでした。{data.facts.byApproach ? "交差点の手前で速さを落とす規定（第63条の4・第17条の2に第3項を加える案）を足すと、角の増え方は小さくなりますが、時速2kmにしても増えない案はありませんでした。見通しが1.5m未満の角が残るためです（反応時間2.5秒の間に進む分だけで止まりきれません）。" : "交差点の手前で徐行させる規定は、今の通行ルールの型では書けないため、まだ試していません。次に試します。"}</li>
+              <li>{openCornerText(data)}</li>
               <li>時速4kmの案は既定では並びに入れていません（「時速6km以上の案に限る」）。散布図では白抜きの点で示します。チェックを外すと並びに入り、「現実的か要検討」の印が付きます。</li>
               <li>簡易危険度は区間の途中の混み具合も含むため、速さを下げる案では、止まりきれない角が増えても、区間の簡易危険度は下がることがあります。</li>
               <li>探索にかかった時間：{num(data.timings.screenSec, 0)}秒（1案あたり約{num(data.timings.perCandidateSec * 8, 1)}秒を8つ同時に）。</li>
@@ -202,11 +202,40 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
 
 /** 見本の番号（見本の並びの順） */
 const sampleNoOf = (data: InverseData, id: string) => data.samples.findIndex((s) => s.id === id) + 1;
-/** 交差点の手前の速さの事実（探索の結果から。古い JSON では出さない） */
+/** 交差点の手前の速さの事実（探索の結果から。古い JSON では出さない）。minAdded は負なら減る（2026-11-15） */
 function approachFact(data: InverseData): string | null {
   const xs = (data.facts.byApproach ?? []).filter((x) => x.approachKmh != null && x.minAdded != null);
   if (!xs.length) return null;
-  return `交差点の手前の速さを落とすと、止まりきれない角の増え方は小さくなります（最も少ない案で、${xs.map((x) => `時速${x.approachKmh}kmは${num(x.minAdded!)}か所`).join("・")}増える）。増えない案はありません。`;
+  const change = (n: number) => (n > 0 ? `${num(n)}か所増える` : n < 0 ? `${num(-n)}か所減る` : "増えも減りもしない");
+  const each = xs.map((x) => `時速${x.approachKmh}kmは${change(x.minAdded!)}`).join("・");
+  const down = xs.filter((x) => x.minAdded! <= 0);
+  if (!down.length) return `交差点の手前の速さを落とすと、止まりきれない角の増え方は小さくなります（いちばん少ない案で、${each}）。増えない案はありません。`;
+  const fastest = Math.max(...down.map((x) => x.approachKmh!));
+  const ok = xs.filter((x) => x.withoutMoreCorners > 0);
+  return `交差点の手前を時速${fastest}km以下にすると、止まりきれない角の合計が今より増えない案があります（いちばん少ない案で、${each}）。増えない案は${ok.map((x) => `時速${x.approachKmh}kmで${num(x.withoutMoreCorners)}通り`).join("・")}です。`;
+}
+
+/** 歩道を開く案のうち、新たに止まりきれなくなる角のいちばん少ない数（交差点の手前の速さを指定したときはその案だけ） */
+function minNewlyDanger(data: InverseData, approachKmh?: number): number | null {
+  const xs = data.candidates.filter((c) => c.metrics.convKm > 0 && (approachKmh === undefined || c.knobs.approachKmh === approachKmh)).map((c) => c.metrics.corners.newlyDanger);
+  return xs.length ? Math.min(...xs) : null;
+}
+/** 「増えない案」が合計の話であることの注（事実の行） */
+function newlyNote(data: InverseData): string {
+  const min = minNewlyDanger(data);
+  if (!data.facts.openWithoutMoreCorners || min == null) return "";
+  return min > 0 ? `（合計の数です。新たに止まりきれなくなる角は、どの案でも${num(min)}か所以上出ます）` : "";
+}
+/** 探し方の説明の、歩道を開く案と止まりきれない角の文 */
+function openCornerText(data: InverseData): string {
+  const n = data.facts.openWithoutMoreCorners, open = num(data.facts.open);
+  const min = minNewlyDanger(data), min2 = data.facts.byApproach ? minNewlyDanger(data, 2) : null;
+  const out: string[] = [];
+  if (!n) out.push(`歩道を開く${open}通りは、どれも止まりきれない角が今より増えます。`);
+  else out.push(`歩道を開く${open}通りのうち、止まりきれない角の合計が今より増えない案は${num(n)}通りです。合計が増えないのは、すでに止まりきれない角（主に歩道を走る電動キックボードの角）が、速さを落とすことで止まれるようになり、差し引きされるためです。`);
+  if (min != null && min > 0) out.push(`${n ? "ただし、" : ""}新たに止まりきれなくなる角は、どの案でも出ます（いちばん少ない案で${num(min)}か所）。幅や速さの条件だけでは、角の危険は消せませんでした。`);
+  if (min2 != null && min2 > 0) out.push("交差点の手前を時速2kmにしても、新たに止まりきれなくなる角は残ります。見通しが1.5m未満の角が残るためです（反応時間2.5秒の間に進む分だけで止まりきれません）。");
+  return out.join("");
 }
 
 function Scatter({ data, ranking, axis, speed, approach, min6, selected, onSelect }: { data: InverseData; ranking: string[]; axis: Axis; speed: string; approach: string; min6: boolean; selected: string | null; onSelect: (id: string) => void }) {

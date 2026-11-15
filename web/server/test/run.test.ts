@@ -124,4 +124,25 @@ describe.skipIf(!hasCity || !hasX || !sample3)("見本 3（交差点の手前 30
     expect(ahead).toBeDefined();
     expect(ahead!.crossPedPerHour).toBeGreaterThan(0);
   }, 120000);
+  it("見本の定義の通り（見本 1 と同じ都道402号の右側）を指定すると、その通りで比べる", async () => {
+    expect(sample3.street).toMatchObject({ linkId: "chiyoda-g04384", side: "right" });
+    const city = loadCity(DATA);
+    const run = (street?: { linkId: string; side?: "left" | "right"; reason?: string }, s = sample3) => runAmendment({
+      provider: null as never, interpreter: null as never, city,
+      baseArticles: [], newArticles: s.newArticles, behavior: DEFAULT_BEHAVIOR, baseDemand: DEFAULT_DEMAND,
+      fixed: s.fixed as { base: RuleSpec; amended: RuleSpec; changedPaths: string[] },
+      simulate: async (spec, section, demand) => runScenario(spec, section, demand, DEFAULT_BEHAVIOR, DEFAULT_METRIC_CONFIG, { seeds: 1, durationS: 30, warmUpS: 10, seedOffset: 1 }) as never,
+      onStage: () => {}, street,
+    });
+    const r3 = await run(sample3.street);
+    expect(r3.summary.street).toMatchObject({ linkId: "chiyoda-g04384", side: "right", pinned: { reason: "見本1と同じ通りで比べる" } });
+    expect(r3.summary.city.topStreets.some((x) => x.linkId === "chiyoda-g04384")).toBe(true);
+    // 見本 1 は自動で選んで同じ通りになる（指定はない）
+    const r1 = await run(undefined, sample);
+    expect(r1.summary.street).toMatchObject({ linkId: "chiyoda-g04384", side: "right" });
+    expect(r1.summary.street?.pinned).toBeUndefined();
+    // 見つからない区間を指定したときは、自動で選ぶ
+    const rx = await run({ linkId: "no-such-link" });
+    expect(rx.summary.street?.pinned).toBeUndefined();
+  }, 180000);
 });

@@ -53,6 +53,8 @@ export interface RunSummary {
     grade: { pct: number; maxPct: number | null } | null;
     /** この側の両端の角（見通しと停止距離。ahead は通りのシミュレーションで車両が向かう先の角） */
     ends: StreetEnd[];
+    /** 通りを指定して選んだとき（見本の定義の street）。その理由の文（「見本1と同じ通りで比べる」など）。自動で選んだときはない */
+    pinned?: { reason: string | null };
   };
   /** 歩行者の量の較正（建物からの推計に掛けた係数と、合わせた実測）。古い結果の JSON にはない */
   pedCalibration?: { method: "points" | "area_station_ridership" | "none"; pedScale: number; ridershipPerDay?: number; railShare?: number };
@@ -69,23 +71,23 @@ function dataNotes(changes: RunSummary["ruleChanges"], city?: CityModel): string
   const jartic = !!(city?.summary.attrsMatchedBySource as Record<string, number> | undefined)?.jartic;
   if (/bicycle_sidewalk_ok|通れる条件|bicycle/.test(text))
     notes.push(jartic
-      ? "「自転車通行可」の標識は、警察の交通規制の公開データ（日本道路交通情報センター）と地図データ（OpenStreetMap）で確かめられた区間に反映しています。公開データにない標識や、区間との照合で外れた標識もあるため、改正前に自転車が歩道を通れる道路の長さは、実際より短く表示されることがあります。"
-      : "「自転車通行可」の標識は、地図データ（OpenStreetMap）で確認できた一部の区間にしか反映していません。そのため、改正前に自転車が歩道を通れる道路の長さは、実際より短く表示されます。");
+      ? "「自転車通行可」の標識は警察の交通規制の公開データ（日本道路交通情報センター）と地図データ（OpenStreetMap）で確かめられた区間に反映しています。公開データにない標識や、道路の区間に結び付けられなかった標識もあるため、改正前に自転車が歩道を通れる道路の長さは、実際より短く表示されることがあります。"
+      : "「自転車通行可」の標識は地図データ（OpenStreetMap）で確認できた一部の区間にしか反映していません。そのため、改正前に自転車が歩道を通れる道路の長さは、実際より短く表示されます。");
   const est = city ? city.links.filter((l) => l.sides.some((x) => x.widthSource === "lod1_estimated")) : [];
   if (est.length)
-    notes.push(`番町・麹町など西側の${est.length.toLocaleString("ja-JP")}区間は、PLATEAUの道路モデルがLOD1だけで歩道と車道を分けられないため、歩道の幅を推計しています（道路の全幅から、区内のLOD2の道路の表で決めた値。地図では淡い線）。これらの区間の交差点の角の見通しは計算していません。`);
+    notes.push(`番町・麹町など西側の${est.length.toLocaleString("ja-JP")}区間は、PLATEAUの道路モデルがLOD1だけで歩道と車道を分けられないため、歩道の幅を推計しています（区内のLOD2の道路のうち、全幅と種類（国道・都道か、名前のない道路か）が近い区間で測った歩道の幅の中央値。地図では淡い線）。これらの区間の交差点の角の見通しは計算していません。`);
   if (/requirements|絞り込み/.test(text))
     notes.push("「〜に限る」という絞り込みは、その場所を通れるすべての場合にかかるものとして計算しています。");
   if (/cornerApproach/.test(text))
-    notes.push("交差点の手前の速さの上限は、角へ向かうときの速さと止まるまでの距離にだけ当てています。区内の簡易危険度のうち区間の途中の分には入れていません。通りのシミュレーションでは、進む先の角の手前でだけ速さを落とします。");
+    notes.push("交差点の手前の速さの上限は角へ向かうときの速さと止まるまでの距離にだけ当てています。区内の簡易危険度のうち区間の途中の分には入れていません。通りのシミュレーションでは進む先の角の手前でだけ速さを落とします。");
   return notes;
 }
 
 /** 「仮定と限界」の交通量の文（較正のしかたで変える） */
 export function pedNote(c: RunSummary["pedCalibration"]): string {
   if (c?.method === "area_station_ridership")
-    return `歩行者の量は、建物の用途と床面積から見積もったうえで、大手町・丸の内・有楽町の駅の乗り降りの人数（1日${Math.round((c.ridershipPerDay ?? 0) / 10000)}万人）に合うよう、全体を${c.pedScale.toFixed(2)}倍にしています。通りごとの実測とは比べていません。自転車などの量は歩行者の量に比例させています。数値は比べるための目安です。`;
-  if (c?.method === "points") return `歩行者の量は、建物の用途と床面積から見積もったうえで、実測のある地点に合うよう全体を${c.pedScale.toFixed(2)}倍にしています。数値は比べるための目安です。`;
+    return `歩行者の量は建物の用途と床面積から見積もったうえで、大手町・丸の内・有楽町の駅の乗り降りの人数（1日${Math.round((c.ridershipPerDay ?? 0) / 10000)}万人）に合うよう、全体を${c.pedScale.toFixed(2)}倍にしています。通りごとの実測とは比べていません。自転車などの量は歩行者の量に比例させています。数値は比べるための目安です。`;
+  if (c?.method === "points") return `歩行者の量は建物の用途と床面積から見積もったうえで、実測のある地点に合うよう全体を${c.pedScale.toFixed(2)}倍にしています。数値は比べるための目安です。`;
   return "交通量は建物の用途と床面積から見積もった値で、実測による補正はしていません。数値は比べるための目安です。";
 }
 
@@ -136,6 +138,9 @@ export function pickStreetSide(cands: StreetCandidate[]): { linkId: string; sect
   return top ? { linkId: top.linkId, section: top.sides[0].section, reason: "first" } : null;
 }
 
+/** シミュレーションする通りの指定（見本の定義の street、/api/run の street）。side がなければ歩行者の多い側 */
+export interface StreetPin { linkId: string; side?: "left" | "right"; reason?: string }
+
 export interface RunResult {
   base: Pick<InterpretOutcome, "ok" | "cached" | "issues"> & { spec: RuleSpec };
   amended: Pick<AmendOutcome, "ok" | "cached" | "issues" | "changedPaths" | "autoReverted"> & { spec: RuleSpec };
@@ -172,6 +177,8 @@ export async function runAmendment(args: {
   onStage: (s: Stage, detail?: string) => void;
   /** 見本など、読み取り結果が決まっているとき（LLM を呼ばない） */
   fixed?: { base: RuleSpec; amended: RuleSpec; changedPaths: string[] };
+  /** シミュレーションする通りを決めるとき（見本 3 は見本 1 と同じ通りで比べる。2026-11-15）。なければ自動で選ぶ（pickStreet） */
+  street?: StreetPin;
 }): Promise<RunResult> {
   const t = (s: Stage, f: () => Promise<any> | any) => { const t0 = Date.now(); args.onStage(s); return Promise.resolve(f()).then((r) => { timings[s] = (Date.now() - t0) / 1000; return r; }); };
   const timings: RunResult["timings"] = {};
@@ -292,10 +299,21 @@ export async function runAmendment(args: {
     }
     return pickStreetSide(cands);
   };
-  const picked = ranked.length ? pickStreet() : null;
+  // 通りの指定があれば、その通りと側を使う（区内の当てはめの結果によらない）。区間が見つからなければ自動で選ぶ
+  const pinned = (() => {
+    const pin = args.street;
+    if (!pin || !args.city.ready) return null;
+    const link = args.city.links.find((l) => l.id === pin.linkId);
+    if (!link) return null;
+    const d = args.city.demand.get(link.id);
+    const pref: "left" | "right" = pin.side ?? ((d?.pedRight ?? 0) > (d?.pedLeft ?? 0) && link.sides.some((s) => s.side === "right") ? "right" : "left");
+    const section = citySection(args.city, link.id, pref);
+    return section && section.id.endsWith(`:${pref}`) ? { linkId: link.id, section, reason: "pinned" as const } : null;
+  })();
+  const picked = pinned ?? (ranked.length ? pickStreet() : null);
   // 選んだ通りが一覧（上位 5 本）になければ、一覧の最後に足す（地図の番号と通りの詳細を合わせる）
   if (picked && !summaryCity.topStreets.some((x) => x.linkId === picked.linkId)) {
-    const row = ranked.find((r) => r.linkId === picked.linkId);
+    const row = ranked.find((r) => r.linkId === picked.linkId) ?? cityRes?.links.find((r) => r.linkId === picked.linkId);
     if (row) summaryCity.topStreets.push(rowOf(row));
   }
   if (picked) {
@@ -342,6 +360,7 @@ export async function runAmendment(args: {
         width: { effectiveM: sd.effectiveSidewalkWidthM, source: sd.widthSource ?? "lod2", lod2EffectiveM: sd.lod2EffectiveSidewalkWidthM ?? null },
         grade: link.gradePct != null ? { pct: link.gradePct, maxPct: link.gradeMaxPct ?? null } : null,
         ends,
+        ...(pinned ? { pinned: { reason: args.street?.reason ?? null } } : {}),
       };
     });
   }
@@ -356,7 +375,7 @@ export async function runAmendment(args: {
     assumptions: [
       "人の行動（規則を守る人の割合、通る場所の選び方）は仮の値で、改正の前後で同じにしています。",
       pedNote(pedCal),
-      "交差点は、角の見通しと出会い頭だけを扱い、信号や右左折は扱っていません。角の見通しは建物と、目の高さに届く都市設備・街路樹・植え込みから計算しています。都市設備と植生のモデルは区の一部にしかなく、そのほかの塀・街路樹と駐車車両は入っていません。逆走と時間帯による違いも扱っていません。",
+      "交差点は角の見通しと出会い頭だけを扱い、信号や右左折は扱っていません。角の見通しは建物と、目の高さに届く都市設備・街路樹・植え込みから計算しています。都市設備と植生のモデルは区の一部にしかなく、そのほかの場所の街路樹は入っていません。塀は向こうが見える柵と見分けられないため、目の高さより高い物（8件）しか入れていません。駐車車両も入っていません。逆走と時間帯による違いも扱っていません。",
     ],
     warnings: [...base.issues, ...amended.issues].filter((i) => i.level === "warning").map((i) => i.message).slice(0, 5),
     notes: dataNotes(ruleChanges, args.city),

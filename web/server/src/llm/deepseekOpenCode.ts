@@ -99,7 +99,7 @@ export class DeepSeekOpenCodeProvider implements LlmProvider {
       if (r.timedOut) throw new ProviderCallError(this.id, `時間切れ（${req.timeoutMs ?? 300000}ms）`, r.out);
       const costs = events.filter((e) => e.type === "step_finish").map((e) => Number(e.part?.cost ?? 0));
       if (costs.some((c) => c !== 0))
-        throw new ProviderUnavailableError(this.id, "paid_route_refused", `費用記録が 0 でない: ${costs.join(",")}。無料経路でないため結果を使わない`);
+        throw new ProviderUnavailableError(this.id, "paid_route_refused", `費用記録が 0 でない: ${costs.join(",")}。無料の呼び出しでないため結果を使わない`);
       const texts = events.filter((e) => e.type === "text").map((e) => String(e.part?.text ?? ""));
       const rawText = texts.join("");
       if (!rawText) throw new ProviderCallError(this.id, `応答が空（終了コード ${r.code}）: ${r.err.slice(0, 300)}`, r.out);

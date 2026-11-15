@@ -435,6 +435,8 @@ export function streetReason(r: RunResult): string {
   if (!st) return "";
   const cv = cornerViews(st.ends).find((x) => x.ahead);
   const name = streetName(r);
+  // 見本の定義で通りを決めたとき（見本 3 は見本 1 と同じ通りで比べる。2026-11-15）
+  if (st.pinned) return st.pinned.reason ? `通りのシミュレーションは${st.pinned.reason}ため、${name}で行いました。` : `通りのシミュレーションは${name}で行いました。`;
   return cv && cv.dangerAfter !== cv.dangerBefore
     ? `通りのシミュレーションは、改正によって先の角で${cv.dangerAfter ? "止まりきれなくなる" : "止まれるようになる"}通りのうち、変化の大きい${name}で行いました。`
     : `通りのシミュレーションは、簡易危険度の変化が大きい${name}で行いました。`;

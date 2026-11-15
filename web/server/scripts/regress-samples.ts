@@ -29,7 +29,7 @@ for (const id of ids) {
   const s = JSON.parse(readFileSync(join(DATA, `samples/${id}.json`), "utf8"));
   const r = await runAmendment({
     provider: null as never, interpreter: null as never, city, baseArticles, newArticles: s.newArticles,
-    behavior: DEFAULT_BEHAVIOR, baseDemand: DEFAULT_DEMAND, simulate, onStage: () => undefined, fixed: s.fixed,
+    behavior: DEFAULT_BEHAVIOR, baseDemand: DEFAULT_DEMAND, simulate, onStage: () => undefined, fixed: s.fixed, street: s.street,
   });
   res[id] = { summary: r.summary, city: r.city };
   console.log(id, JSON.stringify({ corners: r.summary.city.corners, riskUp: r.summary.city.riskUp, riskDown: r.summary.city.riskDown, street: r.summary.street?.name, m: r.summary.street?.metrics.corner_conflict }));
