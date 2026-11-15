@@ -76,6 +76,8 @@ function dataNotes(changes: RunSummary["ruleChanges"], city?: CityModel): string
     notes.push(`番町・麹町など西側の${est.length.toLocaleString("ja-JP")}区間は、PLATEAUの道路モデルがLOD1だけで歩道と車道を分けられないため、歩道の幅を推計しています（道路の全幅から、区内のLOD2の道路の表で決めた値。地図では淡い線）。これらの区間の交差点の角の見通しは計算していません。`);
   if (/requirements|絞り込み/.test(text))
     notes.push("「〜に限る」という絞り込みは、その場所を通れるすべての場合にかかるものとして計算しています。");
+  if (/cornerApproach/.test(text))
+    notes.push("交差点の手前の速さの上限は、角へ向かうときの速さと止まるまでの距離にだけ当てています。区内の簡易危険度のうち区間の途中の分には入れていません。通りのシミュレーションでは、進む先の角の手前でだけ速さを落とします。");
   return notes;
 }
 
@@ -117,7 +119,7 @@ const LABEL: Record<string, string> = {
   sidewalk: "歩道", sidewalk_bike: "歩道の自転車通行部分", bike_lane: "自転車専用通行帯", roadway: "車道",
   access: "通行", speedLimitKmh: "上限速度", pedestrianDuty: "歩行者への配慮", position: "通る位置",
   status: "制度上の扱い", vehicleMaxSpeedKmh: "車体の最高速度", minAge: "年齢", helmet: "ヘルメット",
-  minLateralClearanceM: "側方の間隔", slowWhenClose: "近いときの減速",
+  minLateralClearanceM: "側方の間隔", slowWhenClose: "近いときの減速", cornerApproach: "交差点の手前の速さ",
 };
 export function pathLabel(path: string): string {
   return path.split("/").filter(Boolean).filter((k) => !["mobilities", "zones", "carPassing"].includes(k)).map((k) => LABEL[k] ?? k).join("・");

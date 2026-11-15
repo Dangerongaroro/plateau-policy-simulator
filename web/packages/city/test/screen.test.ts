@@ -194,6 +194,35 @@ describe("勾配と角の見通し（PLATEAU LOD3 の標高・建物 LOD2 の壁
     expect(mid(5)).not.toBeCloseTo(mid(0), 6);
   });
 
+  it("交差点の手前を時速4kmにすると、角へ向かう速さと停止距離がその速さで決まり、見通し 7m の角で止まれる。区間の途中の値は変わらない", () => {
+    const approach = (kmh: number | null, required = true) => {
+      const s = widened(null);
+      s.mobilities.bicycle.zones.sidewalk.cornerApproach = { value: { required, distanceM: 30, speedKmh: kmh }, source: "law", evidence: [], note: "", confidence: "high", choiceId: null };
+      return s;
+    };
+    const left = (r: ReturnType<typeof screenLink>) => r!.sides.find((x) => x.side === "left")!;
+    const now = left(screenLink(widened(null), baseline, link(), d, beh, undefined, undefined, corners(7)));
+    const at4 = left(screenLink(approach(4), baseline, link(), d, beh, undefined, undefined, corners(7)));
+    expect(now.corners[0].danger).toContain("bicycle");
+    expect(at4.corners[0].legal.bicycle!.speedKmh).toBe(4);
+    expect(at4.corners[0].legal.bicycle!.stopM).toBeCloseTo(3.17, 1);
+    expect(at4.corners[0].danger).not.toContain("bicycle");
+    expect(at4.cornerRaw).toBeLessThan(now.cornerRaw);
+    expect(at4.midRaw).toBe(now.midRaw);
+    // 数値のない「徐行」は時速10km（歩道の徐行と同じ）なので変わらない。義務がなければ（required が false）以前と同じ
+    expect(left(screenLink(approach(null), baseline, link(), d, beh, undefined, undefined, corners(7))).corners[0]).toEqual(now.corners[0]);
+    expect(left(screenLink(approach(4, false), baseline, link(), d, beh, undefined, undefined, corners(7)))).toEqual(now);
+  });
+
+  it("規則に反して歩道を走る人には、交差点の手前の上限も当てない", () => {
+    const s = structuredClone(baseline);
+    s.mobilities.bicycle.zones.sidewalk.cornerApproach = { value: { required: true, distanceM: 30, speedKmh: 2 }, source: "law", evidence: [], note: "", confidence: "high", choiceId: null };
+    const a = screenLink(s, null, link(), d, beh, undefined, undefined, corners(7))!;
+    const b = screenLink(baseline, null, link(), d, beh, undefined, undefined, corners(7))!;
+    // 現行法では自転車は標識がないと歩道を通れない。歩道を走る自転車は規則に反した分だけなので、角の値は変わらない
+    expect(a.sides.map((x) => x.cornerRaw)).toEqual(b.sides.map((x) => x.cornerRaw));
+  });
+
   it("横断面に勾配と進む先の角が付く（右側は逆向き）", () => {
     const L = link({ gradePct: 3 });
     const ix: CornerIndex = new Map([[cornerKey("L1", "right"), [{ id: "X#1", end: "start", sightM: 5, crossPedPerHour: 100, crossWidthM: 2 }]]]);

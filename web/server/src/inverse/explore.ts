@@ -11,6 +11,11 @@ export interface CityMetrics {
   convKm: number;
   /** 便利さ（速さ）: 歩道を通る自転車が出せる速さの上限 [km/h]。「徐行」はシミュレーションの仮定と同じ 10km/h */
   sidewalkKmh: number;
+  /**
+   * 便利さ（交差点の手前の速さ）: 歩道を通る自転車が交差点の手前で出せる速さの上限 [km/h]（2026-11-15 追加）。
+   * 交差点の手前の規定がなければ sidewalkKmh と同じ。古い探索結果にはない
+   */
+  cornerKmh?: number;
   km: Record<"bicycle" | "escooter_sidewalk" | "delivery_robot", { before: number; after: number }>;
   /** 簡易危険度が上がる区間・下がる区間の数（差 0.02 を超えるもの。まとめと同じ） */
   riskUp: number;
@@ -29,6 +34,8 @@ const r2 = (x: number) => Math.round(x * 100) / 100;
 export function cityMetrics(city: CityModel, spec: RuleSpec, baseline: RuleSpec, behavior: BehaviorAssumptions, before = screenCity(city, baseline, baseline, behavior)): CityMetrics {
   const z = spec.mobilities.bicycle.zones.sidewalk;
   const sidewalkKmh = Math.min(z.speedLimitKmh.value ?? Infinity, z.pedestrianDuty.value === "slow" ? SLOW_CAP_MS * 3.6 : Infinity);
+  const ap = z.cornerApproach?.value;
+  const cornerKmh = Math.min(sidewalkKmh, ap?.required ? ap.speedKmh ?? SLOW_CAP_MS * 3.6 : Infinity);
   const cr = screenCity(city, spec, baseline, behavior);
   const lenOf = new Map(city.links.map((l) => [l.id, l.lengthM]));
   // run.ts と同じ数え方（0.1km に丸める）。まとめの画面の数値とそろえる
@@ -41,6 +48,7 @@ export function cityMetrics(city: CityModel, spec: RuleSpec, baseline: RuleSpec,
   return {
     convKm: r1(Object.values(kms).reduce((s, x) => s + x.after - x.before, 0)),
     sidewalkKmh: Number.isFinite(sidewalkKmh) ? r1(sidewalkKmh) : 99,
+    cornerKmh: Number.isFinite(cornerKmh) ? r1(cornerKmh) : 99,
     km: kms,
     riskUp: cr.summary.riskUp, riskDown: cr.summary.riskDown,
     changedLinks: cr.summary.changedLinks, changedLengthKm: r2(cr.summary.changedLengthKm),
@@ -52,12 +60,15 @@ export function cityMetrics(city: CityModel, spec: RuleSpec, baseline: RuleSpec,
 /**
  * パレート最適を決める 5 つの指標（便利さの 2 つは大きいほど、安全の 3 つは小さいほど良い）。
  * 歩道での速さを便利さに入れるのは、入れないと「時速4km」がどの指標でも損をしない案になり、速さの引き換えが見えなくなるため。
+ * 交差点の手前の速さ（cornerKmh、2026-11-15）も同じ理由で便利さに入れる。交差点の手前の規定がない案では sidewalkKmh と同じ値なので、
+ * その案どうしの勝ち負け（2026-11-12 までのパレート最適）は変わらない。
  */
-export const OBJECTIVES = ["convKm", "sidewalkKmh", "riskUp", "corners", "slopeRiskUp"] as const;
+export const OBJECTIVES = ["convKm", "sidewalkKmh", "cornerKmh", "riskUp", "corners", "slopeRiskUp"] as const;
 export type Objective = (typeof OBJECTIVES)[number];
+export const cornerKmhOf = (m: Pick<CityMetrics, "sidewalkKmh" | "cornerKmh">) => m.cornerKmh ?? m.sidewalkKmh;
 /** 小さいほど良い形にそろえた値 */
 export function objectiveVector(m: CityMetrics): Record<Objective, number> {
-  return { convKm: -m.convKm, sidewalkKmh: -m.sidewalkKmh, riskUp: m.riskUp, corners: m.corners.after, slopeRiskUp: m.slope.riskUp };
+  return { convKm: -m.convKm, sidewalkKmh: -m.sidewalkKmh, cornerKmh: -cornerKmhOf(m), riskUp: m.riskUp, corners: m.corners.after, slopeRiskUp: m.slope.riskUp };
 }
 
 /** a が b に勝つ（どの指標でも負けず、どれかで勝つ） */
@@ -80,9 +91,11 @@ export function paretoFront<T extends { metrics: CityMetrics }>(items: T[]): Set
  * 「時速6km以上に限る」の切り替え（監査 opus2 推-8）。時速 4km は自転車で走り続けるのが難しく、現実的か要検討なので、
  * 画面の既定の並びはこの条件をかけたもの（徐行のままの案は時速 10km とみなすので含む）。
  * 時速 4km の案は、ほかの速さの案に勝てない（速さの指標で必ず負ける）ので、この条件をかけてもパレート最適の印は変わらない。
+ * 交差点の手前の速さ（2026-11-15）は時速 4km 以上を現実的とみなす。時速 2km は自転車では走り続けにくく、手前 30m を通るのに 54 秒かかる。
  */
 export const MIN_REALISTIC_KMH = 6;
-export const isRealistic = (m: Pick<CityMetrics, "sidewalkKmh">) => m.sidewalkKmh >= MIN_REALISTIC_KMH;
+export const MIN_REALISTIC_CORNER_KMH = 4;
+export const isRealistic = (m: Pick<CityMetrics, "sidewalkKmh" | "cornerKmh">) => m.sidewalkKmh >= MIN_REALISTIC_KMH && cornerKmhOf(m) >= MIN_REALISTIC_CORNER_KMH;
 
 /** 目標の型 */
 export interface Goal {
@@ -114,7 +127,7 @@ export const GOALS: Goal[] = [
 export function rankForGoal<T extends { id: string; metrics: CityMetrics }>(goal: Goal["id"], front: T[], base: CityMetrics): T[] {
   const m = (x: T) => x.metrics;
   const added = (x: CityMetrics) => Math.max(0, x.corners.after - base.corners.after);
-  const byConv = (a: T, b: T) => m(b).convKm - m(a).convKm || m(b).sidewalkKmh - m(a).sidewalkKmh || m(a).corners.after - m(b).corners.after || m(b).riskDown - m(a).riskDown || a.id.localeCompare(b.id);
+  const byConv = (a: T, b: T) => m(b).convKm - m(a).convKm || m(b).sidewalkKmh - m(a).sidewalkKmh || m(a).corners.after - m(b).corners.after || cornerKmhOf(m(b)) - cornerKmhOf(m(a)) || m(b).riskDown - m(a).riskDown || a.id.localeCompare(b.id);
   const useful = front.filter((x) => m(x).convKm > 0);
   if (goal === "safe") return useful.filter((x) => m(x).riskUp === 0 && m(x).slope.riskUp === 0).sort(byConv);
   if (goal === "corner") {
@@ -123,7 +136,8 @@ export function rankForGoal<T extends { id: string; metrics: CityMetrics }>(goal
   }
   const max = (f: (x: CityMetrics) => number) => Math.max(1e-9, ...front.map((x) => f(m(x))));
   const mc = max((x) => x.convKm), mr = max((x) => x.riskUp), mk = max(added), ms = max((x) => x.slope.riskUp);
-  const speed = (x: CityMetrics) => (Math.min(10, x.sidewalkKmh) - 4) / 6;
+  // 交差点の手前で速さを落とす分は、歩道での速さの半分の重さで差し引く（手前 30m だけにかかるため。交差点の手前の規定がない案では 0）
+  const speed = (x: CityMetrics) => (Math.min(10, x.sidewalkKmh) - 4) / 6 - (Math.min(10, x.sidewalkKmh) - Math.min(10, cornerKmhOf(x))) / 12;
   const score = (x: CityMetrics) => (x.convKm / mc + speed(x)) / 2 - (x.riskUp / mr + added(x) / mk + x.slope.riskUp / ms) / 3;
   return [...useful].sort((a, b) => score(m(b)) - score(m(a)) || byConv(a, b));
 }

@@ -10,7 +10,13 @@ type ZR = RuleSpec["mobilities"]["pedestrian"]["zones"]["sidewalk"];
 function cellText(z: ZR) {
   const a = ACCESS_LABEL[z.access.value] ?? z.access.value;
   const sp = z.speedLimitKmh.value != null && z.access.value !== "prohibited" ? `・時速${z.speedLimitKmh.value}km` : "";
-  return a + sp;
+  return a + sp + approachText(z);
+}
+/** 交差点の手前の速さ（2026-11-15）。定めがなければ空。古い読み取り結果には値がない */
+function approachText(z: ZR) {
+  const v = z.cornerApproach?.value;
+  if (!v?.required || z.access.value === "prohibited") return "";
+  return `・交差点の手前${v.distanceM != null ? `${v.distanceM}m` : ""}は${v.speedKmh != null ? `時速${v.speedKmh}km` : "徐行"}`;
 }
 
 export function RulesTable({ spec, before }: { spec: RuleSpec; before: RuleSpec }) {
@@ -37,7 +43,7 @@ export function RulesTable({ spec, before }: { spec: RuleSpec; before: RuleSpec 
                   <th scope="row" className="dads-table__row-header">{MOB_LABEL[m]}</th>
                   {ZONES.map((z) => {
                     const c = zr(spec, m, z), b = zr(before, m, z);
-                    const changed = JSON.stringify([c.access.value, c.conditions, c.speedLimitKmh.value]) !== JSON.stringify([b.access.value, b.conditions, b.speedLimitKmh.value]);
+                    const changed = JSON.stringify([c.access.value, c.conditions, c.speedLimitKmh.value, approachText(c)]) !== JSON.stringify([b.access.value, b.conditions, b.speedLimitKmh.value, approachText(b)]);
                     const on = sel?.m === m && sel?.z === z;
                     return (
                       <td key={z} data-access={c.access.value}>
@@ -69,6 +75,11 @@ export function RulesTable({ spec, before }: { spec: RuleSpec; before: RuleSpec 
               </ul>
             ) : (
               <p className="pls-muted">{picked.access.source === "baseline" || picked.access.source === "unspecified" ? "この値には入力した条文の根拠がないので、現行法の基準線の値を使っています。" : "引用はありません。"}</p>
+            )}
+            {approachText(picked) && (picked.cornerApproach?.evidence ?? []).length > 0 && (
+              <ul className="pls-quotes" aria-label="交差点の手前の速さの根拠">
+                {picked.cornerApproach!.evidence.map((e, i) => <li key={i}>「{e.quote}」（{pathJa(e.articlePath)}）</li>)}
+              </ul>
             )}
           </>
         )}

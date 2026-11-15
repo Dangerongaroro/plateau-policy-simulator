@@ -65,5 +65,7 @@ const inverse = await get("/api/inverse");
 save("inverse", inverse);
 for (const id of inverse.verified as string[]) {
   const c = inverse.candidates.find((x: any) => x.id === id);
-  await runFixed(`run-inv-${id}`, `inv:${id}`, applyDraft(baseline.articles, c.draft.rows));
+  // 新旧対照表の行は rowTable にまとめてある（2026-11-15。app/src/lib/inverse.ts の expandInverse と同じ）
+  const rows: Row[] = c.draft.rows ?? c.draft.rowRefs.map((i: number) => inverse.rowTable[i]);
+  await runFixed(`run-inv-${id}`, `inv:${id}`, applyDraft(baseline.articles, rows));
 }

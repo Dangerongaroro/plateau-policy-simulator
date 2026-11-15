@@ -6,6 +6,10 @@
 //      目標ごとの並びの上位（すべての速さで 6 件まで）と、「時速6km以上に限る」並び（画面の既定）の上位 3 件ずつ
 //   5. --ai のときだけ、確かめた案の条文を claude CLI（Opus 5.5）で 1 回ずつ読み返す。新しく読み返すのは 1 回の実行で 6 件まで。
 //      結果は data/inverse/ai-readback.json に残し、次からは使い回す。見本と同じ条文の案は、見本の AI の読み取り（Opus 5.5）で照合する
+//      （手で作った読み取りの見本（見本 3）は AI の読み取りではないので照合に使わない）。
+//      ai-readback.json は消さない・上書きしない（新しく読み返した案だけ足す）。通りで確かめる案から外れた案でも、
+//      条文が同じなら前の読み返しの結果を explore.json に載せる（2026-11-15。候補を足しても今の結果が画面から消えないように）
+// 候補（2026-11-15）: 交差点の手前の速さの軸（定めなし／時速6・4・2km）を足した。軸がない案の id・条文は前と同じ
 // 使い方: npx tsx scripts/build-inverse.ts [--ai]
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -38,7 +42,10 @@ const MAX_AI_NEW = 6;
 const baseArticles = JSON.parse(readFileSync(join(DATA, "baseline/current-law.articles.json"), "utf8"));
 const goldRaw = JSON.parse(readFileSync(join(DATA, "baseline/current-law.rulespec.json"), "utf8"));
 const gold = RuleSpec.parse(goldRaw);
-const samples = ["bike-sidewalk-3m", "bike-sidewalk-3m-6kmh"].map((id) => JSON.parse(readFileSync(join(DATA, `samples/${id}.json`), "utf8")));
+const samples = ["bike-sidewalk-3m", "bike-sidewalk-3m-6kmh", "bike-sidewalk-3m-corner4kmh"].filter((id) => existsSync(join(DATA, `samples/${id}.json`)))
+  .map((id) => JSON.parse(readFileSync(join(DATA, `samples/${id}.json`), "utf8")));
+/** AI が読み取った見本（読み返しの照合に使える） */
+const aiSamples = samples.filter((x) => x.meta?.provider && x.meta.provider !== "human");
 mkdirSync(OUT, { recursive: true });
 
 // ---- 1・2. 候補の評価（並列） ----
@@ -103,6 +110,13 @@ for (let depth = 0; verify.length < MAX_VERIFY && depth < 5; depth++)
   for (const g of goals) { const id = g.ranking[depth]; if (id && !verify.includes(id) && verify.length < MAX_VERIFY) verify.push(id); }
 for (let depth = 0; depth < TOP_REALISTIC; depth++)
   for (const g of goals) { const id = g.rankingMin6[depth]; if (id && !verify.includes(id)) verify.push(id); }
+// 前回までに通りで確かめた案は、並びの上位から外れても確かめ続ける（2026-11-15。候補を足しても、通りの結果・公開版の「この案で試す」・
+// AI の読み返しが画面から消えないように）。前回の explore.json の verified を読む
+const PREV_FILE = join(OUT, "explore.json");
+const previousVerified: string[] = existsSync(PREV_FILE) ? (JSON.parse(readFileSync(PREV_FILE, "utf8")).verified ?? []) : [];
+const keptFromPrevious = previousVerified.filter((id) => ids.includes(id) && !verify.includes(id));
+verify.push(...keptFromPrevious);
+if (keptFromPrevious.length) console.log(`前回までに通りで確かめた案を残す: ${keptFromPrevious.join(", ")}`);
 const pool = new SimPool();
 const simulate = async (spec: RuleSpec, section: RoadSection, demand: Demand): Promise<ScenarioResult> => {
   const simCfg = withDefaults(SimConfig.parse({ seeds: 20, seedOffset: 1 }));
@@ -142,6 +156,9 @@ function expectItems(spec: RuleSpec) {
     const z = spec.mobilities[m].zones.sidewalk;
     out.push({ label: `${name}が歩道を通れるか`, value: z.access.value === "allowed" ? "どこでも" : z.access.value === "conditional" ? `条件つき（${fmtCond(z.conditions)}）` : "通れない" });
     out.push({ label: `${name}の歩道での速さの上限`, value: z.speedLimitKmh.value == null ? "数値なし（徐行）" : `時速${z.speedLimitKmh.value}km` });
+    // 交差点の手前の上限（2026-11-15）。定めのない案では項目を足さない（前の読み返しの項目と同じにする）
+    const ap = z.cornerApproach?.value;
+    if (ap?.required) out.push({ label: `${name}の交差点の手前での速さの上限`, value: `${ap.distanceM ?? "?"}m以内は${ap.speedKmh == null ? "徐行" : `時速${ap.speedKmh}km`}` });
   }
   return out;
 }
@@ -158,12 +175,12 @@ for (const id of verify) {
   const h = hash(newArticles);
   if (aiCache[id]?.hash === h) { ai.set(id, aiCache[id].result); continue; }
   // 見本と同じ条文の案は、見本を作ったときの AI の読み取り（Opus 5.5）で照合する（新たに AI は呼ばない）
-  const smp = samples.find((x) => articleMap(x.newArticles) === articleMap(newArticles));
+  const smp = aiSamples.find((x) => articleMap(x.newArticles) === articleMap(newArticles));
   if (smp) {
     const amended = RuleSpec.parse(smp.fixed.amended);
     const exp = expectItems(draftSpec(gold, k)), got = expectItems(amended);
     const items = exp.map((e, i) => ({ label: e.label, expected: e.value, got: got[i].value, match: e.value === got[i].value }));
-    const n = samples.indexOf(smp) + 1;
+    const n = (smp.order as number | undefined) ?? samples.indexOf(smp) + 1;
     const result = { status: "done", model: smp.meta?.model ?? "claude-opus-5-5", valid: true, items, match: items.every((x) => x.match),
       sameMetrics: sameMetrics(cityMetrics(city, amended, gold, DEFAULT_BEHAVIOR, before), metrics.get(id)!), message: `見本${n}と同じ条文なので、見本${n}を作ったときのAIの読み取りで照合しました。` };
     ai.set(id, result); aiCache[id] = { hash: h, result };
@@ -195,7 +212,21 @@ for (const id of verify) {
   }
 }
 
+// 通りで確かめる案から外れた案でも、条文が同じなら前の読み返しの結果を載せる（今の結果を画面から消さない）
+for (const id of ids) {
+  if (ai.has(id) || !aiCache[id]) continue;
+  if (aiCache[id].hash === hash(draftArticles(baseArticles, parseKnobsId(id)!).newArticles)) ai.set(id, aiCache[id].result);
+}
+
 // ---- 書き出し ----
+// 新旧対照表の行は rowTable にまとめ、案には番号だけを入れる（app/src/lib/inverse.ts の expandInverse で戻す。1MB 未満に収めるため）
+const rowTable: unknown[] = [];
+const rowIndex = new Map<string, number>();
+const refRows = (rows: unknown[]) => rows.map((r) => {
+  const k = JSON.stringify(r);
+  if (!rowIndex.has(k)) { rowIndex.set(k, rowTable.length); rowTable.push(r); }
+  return rowIndex.get(k)!;
+});
 const out = {
   version: 1, createdAt: new Date().toISOString(),
   counts: { screened: before.summary.screened, candidates: ids.length, pareto: front.size, drafted: drafts.size, verified: verify.length, aiChecked: [...ai.values()].filter((x: any) => x.status === "done").length },
@@ -208,17 +239,26 @@ const out = {
     /** 歩道を開く案のうち、簡易危険度が上がる区間を出さない案の数 */
     openWithoutRiskUp: items.filter((x) => x.metrics.convKm > 0 && x.metrics.riskUp === 0 && x.metrics.slope.riskUp === 0).length,
     open: items.filter((x) => x.metrics.convKm > 0).length,
+    /** 交差点の手前の速さごと（2026-11-15）: 歩道を開く案の数・止まりきれない角が増えない案の数・角の増え方の最小 */
+    byApproach: [null, ...new Set(knobs.map((k) => k.approachKmh).filter((x): x is NonNullable<typeof x> => x != null))].map((a) => {
+      const open = items.filter((x) => (x.knobs.approachKmh ?? null) === a && x.metrics.convKm > 0);
+      const added = open.map((x) => x.metrics.corners.after - base.corners.after);
+      return { approachKmh: a, open: open.length, withoutMoreCorners: added.filter((d) => d <= 0).length, minAdded: added.length ? Math.min(...added) : null, pareto: open.filter((x) => front.has(x)).length };
+    }),
   },
   candidates: items.map((x) => ({
     id: x.id, knobs: x.knobs, metrics: x.metrics, pareto: front.has(x),
-    ...(drafts.has(x.id) ? { draft: drafts.get(x.id) } : {}),
+    ...(drafts.has(x.id) ? { draft: (({ rows, ...rest }) => ({ ...rest, rowRefs: refRows(rows) }))(drafts.get(x.id)!) } : {}),
     ...(streets.has(x.id) ? { street: streets.get(x.id) } : {}),
     ...(ai.has(x.id) ? { ai: ai.get(x.id) } : {}),
     ...(sampleRows.find((s) => s.candidateId === x.id) ? { sampleId: sampleRows.find((s) => s.candidateId === x.id)!.id } : {}),
   })),
   verified: verify,
+  rowTable,
+  /** verified のうち、今回の並びの上位ではないが、前回までに確かめたので残した案 */
+  keptFromPrevious,
 };
 const s = JSON.stringify(out);
 writeFileSync(join(OUT, "explore.json"), s);
-console.log(`data/inverse/explore.json ${(s.length / 1024).toFixed(0)}KB`);
+console.log(`data/inverse/explore.json ${(Buffer.byteLength(s) / 1024).toFixed(0)}KB`);
 process.exit(0);

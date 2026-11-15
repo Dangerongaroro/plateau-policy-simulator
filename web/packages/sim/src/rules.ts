@@ -4,7 +4,7 @@
 import { MOBILITIES, ZONES } from "@pls/schema";
 import type { BehaviorAssumptions, Condition, Mobility, RoadSection, RuleSpec, SignType, Zone } from "@pls/schema";
 import { buildCrossSection, type CrossSection } from "./crossSection.ts";
-import { DEFAULT_ZONE_WEIGHTS, SLOW_CAP_MS, ZONE_PREFERENCE } from "./params.ts";
+import { APPROACH_DEFAULT_M, DEFAULT_ZONE_WEIGHTS, SLOW_CAP_MS, ZONE_PREFERENCE } from "./params.ts";
 
 /** 数値の定めのない「十分な間隔」をシミュレーションで扱うときの仮定の値 [m] */
 export const SUFFICIENT_CLEARANCE_ASSUMED_M = 1.0;
@@ -19,6 +19,13 @@ export interface ResolvedMobility {
   allowed: Record<Zone, boolean>;
   /** 区画ごとの速度上限 [m/s]（区画の上限速度と徐行のうち厳しい方。なければ Infinity） */
   zoneCapMs: Record<Zone, number>;
+  /**
+   * 区画ごとの、交差点の手前での速度上限 [m/s]（cornerApproach。定めがなければ Infinity）。
+   * 区画の上限（zoneCapMs）とは別に、交差点の手前 approachDistM[z] メートル以内でだけかかる
+   */
+  approachCapMs: Record<Zone, number>;
+  /** 区画ごとの、交差点の手前で速さを落とす範囲 [m]（定めがなければ 0） */
+  approachDistM: Record<Zone, number>;
   /** 区画ごとに歩行者へ道を譲る義務（pedestrianDuty が none 以外） */
   yieldIn: Record<Zone, boolean>;
   /** 区画の中で通る位置 */
@@ -76,16 +83,20 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 function emptyMobility(): ResolvedMobility {
   const allowed = {} as Record<Zone, boolean>;
   const zoneCapMs = {} as Record<Zone, number>;
+  const approachCapMs = {} as Record<Zone, number>;
+  const approachDistM = {} as Record<Zone, number>;
   const yieldIn = {} as Record<Zone, boolean>;
   const position = {} as Record<Zone, ZonePosition>;
   for (const z of ZONES) {
     allowed[z] = false;
     zoneCapMs[z] = Infinity;
+    approachCapMs[z] = Infinity;
+    approachDistM[z] = 0;
     yieldIn[z] = false;
     position[z] = "any";
   }
   const zoneWeights = Object.fromEntries(ZONES.map((z) => [z, 0])) as Record<Zone, number>;
-  return { present: false, allowed, zoneCapMs, yieldIn, position, vehicleCapMs: Infinity, compliance: 1, zoneWeights, violationZone: null, speedingRate: 0 };
+  return { present: false, allowed, zoneCapMs, approachCapMs, approachDistM, yieldIn, position, vehicleCapMs: Infinity, compliance: 1, zoneWeights, violationZone: null, speedingRate: 0 };
 }
 
 /** 重みを全区画にそろえる（指定のない区画は 0） */
@@ -203,6 +214,14 @@ export function resolveRules(spec: RuleSpec, section: RoadSection, behavior: Beh
       const duty = zr.pedestrianDuty.value;
       if (duty === "slow") cap = Math.min(cap, SLOW_CAP_MS);
       out.zoneCapMs[z] = cap;
+      // 交差点の手前の速さ（古い読み取り結果にはこの値がないので、なければ定めなし）
+      const ap = zr.cornerApproach?.value;
+      if (ap?.required) {
+        out.approachCapMs[z] = ap.speedKmh != null ? ap.speedKmh / 3.6 : SLOW_CAP_MS;
+        out.approachDistM[z] = ap.distanceM ?? APPROACH_DEFAULT_M;
+        if (ap.speedKmh == null) warnings.push(`${where}: 交差点の手前の徐行に速度の数値がないため ${(SLOW_CAP_MS * 3.6).toFixed(0)}km/h とみなした（仮定）`);
+        if (ap.distanceM == null) warnings.push(`${where}: 交差点の手前の範囲に数値がないため ${APPROACH_DEFAULT_M}m とみなした（仮定）`);
+      }
       out.yieldIn[z] = duty !== "none";
       out.position[z] = zr.position.value;
     }
@@ -251,6 +270,8 @@ export interface MobilityOverrides {
   present?: boolean;
   allowed: Zone[];
   zoneCapKmh?: Partial<Record<Zone, number>>;
+  /** 交差点の手前の速度上限と範囲（区画ごと） */
+  approach?: Partial<Record<Zone, { speedKmh: number; distanceM: number }>>;
   vehicleCapKmh?: number;
   /** 歩行者に道を譲る区画（省略時は歩行者以外が sidewalk・sidewalk_bike で譲る） */
   yieldIn?: Zone[];
@@ -282,6 +303,10 @@ export function makeResolvedRules(opts: {
       base.present = o.present ?? true;
       for (const z of o.allowed) base.allowed[z] = true;
       for (const [z, v] of Object.entries(o.zoneCapKmh ?? {})) base.zoneCapMs[z as Zone] = (v as number) / 3.6;
+      for (const [z, v] of Object.entries(o.approach ?? {})) {
+        base.approachCapMs[z as Zone] = v!.speedKmh / 3.6;
+        base.approachDistM[z as Zone] = v!.distanceM;
+      }
       for (const [z, v] of Object.entries(o.position ?? {})) base.position[z as Zone] = v as ZonePosition;
       base.vehicleCapMs = toMs(o.vehicleCapKmh);
       const y = o.yieldIn ?? (m === "pedestrian" ? [] : (["sidewalk", "sidewalk_bike"] as Zone[]));

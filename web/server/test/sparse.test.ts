@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import type { RuleSpec } from "@pls/schema";
-import { affectedPaths, assemble, diffArticles, templateFromBaseline } from "../src/sparse.ts";
+import { affectedPaths, assemble, diffArticles, paramCatalog, SparseEntry, templateFromBaseline } from "../src/sparse.ts";
 import { validateRuleSpec, walkParams } from "../src/validate.ts";
 
 const base = new URL("../../data/baseline/", import.meta.url);
@@ -52,5 +52,46 @@ describe("改正の差分", () => {
     expect(aff.some((a) => a.path.startsWith("/mobilities/bicycle/zones/sidewalk"))).toBe(true);
     // 書き換えた文言を引用していた値は「古い根拠」になる
     expect(aff.some((a) => a.stale)).toBe(true);
+  });
+});
+
+describe("交差点の手前の速さ（cornerApproach、2026-11-15）", () => {
+  const added = { docId: "335AC0000000105", lawTitle: "道路交通法", articlePath: "第六十三条の四第三項", text: "第一項の場合において、普通自転車は、交差点の手前の側端から前に三十メートル以内の歩道の部分においては、時速四キロメートル以下で徐行しなければならない。" };
+  const quote = "交差点の手前の側端から前に三十メートル以内の歩道の部分においては、時速四キロメートル以下で徐行しなければならない";
+  const entry = (value: unknown) => ({
+    path: "/mobilities/bicycle/zones/sidewalk/cornerApproach", value, source: "law" as const,
+    evidence: [{ docId: added.docId, articlePath: added.articlePath, quote, supports: "交差点の手前" }], note: "", confidence: "high" as const, choiceId: null,
+  });
+  it("AI に返させる値の一覧に、28 区画すべての cornerApproach が載る", () => {
+    const lines = paramCatalog(templateFromBaseline(baseline)).split("\n").filter((l) => l.includes("/cornerApproach = "));
+    expect(lines.length).toBe(28);
+    expect(lines[0]).toContain('{"required":false,"distanceM":null,"speedKmh":null}');
+  });
+  it("AI の値の形（距離つき）を落とさずに受け取り、組み立てて検査に通る", () => {
+    const e = SparseEntry.parse(entry({ required: true, distanceM: 30, speedKmh: 4 }));
+    expect(e.value).toEqual({ required: true, distanceM: 30, speedKmh: 4 });
+    // 側方通過の減速の形（距離なし）も、今までどおり受け取れる
+    expect(SparseEntry.parse({ ...entry(null), path: "/carPassing/slowWhenClose", value: { required: true, speedKmh: null } }).value).toEqual({ required: true, speedKmh: null });
+    const t = templateFromBaseline(baseline);
+    const built = assemble(t, { title: "t", summary: "t", entries: [e], conditions: [], carPassingAppliesTo: null, interpretationChoices: [], outOfScope: [], openQuestions: [] }, t);
+    const v = validateRuleSpec(built.spec, [...articles, added], { onlyPaths: built.llmPaths });
+    expect(v.ok).toBe(true);
+    expect(built.spec.mobilities.bicycle.zones.sidewalk.cornerApproach.value.speedKmh).toBe(4);
+  });
+  it("引用にない距離・速さは、law ならエラー", () => {
+    const t = templateFromBaseline(baseline);
+    for (const value of [{ required: true, distanceM: 30, speedKmh: 6 }, { required: true, distanceM: 20, speedKmh: 4 }]) {
+      const built = assemble(t, { title: "t", summary: "t", entries: [SparseEntry.parse(entry(value))], conditions: [], carPassingAppliesTo: null, interpretationChoices: [], outOfScope: [], openQuestions: [] }, t);
+      const v = validateRuleSpec(built.spec, [...articles, added], { onlyPaths: built.llmPaths });
+      expect(v.ok).toBe(false);
+      expect(v.issues.some((i) => i.message.includes("交差点の手前の"))).toBe(true);
+    }
+  });
+  it("値のない古い RuleSpec も検査に通り、定めなしとして読む", () => {
+    const old = structuredClone(baseline) as any;
+    for (const r of Object.values(old.mobilities) as any[]) for (const z of Object.values(r.zones) as any[]) delete z.cornerApproach;
+    const v = validateRuleSpec(old, articles);
+    expect(v.ok).toBe(true);
+    expect(v.spec!.mobilities.bicycle.zones.sidewalk.cornerApproach.value.required).toBe(false);
   });
 });

@@ -14,12 +14,23 @@ export type Width = (typeof WIDTHS)[number];
 export const SPEEDS = [null, 8, 6, 4] as const;
 export type Speed = (typeof SPEEDS)[number];
 
+/**
+ * 交差点の手前での速度の上限 [km/h]（2026-11-15 追加）。null は定めなし（今のまま）。
+ * 範囲は交差点の手前 30m（APPROACH_M）に固定する。
+ */
+export const APPROACH_SPEEDS = [null, 6, 4, 2] as const;
+export type ApproachSpeed = (typeof APPROACH_SPEEDS)[number];
+/** 交差点の手前の範囲 [m]。道路交通法第三十条第三号・第三十八条第三項の「手前の側端から前に三十メートル以内」にそろえた */
+export const APPROACH_M = 30;
+
 /** 候補のつまみ。bicycle・scooter が null なら、その乗り物は現行のまま（標識のある歩道だけ） */
 export interface Knobs {
   bicycle: Width | null;
   /** 特例特定小型原動機付自転車（電動キックボードの歩道モード） */
   scooter: Width | null;
   speedKmh: Speed;
+  /** 交差点の手前 30m での速度の上限 [km/h]（歩道を通る自転車と、キックボードの歩道モード）。省略・null は定めなし */
+  approachKmh?: ApproachSpeed;
 }
 
 /** 特例特定小型原動機付自転車の車体の上限（施行規則 第五条の六の二第二項）。これより高い上限は書いても効かないので書かない */
@@ -33,35 +44,50 @@ export const P = {
   b1_2: "第六十三条の四第一項第二号",
   b1_3: "第六十三条の四第一項第三号",
   b2: "第六十三条の四第二項",
+  b3: "第六十三条の四第三項",
   k1: "第十七条の二第一項",
   k2: "第十七条の二第二項",
+  k3: "第十七条の二第三項",
 } as const;
 
 // ---- id と名前 ----
 const wCode = (w: Width | null) => (w == null ? "xx" : String(Math.round(w * 10)).padStart(2, "0"));
 const wDecode = (s: string): Width | null => (s === "xx" ? null : (Number(s) / 10) as Width);
-/** 例: b30-kxx-v06（自転車 3m・キックボードは現行・時速 6km）。b00 は幅の条件なし、vsl は徐行のまま */
+/**
+ * 例: b30-kxx-v06（自転車 3m・キックボードは現行・時速 6km）。b00 は幅の条件なし、vsl は徐行のまま。
+ * 交差点の手前の上限があれば末尾に -a04 のように付ける（ないときは 2026-11-12 までの id と同じ）
+ */
 export function knobsId(k: Knobs): string {
-  return `b${wCode(k.bicycle)}-k${wCode(k.scooter)}-v${k.speedKmh == null ? "sl" : String(k.speedKmh).padStart(2, "0")}`;
+  return `b${wCode(k.bicycle)}-k${wCode(k.scooter)}-v${k.speedKmh == null ? "sl" : String(k.speedKmh).padStart(2, "0")}` +
+    (k.approachKmh != null ? `-a${String(k.approachKmh).padStart(2, "0")}` : "");
 }
 export function parseKnobsId(id: string): Knobs | null {
-  const m = /^b(xx|\d\d)-k(xx|\d\d)-v(sl|\d\d)$/.exec(id);
+  const m = /^b(xx|\d\d)-k(xx|\d\d)-v(sl|\d\d)(?:-a(\d\d))?$/.exec(id);
   if (!m) return null;
   const k: Knobs = { bicycle: wDecode(m[1]), scooter: wDecode(m[2]), speedKmh: m[3] === "sl" ? null : (Number(m[3]) as Speed) };
+  if (m[4]) k.approachKmh = Number(m[4]) as ApproachSpeed;
   if (k.bicycle != null && !WIDTHS.includes(k.bicycle)) return null;
   if (k.scooter != null && !WIDTHS.includes(k.scooter)) return null;
   if (!SPEEDS.includes(k.speedKmh)) return null;
+  if (k.approachKmh != null && (!APPROACH_SPEEDS.includes(k.approachKmh) || !approachEffective(k))) return null;
   return k;
 }
-export const isCurrentLaw = (k: Knobs) => k.bicycle == null && k.scooter == null && k.speedKmh == null;
+export const isCurrentLaw = (k: Knobs) => k.bicycle == null && k.scooter == null && k.speedKmh == null && k.approachKmh == null;
 
-/** 候補をすべて組み合わせる（現行法と同じになる組は除く） */
+/** 歩道での速さ（数値がなければ「徐行」＝時速 10km とみなす。シミュレーションの仮定と同じ） */
+const cruiseKmh = (k: Knobs) => k.speedKmh ?? 10;
+/** 交差点の手前の上限が、歩道での速さより低い（効き目がある）か。同じか高ければ書いても効かないので候補にしない */
+export const approachEffective = (k: Knobs) => k.approachKmh == null || k.approachKmh < cruiseKmh(k);
+/** キックボード（歩道モード）にも交差点の手前の上限を書くか（車体の上限 6km/h と、歩道での上限より低いときだけ） */
+const scooterApproach = (k: Knobs) => k.approachKmh != null && k.approachKmh < Math.min(SCOOTER_VEHICLE_MAX, k.speedKmh ?? SCOOTER_VEHICLE_MAX);
+
+/** 候補をすべて組み合わせる（現行法と同じになる組と、交差点の手前の上限が効かない組は除く） */
 export function enumerateKnobs(): Knobs[] {
   const out: Knobs[] = [];
   const opts: (Width | null)[] = [null, ...WIDTHS];
-  for (const bicycle of opts) for (const scooter of opts) for (const speedKmh of SPEEDS) {
-    const k = { bicycle, scooter, speedKmh };
-    if (!isCurrentLaw(k)) out.push(k);
+  for (const approachKmh of APPROACH_SPEEDS) for (const bicycle of opts) for (const scooter of opts) for (const speedKmh of SPEEDS) {
+    const k: Knobs = approachKmh == null ? { bicycle, scooter, speedKmh } : { bicycle, scooter, speedKmh, approachKmh };
+    if (!isCurrentLaw(k) && approachEffective(k)) out.push(k);
   }
   return out;
 }
@@ -77,8 +103,10 @@ export function planName(k: Knobs): string {
     open = k.bicycle === k.scooter ? `${where(k.bicycle)}で自転車とキックボードを通す` : `自転車は${where(k.bicycle)}・キックボードは${where(k.scooter)}で通す`;
   } else if (k.bicycle != null) open = `${where(k.bicycle)}で自転車を通す`;
   else if (k.scooter != null) open = `${where(k.scooter)}でキックボードを通す`;
-  if (!open) return `歩道の自転車を${sp}までとする案`;
-  return sp ? `${open}案（${sp}）` : `${open}案`;
+  const ap = k.approachKmh != null ? `交差点の手前は時速${k.approachKmh}km` : "";
+  const note = [sp, ap].filter(Boolean).join("・");
+  if (!open) return sp ? `歩道の自転車を${sp}までとする案${ap ? `（${ap}）` : ""}` : `歩道の自転車を交差点の手前で時速${k.approachKmh}kmまでとする案`;
+  return note ? `${open}案（${note}）` : `${open}案`;
 }
 
 /** ルールの要点（一般の人向けの短い文） */
@@ -90,6 +118,10 @@ export function keyPoints(k: Knobs): string[] {
   if (k.speedKmh != null) {
     pts.push(`歩道を通る自転車は、時速${k.speedKmh}km以下で徐行します（今は「徐行」とだけ定めていて、数値はありません）。`);
     if (k.speedKmh < SCOOTER_VEHICLE_MAX) pts.push(`電動キックボード（歩道モード）も、歩道では時速${k.speedKmh}km以下で徐行します。`);
+  }
+  if (k.approachKmh != null) {
+    pts.push(`歩道を通る自転車は、交差点の手前${APPROACH_M}mでは、時速${k.approachKmh}km以下で徐行します（今は、交差点の手前の速さに数値の定めがありません）。`);
+    if (scooterApproach(k)) pts.push(`電動キックボード（歩道モード）も、交差点の手前${APPROACH_M}mでは、時速${k.approachKmh}km以下で徐行します。`);
   }
   if (k.bicycle == null && k.scooter == null) pts.push("歩道を通れる場所は今と同じです（標識のある歩道など）。");
   return pts;
@@ -141,8 +173,19 @@ export function draftArticles(base: ArticleInput[], k: Knobs): { newArticles: Ar
   if (k.scooter === 0) replace(P.k1, SIGN, "歩道を通行することができる");
   else if (k.scooter != null) replace(P.k1, "されているときは、当該歩道", `されているとき、又は歩道の有効幅員が${kanjiNum(k.scooter)}メートル以上であるときは、当該歩道`);
   if (k.speedKmh != null && k.speedKmh < SCOOTER_VEHICLE_MAX) replace(P.k2, "を徐行しなければならず", `を時速${kanjiNum(k.speedKmh)}キロメートル以下で徐行しなければならず`);
+  // 交差点の手前（2026-11-15）: 第六十三条の四・第十七条の二に第三項を加える。
+  // 書き方は道路交通法第三十条第三号・第三十八条第三項の「交差点の手前の側端から前に三十メートル以内」にそろえた
+  if (k.approachKmh != null) {
+    const add = (after: string, path: string, text: string) => { const i = out.indexOf(find(after)); out.splice(i + 1, 0, { ...out[i], articlePath: path, text }); };
+    add(P.b2, P.b3, `第一項の場合において、普通自転車は、${approachClause(k.approachKmh)}。`);
+    if (scooterApproach(k)) add(P.k2, P.k3, `第一項の場合において、特例特定小型原動機付自転車は、${approachClause(k.approachKmh)}。`);
+  }
   return { newArticles: out, rows: draftRows(base, out) };
 }
+
+/** 交差点の手前の規定の文言（引用にもそのまま使う） */
+const approachClause = (kmh: number) =>
+  `交差点の手前の側端から前に${kanjiNum(APPROACH_M)}メートル以内の歩道の部分においては、時速${kanjiNum(kmh)}キロメートル以下で徐行しなければならない`;
 
 /** 新旧対照表の行（変わった条・新設・削除）。新設の行には、直前の条の位置を after に入れる */
 export function draftRows(base: ArticleInput[], next: ArticleInput[]): DraftRow[] {
@@ -242,6 +285,16 @@ export function draftSpec(baseline: RuleSpec, k: Knobs): RuleSpec {
       { articlePath: P.k2, quote: "歩道の状況に応じた安全な速度と方法で進行することができる", supports: "ただし書きにより、歩行者がいないときは上限が外れる。" },
     ], `ただし書きがあるので上限は歩行者がいるときだけかかる。固定の上限で表すときは${k.speedKmh}を採る。`);
   }
+  if (k.approachKmh != null) {
+    const v = { required: true, distanceM: APPROACH_M, speedKmh: k.approachKmh };
+    const q = approachClause(k.approachKmh);
+    const targets: { zones: typeof bike; path: string; who: string }[] = [{ zones: bike, path: P.b3, who: "普通自転車" }];
+    if (scooterApproach(k)) targets.push({ zones: sc, path: P.k3, who: "特例特定小型原動機付自転車" });
+    for (const { zones, path, who } of targets) {
+      setParam(zones.sidewalk.cornerApproach, v, "law", [{ articlePath: path, quote: q, supports: `歩道を通る${who}は、交差点の手前${APPROACH_M}メートル以内では時速${k.approachKmh}キロメートル以下で徐行する。` }], "改正で交差点の手前の速さの上限が加わった。");
+      setParam(zones.sidewalk_bike.cornerApproach, v, "law", [{ articlePath: path, quote: q, supports: `普通自転車通行指定部分も歩道の部分なので、交差点の手前${APPROACH_M}メートル以内では時速${k.approachKmh}キロメートル以下で徐行する。` }], "改正で交差点の手前の速さの上限が加わった（歩道の部分として指定部分にもかかる）。");
+    }
+  }
   repairQuotes(s, k);
   s.title = planName(k);
   s.summary = keyPoints(k).join("");
@@ -287,17 +340,23 @@ export function changedPathsOf(baseline: RuleSpec, spec: RuleSpec): string[] {
 
 // ---- 決定的な検査 ----
 /** 条文の文言だけから、つまみを読み返す（正規表現。AI は使わない） */
-export function readBackKnobs(articles: ArticleInput[]): Knobs & { scooterSpeedKmh: number | null } {
+export function readBackKnobs(articles: ArticleInput[]): Knobs & { scooterSpeedKmh: number | null; approachDistanceM: number | null; scooterApproachKmh: number | null } {
   const text = (p: string) => articles.find((a) => a.docId === DOC && a.articlePath === p)?.text ?? null;
   const num = (s: string | null, re: RegExp) => { const m = s ? re.exec(s) : null; return m ? parseKanjiNumber(m[1]) : null; };
   const b1 = text(P.b1) ?? "";
   const bicycle = !b1.includes("次に掲げるとき") && b1.includes("歩道を通行することができる") ? 0 : num(text(P.b1_1_2), /有効幅員が([〇一二三四五六七八九十・]+)メートル以上/);
   const k1 = text(P.k1) ?? "";
   const scooter = k1.includes("前条第一項の規定にかかわらず、歩道を通行することができる") ? 0 : num(k1, /有効幅員が([〇一二三四五六七八九十・]+)メートル以上/);
+  const approach = /交差点の手前の側端から前に([〇一二三四五六七八九十]+)メートル以内の歩道の部分においては、時速([〇一二三四五六七八九十]+)キロメートル以下で徐行/;
+  const ap = (s: string | null) => { const m = s ? approach.exec(s) : null; return m ? { distanceM: parseKanjiNumber(m[1]), speedKmh: parseKanjiNumber(m[2]) } : null; };
+  const b3 = ap(text(P.b3)), k3 = ap(text(P.k3));
   return {
     bicycle: bicycle as Width | null, scooter: scooter as Width | null,
     speedKmh: num(text(P.b2), /時速([〇一二三四五六七八九十]+)キロメートル以下で徐行/) as Speed,
     scooterSpeedKmh: num(text(P.k2), /時速([〇一二三四五六七八九十]+)キロメートル以下で徐行/),
+    ...(b3 ? { approachKmh: b3.speedKmh as ApproachSpeed } : {}),
+    approachDistanceM: b3?.distanceM ?? null,
+    scooterApproachKmh: k3?.speedKmh ?? null,
   };
 }
 
@@ -328,7 +387,9 @@ export function checkDraft(base: ArticleInput[], baseline: RuleSpec, k: Knobs, d
     for (const c of flat([...z.conditions, ...(z.requirements ?? [])])) if (c.type === "min_width" && !changedNums.has(c.minWidthM) && !numbersIn(base.map((a) => a.text).join("\n")).includes(c.minWidthM)) missing.push(c.minWidthM);
   const got = readBackKnobs(d.newArticles);
   const expScooterSpeed = k.speedKmh != null && k.speedKmh < SCOOTER_VEHICLE_MAX ? k.speedKmh : null;
-  const rbOk = got.bicycle === k.bicycle && got.scooter === k.scooter && got.speedKmh === k.speedKmh && got.scooterSpeedKmh === expScooterSpeed;
+  const rbOk = got.bicycle === k.bicycle && got.scooter === k.scooter && got.speedKmh === k.speedKmh && got.scooterSpeedKmh === expScooterSpeed &&
+    (got.approachKmh ?? null) === (k.approachKmh ?? null) && got.approachDistanceM === (k.approachKmh != null ? APPROACH_M : null) &&
+    got.scooterApproachKmh === (scooterApproach(k) ? k.approachKmh : null);
   const errors = v.issues.filter((i) => i.level === "error").length;
   return {
     ok: v.ok && staleQuotes.length === 0 && missing.length === 0 && rbOk,

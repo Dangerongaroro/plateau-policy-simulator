@@ -3,11 +3,12 @@
 //   返さなかった値は、条文から作った基準線（専門家の確認前）の値で埋める（出どころは baseline / unspecified のまま区別する）。
 // - 改正では、変わった条文だけを渡し、変わる値だけを返させる（出力を約 1/10 に）。変わった条文を根拠にしていた値は、
 //   LLM に必ず見直させ、根拠の文言が改正でなくなった値は「定めなし」に戻す。
-import { Condition, Confidence, Evidence, Mobility, Source, type RuleSpec } from "@pls/schema";
+import { Condition, Confidence, CornerApproachValue, Evidence, Mobility, Source, type RuleSpec } from "@pls/schema";
 import { z } from "zod";
 import { type ArticleInput, walkParams } from "./validate.ts";
 
-const Value = z.union([z.string(), z.number(), z.boolean(), z.null(), z.object({ required: z.boolean(), speedKmh: z.number().nullable() })]);
+// 交差点の手前の速さ（cornerApproach）の形を、側方通過の減速（slowWhenClose）の形より先に置く（distanceM を落とさないため）
+const Value = z.union([z.string(), z.number(), z.boolean(), z.null(), CornerApproachValue.strict(), z.object({ required: z.boolean(), speedKmh: z.number().nullable() })]);
 
 export const SparseEntry = z.object({
   path: z.string().describe("値の場所（下の一覧から選ぶ）。例: /mobilities/bicycle/zones/sidewalk/access"),

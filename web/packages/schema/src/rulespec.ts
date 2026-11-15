@@ -123,6 +123,25 @@ export const Condition = z.discriminatedUnion("type", [
 ]);
 export type Condition = z.infer<typeof Condition>;
 
+/**
+ * 交差点の手前の速さ（2026-11-15 追加）。「交差点の手前○メートル以内では時速○キロメートル以下（徐行）」を表す。
+ * required が false なら定めなし。speedKmh が null なら数値のない「徐行」（シミュレーションでは時速 10km とみなす）。
+ * distanceM が null なら距離の定めなし（シミュレーションでは 30m とみなす。道路交通法第三十条第三号・第三十八条第三項の「手前の側端から前に三十メートル以内」にそろえた仮定）。
+ */
+export const CornerApproachValue = z.object({
+  required: z.boolean().describe("交差点の手前で速さを落とす義務があるか"),
+  distanceM: z.number().positive().nullable().describe("交差点の手前の何メートル以内か[m]。数値の定めがなければ null"),
+  speedKmh: z.number().positive().nullable().describe("その範囲での上限速度[km/h]。数値がなく「徐行」だけなら null"),
+});
+export type CornerApproachValue = z.infer<typeof CornerApproachValue>;
+export const NO_CORNER_APPROACH: CornerApproachValue = { required: false, distanceM: null, speedKmh: null };
+/** 古い RuleSpec（この値がない）を読むときの既定。定めなし */
+const CORNER_APPROACH_DEFAULT = {
+  value: NO_CORNER_APPROACH, source: "unspecified" as const, evidence: [],
+  note: "条文外の一般的な扱い: 交差点の手前で速さを落とす数値の定めはない（この値のない古い読み取り結果を読んだときの既定）。",
+  confidence: "high" as const, choiceId: null,
+};
+
 export const ZoneRule = z.object({
   access: param(z.enum(["allowed", "prohibited", "conditional"]), "この区画を通れるか。条件つきなら conditional にして conditions を書く"),
   conditions: z.array(Condition).describe("access が conditional のとき 1 件以上。いずれか 1 つを満たせば通れる"),
@@ -132,6 +151,8 @@ export const ZoneRule = z.object({
   pedestrianDuty: param(z.enum(["none", "no_obstruct", "slow", "stop_when_obstructing"]),
     "歩行者に対する義務: なし / 妨げてはならない / 徐行 / 妨げるときは一時停止"),
   position: param(z.enum(["any", "roadway_side", "left_edge"]), "区画の中で通る位置: 指定なし / 車道寄り / 左側端"),
+  cornerApproach: param(CornerApproachValue,
+    "交差点の手前での速さの義務: 交差点の手前 distanceM メートル以内では speedKmh 以下（数値がなければ徐行）。定めがなければ required を false").default(CORNER_APPROACH_DEFAULT),
 });
 export type ZoneRule = z.infer<typeof ZoneRule>;
 

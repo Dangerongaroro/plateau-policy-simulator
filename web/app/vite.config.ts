@@ -38,7 +38,7 @@ function cesiumAssets(): Plugin {
 // 見本の結果などの JSON は tools/demo/build-static-data.ts が demo-public/demo/ に作る（Git に入れない）。
 const STATIC = process.env.VITE_STATIC === "1";
 // ローカルサーバの場所と画面のポート（並行して開発するときに環境変数で変える。既定は 127.0.0.1:8787 と 5173）
-// API は PLS_API_URL（calib）と PLS_API（roads）のどちらでも指定できる。
+// API は PLS_API_URL（calib・approach）と PLS_API（roads）のどちらでも指定できる。例: PLS_API_URL=http://127.0.0.1:8801 PLS_APP_PORT=5181 npx vite
 const API = process.env.PLS_API_URL ?? process.env.PLS_API ?? "http://127.0.0.1:8787";
 const PORT = Number(process.env.PLS_APP_PORT ?? 5173);
 

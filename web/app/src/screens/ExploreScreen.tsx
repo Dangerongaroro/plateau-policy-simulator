@@ -23,9 +23,20 @@ const SPEED_FILTERS: { id: string; label: string; match: (c: InvCandidate) => bo
   { id: "6", label: "時速6km", match: (c) => c.knobs.speedKmh === 6 },
   { id: "4", label: "時速4km", match: (c) => c.knobs.speedKmh === 4 },
 ];
+/** 交差点の手前の速さ（2026-11-15） */
+const APPROACH_FILTERS: { id: string; label: string; match: (c: InvCandidate) => boolean }[] = [
+  { id: "all", label: "すべて", match: () => true },
+  { id: "none", label: "定めなし", match: (c) => c.knobs.approachKmh == null },
+  { id: "6", label: "時速6km", match: (c) => c.knobs.approachKmh === 6 },
+  { id: "4", label: "時速4km", match: (c) => c.knobs.approachKmh === 4 },
+  { id: "2", label: "時速2km", match: (c) => c.knobs.approachKmh === 2 },
+];
 const speedText = (kmh: number | null) => (kmh == null ? "徐行（数値なし）" : `時速${kmh}km`);
-/** 時速 4km の案（自転車で走り続けられるか分からないので、現実的か要検討の印を付ける。監査 opus2 推-8） */
-const isSlow = (c: InvCandidate) => c.knobs.speedKmh != null && c.knobs.speedKmh < 6;
+const approachText = (kmh: number | null | undefined) => (kmh == null ? "定めなし" : `手前30mは時速${kmh}km`);
+/** 交差点の手前が時速 2km の案（自転車では走り続けにくく、手前 30m を通るのに 54 秒かかる） */
+const isSlowCorner = (c: InvCandidate) => c.knobs.approachKmh != null && c.knobs.approachKmh < 4;
+/** 時速 4km の案（自転車で走り続けられるか分からないので、現実的か要検討の印を付ける。監査 opus2 推-8）。交差点の手前が時速 2km の案も同じ扱い */
+const isSlow = (c: InvCandidate) => (c.knobs.speedKmh != null && c.knobs.speedKmh < 6) || isSlowCorner(c);
 const SlowChip = ({ c }: { c: InvCandidate }) => (isSlow(c) ? <Chip color="orange">現実的か要検討</Chip> : null);
 /** 目標の並び（「時速6km以上に限る」なら、その並び。古い JSON で無ければ、すべての速さの並びから除く） */
 const rankingOf = (g: InvGoal, min6: boolean, byId: Map<string, InvCandidate>) =>
@@ -39,6 +50,7 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
   const [goalId, setGoalId] = useState<InvGoal["id"]>("safe");
   const [axis, setAxis] = useState<Axis>("riskUp");
   const [speed, setSpeed] = useState("all");
+  const [approach, setApproach] = useState("all");
   const [sel, setSel] = useState<string | null>(null);
   // 既定は「時速6km以上に限る」: 時速4kmの案が上位に並ぶと、現実的でない案を勧めているように読めるため
   const [min6, setMin6] = useState(true);
@@ -71,9 +83,10 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
         <>
           <ul className="pls-explore__facts">
             <li><strong>{num(data.counts.candidates)}通り</strong>の通行ルールを区内の{num(data.counts.screened)}区間で評価</li>
-            <li>5つの指標すべてで比べて、ほかの案に負けていない案：<strong>{num(data.counts.pareto)}通り</strong></li>
+            <li>{data.facts.byApproach ? "6" : "5"}つの指標すべてで比べて、ほかの案に負けていない案：<strong>{num(data.counts.pareto)}通り</strong></li>
             <li>通りのシミュレーション（20回）で確かめた案：<strong>{data.counts.verified}通り</strong></li>
             <li>歩道を開く{num(data.facts.open)}通りのうち、止まりきれない角が今より増えない案：<strong>{num(data.facts.openWithoutMoreCorners)}通り</strong></li>
+            {approachFact(data) && <li>{approachFact(data)}</li>}
           </ul>
           <fieldset className="dads-form-control-label pls-explore__goals" data-size="md">
             <legend className="dads-form-control-label__legend"><span className="dads-form-control-label__label">目標</span></legend>
@@ -92,7 +105,7 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
               <span className="dads-checkbox__checkbox"><input className="dads-checkbox__input" type="checkbox" checked={min6} onChange={(e) => { setMin6(e.target.checked); if (e.target.checked && speed === "4") setSpeed("all"); }} aria-describedby="min6-sup" /></span>
               <span className="dads-checkbox__label">歩道での速さが時速6km以上の案に限る（徐行のままの案を含む）</span>
             </label>
-            <p id="min6-sup" className="pls-small">時速4kmは歩く速さに近く、自転車で走り続けるのは難しいため、既定では並びに入れていません。チェックを外すと、時速4kmの案も「現実的か要検討」の印を付けて並べます。</p>
+            <p id="min6-sup" className="pls-small">時速4kmは歩く速さに近く、自転車で走り続けるのは難しいため、既定では並びに入れていません。交差点の手前を時速2kmにする案も、同じ理由で入れていません。チェックを外すと、これらの案も「現実的か要検討」の印を付けて並べます。</p>
           </div>
 
           <div className="pls-explore__grid">
@@ -119,13 +132,22 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
                     </label>
                   ))}
                 </fieldset>
+                <fieldset className="pls-explore__speed">
+                  <legend>交差点の手前の速さ</legend>
+                  {APPROACH_FILTERS.map((f) => (
+                    <label key={f.id} className="dads-radio" data-size="sm">
+                      <span className="dads-radio__radio"><input className="dads-radio__input" type="radio" name="approach" value={f.id} checked={approach === f.id} onChange={() => { setApproach(f.id); if (f.id === "2") setMin6(false); }} /></span>
+                      <span className="dads-radio__label">{f.label}</span>
+                    </label>
+                  ))}
+                </fieldset>
               </div>
               <p className="pls-small pls-explore__axis-note">縦軸は上ほど少なく（安全）、横軸は右ほど長く（便利）なります。右上ほど便利で安全な案です。</p>
-              <Scatter data={data} ranking={ranking} axis={axis} speed={speed} min6={min6} selected={sel} onSelect={setSel} />
+              <Scatter data={data} ranking={ranking} axis={axis} speed={speed} approach={approach} min6={min6} selected={sel} onSelect={setSel} />
               <ul className="pls-explore__legend" aria-label="凡例">
-                <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" className="pls-pt pls-pt--front" /></svg>5つの指標すべてで比べて、ほかの案に負けていない案（この図の2つの軸だけでは決まりません。押すと右に詳しく出ます）</li>
+                <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" className="pls-pt pls-pt--front" /></svg>{data.facts.byApproach ? "6" : "5"}つの指標すべてで比べて、ほかの案に負けていない案（この図の2つの軸だけでは決まりません。押すと右に詳しく出ます）</li>
                 <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="3" className="pls-pt" /></svg>ほかの案に負けている案</li>
-                {min6 && <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" className="pls-pt pls-pt--off" /></svg>時速4kmの案（並びに入れていない案）</li>}
+                {min6 && <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" className="pls-pt pls-pt--off" /></svg>時速4kmの案・交差点の手前が時速2kmの案（並びに入れていない案）</li>}
                 <li><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" className="pls-pt--rank" /></svg>番号：目標に合う順（上位3）</li>
                 <li><svg width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" transform="rotate(45 7 7)" className="pls-pt--law" /></svg>現行法</li>
                 <li><svg width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" className="pls-pt--sample" /></svg>見本</li>
@@ -161,12 +183,12 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
           </Disclosure>
           <Disclosure summary="探し方と、数値の読み方">
             <ul className="pls-body">
-              <li>候補は今の通行ルールの型（RuleSpec）で表せる組み合わせです。自転車と電動キックボード（歩道モード）のそれぞれについて「今のまま（標識のある歩道だけ）／幅の条件なしで歩道を通れる／有効幅員2m・2.5m・3m・3.5m・4m以上の歩道を通れる」、歩道での速さは「徐行のまま／時速8km・6km・4km」。合わせて{num(data.counts.candidates)}通りです。配送ロボットは今の法律ですでに歩道を通れるので、変えていません。</li>
-              <li>指標は5つです。便利さは「歩道を通れるようになる道路の長さ」と「歩道で出せる速さ」、安全は「簡易危険度が上がる区間の数」「止まりきれない角の数」「坂の区間で簡易危険度が上がる区間の数」。止まりきれない角は、PLATEAUの建物の壁から計算した角の見通しより停止距離が長い角です。坂はPLATEAUの道路（LOD3）の標高から求めた勾配が2%以上の区間です。</li>
+              <li>候補は今の通行ルールの型（RuleSpec）で表せる組み合わせです。自転車と電動キックボード（歩道モード）のそれぞれについて「今のまま（標識のある歩道だけ）／幅の条件なしで歩道を通れる／有効幅員2m・2.5m・3m・3.5m・4m以上の歩道を通れる」、歩道での速さは「徐行のまま／時速8km・6km・4km」、交差点の手前30mの速さは「定めなし／時速6km・4km・2km」（歩道での速さより遅いときだけ）。合わせて{num(data.counts.candidates)}通りです。配送ロボットは今の法律ですでに歩道を通れるので、変えていません。</li>
+              <li>指標は6つです。便利さは「歩道を通れるようになる道路の長さ」「歩道で出せる速さ」「交差点の手前で出せる速さ」、安全は「簡易危険度が上がる区間の数」「止まりきれない角の数」「坂の区間で簡易危険度が上がる区間の数」。止まりきれない角は、PLATEAUの建物の壁から計算した角の見通しより停止距離が長い角です。交差点の手前の速さの規定がある案では、角へ向かう速さをその上限にして停止距離を計算します。坂はPLATEAUの道路（LOD3）の標高から求めた勾配が2%以上の区間です。</li>
               <li>速さを便利さに入れているのは、入れないと「時速4km」がどの指標でも損をしない案になってしまうからです。実際には、時速4kmで自転車に乗り続けるのは難しく、守る人の割合も変わるはずです。その違いは計算に入っていません（守る人の割合は今と同じと仮定）。「徐行」は時速10kmとみなしています。</li>
               <li>区内の評価は影響の大きい所を見つけるための簡易な指標です。数値は比べるための目安で、実際の事故の件数ではありません。上位の案は通りのシミュレーション（20回）でも確かめました。</li>
               <li>改正案の条文は決まったひな形で書き起こしました（AIは使っていません）。条文の文言と通行ルールの対応は、引用の文言・数値・条文からの読み返しで機械的に確かめています。AIを使ったのは、通りで確かめた案の読み返しだけです。書き起こした条文がねらいどおりのルールに読めるかを、1回ずつ確かめました。</li>
-              <li>歩道を開く{num(data.facts.open)}通りは、どれも止まりきれない角が今より増えます。幅や速さの条件だけでは、角の危険は消せませんでした。交差点の手前で徐行させる規定は、今の通行ルールの型では書けないため、まだ試していません。次に試します。</li>
+              <li>歩道を開く{num(data.facts.open)}通りは、どれも止まりきれない角が今より増えます。幅や速さの条件だけでは、角の危険は消せませんでした。{data.facts.byApproach ? "交差点の手前で速さを落とす規定（第63条の4・第17条の2に第3項を加える案）を足すと、角の増え方は小さくなりますが、時速2kmにしても増えない案はありませんでした。見通しが1.5m未満の角が残るためです（反応の時間2.5秒の間に進む分だけで止まりきれません）。" : "交差点の手前で徐行させる規定は、今の通行ルールの型では書けないため、まだ試していません。次に試します。"}</li>
               <li>時速4kmの案は既定では並びに入れていません（「時速6km以上の案に限る」）。散布図では白抜きの点で示します。チェックを外すと並びに入り、「現実的か要検討」の印が付きます。</li>
               <li>簡易危険度は区間の途中の混み具合も含むため、速さを下げる案では、止まりきれない角が増えても、区間の簡易危険度は下がることがあります。</li>
               <li>探索にかかった時間：{num(data.timings.screenSec, 0)}秒（1案あたり約{num(data.timings.perCandidateSec * 8, 1)}秒を8つ同時に）。</li>
@@ -178,10 +200,20 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
   );
 }
 
-function Scatter({ data, ranking, axis, speed, min6, selected, onSelect }: { data: InverseData; ranking: string[]; axis: Axis; speed: string; min6: boolean; selected: string | null; onSelect: (id: string) => void }) {
+/** 見本の番号（見本の並びの順） */
+const sampleNoOf = (data: InverseData, id: string) => data.samples.findIndex((s) => s.id === id) + 1;
+/** 交差点の手前の速さの事実（探索の結果から。古い JSON では出さない） */
+function approachFact(data: InverseData): string | null {
+  const xs = (data.facts.byApproach ?? []).filter((x) => x.approachKmh != null && x.minAdded != null);
+  if (!xs.length) return null;
+  return `交差点の手前の速さを落とすと、止まりきれない角の増え方は小さくなります（最も少ない案で、${xs.map((x) => `時速${x.approachKmh}kmは${num(x.minAdded!)}か所`).join("・")}増える）。増えない案はありません。`;
+}
+
+function Scatter({ data, ranking, axis, speed, approach, min6, selected, onSelect }: { data: InverseData; ranking: string[]; axis: Axis; speed: string; approach: string; min6: boolean; selected: string | null; onSelect: (id: string) => void }) {
   const W = 720, H = 440, ml = 64, mr = 28, mt = 34, mb = 52;
   const ax = AXES.find((a) => a.id === axis)!;
-  const filt = SPEED_FILTERS.find((f) => f.id === speed)!;
+  const sf = SPEED_FILTERS.find((f) => f.id === speed)!, af = APPROACH_FILTERS.find((f) => f.id === approach)!;
+  const filt = { label: approach === "all" ? sf.label : `${sf.label}・交差点の手前は${af.label}`, match: (c: InvCandidate) => sf.match(c) && af.match(c) };
   const pts = data.candidates.filter(filt.match);
   const all = [...data.candidates.map((c) => c.metrics), data.base, ...data.samples.map((s) => s.metrics)];
   const xMax = niceMax(Math.max(...all.map((m) => m.convKm)));
@@ -191,7 +223,7 @@ function Scatter({ data, ranking, axis, speed, min6, selected, onSelect }: { dat
   const sy = (v: number) => mt + (v / yMax) * (H - mt - mb);
   const rank = new Map(ranking.slice(0, 3).map((id, i) => [id, i + 1]));
   const ticks = (max: number) => { const n = Number.isInteger(max / 5) ? 5 : 4; return Array.from({ length: n + 1 }, (_, i) => (max / n) * i); };
-  const sampleNo = (id: string) => (id === "bike-sidewalk-3m" ? 1 : 2);
+  const sampleNo = (id: string) => sampleNoOf(data, id);
   const off = (c: InvCandidate) => min6 && isSlow(c);
   const order = [...pts].sort((a, b) => Number(!off(a)) - Number(!off(b)) || Number(a.pareto) - Number(b.pareto));
   return (
@@ -205,7 +237,7 @@ function Scatter({ data, ranking, axis, speed, min6, selected, onSelect }: { dat
           const x = sx(c.metrics.convKm), y = sy(ax.get(c.metrics));
           const label = `${c.draft?.planName ?? c.id}。${num(c.metrics.convKm, 1)}km延びる。${ax.short}${num(ax.get(c.metrics))}`;
           // 「時速6km以上に限る」のときは、時速4kmの案を白抜きにして、並びと図を合わせる（監査 opus3 推-B）
-          if (min6 && isSlow(c)) return <circle key={c.id} cx={x} cy={y} r={c.pareto ? 4.5 : 3} className="pls-pt pls-pt--off"><title>{label}（時速4kmの案。並びに入れていない案）</title></circle>;
+          if (min6 && isSlow(c)) return <circle key={c.id} cx={x} cy={y} r={c.pareto ? 4.5 : 3} className="pls-pt pls-pt--off"><title>{label}（{isSlowCorner(c) ? "交差点の手前が時速2kmの案" : "時速4kmの案"}。並びに入れていない案）</title></circle>;
           if (!c.pareto) return <circle key={c.id} cx={x} cy={y} r={3} className="pls-pt"><title>{label}（ほかの案に負けている案）</title></circle>;
           return (
             <circle key={c.id} cx={x} cy={y} r={sel(c.id, selected) ? 8 : 5.5} className={`pls-pt pls-pt--front${sel(c.id, selected) ? " pls-pt--sel" : ""}`}
@@ -234,12 +266,12 @@ function Scatter({ data, ranking, axis, speed, min6, selected, onSelect }: { dat
           {data.samples.map((s) => (
             <g key={s.id}>
               <rect x={sx(s.metrics.convKm) - 6} y={sy(ax.get(s.metrics)) - 6} width={12} height={12} className="pls-pt--sample" />
-              <text x={sx(s.metrics.convKm) + 10} y={sy(ax.get(s.metrics)) + (sampleNo(s.id) === 1 ? 20 : -10)} className="pls-scatter__note">見本{sampleNo(s.id)}</text>
+              <text x={sx(s.metrics.convKm) + (sampleNo(s.id) === 3 ? -50 : 10)} y={sy(ax.get(s.metrics)) + (sampleNo(s.id) === 2 ? -10 : sampleNo(s.id) === 3 ? 5 : 20)} className="pls-scatter__note">見本{sampleNo(s.id)}</text>
             </g>
           ))}
         </g>
       </svg>
-      <figcaption className="pls-small">点は{num(pts.length)}通り（{filt.label}）{min6 && pts.some(isSlow) ? `。うち時速4kmの${num(pts.filter(isSlow).length)}通りは並びに入れていないので、白抜きにしています` : ""}。現行法と見本は、同じ方法で計算した位置です。</figcaption>
+      <figcaption className="pls-small">点は{num(pts.length)}通り（{filt.label}）{min6 && pts.some(isSlow) ? `。うち時速4kmの案と交差点の手前が時速2kmの案の${num(pts.filter(isSlow).length)}通りは並びに入れていないので、白抜きにしています` : ""}。現行法と見本は、同じ方法で計算した位置です。</figcaption>
     </figure>
   );
 }
@@ -266,7 +298,7 @@ function Detail({ c, data, lab, onTried }: { c: InvCandidate; data: InverseData;
   const rows: Amendment[] = d.rows.map((r) => ({ docId: r.docId, articlePath: r.articlePath, oldText: r.oldText, newText: r.newText, reason: "" }));
   const articles = useMemo(() => applyDraft(lab.base, d.rows), [lab.base, d.rows]);
   const sample = data.samples.find((s) => s.candidateId === c.id);
-  const sampleNo = sample ? (sample.id === "bike-sidewalk-3m" ? 1 : 2) : 0;
+  const sampleNo = sample ? sampleNoOf(data, sample.id) : 0;
   const ai = c.ai;
   const tryIt = () => { lab.tryPlan(c, articles, verified); onTried(); };
   // 公開版では、通りまで確かめた案だけ結果を用意している。ほかの案は条文を見るだけ（監査 opus2 必-3）
@@ -286,13 +318,15 @@ function Detail({ c, data, lab, onTried }: { c: InvCandidate; data: InverseData;
           : <Button type="outline" onClick={tryIt}>条文の画面で見る</Button>}
       </div>
       <p className="pls-small">{canRun ? "条文の画面の新旧対照表に読み込みます。そこから、いつもどおりシミュレーションを始められます。" : "公開版では、この案のシミュレーションの結果を用意していません。条文の画面で、改正案の条文だけを見られます（ローカル版なら試せます）。"}</p>
-      {isSlow(c) && <p className="pls-small">時速4kmは歩く速さに近く、自転車で走り続けるのは難しい速さです。守る人の割合が変わることも計算に入っていないので、現実的かどうかは別に確かめる必要があります。</p>}
+      {isSlow(c) && !isSlowCorner(c) && <p className="pls-small">時速4kmは歩く速さに近く、自転車で走り続けるのは難しい速さです。守る人の割合が変わることも計算に入っていないので、現実的かどうかは別に確かめる必要があります。</p>}
+      {isSlowCorner(c) && <p className="pls-small">交差点の手前の時速2kmは、自転車では走り続けにくい速さで、手前30mを通るのに約54秒かかります。守る人の割合が変わることも計算に入っていないので、現実的かどうかは別に確かめる必要があります。</p>}
       <h4 className="pls-h5">ルールの要点</h4>
       <ul>{d.points.map((p, i) => <li key={i}>{p}</li>)}</ul>
       <h4 className="pls-h5">区内の数値（現行法と比べて）</h4>
       <dl className="pls-explore__nums">
         <div><dt>{CONV}</dt><dd>{num(m.convKm, 1)}km <Delta d={m.convKm} unit="km" lowerIsBetter={false} upText="延びる" downText="縮む" /><br /><span className="pls-small">自転車 {num(m.km.bicycle.after, 1)}km・キックボード {num(m.km.escooter_sidewalk.after, 1)}km（今は {num(m.km.bicycle.before, 1)}km・{num(m.km.escooter_sidewalk.before, 1)}km）</span></dd></div>
         <div><dt>歩道を通る自転車の速さの上限</dt><dd>{speedText(c.knobs.speedKmh)} {c.knobs.speedKmh == null ? <span className="pls-delta" data-dir="same">変わりません</span> : <span className="pls-delta" data-dir="worse">▼ 遅くなる（便利さは悪化）</span>}<br /><span className="pls-small">今の「徐行」は時速10kmとみなして比べています。遅いほど安全ですが、便利さは下がります。</span></dd></div>
+        <div><dt>交差点の手前の速さの上限</dt><dd>{c.knobs.approachKmh == null ? "定めなし" : `手前30m以内は時速${c.knobs.approachKmh}km`} {c.knobs.approachKmh == null ? <span className="pls-delta" data-dir="same">変わりません</span> : <span className="pls-delta" data-dir="worse">▼ 遅くなる（便利さは悪化）</span>}<br /><span className="pls-small">今は数値の定めがありません（歩道の「徐行」のまま）。止まりきれない角は、角へ向かう速さをこの上限にして数えます。</span></dd></div>
         <div><dt>簡易危険度が上がる区間</dt><dd>{num(m.riskUp)}区間 <Delta d={m.riskUp} unit="区間" lowerIsBetter /><br /><span className="pls-small">下がる区間は{num(m.riskDown)}区間</span></dd></div>
         <div><dt>止まりきれない角</dt><dd>{num(m.corners.after)}か所 <Delta d={m.corners.after - b.corners.after} unit="か所" lowerIsBetter /><br /><span className="pls-small">今は{num(b.corners.after)}か所（自動配送ロボットの角）</span></dd></div>
         <div><dt>坂の区間で簡易危険度が上がる区間</dt><dd>{num(m.slope.riskUp)}区間 <Delta d={m.slope.riskUp} unit="区間" lowerIsBetter /><br /><span className="pls-small">坂の区間は区内に{num(m.slope.links)}区間</span></dd></div>
@@ -361,12 +395,12 @@ function FrontTable({ data, selected, onSelect }: { data: InverseData; selected:
   return (
     <div className="dads-table pls-scroll">
       <table className="dads-table__table" data-cell-border="bottom">
-        <thead><tr><th scope="col">案</th><th scope="col">延びる延長（合計）</th><th scope="col">歩道での速さ</th><th scope="col">簡易危険度が上がる区間</th><th scope="col">止まりきれない角</th><th scope="col">坂で簡易危険度が上がる区間</th><th scope="col"><span className="dads-u-visually-hidden">操作</span></th></tr></thead>
+        <thead><tr><th scope="col">案</th><th scope="col">延びる延長（合計）</th><th scope="col">歩道での速さ</th><th scope="col">交差点の手前の速さ</th><th scope="col">簡易危険度が上がる区間</th><th scope="col">止まりきれない角</th><th scope="col">坂で簡易危険度が上がる区間</th><th scope="col"><span className="dads-u-visually-hidden">操作</span></th></tr></thead>
         <tbody>
           {rows.map((c) => (
             <tr key={c.id} aria-current={c.id === selected ? "true" : undefined}>
               <th scope="row">{c.draft?.planName}{data.verified.includes(c.id) && <> <Chip color="green">通りで確認済み</Chip></>}{isSlow(c) && <> <SlowChip c={c} /></>}</th>
-              <td>{num(c.metrics.convKm, 1)}km</td><td>{speedText(c.knobs.speedKmh)}</td><td>{num(c.metrics.riskUp)}</td><td>{num(c.metrics.corners.after)}</td><td>{num(c.metrics.slope.riskUp)}</td>
+              <td>{num(c.metrics.convKm, 1)}km</td><td>{speedText(c.knobs.speedKmh)}</td><td>{approachText(c.knobs.approachKmh)}</td><td>{num(c.metrics.riskUp)}</td><td>{num(c.metrics.corners.after)}</td><td>{num(c.metrics.slope.riskUp)}</td>
               <td><Button type="text" size="sm" onClick={() => onSelect(c.id)}>詳しく見る</Button></td>
             </tr>
           ))}

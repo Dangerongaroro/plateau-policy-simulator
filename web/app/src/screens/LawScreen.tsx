@@ -14,11 +14,12 @@ import cornerImg from "../assets/corner-3d.jpg";
 import type { Lab } from "../App.tsx";
 
 /** 見本の並び（見本2の説明が「見本1と比べると」と言うので、開放だけの案を先にする）。知らない見本はサーバの順で後ろに */
-const SAMPLE_ORDER = ["bike-sidewalk-3m", "bike-sidewalk-3m-6kmh"];
+const SAMPLE_ORDER = ["bike-sidewalk-3m", "bike-sidewalk-3m-6kmh", "bike-sidewalk-3m-corner4kmh"];
 /** 見本の改正案の名前（D2 5.3: 「〜案」で終わる 20 字以内。監査 v4 軽6） */
 const SAMPLE_PLAN: Record<string, string> = {
   "bike-sidewalk-3m": "幅3m以上の歩道で自転車を通す案",
   "bike-sidewalk-3m-6kmh": "広い歩道を開放し時速6kmとする案",
+  "bike-sidewalk-3m-corner4kmh": "広い歩道を開放し交差点の手前で減速する案",
 };
 export function orderSamples(ss: Sample[]): Sample[] {
   const rank = (s: Sample) => { const i = SAMPLE_ORDER.indexOf(s.id); return i < 0 ? SAMPLE_ORDER.length : i; };
@@ -297,7 +298,7 @@ function ExploreEntry({ lab }: { lab: Lab }) {
     <section className="pls-card pls-explore-entry" aria-labelledby="explore-entry-h">
       <div>
         <h2 id="explore-entry-h" className="pls-h4">目標から改正案を探す</h2>
-        <p>「簡易危険度が上がる区間を出さずに、通れる道を延ばしたい」のような目標を選ぶと、195通りの通行ルールを千代田区のすべての道路で比べて、合う改正案を示します。どれを試すかは引き換えを見て決めます。</p>
+        <p>「簡易危険度が上がる区間を出さずに、通れる道を延ばしたい」のような目標を選ぶと、636通りの通行ルールを千代田区のすべての道路で比べて、合う改正案を示します。どれを試すかは引き換えを見て決めます。</p>
       </div>
       <Button type="outline" onClick={lab.openExplore}>目標から探す</Button>
     </section>

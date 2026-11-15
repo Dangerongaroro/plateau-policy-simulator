@@ -105,6 +105,22 @@ describe.skipIf(!ok)("まとめの定型文（都市データがあるとき）"
     for (const d of sp) { expect(d.change).toMatch(/時速6km以下に$/); expect(d.change).not.toContain("まで"); }
   }, 120000);
 
+  it("交差点の手前の速さの規定は、通行ルールの文と角の文に出る（2026-11-15）", async () => {
+    const r = await run("b30-kxx-vsl-a04");
+    const d = ruleDiffs(r, []).filter((x) => x.field === "cornerApproach");
+    expect(d.map((x) => [x.mob, x.zone, x.before, x.after])).toEqual([
+      ["bicycle", "sidewalk", "定めなし", "交差点の手前30m以内は時速4km以下"],
+      ["escooter_sidewalk", "sidewalk", "定めなし", "交差点の手前30m以内は時速4km以下"],
+    ]);
+    expect(d.every((x) => x.mergedBike)).toBe(true); // 歩道上の自転車通行部分も同じなので 1 行にまとめる
+    expect(d[0].sentence).toBe("自転車が歩道を通るとき、交差点の手前30m以内では、時速4km以下で徐行します。");
+    expect(d[0].quote).toContain("交差点の手前の側端から前に三十メートル以内");
+    const t = text(buildSummary(r, "テスト案", []));
+    expect(t).toContain("止まるまでの距離は、改正案の上限（交差点の手前30m以内は時速4km以下）の速さで計算しています。");
+    // 規定のない案には出さない
+    expect(text(buildSummary(await run("b30-kxx-vsl"), "テスト案", []))).not.toContain("交差点の手前");
+  }, 120000);
+
   it("現行法でほぼ0の件数の指標は、現行法を100とした値にしない（監査 opus3 任-g）", async () => {
     const r = await run("b00-kxx-v06");
     const m = structuredClone(r.summary.street!.metrics) as Record<string, { before: number; after: number; diff: number; significant: boolean }>;
