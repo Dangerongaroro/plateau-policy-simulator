@@ -166,3 +166,24 @@ export function calibratePedestrianScale(links: RoadLink[], demand: Map<string, 
   const scale = ratios.length ? ratios[Math.floor(ratios.length / 2)] : 1;
   return { scale, points: rows, calibrated: ratios.length > 0 };
 }
+
+/** 地区全体の駅の乗降者数（targets.json の kind = "area_station_ridership"） */
+export interface AreaRidershipTarget {
+  id: string; kind: "area_station_ridership"; area: string; quantity: number; unit: string;
+  /** 地区を発着する人のうち鉄道を使う割合（中心値）と幅 */
+  railShare: number; railShareRange?: [number, number];
+}
+
+/**
+ * 地区全体での較正（2026-11-15）。地上の歩道の地点の実測が手に入らないときに使う。
+ * 駅の乗降者数 ÷ 鉄道分担率 = 地区の発生集中量（全手段・人TE/日）の目安とし、建物から推計した地区の発生集中量との比を係数にする。
+ * 歩道ごとのピーク時の量は発生集中量に比例する（建物の推計の式）ので、この比をそのまま歩行者の量に掛ける。
+ * range は鉄道分担率の幅から出した係数の幅（分担率が低いほど、逆算した発生集中量が大きく、係数も大きい）。
+ */
+export function calibrateFromAreaRidership(t: AreaRidershipTarget, estimatedTripsPerDay: number) {
+  const observed = t.quantity / t.railShare;
+  const scale = observed / estimatedTripsPerDay;
+  const [lo, hi] = t.railShareRange ?? [t.railShare, t.railShare];
+  const range: [number, number] = [t.quantity / hi / estimatedTripsPerDay, t.quantity / lo / estimatedTripsPerDay];
+  return { id: t.id, area: t.area, ridership: t.quantity, railShare: t.railShare, observedTripsPerDay: Math.round(observed), estimatedTripsPerDay: Math.round(estimatedTripsPerDay), scale, range };
+}

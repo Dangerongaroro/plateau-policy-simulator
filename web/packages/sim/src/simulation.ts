@@ -672,7 +672,7 @@ export class Simulation {
     const v = Math.max(0.1, Math.abs(a.vx));
     const u = this.cornerRng.next();
     this.cornerArrivals++;
-    if (stoppingDistanceM(a.mobility, v, this.section.gradePct ?? 0) <= c.sightM) return;
+    if (stoppingDistanceM(a.mobility, v, this.section.gradePct ?? 0, this.config.reactionS) <= c.sightM) return;
     this.cornerCannotStop++;
     const K = CORNER_CONFLICT;
     const lambda = (c.crossPedPerHour * K.towardShare) / 3600;

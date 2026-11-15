@@ -42,6 +42,8 @@ export interface RunSummary {
     grade?: { pct: number; maxPct: number | null } | null;
     ends?: StreetEnd[];
   };
+  /** 歩行者の量の較正（サーバ run.ts の pedCalibration）。古い結果にはない */
+  pedCalibration?: { method: "points" | "area_station_ridership" | "none"; pedScale: number; ridershipPerDay?: number; railShare?: number };
   assumptions: string[];
   warnings: string[];
   /** 結果の読み方に関わるデータの限界（該当するときだけ） */

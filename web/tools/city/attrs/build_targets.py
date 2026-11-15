@@ -102,9 +102,26 @@ MANUAL = [
          note="地下通路で地上の歩道ではない。コロナ禍（緊急事態宣言下）の計測で通常より少ないとみられる。昼 12時台 in1=18.74→約375人/h、18時台 in2=15.66→約313人/h"),
 ]
 
+# 面積あたりの較正（2026-11-15）。地上の歩道の地点の実測（人/時）が手に入らないため、地区全体の駅の乗降者数から
+# 地区の発生集中量（全手段）を逆算し、建物から推計した値（buildings-demand.stats.json の areas）と比べる。
+PT_SHARE_URL = "https://www.toshiseibi.metro.tokyo.lg.jp/bunyabetsu/kotsu_butsuryu/pdf/chiiki_koutsu_kentoukai02_5-2.pdf"
+MANUAL.append(dict(
+    id="ped-daimaruyu-station-ridership", place="大手町・丸の内・有楽町地区（約120ha）の 13 駅", lon=None, lat=None, mobility="pedestrian",
+    kind="area_station_ridership", area="daimaruyu_district_plan",
+    quantity=1170000, unit="人/日（13駅の乗降者数の合計）", period="協議会 2020 の公表値（調べた年度は資料に書かれていない）",
+    method="資料 p.2 の地区の基礎データ（エリア面積 約120ha・就業者数 約280,000人・28路線13駅・乗降者数117万人/日）を書き写した",
+    sourceTitle="大丸有まちづくり協議会 スマートシティ推進委員会「大手町・丸の内・有楽町地区におけるエリアマネジメント型スマートシティの取組について」2021-02-08（東京都 都市整備局サイト掲載 資料8）",
+    sourceUrl="https://www.toshiseibi.metro.tokyo.lg.jp/bunyabetsu/machizukuri/pdf/digital03_8.pdf", reliability="secondary",
+    railShare=0.801, railShareRange=[0.573, 0.801],
+    railShareSource="東京都 地域公共交通検討会 第2回 参考資料2 p.参2-4「発着施設別交通手段分担率」中枢広域拠点域・事務所・会社・銀行の鉄道 80.1%（全目的では 57.3%、p.参2-1）。平成30年 第6回 東京都市圏PT調査を基に東京都作成",
+    railShareUrl=PT_SHARE_URL,
+    note="地区全体の較正に使う。駅の乗降者数 ÷ 鉄道分担率 = 地区の発生集中量（全手段）の目安。乗り換えや地区の外（八重洲・銀座など）へ向かう人も含むので、地区の値としては大きめ（係数は上振れ側）。大丸有は延床の大半が業務なので事務所の分担率 80.1% を中心にした"))
+
 NOT_COLLECTED = [
     {"item": "丸の内仲通り・大丸有の地上歩道の歩行者通行量（人/時）", "reason": "国交省「大手町・丸の内・有楽町エリアにおける人流オープンデータ」（2021-01/02, 丸ビル仲通り側地上・地下, 1時間単位あり）は G空間情報センターでユーザ登録・ログインが必要なため取得しない（依頼の禁止事項）。Marunouchi Street Park の計測（三菱地所・大丸有協議会）は報道資料に人数の数値なし", "url": "https://www.geospatial.jp/ckan/dataset/human-flow-marunouchi"},
-    {"item": "全国の人流オープンデータ（1kmメッシュ滞在人口）", "reason": "ログイン必須。また通行量でなく滞在人口（月平均）", "url": "https://www.geospatial.jp/ckan/dataset/mlit-1km-fromto"},
+    {"item": "全国の人流オープンデータ（1kmメッシュ滞在人口）", "reason": "ログイン必須（2026-11-15 に再確認: データセットのページに『ユーザ登録の後、ログイン状態で』とある）。また通行量でなく滞在人口（月平均）", "url": "https://www.geospatial.jp/ckan/dataset/mlit-1km-fromto"},
+    {"item": "千代田区の歩行者通行量（地点別の人数）", "reason": "千代田区 自転車活用推進計画 協議会の交通量調査（2024-11-26、4交差点）は歩行者も数えているが、資料には『総交通量の約6〜9割』という割合しかなく人数がない。区・都の歩行者通行量調査の公開値は見つけられなかった", "url": KYOGI},
+    {"item": "東京都市圏パーソントリップ調査のゾーン別集計表", "reason": "tokyo-pt.jp は TLS 証明書の検証が通らない（検証を外した取得はしない）。区部・地域区分の分担率は東京都の資料（参考資料2）から使った", "url": "https://www.tokyo-pt.jp/"},
     {"item": "丸の内・大手町の自転車通行量（地点別）", "reason": "千代田区の調査4地点は神田・飯田橋・一番町で丸の内にない。同資料の『自転車交通量データ有り 6地点』は地図のみで数値なし。東京都・警視庁の路線別自転車交通量の公開データは見つからず", "url": KYOGI},
     {"item": "道路交通センサスの歩行者・自転車類交通量", "reason": "R3・H27・H22 の箇所別基本表 CSV に歩行者・自転車の列なし（R3 説明書では混雑度計算にのみ自転車類が出る）", "url": "https://www.mlit.go.jp/road/census/r3/"},
     {"item": "電動キックボードのシェア利用統計（千代田区・丸の内）", "reason": "Luup 等の区別・ポート別の利用回数は公表を見つけられず（未公表）。代わりに千代田区調査の特定小型原付 n=15 を採用", "url": None},

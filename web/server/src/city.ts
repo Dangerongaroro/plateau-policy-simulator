@@ -6,8 +6,8 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  assignBuildings, attachAttrs, buildCornerIndex, calibratePedestrianScale, cornerDanger, DEFAULT_SCREEN_ASSUMPTIONS, linkToSection, pickRepresentatives, screenLink, screenSides, SLOPE_PCT, toIndex,
-  type CalibrationTarget, type CornerIndex, type CornerInfo, type LinkDemand, type RoadAttr, type ScreenAssumptions, type SideScreening,
+  assignBuildings, attachAttrs, buildCornerIndex, calibrateFromAreaRidership, calibratePedestrianScale, cornerDanger, DEFAULT_SCREEN_ASSUMPTIONS, linkToSection, pickRepresentatives, screenLink, screenSides, SLOPE_PCT, toIndex,
+  type AreaRidershipTarget, type CalibrationTarget, type CornerIndex, type CornerInfo, type LinkDemand, type RoadAttr, type ScreenAssumptions, type SideScreening,
 } from "@pls/city";
 import { RoadLink, BuildingDemand, Intersection, type BehaviorAssumptions, type Mobility, type RoadSection, type RuleSpec } from "@pls/schema";
 import { z } from "zod";
@@ -25,7 +25,15 @@ export interface CityModel {
 
 const readJson = (p: string) => (existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null);
 
-export function loadCity(dataDir: string): CityModel {
+/** 感度分析のための上書き（画面の実行では使わない） */
+export interface CityOptions {
+  /** 歩行者の量に掛ける倍率（較正した係数にさらに掛ける） */
+  pedScaleMult?: number;
+  /** 停止距離の反応時間 [秒]。すべての車両系でこの値にする */
+  reactionS?: number;
+}
+
+export function loadCity(dataDir: string, opts: CityOptions = {}): CityModel {
   baseCache.clear();
   const rawRoads = readJson(join(dataDir, "city", "roads.json"));
   if (!rawRoads) return { ready: false, links: [], demand: new Map(), assumptions: DEFAULT_SCREEN_ASSUMPTIONS, summary: { ready: false, reason: "data/city/roads.json がまだない" }, corners: new Map(), cornerInfo: new Map() };
@@ -38,7 +46,15 @@ export function loadCity(dataDir: string): CityModel {
   const rawTargets = readJson(join(dataDir, "calibration", "targets.json"));
   const targets: CalibrationTarget[] = Array.isArray(rawTargets) ? rawTargets : rawTargets?.targets ?? [];
   const cal = calibratePedestrianScale(links, demand, targets);
-  const assumptions: ScreenAssumptions = { ...DEFAULT_SCREEN_ASSUMPTIONS, pedScale: cal.calibrated ? cal.scale : 1 };
+  // 地上の歩道の地点の実測がなければ、地区全体の駅の乗降者数で合わせる（buildings-demand.stats.json の地区の発生集中量と比べる）
+  const stats = readJson(join(dataDir, "city", "buildings-demand.stats.json"));
+  const areaT = (targets as unknown as AreaRidershipTarget[]).find((t) => t.kind === "area_station_ridership" && stats?.areas?.[t.area]?.tripsPerDay > 0);
+  const area = !cal.calibrated && areaT ? calibrateFromAreaRidership(areaT, stats.areas[areaT.area].tripsPerDay) : null;
+  const baseScale = cal.calibrated ? cal.scale : area ? area.scale : 1;
+  const assumptions: ScreenAssumptions = {
+    ...DEFAULT_SCREEN_ASSUMPTIONS, pedScale: baseScale * (opts.pedScaleMult ?? 1),
+    ...(opts.reactionS != null ? { reactionS: opts.reactionS } : {}),
+  };
   const rawX = readJson(join(dataDir, "city", "intersections.json"));
   const ix = rawX ? buildCornerIndex(z.array(Intersection).parse(rawX), links, demand, assumptions.pedScale) : { index: new Map() as CornerIndex, corners: new Map<string, CornerInfo>() };
   return {
@@ -52,7 +68,7 @@ export function loadCity(dataDir: string): CityModel {
       buildings: buildings.length, buildingsAssigned: assigned.filter((b) => b.nearestLinkId).length,
       pedTripsUnassignedPerHour: Math.round(unassignedTrips),
       pedTripsTotalPerHour: Math.round(buildings.reduce((a, b) => a + b.pedTripsPeakPerHour, 0)),
-      calibration: { calibrated: cal.calibrated, pedScale: assumptions.pedScale, points: cal.points },
+      calibration: { calibrated: cal.calibrated || !!area, method: cal.calibrated ? "points" : area ? "area_station_ridership" : "none", pedScale: assumptions.pedScale, points: cal.points, area },
       corners: ix.corners.size, linksWithGrade: links.filter((l) => l.gradePct != null).length,
       assumptions,
     },

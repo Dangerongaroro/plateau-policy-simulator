@@ -106,6 +106,8 @@ export const SimConfig = z.object({
   seeds: z.number().int().min(1).max(50).default(10),
   /** 乱数シードの開始番号。提案の候補選び（1〜）と最終評価（1001〜）で分ける */
   seedOffset: z.number().int().nonnegative().default(1),
+  /** 感度分析用: 停止距離の反応時間 [秒] をすべての車両系でこの値にする（なければ主体ごとの既定値） */
+  reactionS: z.number().min(0.3).max(4).optional(),
 });
 export type SimConfig = z.infer<typeof SimConfig>;
 

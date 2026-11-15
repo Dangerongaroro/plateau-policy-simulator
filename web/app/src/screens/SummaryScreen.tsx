@@ -13,10 +13,19 @@ import { NEAR_ZERO, TRIALS, buildSummary, idxText, issueText, metricViews, riskC
 import { IS_STATIC } from "../api.ts";
 import evalFast from "../../../data/eval/fast-claude-cli.json";
 import type { Lab } from "../App.tsx";
+import type { RunSummary } from "../types.ts";
 
 const CityMap2D = lazy(() => import("../map/CityMap2D.tsx"));
 const StreetDetail = lazy(() => import("../details/StreetDetail.tsx"));
 const Map3D = lazy(() => import("../map/Map3D.tsx"));
+
+/** 「仮定と限界」の歩行者の量の文（較正のしかたで変える。古い結果では較正の情報がない） */
+function pedLimitText(c: RunSummary["pedCalibration"]): string {
+  if (c?.method === "area_station_ridership")
+    return `歩行者の量は、建物の用途と床面積から見積もったうえで、大手町・丸の内・有楽町の駅の乗り降りの人数に合うよう、全体を${num(c.pedScale, 2)}倍にしています。通りごとの実測とは比べていません。`;
+  if (c?.method === "points") return `歩行者の量は、建物の用途と床面積から見積もったうえで、実測のある地点に合うよう全体を${num(c.pedScale, 2)}倍にしています。`;
+  return "交通量は建物の用途と床面積から見積もった値で、実測ではありません。";
+}
 
 export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React.RefObject<HTMLHeadingElement> }) {
   const done = lab.done!;
@@ -198,11 +207,12 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
         <h2 className="pls-h2" id="limits-h">仮定と限界</h2>
         <Banner type="warning" chip title="数値は、案どうしを比べるための目安です" headingLevel={3}>
           <ul className="pls-limits">
-            <li>交通量は建物の用途と床面積から見積もった値で、実測ではありません。</li>
+            <li>{pedLimitText(r.summary.pedCalibration)}</li>
+            {r.summary.pedCalibration?.method === "area_station_ridership" && <li>見本1・見本2では、歩行者の量を半分や2倍にしても、簡易危険度が上がるか下がるかの向きと、通りのシミュレーションでヒヤリハットが増える向きは変わりませんでした。ただし、上がる・下がる区間の数と、シミュレーションする通りは変わります。</li>}
             <li>ルールを守る人の割合なども仮の値にして、現行法と改正案でそろえています。</li>
             <li>交差点は角の見通しと出会い頭だけを扱っています。信号と右左折は扱っていません。件数は増えたか減ったかの向きを見てください。</li>
             <li>角の見通しはPLATEAUの建物の壁だけから計算しています。塀・街路樹・駐車車両は入っていないので、実際にはもっと見通しの悪い角があります。</li>
-            <li>止まるまでの距離の計算では、自転車の設計値の反応時間2.5秒を、すべての速さに当てています（遅い速さでは厳しめです）。</li>
+            <li>止まるまでの距離では、自転車と電動キックボードの反応時間を、速さによらず2.5秒（自転車の設計値）にしています。文献では、反応時間は速さよりも「止まることを予期しているか」で変わり、予期しないときの実測も2.5秒より短めです。そのため、止まりきれない角は多めに出ます（1.0秒にすると、見本1では985か所が588か所になります）。</li>
             <li>歩道の幅は植樹帯を含みます。千代田区の道路モデルはLOD3でも植樹帯を分けていないためです。</li>
             {riskCornerNote(r) && <li>{riskCornerNote(r)}</li>}
             {(r.summary.notes ?? []).map((n, i) => <li key={`n${i}`}>{n}</li>)}
@@ -261,6 +271,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
               <div className="dads-description-list__item"><dt>読み取りの確かさ（測定）</dt><dd>{evalText()}</dd></div>
               <div className="dads-description-list__item"><dt>千代田区の道路</dt><dd>歩道のある{num(c.screened)}区間。3D都市モデル（Project PLATEAU）の道路モデルと建物モデルから作りました。</dd></div>
               <div className="dads-description-list__item"><dt>坂と角</dt><dd>勾配は道路モデル（LOD3）の路面の標高から求めました（LOD3のある区間だけ）。角の見通しは建物モデル（LOD2）の壁を目の高さで切った線から計算しました{c.corners ? `（歩道に面した角${num(c.corners.assessed)}か所）` : ""}。止まるまでの距離は自転車の設計で使われる式（反応2.5秒、濡れた路面）で見積もっています。</dd></div>
+              <div className="dads-description-list__item"><dt>歩行者の量</dt><dd>建物モデルの用途と床面積に、国土交通省「大規模開発地区関連交通計画マニュアル」の原単位を掛けて見積もりました。{r.summary.pedCalibration?.method === "area_station_ridership" ? `そのうえで、大手町・丸の内・有楽町地区の駅の乗降者数（1日${num(Math.round((r.summary.pedCalibration.ridershipPerDay ?? 0) / 10000))}万人、大丸有まちづくり協議会）と、事務所を発着する人の鉄道の割合（${num(Math.round((r.summary.pedCalibration.railShare ?? 0) * 1000) / 10, 1)}%、東京都市圏パーソントリップ調査）から地区の人の出入りを求め、それに合うよう全体を${num(r.summary.pedCalibration.pedScale, 2)}倍にしました。` : ""}</dd></div>
               <div className="dads-description-list__item"><dt>出典</dt><dd>
                 3D都市モデル（Project PLATEAU）千代田区（2025年度）（国土交通省）を加工して作成／地理院タイル（国土地理院）／© OpenStreetMap contributors（ODbL）／e-Govの法令データ
               </dd></div>

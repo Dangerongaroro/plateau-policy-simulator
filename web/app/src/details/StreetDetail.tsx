@@ -77,7 +77,7 @@ export default function StreetDetail({ result }: { result: RunResult }) {
 
   return (
     <div className="pls-street">
-      <p>{name}の歩道の幅と交通量で、現行法と改正案を比べます。歩行者は1時間に{num(st.pedPerHour)}人と見積もっています（建物の用途と床面積から）。</p>
+      <p>{name}の歩道の幅と交通量で、現行法と改正案を比べます。歩行者は1時間に{num(st.pedPerHour)}人と見積もっています（建物の用途と床面積から{result.summary.pedCalibration?.method === "area_station_ridership" ? "求め、駅の乗り降りの人数に合わせた値" : ""}）。</p>
       <div className="pls-street__top">
       <div>
       <h4 className="pls-h5">横断面</h4>
@@ -160,7 +160,7 @@ function CornerTable({ corners }: { corners: CornerView[] }) {
           </tbody>
         </table>
       </figure>
-      <p className="pls-small">止まるのに要る距離はルールの上限の速さ（下り坂では速くなる）で走ったときの値です。自転車の設計で使われる式（反応2.5秒、濡れた路面）で見積もっています。見通しより長いと、人に気づいてからでは止まりきれません。</p>
+      <p className="pls-small">止まるのに要る距離はルールの上限の速さ（下り坂では速くなる）で走ったときの値です。自転車の設計で使われる式（反応2.5秒、濡れた路面）で見積もっています。2.5秒は、予期しないときの実測より長めの値です。見通しより長いと、人に気づいてからでは止まりきれません。</p>
     </div>
   );
 }

@@ -54,6 +54,8 @@ export interface RunSummary {
     /** この側の両端の角（見通しと停止距離。ahead は通りのシミュレーションで車両が向かう先の角） */
     ends: StreetEnd[];
   };
+  /** 歩行者の量の較正（建物からの推計に掛けた係数と、合わせた実測）。古い結果の JSON にはない */
+  pedCalibration?: { method: "points" | "area_station_ridership" | "none"; pedScale: number; ridershipPerDay?: number; railShare?: number };
   assumptions: string[];
   warnings: string[];
   /** 結果の読み方に関わるデータの限界（該当するときだけ） */
@@ -69,6 +71,14 @@ function dataNotes(changes: RunSummary["ruleChanges"]): string[] {
   if (/requirements|絞り込み/.test(text))
     notes.push("「〜に限る」という絞り込みは、その場所を通れるすべての場合にかかるものとして計算しています。");
   return notes;
+}
+
+/** 「仮定と限界」の交通量の文（較正のしかたで変える） */
+export function pedNote(c: RunSummary["pedCalibration"]): string {
+  if (c?.method === "area_station_ridership")
+    return `歩行者の量は、建物の用途と床面積から見積もったうえで、大手町・丸の内・有楽町の駅の乗り降りの人数（1日${Math.round((c.ridershipPerDay ?? 0) / 10000)}万人）に合うよう、全体を${c.pedScale.toFixed(2)}倍にしています。通りごとの実測とは比べていません。自転車などの量は歩行者の量に比例させています。数値は比べるための目安です。`;
+  if (c?.method === "points") return `歩行者の量は、建物の用途と床面積から見積もったうえで、実測のある地点に合うよう全体を${c.pedScale.toFixed(2)}倍にしています。数値は比べるための目安です。`;
+  return "交通量は建物の用途と床面積から見積もった値で、実測による補正はしていません。数値は比べるための目安です。";
 }
 
 export interface StreetEnd {
@@ -286,11 +296,15 @@ export async function runAmendment(args: {
   }
 
   args.onStage("summary");
+  const cal = (args.city.summary as any)?.calibration;
+  const pedCal: RunSummary["pedCalibration"] = cal?.calibrated
+    ? { method: cal.method ?? "points", pedScale: +args.city.assumptions.pedScale.toFixed(3), ...(cal.area ? { ridershipPerDay: cal.area.ridership, railShare: cal.area.railShare } : {}) }
+    : { method: "none", pedScale: +args.city.assumptions.pedScale.toFixed(3) };
   const summary: RunSummary = {
-    ruleChanges, city: summaryCity, street,
+    ruleChanges, city: summaryCity, street, pedCalibration: pedCal,
     assumptions: [
       "人の行動（規則を守る人の割合、通る場所の選び方）は仮の値で、改正の前後で同じにしています。",
-      "交通量は建物の用途と床面積から見積もった値で、実測による補正はしていません。数値は比べるための目安です。",
+      pedNote(pedCal),
       "交差点は、角の見通しと出会い頭だけを扱い、信号や右左折は扱っていません。角の見通しは建物だけから計算していて、塀・街路樹・駐車車両は入っていません。逆走と時間帯による違いも扱っていません。",
     ],
     warnings: [...base.issues, ...amended.issues].filter((i) => i.level === "warning").map((i) => i.message).slice(0, 5),
