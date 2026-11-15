@@ -184,27 +184,55 @@ export function gradeSpeedMs(m: Mobility, v0: number, gradePct: number | undefin
 }
 
 /**
- * 停止距離の定数。
+ * 停止距離の定数（2026-11-15 に反応時間の根拠を見直した。調べた文献は下の REACTION_TIME_EVIDENCE）。
  * - 自転車・キックボード: AASHTO "Guide for the Development of Bicycle Facilities"（2012, 4th ed.）の停止視距離の式
- *   S = V·t + V²/(2·9.81·(f + G))。反応時間 t = 2.5 秒、摩擦係数 f = 0.16（濡れた路面の設計値）、G は進む向きの勾配（上りが正）。
- *   設計用の控えめな値なので、晴れた日の実際の停止距離より長めに出る。
- * - 配送ロボット: 実機の値がないため仮定（反応 1.0 秒・減速 1.5m/s²。センサーで自動的に止まる前提）。
+ *   S = V·t + V²/(2·9.81·(f + G))。摩擦係数 f = 0.16（濡れた路面の設計値）、G は進む向きの勾配（上りが正）。
+ * - 反応時間 t（知覚と反応）は主体ごと。速さの帯では分けない。文献を調べた範囲では、反応時間は速さではなく
+ *   「止まることを予期しているか」で変わる（予期していると約 1 秒短い）。角で人が急に出てくる場面は「予期していない」側。
+ *   - 自転車 2.5 秒: AASHTO の設計値をそのまま使う。FHWA の実測（停止を予期した場面、n=130）は平均 0.9 秒・85% 値 1.3 秒で、
+ *     予期していない場合の +1.0 秒（Johansson & Rumar）を足すと 2.3 秒。予期しない場面の路上実測（Martin ら 2025）は
+ *     85% 値 約 0.84 秒で、2.5 秒を「控えめ（長め）」と結論している。よって 2.5 秒は長め側の設計値。
+ *   - キックボード（車道・歩道モード）2.5 秒: 電動キックボードの反応時間の実測は見つからなかった（根拠が弱いので据え置き）。
+ *     FHWA のキックスクーター（人力、n=14）は 85% 値 2.3 秒で、+1.0 秒すると 3.3 秒。2.5 秒はむしろ短めの可能性がある。
+ *   - 配送ロボット: 実機の値がないため仮定（反応 1.0 秒・減速 1.5m/s²。センサーで自動的に止まる前提）。
+ *   感度分析は 1.0〜2.5 秒（web/tools/calib/measure.ts --reaction。人が乗る主体だけを変える）。
  */
-export const STOPPING: Partial<Record<Mobility, { reactionS: number; friction?: number; decelMs2?: number; source: string }>> = {
-  bicycle: { reactionS: 2.5, friction: 0.16, source: "AASHTO Guide for the Development of Bicycle Facilities (2012)" },
-  escooter: { reactionS: 2.5, friction: 0.16, source: "AASHTO の自転車の値を流用（仮定）" },
-  escooter_sidewalk: { reactionS: 2.5, friction: 0.16, source: "AASHTO の自転車の値を流用（仮定）" },
-  delivery_robot: { reactionS: 1.0, decelMs2: 1.5, source: "仮定（実機の値ではない）" },
+export interface StoppingParams { reactionS: number; friction?: number; decelMs2?: number; source: string; reactionSource: string }
+export const STOPPING: Partial<Record<Mobility, StoppingParams>> = {
+  bicycle: { reactionS: 2.5, friction: 0.16, source: "AASHTO Guide for the Development of Bicycle Facilities (2012)",
+    reactionSource: "AASHTO (2012) の設計値。FHWA-HRT-04-103 の実測 85% 値 1.3 秒 + 予期しない分 1.0 秒 = 2.3 秒より長め" },
+  escooter: { reactionS: 2.5, friction: 0.16, source: "AASHTO の自転車の値を流用（仮定）",
+    reactionSource: "電動キックボードの実測なし。自転車の設計値を据え置き（FHWA-HRT-04-103 の人力キックスクーター 85% 値 2.3 秒）" },
+  escooter_sidewalk: { reactionS: 2.5, friction: 0.16, source: "AASHTO の自転車の値を流用（仮定）",
+    reactionSource: "同上（歩道モードの低い速さでも反応時間は変えない。速さで変わる根拠が見つからないため）" },
+  delivery_robot: { reactionS: 1.0, decelMs2: 1.5, source: "仮定（実機の値ではない）", reactionSource: "仮定（センサーで止まる）" },
 };
+
+/**
+ * 反応時間の文献（調べた値と出典）。
+ * 値はすべて「知覚と反応」の時間 [秒]。expected = 停止を予期している場面。
+ */
+export const REACTION_TIME_EVIDENCE = [
+  { who: "自転車", value: "設計値 2.5", note: "予期しない場面を含む設計値", source: "AASHTO Guide for the Development of Bicycle Facilities, 4th ed. (2012)" },
+  { who: "自転車", value: "平均 0.9・85% 値 1.3（n=130）", note: "expected（STOP 標識が出ることを知らせた実験）", source: "FHWA-HRT-04-103 Characteristics of Emerging Road and Trail Users and Their Safety (2004) Table 14", url: "https://www.corada.com/documents/characteristics-road-trail-users-safety/stopping-distance" },
+  { who: "人力キックスクーター", value: "平均 1.2・85% 値 2.3（n=14）", note: "expected", source: "同上 Table 14" },
+  { who: "自動車（参考）", value: "予期しないと約 +1.0", note: "expected と unexpected の差", source: "Johansson & Rumar (1971)（FHWA-HRT-04-103 で引用）" },
+  { who: "自転車", value: "85% 値 約 0.84", note: "unexpected（予期しない障害物）・路上の実測。著者は 2.5 秒を控えめ（長め）と結論", source: "Martin, Hassanpour & Bigazzi (2025) Cyclist perception–reaction time and stopping sight distance for unexpected hazards, J. Transp. Eng. Part A 151(6)（0.84 秒は arXiv:2606.23699 の引用で確認。原本は未入手）／Martin (2024) UBC 修士論文", url: "https://open.library.ubc.ca/collections/24/items/1.0441265" },
+  { who: "電動キックボード", value: "反応時間の実測は見つからず（KFV 2020 は制動試験で反応 1.0 秒を仮定）", note: "", source: "KFV（オーストリア交通安全委員会）2020 の制動試験の報道", url: "https://etsc.eu/austrian-warnings-over-e-scooter-safety/" },
+] as const;
 const G_ACC = 9.81;
 
-/** 速さ v [m/s]・進む向きの勾配 g [%] での停止距離 [m]。停止距離の定数がない主体は 0 */
-export function stoppingDistanceM(m: Mobility, v: number, gradePct = 0): number {
+/**
+ * 速さ v [m/s]・進む向きの勾配 g [%] での停止距離 [m]。停止距離の定数がない主体は 0。
+ * reactionS を渡すと、人が乗る主体（自転車・キックボード）の反応時間をこの値にする（感度分析）。配送ロボットは変えない。
+ */
+export function stoppingDistanceM(m: Mobility, v: number, gradePct = 0, reactionS?: number): number {
   const p = STOPPING[m];
   if (!p || v <= 0) return 0;
   const G = Math.max(-GRADE_CLAMP_PCT, Math.min(GRADE_CLAMP_PCT, gradePct)) / 100;
   const decel = p.friction != null ? G_ACC * (p.friction + G) : (p.decelMs2 ?? 1.5) + G_ACC * G;
-  return v * p.reactionS + (v * v) / (2 * Math.max(0.2, decel));
+  const t = reactionS != null && p.friction != null ? reactionS : p.reactionS;
+  return v * t + (v * v) / (2 * Math.max(0.2, decel));
 }
 
 /**

@@ -24,6 +24,8 @@ export interface ScreenAssumptions {
    * （歩行者の密度 × 車両の量 × 速さ）で足すときの係数。1 なら、角へ向かう車両と交わる通りの歩行者を、区間の途中と同じ重みで数える。
    */
   cornerWeight: number;
+  /** 停止距離の反応時間の上書き [秒]（感度分析のときだけ。なければ主体ごとの既定値 = sim の STOPPING） */
+  reactionS?: number;
 }
 
 export const DEFAULT_SCREEN_ASSUMPTIONS: ScreenAssumptions = {
@@ -235,7 +237,7 @@ export function screenSide(spec: RuleSpec, link: RoadLink, sideIdx: number, d: L
       for (const [f, cap, isLegal] of [[x.fLegal, x.capLegal, true], [x.fIllegal, x.capIllegal, false]] as const) {
         if (!(f > 1e-9)) continue;
         const v = Math.min(v0, cap);
-        const stop = stoppingDistanceM(x.m, v, ga);
+        const stop = stoppingDistanceM(x.m, v, ga, a.reactionS);
         const exceed = stop > 0 ? Math.max(0, 1 - c.sightM / stop) : 0;
         raw += crossDensity * (f / 120) * v * exceed;
         if (isLegal) {

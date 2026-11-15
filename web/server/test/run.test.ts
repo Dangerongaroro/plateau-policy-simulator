@@ -5,7 +5,7 @@ import { runScenario } from "@pls/sim";
 import type { RuleSpec } from "@pls/schema";
 import { loadCity, screenCity } from "../src/city.ts";
 import { DEFAULT_BEHAVIOR, DEFAULT_DEMAND, DEFAULT_METRIC_CONFIG } from "../src/defaults.ts";
-import { runAmendment } from "../src/run.ts";
+import { pedNote, runAmendment } from "../src/run.ts";
 
 const DATA = fileURLToPath(new URL("../../data/", import.meta.url));
 const hasCity = existsSync(DATA + "city/roads.json");
@@ -53,4 +53,26 @@ describe.skipIf(!hasCity || !sample)("シミュレーション実行（見本・
     // 簡易危険度に角の効果が入るので、時速6kmの見本は下がる区間が出る
     expect(b.summary.riskDown).toBeGreaterThan(0);
   }, 120000);
+
+  it("歩行者の量は大丸有の駅の乗降者数で合わせる（係数約 0.53）。感度分析の倍率と反応時間の上書きが効く", () => {
+    const city = loadCity(DATA);
+    const cal = (city.summary as any).calibration;
+    expect(cal.method).toBe("area_station_ridership");
+    expect(city.assumptions.pedScale).toBeCloseTo(0.528, 2);
+    expect(loadCity(DATA, { pedScaleMult: 2 }).assumptions.pedScale).toBeCloseTo(2 * city.assumptions.pedScale, 9);
+    if (hasX) {
+      const fast = loadCity(DATA, { reactionS: 1.0 });
+      const a = screenCity(city, sample.fixed.amended, sample.fixed.base, DEFAULT_BEHAVIOR);
+      const b = screenCity(fast, sample.fixed.amended, sample.fixed.base, DEFAULT_BEHAVIOR);
+      expect(b.corners.dangerAfter).toBeLessThan(a.corners.dangerAfter);
+    }
+  }, 120000);
+});
+
+describe("仮定の文（歩行者の量の較正）", () => {
+  it("較正のしかたで文を変える", () => {
+    expect(pedNote({ method: "area_station_ridership", pedScale: 0.528, ridershipPerDay: 1_170_000, railShare: 0.801 })).toContain("117万人");
+    expect(pedNote({ method: "area_station_ridership", pedScale: 0.528, ridershipPerDay: 1_170_000, railShare: 0.801 })).toContain("0.53倍");
+    expect(pedNote({ method: "none", pedScale: 1 })).toContain("実測による補正はしていません");
+  });
 });
