@@ -8,7 +8,7 @@ import { loadCity } from "../src/city.ts";
 import { DEFAULT_BEHAVIOR, DEFAULT_DEMAND, DEFAULT_METRIC_CONFIG } from "../src/defaults.ts";
 import { runAmendment } from "../src/run.ts";
 import { changedPathsOf, draftArticles, draftSpec, parseKnobsId } from "../src/inverse/draft.ts";
-import { NEAR_ZERO, buildSummary, metricViews, riskCornerNote, ruleDiffs, splitParen } from "../../app/src/lib/summary.ts";
+import { NEAR_ZERO, buildSummary, metricViews, pinnedCornerLimits, riskCornerNote, ruleDiffs, splitParen, streetReason } from "../../app/src/lib/summary.ts";
 import type { RunResult } from "../../app/src/types.ts";
 
 const DATA = fileURLToPath(new URL("../../data/", import.meta.url));
@@ -163,5 +163,44 @@ describe("増減のピルの括弧（監査 opus3 推-C）", () => {
     expect(splitParen("▼ 91区間で下がる（改善）")).toEqual([{ text: "▼ 91区間で下がる", paren: false }, { text: "（改善）", paren: true }]);
     expect(splitParen("▲ 1,082か所増える（悪化）").map((x) => x.text).join("")).toBe("▲ 1,082か所増える（悪化）");
     expect(splitParen("変わりません")).toEqual([{ text: "変わりません", paren: false }]);
+  });
+});
+
+// 公開版の実行結果（app/demo-public/demo。見本 3 と、名前のない道路をシミュレーションした案）
+const DEMO = fileURLToPath(new URL("../../app/demo-public/demo/", import.meta.url));
+const demo = (name: string) => JSON.parse(readFileSync(DEMO + name, "utf8")) as RunResult;
+const demoOk = existsSync(DEMO + "run-bike-sidewalk-3m-corner4kmh.json") && existsSync(DEMO + "run-inv-bxx-k25-vsl.json");
+
+describe.skipIf(!demoOk)("見本 3・名前のない道路の文（監査 final-recheck）", () => {
+  it("見本 3: 交差点の手前を遅くした効果を「ではありません」と言い切らない。主な理由の文は段落 2 にだけ出す（推-2・任-2）", () => {
+    const r = demo("run-bike-sidewalk-3m-corner4kmh.json");
+    const b = buildSummary(r, "見本3", []);
+    const p = pinnedCornerLimits(r, metricViews(r));
+    expect(p.reason).toContain("交差点の手前を遅くしたことによる差は、はっきりしません（手前の定めがない見本1と同じ乱数で比べた結果です）。");
+    expect(text(b)).not.toContain("ためではありません");
+    // 段落 2 には理由と反応時間の文の両方。「仮定と限界」には反応時間の文だけを出す（SummaryScreen）
+    expect(p.reaction).toMatch(/^反応時間を1\.0・1\.5秒にすると/);
+    expect(b.paras.flat().filter((x) => x === p.reason)).toHaveLength(1);
+    expect(b.paras.flat()).toContain(p.reaction);
+  });
+
+  it("見本 3: 新たに生じる角と解消する角の差し引きのカードは「合計」と言う（任-1）", () => {
+    const r = demo("run-bike-sidewalk-3m-corner4kmh.json");
+    const cs = r.summary.city.corners!;
+    const card = buildSummary(r, "見本3", []).cards.find((c) => c.label === "止まりきれない角")!;
+    expect(cs.newlyDanger).toBeGreaterThan(0);
+    expect(cs.resolved).toBeGreaterThan(0);
+    expect(card.dir).toBe("better");
+    expect(card.delta).toBe(`▼ 合計${cs.dangerBefore - cs.dangerAfter}か所減る（改善）`);
+  });
+
+  it("名前のない道路: カードと帯で、どの道路か分かる言い方にする（任-5）", () => {
+    const r = demo("run-inv-bxx-k25-vsl.json");
+    expect(r.summary.street?.name ?? null).toBeNull();
+    const b = buildSummary(r, "テスト案", []);
+    for (const c of b.cards.slice(1, 3)) if (c.notes.some((n) => n.endsWith("での値です。"))) expect(c.notes).toContain("シミュレーションした通り（名前のない道路）での値です。");
+    expect(b.cards.flatMap((c) => c.notes)).not.toContain("名前のない道路での値です。");
+    expect(streetReason(r)).not.toContain("変化の大きい名前のない道路");
+    expect(streetReason(r)).toContain("通り（名前のない道路）で行いました。");
   });
 });

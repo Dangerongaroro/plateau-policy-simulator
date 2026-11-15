@@ -233,7 +233,10 @@ function approachFact(data: InverseData): string | null {
   // 交差点の手前の定めがなく、歩道を遅くして増えない案も内訳に入れる（監査 final-app 任-6。合計 252 = 15 + 45 + 192）
   const none = (data.facts.byApproach ?? []).find((x) => x.approachKmh == null && x.withoutMoreCorners > 0);
   const noneSpeeds = [...new Set(data.candidates.filter((c) => c.knobs.approachKmh == null && c.metrics.convKm > 0 && c.metrics.corners.after <= data.base.corners.after).map((c) => c.knobs.speedKmh))];
-  const noneText = none ? `ほかに、交差点の手前の定めがなく${noneSpeeds.length === 1 && noneSpeeds[0] != null ? `、歩道を時速${noneSpeeds[0]}kmにする` : ""}案が${num(none.withoutMoreCorners)}通りあります。` : "";
+  // 「歩道を時速4kmにする案が15通り」だと、その案が全部で15通りと読める。その案のうち増えないのが15通り、の形にする（監査 final-recheck 推-1）
+  const noneText = !none ? "" : noneSpeeds.length === 1 && noneSpeeds[0] != null
+    ? `ほかに、交差点の手前の定めがなくても、歩道を時速${noneSpeeds[0]}kmにする案のうち${num(none.withoutMoreCorners)}通りは増えません。`
+    : `ほかに、交差点の手前の定めがなくても増えない案が${num(none.withoutMoreCorners)}通りあります。`;
   return `交差点の手前を時速${fastest}km以下にすると、止まりきれない角の合計が今より増えない案があります（いちばん少ない案で、${each}）。増えない案は${ok.map((x) => `時速${x.approachKmh}kmで${num(x.withoutMoreCorners)}通り`).join("・")}です。${noneText}`;
 }
 
@@ -254,7 +257,8 @@ function openCornerText(data: InverseData): string {
   const min = minNewlyDanger(data), min2 = data.facts.byApproach ? minNewlyDanger(data, 2) : null;
   const out: string[] = [];
   if (!n) out.push(`歩道を開く${open}通りは、どれも止まりきれない角が今より増えます。`);
-  else out.push(`歩道を開く${open}通りのうち、止まりきれない角の合計が今より増えない案は${num(n)}通りです。合計が増えないのは、すでに止まりきれない角（主に歩道を走る電動キックボードの角）が、速さを落とすことで止まれるようになり、差し引きされるためです。`);
+  // 解消する角は、どの案でも改正前に自転車が止まりきれなかった角（見本 3 は解消 155 = 自転車だけ 81 ＋ 自転車とキックボード 74。監査 final-recheck 必-1）
+  else out.push(`歩道を開く${open}通りのうち、止まりきれない角の合計が今より増えない案は${num(n)}通りです。合計が増えないのは、すでに止まりきれない角（標識で今も自転車が歩道を通れる所の角）が、速さを落とすことで止まれるようになり、差し引きされるためです。`);
   if (min != null && min > 0) out.push(`${n ? "ただし、" : ""}歩道を開く案では、新たに止まりきれなくなる角がどの案でも出ます（いちばん少ない案で${num(min)}か所）。幅や速さの条件だけでは、角の危険は消せませんでした。`);
   if (min2 != null && min2 > 0) out.push("交差点の手前を時速2kmにしても、新たに止まりきれなくなる角は残ります。見通しが1.5m未満の角が残るためです（反応時間2.5秒の間に進む分だけで止まりきれません）。");
   return out.join("");

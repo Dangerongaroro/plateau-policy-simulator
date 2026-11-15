@@ -283,7 +283,7 @@ export function ratioPair(b: number, a: number): [string, string] {
 export const UNNAMED_ROAD = "名前のない道路";
 export const streetName = (r: RunResult) => r.summary.street?.name ?? UNNAMED_ROAD;
 /** 結論と段落の主語。名前がないときは、どの通りの話かが分かるように「シミュレーションした通り」と言う */
-const streetSubject = (r: RunResult) => r.summary.street?.name ?? `シミュレーションした通り（${UNNAMED_ROAD}）`;
+export const streetSubject = (r: RunResult) => r.summary.street?.name ?? `シミュレーションした通り（${UNNAMED_ROAD}）`;
 
 export interface Card { label: string; value: string; dir: Dir; delta: string; notes: string[]; }
 
@@ -355,7 +355,8 @@ export function buildSummary(r: RunResult, planName: string, changedPaths?: stri
       if (improved.length >= 2) p2.push(`ほかに${improved.length - 1}つの指標が良くなります。`);
       if (worsened.length >= 2) p2.push(`ほかに${worsened.length - 1}つの指標が悪くなります。`);
       p2.push(...streetCornerSentences(r, views, improved[0], worsened[0]));
-      p2.push(...pinnedCornerLimits(r, views));
+      const pl = pinnedCornerLimits(r, views);
+      for (const x of [pl.reason, pl.reaction]) if (x) p2.push(x);
       if (p2.some((x) => /現行法を100とすると/.test(x))) p2.push("件数は現行法を100としたときの値で比べています。");
       if (p2.length) paras.push(p2);
     }
@@ -463,7 +464,8 @@ export function streetReason(r: RunResult): string {
   const st = r.summary.street;
   if (!st) return "";
   const cv = cornerViews(st.ends).find((x) => x.ahead);
-  const name = streetName(r);
+  // 「変化の大きい名前のない道路」は読みにくいので、名前がないときは「通り（名前のない道路）」と言う（監査 final-recheck 任-5）
+  const name = st.name ?? `通り（${UNNAMED_ROAD}）`;
   // 見本の定義で通りを決めたとき（見本 3 は見本 1 と同じ通りで比べる。2026-11-15）
   if (st.pinned) return st.pinned.reason ? `通りのシミュレーションは${st.pinned.reason}ため、${name}で行いました。` : `通りのシミュレーションは${name}で行いました。`;
   return cv && cv.dangerAfter !== cv.dangerBefore
@@ -494,19 +496,22 @@ function streetCornerSentences(r: RunResult, views: MetricView[], imp?: MetricVi
  * 見本 3（見本 1 と同じ通りに指定し、交差点の手前の速さを定めた案）で、角での出会い頭が増えるときの読み方と限界（監査 final-tech 2・5）。
  * 反応時間を変えたときの値は感度分析（data/calibration/sensitivity.json）の同じ通りの行から出す。見本 1 との対の比較は監査の計算（20 回）による。
  */
-export function pinnedCornerLimits(r: RunResult, views: MetricView[]): string[] {
+export function pinnedCornerLimits(r: RunResult, views: MetricView[]): { reason: string | null; reaction: string | null } {
+  const none = { reason: null, reaction: null };
   const st = r.summary.street;
   const ap = r.amended.spec.mobilities.bicycle.zones.sidewalk.cornerApproach?.value as ApproachValue | null | undefined;
   const v = views.find((x) => x.key === "corner_conflict");
-  if (!st?.pinned || !ap?.required || !v || v.dir !== "worse") return [];
-  const out = ["角での出会い頭が現行法より多い主な理由は、歩道を開いたことで、歩道から角に来る自転車が増えたことです。交差点の手前を遅くしたためではありません（手前の定めがない見本1と同じ乱数で比べても、出会い頭の差ははっきりしません）。"];
+  if (!st?.pinned || !ap?.required || !v || v.dir !== "worse") return none;
+  // 見本 3 − 見本 1 は ＋6.3±10.0（20 回）で、言えるのは「差ははっきりしない」まで。「ためではありません」と言い切らない（監査 final-recheck 推-2）
+  const reason = "角での出会い頭が現行法より多い主な理由は、歩道を開いたことで、歩道から角に来る自転車が増えたことです。交差点の手前を遅くしたことによる差は、はっきりしません（手前の定めがない見本1と同じ乱数で比べた結果です）。";
   const rows = (sensitivity.rows as { sample: number; cond: { reactionS?: number }; street?: { linkId?: string; side?: string; corner_conflict?: StreetMetric } | null }[])
     .filter((x) => x.sample === 3 && x.cond.reactionS != null && x.cond.reactionS < 2 && x.street?.linkId === st.linkId && x.street?.side === st.side && x.street.corner_conflict)
     .sort((a, b) => a.cond.reactionS! - b.cond.reactionS!);
   const idx = rows.map((x) => { const m = x.street!.corner_conflict!; return m.before >= NEAR_ZERO ? Math.round((m.after / m.before) * 100) : null; });
-  if (rows.length && idx.every((x) => x != null && x <= 100) && rows.every((x) => !x.street!.corner_conflict!.significant))
-    out.push(`反応時間を${rows.map((x) => num(x.cond.reactionS!, 1)).join("・")}秒にすると、この角でも止まれるようになり、出会い頭は増えなくなります（現行法を100として${idx.join("・")}。はっきりした差なし）。`);
-  return out;
+  const reaction = rows.length && idx.every((x) => x != null && x <= 100) && rows.every((x) => !x.street!.corner_conflict!.significant)
+    ? `反応時間を${rows.map((x) => num(x.cond.reactionS!, 1)).join("・")}秒にすると、この角でも止まれるようになり、出会い頭は増えなくなります（現行法を100として${idx.join("・")}。はっきりした差なし）。`
+    : null;
+  return { reason, reaction };
 }
 
 export function topUpNames(r: RunResult): string[] {
@@ -521,7 +526,8 @@ export const riskMove = (t: { riskBefore: number; riskAfter: number }): "up" | "
 function metricCard(r: RunResult, pick: MetricView | undefined, fallback: MetricKey): Card {
   const key = pick?.key ?? fallback;
   const def = METRICS[key];
-  const sname = streetName(r);
+  // 名前のない道路は表に何行もあるので、どの道路か分かるよう「シミュレーションした通り（名前のない道路）」と言う（監査 final-recheck 任-5）
+  const sname = streetSubject(r);
   if (!pick) return { label: def.table, value: "—", dir: "same", delta: "通りのシミュレーションはしていません", notes: ["影響の大きい通りがないためです。"] };
   if (pick.move === "same") {
     return { label: def.table, value: "はっきりした差なし", dir: "same", delta: "", notes: ["差が試行ごとのばらつきの範囲に収まっています。", `${sname}での値です。`] };
@@ -576,7 +582,8 @@ function buildCards(r: RunResult, improved: MetricView[], worsened: MetricView[]
     const m = mainMobOf(cs.byMobility);
     cards.push({
       label: "止まりきれない角", value: `${num(cs.dangerAfter)}か所`, dir: d > 0 ? "worse" : d < 0 ? "better" : "same",
-      delta: d > 0 ? `▲ ${num(d)}か所増える（悪化）` : d < 0 ? `▼ ${num(-d)}か所減る（改善）` : "変わりません",
+      // 新たに生じる角と解消する角が両方あるときは、差し引きの数だと見出しでも分かるように「合計」を付ける（スライドの「合計は5か所減」とそろえる。監査 final-recheck 任-1）
+      delta: (() => { const sum = cs.newlyDanger > 0 && cs.resolved > 0 ? "合計" : ""; return d > 0 ? `▲ ${sum}${num(d)}か所増える（悪化）` : d < 0 ? `▼ ${sum}${num(-d)}か所減る（改善）` : "変わりません"; })(),
       notes: [
         (() => { const ob = othersBefore(cs.byMobility, m); return `現行法では${num(cs.dangerBefore)}か所です${ob.length && m && cs.byMobility[m]!.before === 0 ? `（すべて${ob.join("・")}の角）` : ""}。`; })(),
         // 新たに生じる角と解消する角が両方あるときは、差し引きの数だと書く（監査 final-app 推-1）

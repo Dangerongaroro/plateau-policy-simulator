@@ -9,7 +9,7 @@ import { DiffTable, keyOf } from "../components/DiffTable.tsx";
 import { RulesTable } from "../components/RulesTable.tsx";
 import { WebGLBoundary } from "../components/WebGLBoundary.tsx";
 import { amendmentsBetween } from "../lib/amend.ts";
-import { NEAR_ZERO, TRIALS, buildSummary, idxText, issueText, metricViews, pinnedCornerLimits, riskCornerNote, riskMove, splitParen, streetName, streetReason, timesText, type MetricView } from "../lib/summary.ts";
+import { NEAR_ZERO, TRIALS, buildSummary, idxText, issueText, metricViews, pinnedCornerLimits, riskCornerNote, riskMove, splitParen, streetName, streetReason, streetSubject, timesText, type MetricView } from "../lib/summary.ts";
 import { IS_STATIC } from "../api.ts";
 import evalFast from "../../../data/eval/fast-claude-cli.json";
 import type { Lab } from "../App.tsx";
@@ -219,7 +219,8 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
             <li>角の見通しはPLATEAUの建物の壁と、目の高さに届く都市設備・街路樹・植え込みから計算しています。都市設備と植生のモデルがあるのは区の一部（東京駅のまわりなど）だけで、そのほかの場所の街路樹は入っていません。塀は向こうが見える柵と見分けられないため、目の高さより高い物（8件）しか入れていません。駐車車両も入っていないので、実際にはもっと見通しの悪い角があります。</li>
             <li>止まるまでの距離では、自転車と電動キックボードの反応時間を速さによらず2.5秒（自転車の設計値）にしています。文献では、反応時間は速さよりも「止まることを予期しているか」で変わり、予期しないときの実測も2.5秒より短めです。そのため、止まりきれない角は多めに出ます（1.0秒にすると、見本1では1,025か所が616か所になります）。また、現行法の「徐行」も時速10kmとみなすため、今の法律のままでも止まりきれない角が出ます。</li>
             <li>角での出会い頭は、止まりきれない車両が歩く人と同じ時に角に入る回数だけを数えています。ぶつかる速さ（けがの重さ）と、歩く人がよけたり止まったりすることは入っていません。見通しは2人が角の交点から同じ距離にいるとして測っています。</li>
-            {pinned.length > 0 && <li>この案の通りの先の角の結果は仮定で変わります。{pinned.join("")}</li>}
+            {/* 「主な理由」の文は段落 2 に出すので、ここでは仮定（反応時間）の文だけにする（監査 final-recheck 任-2） */}
+            {pinned.reaction && <li>この案の通りの先の角の結果は仮定で変わります。{pinned.reaction}</li>}
             <li>歩道の幅は植樹帯を含みます。千代田区の道路モデルはLOD3でも植樹帯を分けていないためです。</li>
             {riskCornerNote(r) && <li>{riskCornerNote(r)}</li>}
             {(r.summary.notes ?? []).map((n, i) => <li key={`n${i}`}>{n}</li>)}
@@ -247,7 +248,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
           )}
           {st && (
             <Disclosure summary={`すべての指標（${views.length}）`}>
-              <p>{streetName(r)}での値です。件数は実際の数ではなく、案どうしを比べるための目安です。そのため、件数の指標は現行法を100としたときの値で示し、件数（100m・1時間あたり）は目安として添えています。</p>
+              <p>{streetSubject(r)}での値です。件数は実際の数ではなく、案どうしを比べるための目安です。そのため、件数の指標は現行法を100としたときの値で示し、件数（100m・1時間あたり）は目安として添えています。</p>
               <p>現行法と改正案は、同じ条件で{num(TRIALS)}回ずつ試して比べています。差が試行ごとのばらつきより小さいときは「はっきりした差なし」としています。</p>
               <div className="pls-scroll">
                 <figure className="dads-table">
