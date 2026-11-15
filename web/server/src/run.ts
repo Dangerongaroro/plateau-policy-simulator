@@ -86,7 +86,7 @@ function dataNotes(changes: RunSummary["ruleChanges"], city?: CityModel): string
 /** 「仮定と限界」の交通量の文（較正のしかたで変える） */
 export function pedNote(c: RunSummary["pedCalibration"]): string {
   if (c?.method === "area_station_ridership")
-    return `歩行者の量は建物の用途と床面積から見積もったうえで、大手町・丸の内・有楽町の駅の乗り降りの人数（1日${Math.round((c.ridershipPerDay ?? 0) / 10000)}万人）に合うよう、全体を${c.pedScale.toFixed(2)}倍にしています。通りごとの実測とは比べていません。自転車などの量は歩行者の量に比例させています。数値は比べるための目安です。`;
+    return `歩行者の量は建物の用途と床面積から見積もり、全体を${c.pedScale.toFixed(2)}倍にしています。この倍率は大手町・丸の内・有楽町の駅の乗り降りの人数（1日${Math.round((c.ridershipPerDay ?? 0) / 10000)}万人）を鉄道を使う人の割合${c.railShare ? `（${(c.railShare * 100).toFixed(1)}%）` : ""}で割った、地区に出入りする人の数に合わせたものです。通りごとの実測とは比べていません。自転車などの量は歩行者の量に比例させています。数値は比べるための目安です。`;
   if (c?.method === "points") return `歩行者の量は建物の用途と床面積から見積もったうえで、実測のある地点に合うよう全体を${c.pedScale.toFixed(2)}倍にしています。数値は比べるための目安です。`;
   return "交通量は建物の用途と床面積から見積もった値で、実測による補正はしていません。数値は比べるための目安です。";
 }

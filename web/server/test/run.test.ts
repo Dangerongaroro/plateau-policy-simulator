@@ -75,6 +75,8 @@ describe("仮定の文（歩行者の量の較正）", () => {
   it("較正のしかたで文を変える", () => {
     expect(pedNote({ method: "area_station_ridership", pedScale: 0.528, ridershipPerDay: 1_170_000, railShare: 0.801 })).toContain("117万人");
     expect(pedNote({ method: "area_station_ridership", pedScale: 0.528, ridershipPerDay: 1_170_000, railShare: 0.801 })).toContain("0.53倍");
+    // 117 万人そのものではなく、鉄道の分担率で割った地区の人の出入りに合わせたことを書く（監査 final-tech 8）
+    expect(pedNote({ method: "area_station_ridership", pedScale: 0.528, ridershipPerDay: 1_170_000, railShare: 0.801 })).toContain("（1日117万人）を鉄道を使う人の割合（80.1%）で割った、地区に出入りする人の数に合わせたもの");
     expect(pedNote({ method: "none", pedScale: 1 })).toContain("実測による補正はしていません");
   });
 });

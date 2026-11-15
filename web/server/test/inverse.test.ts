@@ -9,7 +9,7 @@ import {
   applyDraftRows, articleMap, changedPathsOf, checkDraft, draftArticles, draftSpec, enumerateKnobs, kanjiNum, knobsId, parseKnobsId, planName, readBackKnobs,
 } from "../src/inverse/draft.ts";
 import { expandInverse } from "../../app/src/lib/inverse.ts";
-import { GOALS, cityMetrics, dominates, isRealistic, paretoFront, rankForGoal, type CityMetrics } from "../src/inverse/explore.ts";
+import { GOALS, cityMetrics, dominates, isRealistic, objectiveVector, paretoFront, rankForGoal, type CityMetrics } from "../src/inverse/explore.ts";
 
 const DATA = fileURLToPath(new URL("../../data/", import.meta.url));
 const base = JSON.parse(readFileSync(DATA + "baseline/current-law.articles.json", "utf8"));
@@ -125,7 +125,7 @@ const M = (convKm: number, riskUp: number, corners: number, sidewalkKmh = 10): C
   slope: { links: 0, riskUp: 0, riskDown: 0, cornersBefore: 0, cornersAfter: 0 },
 });
 describe("パレート最適と目標", () => {
-  it("ほかの案に全部の指標で負けている案を除き、負けてはいない案だけを残す", () => {
+  it("どの指標も悪くせずに、さらに良くできる案がほかにある案を除き、ない案（パレート最適）だけを残す。全部の指標で負ける相手がいない案（弱いパレート最適）とは違う", () => {
     const a = { id: "a", metrics: M(10, 5, 100) }, b = { id: "b", metrics: M(10, 6, 100) }, c = { id: "c", metrics: M(20, 9, 120) }, d = { id: "d", metrics: M(5, 0, 64) };
     expect(dominates(a.metrics, b.metrics)).toBe(true);
     expect(dominates(a.metrics, a.metrics)).toBe(false);
@@ -177,6 +177,17 @@ describe.skipIf(!existsSync(EXPLORE))("探索の結果（data/inverse/explore.js
     const front = paretoFront(items);
     for (const x of items) expect(x.pareto).toBe(front.has(x));
     expect(d.counts.candidates).toBe(items.length);
+    // 「全部の指標で負ける相手がいない案」（弱いパレート最適）は同点が多いのでずっと多い。画面と資料でこの言い方をしない理由（監査 final-tech 3）
+    const vec = (m: CityMetrics) => Object.values(objectiveVector(m));
+    const allWorse = (a: CityMetrics, b: CityMetrics) => { const x = vec(a), y = vec(b); return x.every((v, i) => v > y[i]); };
+    const weak = items.filter((a) => !items.some((b) => b !== a && allWorse(a.metrics, b.metrics))).length;
+    expect(weak).toBeGreaterThan(front.size);
+  });
+  it("現行法と見本には、主体ごとの止まりきれない角の数がある（画面の「今は254か所。うち…」に使う）", () => {
+    const by = d.base.corners.byMobility;
+    expect(by).toBeDefined();
+    expect(Math.max(...Object.values(by as Record<string, { after: number }>).map((x) => x.after))).toBeLessThanOrEqual(d.base.corners.after);
+    for (const s of d.samples) expect(s.metrics.corners.byMobility).toBeDefined();
   });
   it("パレート最適の案はすべて条文に書き起こしてあり、検査に通っている。既定の並び（時速6km以上）の上位 3 案は通りで確かめてある", () => {
     for (const x of d.candidates) if (x.pareto) expect(x.draft?.check.ok).toBe(true);

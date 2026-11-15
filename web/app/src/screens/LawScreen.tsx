@@ -159,8 +159,8 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
           </Banner>
         )}
         {sample && !sampleIntact && isInv && (
-          <Banner type="info-1" chip title="探した案から書き換えました">
-            <p>{IS_STATIC ? "公開版では、書き換えた案は試せません。「目標から探す」で案を開き直してください。" : "実行すると、変えた部分をAIが読み取ります（30秒ほど）。"}</p>
+          <Banner type="info-1" chip title="探した案から書き換えました" actions={IS_STATIC ? <span className="pls-btns"><Button type="text" size="sm" onClick={lab.openExplore}>目標から探す</Button><Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button></span> : undefined}>
+            <p>{IS_STATIC ? "公開版では、書き換えた案は試せません。「目標から探す」で案を選び直すか、「現行法に戻す」を押してください。" : "実行すると、変えた部分をAIが読み取ります（30秒ほど）。"}</p>
           </Banner>
         )}
         {sample && sampleIntact && !isInv && (
@@ -169,8 +169,8 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
           </Banner>
         )}
         {sample && !sampleIntact && !isInv && (
-          <Banner type="info-1" chip title={`見本${sampleNo}から書き換えました`}>
-            <p>{IS_STATIC ? "公開版では、書き換えた案は試せません。「現行法に戻す」か、見本を開き直してください。" : "実行すると、変えた部分をAIが読み取ります（30秒ほど）。"}</p>
+          <Banner type="info-1" chip title={`見本${sampleNo}から書き換えました`} actions={IS_STATIC ? <span className="pls-btns"><Button type="text" size="sm" onClick={() => openSample(sample)}>見本{sampleNo}に戻す</Button><Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button></span> : undefined}>
+            <p>{IS_STATIC ? `公開版では、書き換えた案は試せません。「見本${sampleNo}に戻す」か「現行法に戻す」を押してください。` : "実行すると、変えた部分をAIが読み取ります（30秒ほど）。"}</p>
           </Banner>
         )}
 

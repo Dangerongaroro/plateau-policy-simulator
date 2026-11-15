@@ -9,7 +9,11 @@ export interface InvMetrics {
   cornerKmh?: number;
   km: Record<"bicycle" | "escooter_sidewalk" | "delivery_robot", { before: number; after: number }>;
   riskUp: number; riskDown: number; changedLinks: number; changedLengthKm: number;
-  corners: { before: number; after: number; newlyDanger: number; resolved: number };
+  corners: {
+    before: number; after: number; newlyDanger: number; resolved: number;
+    /** 主体ごとの止まりきれない角の数（重なりあり。2026-11-16。現行法と見本にだけある） */
+    byMobility?: Partial<Record<"bicycle" | "escooter_sidewalk" | "delivery_robot", { before: number; after: number }>>;
+  };
   slope: { links: number; riskUp: number; riskDown: number; cornersBefore: number; cornersAfter: number };
 }
 export interface InvKnobs {

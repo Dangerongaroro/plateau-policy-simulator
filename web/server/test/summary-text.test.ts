@@ -86,7 +86,10 @@ describe.skipIf(!ok)("まとめの定型文（都市データがあるとき）"
     const lead = buildSummary(r, "テスト案", []).lead.join("");
     const n = (x: number) => x.toLocaleString("ja-JP");
     expect(cs.dangerAfter).toBeGreaterThan(cs.dangerBefore);
-    expect(lead).toContain(`止まりきれない角は${n(cs.dangerBefore)}か所から${n(cs.dangerAfter)}か所に増えます。`);
+    // 解消する角もあるときは「新たに…で生じ、…で解消して、合計では」を挟む（監査 final-app 推-1）
+    expect(lead).toContain(cs.resolved > 0
+      ? `止まりきれない角は、新たに${n(cs.newlyDanger)}か所で生じ、${n(cs.resolved)}か所で解消して、合計では${n(cs.dangerBefore)}か所から${n(cs.dangerAfter)}か所に増えます。`
+      : `止まりきれない角は${n(cs.dangerBefore)}か所から${n(cs.dangerAfter)}か所に増えます。`);
     expect(lead).toContain(c.riskUp ? "また、建物などで見通しの悪い角のうち" : "一方、建物などで見通しの悪い角のうち");
     // 簡易危険度の文 → 角の文 → 通りの文の順
     expect(lead.indexOf("簡易危険度")).toBeLessThan(lead.indexOf("止まりきれない角"));
@@ -96,6 +99,28 @@ describe.skipIf(!ok)("まとめの定型文（都市データがあるとき）"
     const r2 = { ...r, summary: { ...r.summary, city: { ...c, corners: { ...cs, dangerAfter: cs.dangerBefore } } } } as RunResult;
     expect(buildSummary(r2, "テスト案", []).lead.join("")).not.toContain("止まりきれない角");
     expect(riskCornerNote(r2)).toBeNull();
+  }, 120000);
+
+  it("新たに止まりきれなくなる角と解消する角が両方あるときは差し引きだと書き、増える主体と減る主体を両方書く（監査 final-app 推-1）", async () => {
+    const r = await run("b30-kxx-vsl-a04"); // 見本 3 と同じ組
+    const cs = r.summary.city.corners!;
+    const n = (x: number) => x.toLocaleString("ja-JP");
+    const b = buildSummary(r, "テスト案", []);
+    expect(cs.newlyDanger).toBeGreaterThan(0);
+    expect(cs.resolved).toBeGreaterThan(0);
+    expect(b.lead.join("")).toContain(`止まりきれない角は、新たに${n(cs.newlyDanger)}か所で生じ、${n(cs.resolved)}か所で解消して、合計では${n(cs.dangerBefore)}か所から${n(cs.dangerAfter)}か所に`);
+    const bike = cs.byMobility.bicycle!, sc = cs.byMobility.escooter_sidewalk!;
+    expect(bike.after).toBeGreaterThan(bike.before);
+    expect(sc.after).toBeLessThan(sc.before);
+    const t = text(b);
+    expect(t).toContain(`自転車では${n(bike.before)}か所から${n(bike.after)}か所に増え、電動キックボード（歩道モード）では${n(sc.before)}か所から${n(sc.after)}か所に減ります。`);
+    const card = b.cards.find((c) => c.label === "止まりきれない角")!;
+    expect(card.notes.join("")).toContain(`新たに止まりきれなくなる${n(cs.newlyDanger)}か所と、解消する${n(cs.resolved)}か所の差し引きです。`);
+    // 増えるだけの案は、これまでどおり
+    const r1 = await run("b30-kxx-vsl");
+    const c1 = r1.summary.city.corners!;
+    expect(c1.resolved).toBe(0);
+    expect(buildSummary(r1, "テスト案", []).lead.join("")).toContain(`止まりきれない角は${n(c1.dangerBefore)}か所から${n(c1.dangerAfter)}か所に増えます。`);
   }, 120000);
 
   it("速さの上限は、隣の行どうしで「以下」にそろえる（監査 opus3 任-a）", async () => {

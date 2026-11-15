@@ -52,7 +52,7 @@ const HEIGHT_TIMEOUT_MS = 6000;
 /** 角の見通しの説明（3D の下に出す文）。さえぎる物に色を付けられたかで、言い方を変える */
 export function cornerCaption(cv: CornerView, blocker: BlockerState = "found"): string {
   const where = cv.ahead ? "通りの先の角" : "通りの手前の角";
-  const other = `（${cv.otherName ? `${cv.otherName}との角` : "名前のない通りとの角"}）`;
+  const other = `（${cv.otherName ? `${cv.otherName}との角` : "名前のない道路との角"}）`;
   const what = BLOCKER_LABEL[cv.blockedBy ?? "building"];
   const sight = (cv.capped ? `${num(cv.sightM, 0)}m以上` : `${num(cv.sightM, 1)}m`)
     + (shortenedByStreetObjects(cv) ? `、${what}にさえぎられる。建物だけなら${num(cv.buildingOnlyM, 1)}m` : "");
@@ -126,7 +126,7 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
         offset: new HeadingPitchRange(CMath.toRadians(bisector(cv.bearings) + 20 + (opt?.dHeading ?? 0)), CMath.toRadians(opt?.pitch ?? -66), opt?.range ?? Math.max(45, reach * 3.6)), duration,
       });
     };
-    flyRef.current = (t) => { if (t === "street") flyStreet(); else flyCorner(t); viewer.scene.requestRender(); };
+    flyRef.current = (t) => { if (t === "street") { showLabels(false); flyStreet(); } else { showLabels(true); flyCorner(t); } viewer.scene.requestRender(); };
     flyStreet(0);
 
     const addBands = () => {
@@ -149,14 +149,19 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
     const BAD = Color.fromCssColorString(tok("--pls-delta-worse", "#ce0000"));
     const OK = Color.fromCssColorString(tok("--pls-delta-better", "#197a4b"));
     const sightEntities: Entity[] = [];
-    const label = (pos: Cartesian3, text: string, color: Color, lift = -8, below = false) => sightEntities.push(viewer.entities.add({
+    const labels: Entity[] = [];
+    // 文字は白い板の上に置く。濃い赤の建物や角の点の上でも沈まないようにする（監査 final-app 推-5）
+    const label = (pos: Cartesian3, text: string, color: Color, lift = -8, below = false) => { const e = viewer.entities.add({
       position: pos,
       label: {
-        text, font: "bold 15px sans-serif", fillColor: color, outlineColor: Color.WHITE, outlineWidth: 4, style: LabelStyle.FILL_AND_OUTLINE,
+        text, font: "bold 15px sans-serif", fillColor: color, outlineColor: Color.WHITE, outlineWidth: 3, style: LabelStyle.FILL_AND_OUTLINE,
+        showBackground: true, backgroundColor: Color.WHITE.withAlpha(0.88), backgroundPadding: new Cartesian2(7, 4),
         horizontalOrigin: HorizontalOrigin.CENTER, verticalOrigin: below ? VerticalOrigin.TOP : VerticalOrigin.BOTTOM, pixelOffset: new Cartesian2(0, below ? Math.abs(lift) : -Math.abs(lift)),
         disableDepthTestDistance: Number.POSITIVE_INFINITY, scaleByDistance: new NearFarScalar(30, 1.0, 400, 0.6),
       },
-    }));
+    }); labels.push(e); sightEntities.push(e); };
+    /** 「通り全体」では角の文字を隠す（遠くから見ると小さく、歩行者の点と重なって読めないため。角に寄ると出す） */
+    const showLabels = (on: boolean) => { for (const e of labels) if (e.label) e.label.show = on as any; };
     const line = (a: [number, number], b: [number, number], h: number, color: Color | PolylineDashMaterialProperty, width: number) =>
       sightEntities.push(viewer.entities.add({ polyline: { positions: Cartesian3.fromDegreesArrayHeights([a[0], a[1], h, b[0], b[1], h]), width, material: color, arcType: ArcType.NONE } }));
     const dot = (p: [number, number], h: number, color: Color) =>
@@ -262,7 +267,7 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
         views.forEach((v, i) => cornerH.set(v.id, okH(hs[(mid ? 1 : 0) + i]) ?? gh));
         addBands();
         views.forEach((v) => addSight(v, cornerH.get(v.id)!));
-        if (focus === "corner" && views.length) flyCorner(0, 0); else flyStreet(0);
+        if (focus === "corner" && views.length) flyCorner(0, 0); else { showLabels(false); flyStreet(0); }
         setStatus("建物を読み込んでいます");
         viewer.scene.requestRender();
         // 描画が続いて手が空かないときも待ち続けないよう、上限を付ける

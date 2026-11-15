@@ -233,7 +233,10 @@ del.pls-diff { text-decoration: underline 2px; }
 .pls-drawer .dads-drawer__header { display: flex; justify-content: space-between !important; align-items: center; padding: 1rem 1.5rem; border-bottom: 1px solid var(--color-neutral-solid-gray-200); }
 .pls-drawer__body { padding: 1.5rem; overflow-y: auto; }
 .pls-drawer .dads-radio { margin-bottom: 1rem; align-items: flex-start; }
-.pls-notices { white-space: pre-wrap; font-family: var(--font-family-sans); font-size: var(--font-size-16); line-height: 1.7; margin: 0; }
+.pls-notices { font-size: var(--font-size-16); line-height: 1.7; overflow-wrap: anywhere; }
+.pls-notices .pls-h4 { margin: 1.5rem 0 .5rem; }
+.pls-notices .pls-h5 { margin: 1rem 0 .25rem; }
+.pls-notices__text { white-space: pre-wrap; font-size: var(--font-size-14); line-height: 1.5; background: var(--color-neutral-solid-gray-50); padding: .75rem; margin: .5rem 0; }
 
 
 /* ---- 印刷（A4・まとめ）---- */
@@ -250,7 +253,6 @@ del.pls-diff { text-decoration: underline 2px; }
   .pls-dash__lead { max-width: none; }
   .pls-city { margin-top: 0; }
   .pls-city__about { display: none; }
-  .pls-rule-changes th[scope="row"] { white-space: nowrap; }
   .pls-col { max-width: none; }
   .pls-h1 { margin: 0 0 3mm; }
   .pls-h2 { font-size: 14pt; margin: 6mm 0 2mm; break-after: avoid; }
@@ -361,8 +363,10 @@ textarea.pls-law-text { resize: none; overflow: hidden; min-height: 3.5rem; }
 .pls-city__list .dads-table { margin: 0 0 .5rem; }
 .pls-city__list .dads-table__table :is(th, td) { padding-top: .5rem; padding-bottom: .5rem; line-height: 1.55; }
 .pls-rule-changes { width: 100%; }
-.pls-rule-changes th[scope="row"] { white-space: nowrap; }
-.pls-rule-changes td:nth-child(2) { width: 34%; }
+/* 行見出し（「電動キックボード（歩道モード）」など）は折り返してよい。「変わる点」の列が細くならないよう、幅を確保する（監査 final-app 必-1） */
+.pls-city__list .pls-rule-changes th[scope="row"] { white-space: normal; min-width: 5em; width: 22%; }
+.pls-rule-changes td:nth-child(2) { width: 24%; }
+.pls-rule-changes td:last-child { min-width: 12em; }
 .pls-rule-quote { margin: .25rem 0 0; font-size: var(--font-size-14); line-height: 1.6; color: var(--color-neutral-solid-gray-700); }
 .pls-dash__limits .pls-h2, .pls-dash .pls-details .pls-h2 { font-size: var(--font-size-24); margin: 2.5rem 0 .75rem; }
 .pls-dash__limits .dads-notification-banner { margin: 0; }

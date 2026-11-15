@@ -9,6 +9,7 @@ import type { MetricKey, RuleSpec } from "@pls/schema";
 import { MOB_LABEL, MOBS, METRICS, SIGN_LABEL, ZONE_LABEL, num, pathJa, type Mob, type ZoneKey } from "../copy.ts";
 import type { RunResult, StreetMetric } from "../types.ts";
 import { BLOCKER_LABEL, cornerViews } from "./corners.ts";
+import sensitivity from "../../../data/calibration/sensitivity.json";
 
 type Cond = { type: string; [k: string]: unknown };
 
@@ -278,7 +279,11 @@ export function ratioPair(b: number, a: number): [string, string] {
   return [num(b * 100, d), num(a * 100, d)];
 }
 
-export const streetName = (r: RunResult) => r.summary.street?.name ?? "影響が最も大きい通り";
+/** 名前のない通りの呼び方は「名前のない道路」にそろえる（地図・通りの表と同じ。監査 final-app 推-2） */
+export const UNNAMED_ROAD = "名前のない道路";
+export const streetName = (r: RunResult) => r.summary.street?.name ?? UNNAMED_ROAD;
+/** 結論と段落の主語。名前がないときは、どの通りの話かが分かるように「シミュレーションした通り」と言う */
+const streetSubject = (r: RunResult) => r.summary.street?.name ?? `シミュレーションした通り（${UNNAMED_ROAD}）`;
 
 export interface Card { label: string; value: string; dir: Dir; delta: string; notes: string[]; }
 
@@ -306,7 +311,7 @@ export function buildSummary(r: RunResult, planName: string, changedPaths?: stri
   const worsened = views.filter((v) => v.dir === "worse").sort((a, b) => worsePriority(a) - worsePriority(b) || size(b) - size(a));
   const c = r.summary.city;
   const st = r.summary.street;
-  const sname = streetName(r);
+  const sname = streetSubject(r);
   const P = `「${planName}」では、`;
 
   // 結論（3.6 を、区内の集計と通りの結果に分けた形）
@@ -350,6 +355,7 @@ export function buildSummary(r: RunResult, planName: string, changedPaths?: stri
       if (improved.length >= 2) p2.push(`ほかに${improved.length - 1}つの指標が良くなります。`);
       if (worsened.length >= 2) p2.push(`ほかに${worsened.length - 1}つの指標が悪くなります。`);
       p2.push(...streetCornerSentences(r, views, improved[0], worsened[0]));
+      p2.push(...pinnedCornerLimits(r, views));
       if (p2.some((x) => /現行法を100とすると/.test(x))) p2.push("件数は現行法を100としたときの値で比べています。");
       if (p2.length) paras.push(p2);
     }
@@ -365,6 +371,16 @@ function mainMobOf(by: Partial<Record<Mob, { before: number; after: number }>>):
   return e[0]?.[0] ?? null;
 }
 
+/** 止まりきれない角が増える主体と減る主体が両方あるとき、「自転車では192か所から199か所に増え、電動キックボード（歩道モード）では111か所から37か所に減ります」の形。混じらなければ null */
+function mixedMobText(cs: { byMobility: Partial<Record<Mob, { before: number; after: number }>> }): string | null {
+  const e = (Object.entries(cs.byMobility) as [Mob, { before: number; after: number }][]).filter(([, x]) => x.after !== x.before);
+  const ups = e.filter(([, x]) => x.after > x.before), downs = e.filter(([, x]) => x.after < x.before);
+  if (!ups.length || !downs.length) return null;
+  const part = ([k, x]: [Mob, { before: number; after: number }], last: boolean) => `${MOB_LABEL[k]}では${num(x.before)}か所から${num(x.after)}か所に${x.after > x.before ? (last ? "増えます" : "増え") : (last ? "減ります" : "減り")}`;
+  const xs = [...ups, ...downs];
+  return xs.map((x, i) => part(x, i === xs.length - 1)).join("、");
+}
+
 /** 現行法で止まりきれない角になっている主体（主な主体を除く）の名前 */
 function othersBefore(by: Partial<Record<Mob, { before: number; after: number }>>, main: Mob | null): string[] {
   return (Object.entries(by) as [Mob, { before: number; after: number }][]).filter(([k, v]) => k !== main && v.before > 0).map(([k]) => MOB_LABEL[k]);
@@ -378,7 +394,11 @@ export function cornerLead(r: RunResult): string {
   // 簡易危険度が良くなる（下がるだけ・変わらない）のに角が増える、またはその逆のとき
   const riskBetter = !c.riskUp;
   const head = up === riskBetter ? "一方、" : "また、";
-  return `${head}建物などで見通しの悪い角のうち、止まりきれない角は${num(cs.dangerBefore)}か所から${num(cs.dangerAfter)}か所に${up ? "増えます" : "減ります"}。`;
+  // 新たに止まりきれなくなる角と解消する角が両方あるときは、差し引きの数だと分かるように書く（監査 final-app 推-1・final-tech 4）
+  const both = cs.newlyDanger > 0 && cs.resolved > 0
+    ? `、新たに${num(cs.newlyDanger)}か所で生じ、${num(cs.resolved)}か所で解消して、合計では`
+    : "";
+  return `${head}建物などで見通しの悪い角のうち、止まりきれない角は${both}${num(cs.dangerBefore)}か所から${num(cs.dangerAfter)}か所に${up ? "増えます" : "減ります"}。`;
 }
 
 /** 簡易危険度が下がる区間があるのに角が増える案への注記（「仮定と限界」に出す。監査 opus3 推-E） */
@@ -397,6 +417,15 @@ export function cornerSentences(r: RunResult): string[] {
     const m = mainMobOf(cs.byMobility);
     const v = m ? cs.byMobility[m]! : { before: cs.dangerBefore, after: cs.dangerAfter };
     const who = m ? `歩道を走る${MOB_LABEL[m]}` : "歩道を走る車両";
+    const mixed = mixedMobText(cs);
+    if (mixed) {
+      // 増える主体と減る主体が混じるとき（見本 3 など）は、両方を書く。減った主体だけが主語に見えないようにする（監査 final-app 推-1・final-tech 4）
+      const same = (Object.entries(cs.byMobility) as [Mob, { before: number; after: number }][]).filter(([, x]) => x.after === x.before).map(([k]) => MOB_LABEL[k]);
+      out.push(`建物などで見通しが悪く、歩道を走る車両が人に気づいてから止まりきれない角は、${mixed}。${same.length ? `${same.join("・")}も含めた合計は` : "合計は"}${num(cs.dangerBefore)}か所から${num(cs.dangerAfter)}か所です。`);
+      const ap = (r.amended.spec.mobilities.bicycle.zones.sidewalk.cornerApproach?.value ?? null) as ApproachValue | null;
+      if (ap?.required) out.push(`止まるまでの距離は、改正案の上限（${approachValueText(ap)}）の速さで計算しています。`);
+      return out;
+    }
     const others = Object.keys(cs.byMobility).filter((k) => k !== m).map((k) => MOB_LABEL[k as Mob]);
     let tail = "。";
     if (others.length && m) {
@@ -458,6 +487,25 @@ function streetCornerSentences(r: RunResult, views: MetricView[], imp?: MetricVi
     if (v.move === "same") { if (cv) out.push("角での出会い頭の数には、はっきりした差が出ませんでした。"); }
     else out.push(`${nameOf(v)}は、${predicate(v)}。`);
   }
+  return out;
+}
+
+/**
+ * 見本 3（見本 1 と同じ通りに指定し、交差点の手前の速さを定めた案）で、角での出会い頭が増えるときの読み方と限界（監査 final-tech 2・5）。
+ * 反応時間を変えたときの値は感度分析（data/calibration/sensitivity.json）の同じ通りの行から出す。見本 1 との対の比較は監査の計算（20 回）による。
+ */
+export function pinnedCornerLimits(r: RunResult, views: MetricView[]): string[] {
+  const st = r.summary.street;
+  const ap = r.amended.spec.mobilities.bicycle.zones.sidewalk.cornerApproach?.value as ApproachValue | null | undefined;
+  const v = views.find((x) => x.key === "corner_conflict");
+  if (!st?.pinned || !ap?.required || !v || v.dir !== "worse") return [];
+  const out = ["角での出会い頭が現行法より多い主な理由は、歩道を開いたことで、歩道から角に来る自転車が増えたことです。交差点の手前を遅くしたためではありません（手前の定めがない見本1と同じ乱数で比べても、出会い頭の差ははっきりしません）。"];
+  const rows = (sensitivity.rows as { sample: number; cond: { reactionS?: number }; street?: { linkId?: string; side?: string; corner_conflict?: StreetMetric } | null }[])
+    .filter((x) => x.sample === 3 && x.cond.reactionS != null && x.cond.reactionS < 2 && x.street?.linkId === st.linkId && x.street?.side === st.side && x.street.corner_conflict)
+    .sort((a, b) => a.cond.reactionS! - b.cond.reactionS!);
+  const idx = rows.map((x) => { const m = x.street!.corner_conflict!; return m.before >= NEAR_ZERO ? Math.round((m.after / m.before) * 100) : null; });
+  if (rows.length && idx.every((x) => x != null && x <= 100) && rows.every((x) => !x.street!.corner_conflict!.significant))
+    out.push(`反応時間を${rows.map((x) => num(x.cond.reactionS!, 1)).join("・")}秒にすると、この角でも止まれるようになり、出会い頭は増えなくなります（現行法を100として${idx.join("・")}。はっきりした差なし）。`);
   return out;
 }
 
@@ -531,7 +579,10 @@ function buildCards(r: RunResult, improved: MetricView[], worsened: MetricView[]
       delta: d > 0 ? `▲ ${num(d)}か所増える（悪化）` : d < 0 ? `▼ ${num(-d)}か所減る（改善）` : "変わりません",
       notes: [
         (() => { const ob = othersBefore(cs.byMobility, m); return `現行法では${num(cs.dangerBefore)}か所です${ob.length && m && cs.byMobility[m]!.before === 0 ? `（すべて${ob.join("・")}の角）` : ""}。`; })(),
-        ...(m && Object.keys(cs.byMobility).length > 1 ? [`うち${MOB_LABEL[m]}は${num(cs.byMobility[m]!.before)}か所から${num(cs.byMobility[m]!.after)}か所になります。`] : []),
+        // 新たに生じる角と解消する角が両方あるときは、差し引きの数だと書く（監査 final-app 推-1）
+        ...(cs.newlyDanger > 0 && cs.resolved > 0 ? [`新たに止まりきれなくなる${num(cs.newlyDanger)}か所と、解消する${num(cs.resolved)}か所の差し引きです。`] : []),
+        ...(mixedMobText(cs) ? [`${mixedMobText(cs)}。`]
+          : m && Object.keys(cs.byMobility).length > 1 ? [`うち${MOB_LABEL[m]}は${num(cs.byMobility[m]!.before)}か所から${num(cs.byMobility[m]!.after)}か所になります。`] : []),
         `建物などで見通しが悪く、歩道を走る自転車などが人に気づいてから止まりきれない角です（歩道に面した${num(cs.assessed)}か所の角のうち）。`,
         ...slopeSentences(r)],
     });

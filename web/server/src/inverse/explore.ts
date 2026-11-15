@@ -1,6 +1,6 @@
 // 逆向きの仕組み（2026-11-11）その 2: 候補を区内のスクリーニングで評価し、パレート最適の案と、目標ごとの並びを出す。
 // 評価は run.ts と同じ screenCity（PLATEAU の全道路・角の見通し・勾配）をそのまま呼ぶ。計算の仕組みは変えない。
-import type { BehaviorAssumptions, RuleSpec } from "@pls/schema";
+import type { BehaviorAssumptions, Mobility, RuleSpec } from "@pls/schema";
 import type { CityModel } from "../city.ts";
 import { screenCity } from "../city.ts";
 import { SLOW_CAP_MS } from "@pls/sim";
@@ -23,7 +23,11 @@ export interface CityMetrics {
   changedLinks: number;
   changedLengthKm: number;
   /** 止まりきれない角（規則どおりに歩道を走っても、建物 LOD2 の壁から計算した見通しの中で止まれない角）の数 */
-  corners: { before: number; after: number; newlyDanger: number; resolved: number };
+  corners: {
+    before: number; after: number; newlyDanger: number; resolved: number;
+    /** 主体ごとの止まりきれない角の数（重なりあり。2026-11-16 追加。古い探索結果では、現行法（base）と見本にだけ refresh-inverse-text.ts で足してある） */
+    byMobility?: Partial<Record<Mobility, { before: number; after: number }>>;
+  };
   /** 坂の区間（LOD3 の標高から求めた勾配の大きさが 2% 以上） */
   slope: { links: number; riskUp: number; riskDown: number; cornersBefore: number; cornersAfter: number };
 }
@@ -52,13 +56,13 @@ export function cityMetrics(city: CityModel, spec: RuleSpec, baseline: RuleSpec,
     km: kms,
     riskUp: cr.summary.riskUp, riskDown: cr.summary.riskDown,
     changedLinks: cr.summary.changedLinks, changedLengthKm: r2(cr.summary.changedLengthKm),
-    corners: { before: cr.corners.dangerBefore, after: cr.corners.dangerAfter, newlyDanger: cr.corners.newlyDanger, resolved: cr.corners.resolved },
+    corners: { before: cr.corners.dangerBefore, after: cr.corners.dangerAfter, newlyDanger: cr.corners.newlyDanger, resolved: cr.corners.resolved, byMobility: cr.corners.byMobility },
     slope: { links: cr.slope.links, riskUp: cr.slope.riskUp, riskDown: cr.slope.riskDown, cornersBefore: cr.slope.dangerCornersBefore, cornersAfter: cr.slope.dangerCornersAfter },
   };
 }
 
 /**
- * パレート最適を決める 5 つの指標（便利さの 2 つは大きいほど、安全の 3 つは小さいほど良い）。
+ * パレート最適を決める 6 つの指標（便利さの 3 つは大きいほど、安全の 3 つは小さいほど良い）。
  * 歩道での速さを便利さに入れるのは、入れないと「時速4km」がどの指標でも損をしない案になり、速さの引き換えが見えなくなるため。
  * 交差点の手前の速さ（cornerKmh、2026-11-15）も同じ理由で便利さに入れる。交差点の手前の規定がない案では sidewalkKmh と同じ値なので、
  * その案どうしの勝ち負け（2026-11-12 までのパレート最適）は変わらない。
@@ -82,7 +86,10 @@ export function dominates(a: CityMetrics, b: CityMetrics): boolean {
   return strictly;
 }
 
-/** ほかの案に全部の指標で負けてはいない案（パレート最適）。指標がまったく同じ案は、どちらも残す */
+/**
+ * どの指標も悪くせずに、さらに良くできる案がほかにない案（パレート最適）。指標がまったく同じ案は、どちらも残す。
+ * 「全部の指標で負ける相手がいない案」（弱いパレート最適）とは違う。同点が多いので、そちらで数えると 636 通りのうち 633 通りになる（監査 final-tech 3）
+ */
 export function paretoFront<T extends { metrics: CityMetrics }>(items: T[]): Set<T> {
   return new Set(items.filter((a) => !items.some((b) => b !== a && dominates(b.metrics, a.metrics))));
 }

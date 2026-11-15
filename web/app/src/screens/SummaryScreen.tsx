@@ -9,7 +9,7 @@ import { DiffTable, keyOf } from "../components/DiffTable.tsx";
 import { RulesTable } from "../components/RulesTable.tsx";
 import { WebGLBoundary } from "../components/WebGLBoundary.tsx";
 import { amendmentsBetween } from "../lib/amend.ts";
-import { NEAR_ZERO, TRIALS, buildSummary, idxText, issueText, metricViews, riskCornerNote, riskMove, splitParen, streetName, streetReason, timesText, type MetricView } from "../lib/summary.ts";
+import { NEAR_ZERO, TRIALS, buildSummary, idxText, issueText, metricViews, pinnedCornerLimits, riskCornerNote, riskMove, splitParen, streetName, streetReason, timesText, type MetricView } from "../lib/summary.ts";
 import { IS_STATIC } from "../api.ts";
 import evalFast from "../../../data/eval/fast-claude-cli.json";
 import type { Lab } from "../App.tsx";
@@ -22,10 +22,13 @@ const Map3D = lazy(() => import("../map/Map3D.tsx"));
 /** 「仮定と限界」の歩行者の量の文（較正のしかたで変える。古い結果では較正の情報がない） */
 function pedLimitText(c: RunSummary["pedCalibration"]): string {
   if (c?.method === "area_station_ridership")
-    return `歩行者の量は建物の用途と床面積から見積もったうえで、大手町・丸の内・有楽町の駅の乗り降りの人数に合うよう、全体を${num(c.pedScale, 2)}倍にしています。通りごとの実測とは比べていません。`;
+    return `歩行者の量は建物の用途と床面積から見積もり、全体を${num(c.pedScale, 2)}倍にしています。この倍率は大手町・丸の内・有楽町の駅の乗り降りの人数${ridershipText(c)}を鉄道を使う人の割合${c.railShare ? `（${num(c.railShare * 100, 1)}%）` : ""}で割った、地区に出入りする人の数に合わせたものです。通りごとの実測とは比べていません。`;
   if (c?.method === "points") return `歩行者の量は建物の用途と床面積から見積もったうえで、実測のある地点に合うよう全体を${num(c.pedScale, 2)}倍にしています。`;
   return "交通量は建物の用途と床面積から見積もった値で、実測ではありません。";
 }
+
+/** 「（1日117万人）」。古い結果で人数がなければ空 */
+const ridershipText = (c: NonNullable<RunSummary["pedCalibration"]>) => (c.ridershipPerDay ? `（1日${num(Math.round(c.ridershipPerDay / 10000))}万人）` : "");
 
 export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React.RefObject<HTMLHeadingElement> }) {
   const done = lab.done!;
@@ -34,7 +37,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
   const s = useMemo(() => buildSummary(r, done.planName, rows.map((x) => x.articlePath)), [r, done.planName, rows]);
   const [sel, setSel] = useState<string | null>(null);
   const [streetOpen, setStreetOpen] = useState(false);
-  // 地図の表示: 区内の 2D（軽い）か、影響が最も大きい通りの PLATEAU 3D（建物 LOD2・道路 LOD3）
+  // 地図の表示: 区内の 2D（軽い）か、シミュレーションした通りの PLATEAU 3D（建物 LOD2・道路 LOD3）
   const [view, setView] = useState<"2d" | "3d">("2d");
   const [k3d, setK3d] = useState(0);
   const hasAi = rows.some((x) => done.aiKeys.has(keyOf(x)));
@@ -42,6 +45,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
   const c = r.summary.city;
   const st = r.summary.street;
   const views = metricViews(r);
+  const pinned = pinnedCornerLimits(r, views);
   const cityRows = r.city?.links ?? [];
   const top = c.topStreets;
   const warnings = useMemo(() => {
@@ -199,6 +203,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
             </figure>
           ) : <p className="pls-empty">簡易危険度が大きく変わる通りはありません。</p>}
           {top.length > 0 && <p className="pls-small">歩道の幅は通りの両側のうち、簡易危険度がいちばん変わった側の幅です（植樹帯を含みます）。</p>}
+          {st && top.some((t) => t.linkId === st.linkId) && <p className="pls-small">簡易危険度は区内の通りを比べるための目安で、通りのシミュレーション（ヒヤリハットなど）とは別に計算しています。そのため、同じ通りでも向きが逆になることがあります。</p>}
           {st && <Button type="text" size="sm" onClick={() => { setStreetOpen(true); setTimeout(() => document.getElementById("street-sum")?.scrollIntoView({ block: "start" }), 50); }}>{streetName(r)}の詳細を見る</Button>}
         </div>
       </section>
@@ -212,7 +217,9 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
             <li>ルールを守る人の割合なども仮の値にして、現行法と改正案でそろえています。</li>
             <li>交差点は角の見通しと出会い頭だけを扱っています。信号と右左折は扱っていません。件数は増えたか減ったかの向きを見てください。</li>
             <li>角の見通しはPLATEAUの建物の壁と、目の高さに届く都市設備・街路樹・植え込みから計算しています。都市設備と植生のモデルがあるのは区の一部（東京駅のまわりなど）だけで、そのほかの場所の街路樹は入っていません。塀は向こうが見える柵と見分けられないため、目の高さより高い物（8件）しか入れていません。駐車車両も入っていないので、実際にはもっと見通しの悪い角があります。</li>
-            <li>止まるまでの距離では、自転車と電動キックボードの反応時間を速さによらず2.5秒（自転車の設計値）にしています。文献では、反応時間は速さよりも「止まることを予期しているか」で変わり、予期しないときの実測も2.5秒より短めです。そのため、止まりきれない角は多めに出ます（1.0秒にすると、見本1では1,025か所が616か所になります）。</li>
+            <li>止まるまでの距離では、自転車と電動キックボードの反応時間を速さによらず2.5秒（自転車の設計値）にしています。文献では、反応時間は速さよりも「止まることを予期しているか」で変わり、予期しないときの実測も2.5秒より短めです。そのため、止まりきれない角は多めに出ます（1.0秒にすると、見本1では1,025か所が616か所になります）。また、現行法の「徐行」も時速10kmとみなすため、今の法律のままでも止まりきれない角が出ます。</li>
+            <li>角での出会い頭は、止まりきれない車両が歩く人と同じ時に角に入る回数だけを数えています。ぶつかる速さ（けがの重さ）と、歩く人がよけたり止まったりすることは入っていません。見通しは2人が角の交点から同じ距離にいるとして測っています。</li>
+            {pinned.length > 0 && <li>この案の通りの先の角の結果は仮定で変わります。{pinned.join("")}</li>}
             <li>歩道の幅は植樹帯を含みます。千代田区の道路モデルはLOD3でも植樹帯を分けていないためです。</li>
             {riskCornerNote(r) && <li>{riskCornerNote(r)}</li>}
             {(r.summary.notes ?? []).map((n, i) => <li key={`n${i}`}>{n}</li>)}
@@ -302,7 +309,8 @@ function MetricRow({ v }: { v: MetricView }) {
     if (d.kind === "ratio") return `${num(x * 100, 1)}%`;
     if (d.kind === "los") return "ABCDEF"[Math.max(0, Math.min(5, Math.round(x) - 1))];
     // 現行法がほぼ0の件数は、現行法を100とした値を出さない（母数が小さいと大きく見えるため。監査 opus3 任-g）
-    const main = v.idx == null ? (x < NEAR_ZERO ? "ほぼ0" : "—") : isAfter ? idxText(v.idx) : "100";
+    // そのときの改正案の欄は「—」にせず、「ほぼ0から増える」と書く（「—」は値がないように見えるため。監査 final-app 任-3）
+    const main = v.idx == null ? (x < NEAR_ZERO ? "ほぼ0" : "ほぼ0から増える") : isAfter ? idxText(v.idx) : "100";
     return <>{main}<br /><span className="pls-muted pls-small">目安 {est(x)}</span></>;
   };
   const moveWord = v.move === "same" ? "はっきりした差なし" : d.kind === "ratio" ? (v.move === "down" ? "下がる" : "上がる") : v.move === "down" ? "減る" : "増える";

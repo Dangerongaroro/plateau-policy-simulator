@@ -68,7 +68,7 @@ export default function StreetDetail({ result }: { result: RunResult }) {
   }, [st.demand, st.pedPerHour]);
   const before = useSimWorker(result.base.spec, st.section, demand, playing, speed, reset);
   const after = useSimWorker(result.amended.spec, st.section, demand, playing, speed, reset);
-  const name = st.name ?? "影響が最も大きい通り";
+  const name = st.name ?? "名前のない道路";
   const err = before.err ?? after.err;
   const corners = cornerViews(st.ends);
   const w = st.width;
@@ -77,7 +77,7 @@ export default function StreetDetail({ result }: { result: RunResult }) {
 
   return (
     <div className="pls-street">
-      <p>{name}の歩道の幅と交通量で、現行法と改正案を比べます。歩行者は1時間に{num(st.pedPerHour)}人と見積もっています（建物の用途と床面積から{result.summary.pedCalibration?.method === "area_station_ridership" ? "求め、駅の乗り降りの人数に合わせた値" : ""}）。</p>
+      <p>{name}の歩道の幅と交通量で、現行法と改正案を比べます。歩行者は1時間に{num(st.pedPerHour)}人と見積もっています（建物の用途と床面積から{result.summary.pedCalibration?.method === "area_station_ridership" ? "求め、駅の乗り降りの人数から逆算した地区の人の出入りに合わせた値" : ""}）。</p>
       <div className="pls-street__top">
       <div>
       <h4 className="pls-h5">横断面</h4>
@@ -151,7 +151,7 @@ function CornerTable({ corners }: { corners: CornerView[] }) {
               const judge = dir === "worse" ? "▲ 止まりきれない角になる（悪化）" : dir === "better" ? "▼ 止まれるようになる（改善）" : c.dangerAfter ? "止まりきれないまま" : "変わらない";
               return (
                 <tr key={c.id}>
-                  <th scope="row" className="dads-table__row-header">{c.ahead ? "先の角" : "手前の角"}<br /><span className="pls-muted">{c.otherName ? `${c.otherName}との角` : "名前のない通りとの角"}</span><br /><span className="pls-muted">角への勾配：{gradeText(c.gradePct)}</span></th>
+                  <th scope="row" className="dads-table__row-header">{c.ahead ? "先の角" : "手前の角"}<br /><span className="pls-muted">{c.otherName ? `${c.otherName}との角` : "名前のない道路との角"}</span><br /><span className="pls-muted">角への勾配：{gradeText(c.gradePct)}</span></th>
                   <td>{c.capped ? `${num(c.sightM, 0)}m以上` : `${num(c.sightM, 1)}m`}<br />
                     <span className="pls-muted">{c.blockedBy ? `さえぎる物：${BLOCKER_LABEL[c.blockedBy]}${c.blockerLabel && c.blockedBy === "furniture" ? `（${c.blockerLabel}）` : ""}` : "さえぎる物なし"}{shortenedByStreetObjects(c) ? `（建物だけなら${num(c.buildingOnlyM, 1)}m）` : ""}</span><br /><span className="pls-muted">交わる通りの歩行者 {num(c.crossPedPerHour)}人/時</span></td>
                   <td>{c.mob ? <>{MOB_LABEL[c.mob as Mob]}：{stop(c.stopBefore, c.speedBefore)}</> : "—"}</td>

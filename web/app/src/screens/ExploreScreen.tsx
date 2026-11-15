@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Amendment, MetricKey } from "@pls/schema";
 import { api, IS_STATIC } from "../api.ts";
 import { METRICS, num } from "../copy.ts";
+import { NEAR_ZERO, idxText } from "../lib/summary.ts";
 import { Banner, Button, Chip, Disclosure } from "../components/dads.tsx";
 import { DiffTable } from "../components/DiffTable.tsx";
 import { applyDraft, type InvCandidate, type InverseData, type InvGoal, type InvMetrics } from "../lib/inverse.ts";
@@ -41,6 +42,23 @@ const SlowChip = ({ c }: { c: InvCandidate }) => (isSlow(c) ? <Chip color="orang
 /** 目標の並び（「時速6km以上に限る」なら、その並び。古い JSON で無ければ、すべての速さの並びから除く） */
 const rankingOf = (g: InvGoal, min6: boolean, byId: Map<string, InvCandidate>) =>
   !min6 ? g.ranking : g.rankingMin6 ?? g.ranking.filter((id) => { const c = byId.get(id); return c && !isSlow(c); });
+/**
+ * パレート最適の言い方（監査 final-tech 3）。「ほかの案に全部の指標で負けてはいない」は、全部の指標で負ける相手がいない案（633通り）と読めるので使わない。
+ * 実装（server/src/inverse/explore.ts の dominates）は「どの指標でも同じか良く、どれかで良い案」がほかにない案。
+ */
+const PARETO = "どの指標も悪くせずに、さらに良くできる案がほかにない案";
+const PARETO_SHORT = "どの指標も悪くせずには良くできない";
+const NOT_PARETO = "どの指標も悪くせずに、さらに良くできる案がほかにある案";
+/** 主体の短い呼び方（数値の欄の中で使う） */
+const MOB_SHORT: Record<string, string> = { bicycle: "自転車", escooter_sidewalk: "キックボード", delivery_robot: "配送ロボット" };
+/** 「今は254か所。うち自転車192・…」の内訳（探索の結果の現行法の値から。古い JSON にはない） */
+function baseCornerText(b: InvMetrics): string {
+  const by = b.corners.byMobility;
+  const xs = by ? Object.entries(by).filter(([, v]) => v && v.after > 0) : [];
+  if (!xs.length) return `今は${num(b.corners.after)}か所`;
+  const sum = xs.reduce((s, [, v]) => s + v!.after, 0);
+  return `今は${num(b.corners.after)}か所。うち${xs.map(([k, v]) => `${MOB_SHORT[k] ?? k}${num(v!.after)}`).join("・")}か所${xs.length > 1 && sum !== b.corners.after ? "（同じ角を2つ以上の乗り物で数えることがあるので、足しても合計になりません）" : ""}`;
+}
 /** 横軸の名前（自転車とキックボードの延長の合計なので、区内の歩道の延長より長くなる。監査 opus2 推-7） */
 const CONV = "通れるようになる延長（自転車とキックボードの合計）";
 
@@ -83,7 +101,7 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
         <>
           <ul className="pls-explore__facts">
             <li><strong>{num(data.counts.candidates)}通り</strong>の通行ルールを区内の{num(data.counts.screened)}区間で評価</li>
-            <li>{data.facts.byApproach ? "6" : "5"}つの指標すべてで比べて、ほかの案に負けていない案：<strong>{num(data.counts.pareto)}通り</strong></li>
+            <li>{data.facts.byApproach ? "6" : "5"}つの指標で比べて、{PARETO}：<strong>{num(data.counts.pareto)}通り</strong></li>
             <li>通りのシミュレーション（20回）で確かめた案：<strong>{data.counts.verified}通り</strong></li>
             <li>歩道を開く{num(data.facts.open)}通りのうち、止まりきれない角が今より増えない案：<strong>{num(data.facts.openWithoutMoreCorners)}通り</strong>{newlyNote(data)}</li>
             {approachFact(data) && <li>{approachFact(data)}</li>}
@@ -145,8 +163,8 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
               <p className="pls-small pls-explore__axis-note">縦軸は上ほど少なく（安全）、横軸は右ほど長く（便利）なります。右上ほど便利で安全な案です。</p>
               <Scatter data={data} ranking={ranking} axis={axis} speed={speed} approach={approach} min6={min6} selected={sel} onSelect={setSel} />
               <ul className="pls-explore__legend" aria-label="凡例">
-                <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" className="pls-pt pls-pt--front" /></svg>{data.facts.byApproach ? "6" : "5"}つの指標すべてで比べて、ほかの案に負けていない案（この図の2つの軸だけでは決まりません。押すと右に詳しく出ます）</li>
-                <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="3" className="pls-pt" /></svg>ほかの案に負けている案</li>
+                <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" className="pls-pt pls-pt--front" /></svg>{PARETO}（{data.facts.byApproach ? "6" : "5"}つの指標で比べるので、この図の2つの軸だけでは決まりません。押すと右に詳しく出ます）</li>
+                <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="3" className="pls-pt" /></svg>{NOT_PARETO}</li>
                 {min6 && <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" className="pls-pt pls-pt--off" /></svg>時速4kmの案・交差点の手前が時速2kmの案（並びに入れていない案）</li>}
                 <li><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" className="pls-pt--rank" /></svg>番号：目標に合う順（上位3）</li>
                 <li><svg width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" transform="rotate(45 7 7)" className="pls-pt--law" /></svg>現行法</li>
@@ -178,7 +196,7 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
             </section>
           </div>
 
-          <Disclosure summary={`ほかの案に負けていない案の一覧（${data.counts.pareto}通り）`}>
+          <Disclosure summary={`${PARETO}の一覧（${data.counts.pareto}通り）`}>
             <FrontTable data={data} selected={sel} onSelect={(id) => { setSel(id); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
           </Disclosure>
           <Disclosure summary="探し方と、数値の読み方">
@@ -212,7 +230,11 @@ function approachFact(data: InverseData): string | null {
   if (!down.length) return `交差点の手前の速さを落とすと、止まりきれない角の増え方は小さくなります（いちばん少ない案で、${each}）。増えない案はありません。`;
   const fastest = Math.max(...down.map((x) => x.approachKmh!));
   const ok = xs.filter((x) => x.withoutMoreCorners > 0);
-  return `交差点の手前を時速${fastest}km以下にすると、止まりきれない角の合計が今より増えない案があります（いちばん少ない案で、${each}）。増えない案は${ok.map((x) => `時速${x.approachKmh}kmで${num(x.withoutMoreCorners)}通り`).join("・")}です。`;
+  // 交差点の手前の定めがなく、歩道を遅くして増えない案も内訳に入れる（監査 final-app 任-6。合計 252 = 15 + 45 + 192）
+  const none = (data.facts.byApproach ?? []).find((x) => x.approachKmh == null && x.withoutMoreCorners > 0);
+  const noneSpeeds = [...new Set(data.candidates.filter((c) => c.knobs.approachKmh == null && c.metrics.convKm > 0 && c.metrics.corners.after <= data.base.corners.after).map((c) => c.knobs.speedKmh))];
+  const noneText = none ? `ほかに、交差点の手前の定めがなく${noneSpeeds.length === 1 && noneSpeeds[0] != null ? `、歩道を時速${noneSpeeds[0]}kmにする` : ""}案が${num(none.withoutMoreCorners)}通りあります。` : "";
+  return `交差点の手前を時速${fastest}km以下にすると、止まりきれない角の合計が今より増えない案があります（いちばん少ない案で、${each}）。増えない案は${ok.map((x) => `時速${x.approachKmh}kmで${num(x.withoutMoreCorners)}通り`).join("・")}です。${noneText}`;
 }
 
 /** 歩道を開く案のうち、新たに止まりきれなくなる角のいちばん少ない数（交差点の手前の速さを指定したときはその案だけ） */
@@ -224,7 +246,7 @@ function minNewlyDanger(data: InverseData, approachKmh?: number): number | null 
 function newlyNote(data: InverseData): string {
   const min = minNewlyDanger(data);
   if (!data.facts.openWithoutMoreCorners || min == null) return "";
-  return min > 0 ? `（合計の数です。新たに止まりきれなくなる角は、どの案でも${num(min)}か所以上出ます）` : "";
+  return min > 0 ? `（合計の数です。歩道を開く案では、新たに止まりきれなくなる角がどの案でも${num(min)}か所以上出ます）` : "";
 }
 /** 探し方の説明の、歩道を開く案と止まりきれない角の文 */
 function openCornerText(data: InverseData): string {
@@ -233,7 +255,7 @@ function openCornerText(data: InverseData): string {
   const out: string[] = [];
   if (!n) out.push(`歩道を開く${open}通りは、どれも止まりきれない角が今より増えます。`);
   else out.push(`歩道を開く${open}通りのうち、止まりきれない角の合計が今より増えない案は${num(n)}通りです。合計が増えないのは、すでに止まりきれない角（主に歩道を走る電動キックボードの角）が、速さを落とすことで止まれるようになり、差し引きされるためです。`);
-  if (min != null && min > 0) out.push(`${n ? "ただし、" : ""}新たに止まりきれなくなる角は、どの案でも出ます（いちばん少ない案で${num(min)}か所）。幅や速さの条件だけでは、角の危険は消せませんでした。`);
+  if (min != null && min > 0) out.push(`${n ? "ただし、" : ""}歩道を開く案では、新たに止まりきれなくなる角がどの案でも出ます（いちばん少ない案で${num(min)}か所）。幅や速さの条件だけでは、角の危険は消せませんでした。`);
   if (min2 != null && min2 > 0) out.push("交差点の手前を時速2kmにしても、新たに止まりきれなくなる角は残ります。見通しが1.5m未満の角が残るためです（反応時間2.5秒の間に進む分だけで止まりきれません）。");
   return out.join("");
 }
@@ -267,7 +289,7 @@ function Scatter({ data, ranking, axis, speed, approach, min6, selected, onSelec
           const label = `${c.draft?.planName ?? c.id}。${num(c.metrics.convKm, 1)}km延びる。${ax.short}${num(ax.get(c.metrics))}`;
           // 「時速6km以上に限る」のときは、時速4kmの案を白抜きにして、並びと図を合わせる（監査 opus3 推-B）
           if (min6 && isSlow(c)) return <circle key={c.id} cx={x} cy={y} r={c.pareto ? 4.5 : 3} className="pls-pt pls-pt--off"><title>{label}（{isSlowCorner(c) ? "交差点の手前が時速2kmの案" : "時速4kmの案"}。並びに入れていない案）</title></circle>;
-          if (!c.pareto) return <circle key={c.id} cx={x} cy={y} r={3} className="pls-pt"><title>{label}（ほかの案に負けている案）</title></circle>;
+          if (!c.pareto) return <circle key={c.id} cx={x} cy={y} r={3} className="pls-pt"><title>{label}（{NOT_PARETO}）</title></circle>;
           return (
             <circle key={c.id} cx={x} cy={y} r={sel(c.id, selected) ? 8 : 5.5} className={`pls-pt pls-pt--front${sel(c.id, selected) ? " pls-pt--sel" : ""}`}
               tabIndex={0} role="button" aria-label={label} aria-pressed={sel(c.id, selected)}
@@ -339,7 +361,7 @@ function Detail({ c, data, lab, onTried }: { c: InvCandidate; data: InverseData;
         {verified && <Chip color="green">通りで確認済み</Chip>}
         <SlowChip c={c} />
         {sampleNo > 0 && <Chip>見本{sampleNo}と同じ</Chip>}
-        {c.pareto && <Chip color="cyan">ほかの案に負けていない</Chip>}
+        {c.pareto && <Chip color="cyan">{PARETO_SHORT}</Chip>}
       </p>
       <div className="pls-btns pls-explore__try">
         {canRun
@@ -357,7 +379,7 @@ function Detail({ c, data, lab, onTried }: { c: InvCandidate; data: InverseData;
         <div><dt>歩道を通る自転車の速さの上限</dt><dd>{speedText(c.knobs.speedKmh)} {c.knobs.speedKmh == null ? <span className="pls-delta" data-dir="same">変わりません</span> : <span className="pls-delta" data-dir="worse">▼ 遅くなる（便利さは悪化）</span>}<br /><span className="pls-small">今の「徐行」は時速10kmとみなして比べています。遅いほど安全ですが、便利さは下がります。</span></dd></div>
         <div><dt>交差点の手前の速さの上限</dt><dd>{c.knobs.approachKmh == null ? "定めなし" : `手前30m以内は時速${c.knobs.approachKmh}km`} {c.knobs.approachKmh == null ? <span className="pls-delta" data-dir="same">変わりません</span> : <span className="pls-delta" data-dir="worse">▼ 遅くなる（便利さは悪化）</span>}<br /><span className="pls-small">今は数値の定めがありません（歩道の「徐行」のまま）。止まりきれない角は、角へ向かう速さをこの上限にして数えます。</span></dd></div>
         <div><dt>簡易危険度が上がる区間</dt><dd>{num(m.riskUp)}区間 <Delta d={m.riskUp} unit="区間" lowerIsBetter /><br /><span className="pls-small">下がる区間は{num(m.riskDown)}区間</span></dd></div>
-        <div><dt>止まりきれない角</dt><dd>{num(m.corners.after)}か所 <Delta d={m.corners.after - b.corners.after} unit="か所" lowerIsBetter /><br /><span className="pls-small">今は{num(b.corners.after)}か所（自動配送ロボットの角）</span></dd></div>
+        <div><dt>止まりきれない角</dt><dd>{num(m.corners.after)}か所 <Delta d={m.corners.after - b.corners.after} unit="か所" lowerIsBetter /><br /><span className="pls-small">{baseCornerText(b)}</span></dd></div>
         <div><dt>坂の区間で簡易危険度が上がる区間</dt><dd>{num(m.slope.riskUp)}区間 <Delta d={m.slope.riskUp} unit="区間" lowerIsBetter /><br /><span className="pls-small">坂の区間は区内に{num(m.slope.links)}区間</span></dd></div>
       </dl>
       {c.street && <StreetCheck s={c.street} same={sameStreetCount(c, data)} />}
@@ -392,6 +414,11 @@ function aiText(ai: InvCandidate["ai"], verified: boolean): string {
     : `✕ AI（Opus 5.5）による読み返し：${n}項目のうち${ai.items?.filter((x) => !x.match).length}項目がねらいと違う読み方でした。条文の書き方を見直す余地があります。`;
 }
 
+/** 通りの値は、まとめと同じく現行法を100とした値で示す。目安の件数は括弧で添える（監査 final-app 推-6） */
+function streetIdx(x: { before: number; after: number }): string {
+  const raw = `（目安の件数 ${num(x.before, 1)} → ${num(x.after, 1)}）`;
+  return x.before >= NEAR_ZERO ? `現行法100 → ${idxText((x.after / x.before) * 100)}${raw}` : `現行法ではほぼ0${raw}`;
+}
 const STREET_KEYS: MetricKey[] = ["ped_conflict_near_miss", "ped_conflict_severe", "corner_conflict"];
 /** 同じ通りで確かめて、通りの値がまったく同じになったほかの案の数（監査 opus3 任-e） */
 function sameStreetCount(c: InvCandidate, data: InverseData): number {
@@ -403,13 +430,13 @@ function StreetCheck({ s, same }: { s: NonNullable<InvCandidate["street"]>; same
   return (
     <>
       <h4 className="pls-h5">通りのシミュレーション（20回）</h4>
-      <p className="pls-small">{s.name ?? "名前のない通り"}（{s.side === "left" ? "左" : "右"}側）で、改正の前後を同じ乱数で比べました。{same > 0 ? `ほかの${same}案も同じ通りで確かめました。この通りでは同じルールになるため、通りの値は同じになります。` : ""}</p>
+      <p className="pls-small">{s.name ?? "名前のない道路"}（{s.side === "left" ? "左" : "右"}側）で、改正の前後を同じ乱数で比べました。{same > 0 ? `ほかの${same}案も同じ通りで確かめました。この通りでは同じルールになるため、通りの値は同じになります。` : ""}</p>
       <ul className="pls-explore__street">
         {STREET_KEYS.filter((k) => s.metrics[k]).map((k) => {
           const x = s.metrics[k], def = METRICS[k];
           const dir = !x.significant ? "same" : (x.diff > 0) === def.lowerIsBetter ? "worse" : "better";
           return (
-            <li key={k}>{def.table}：{num(x.before, 1)} → {num(x.after, 1)}{" "}
+            <li key={k}>{def.table}：{streetIdx(x)}{" "}
               <span className="pls-delta" data-dir={dir}>{dir === "same" ? "はっきりした差なし" : `${x.diff > 0 ? "▲ 増える" : "▼ 減る"}（${dir === "worse" ? "悪化" : "改善"}）`}</span>
             </li>
           );

@@ -253,10 +253,35 @@ export function App() {
           <h2 id="license-h" className="pls-h3">ライセンス</h2>
           <Button type="text" size="sm" onClick={() => licenseRef.current?.close()}>閉じる</Button>
         </div>
-        <div className="dads-drawer__body pls-drawer__body"><pre className="pls-notices">{notices ?? "読み込んでいます"}</pre></div>
+        <div className="dads-drawer__body pls-drawer__body">{notices ? <Notices md={notices} /> : <p role="status">読み込んでいます</p>}</div>
       </dialog>
     </>
   );
+}
+
+/** ライセンスの一覧（THIRD_PARTY_NOTICES.md）を、見出し・箇条書き・ライセンスの全文の形で出す。「#」や「```」の記号は出さない（監査 final-app 任-5） */
+function Notices({ md }: { md: string }) {
+  const out: React.ReactNode[] = [];
+  const lines = md.split("\n");
+  let list: string[] = [];
+  const flush = () => { if (list.length) { out.push(<ul key={out.length}>{list.map((x, i) => <li key={i}>{x}</li>)}</ul>); list = []; } };
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (l.startsWith("```")) {
+      flush();
+      const body: string[] = [];
+      for (i++; i < lines.length && !lines[i].startsWith("```"); i++) body.push(lines[i]);
+      out.push(<pre key={out.length} className="pls-notices__text">{body.join("\n")}</pre>);
+    } else if (/^#{1,3} /.test(l)) {
+      flush();
+      const n = l.match(/^#+/)![0].length, t = l.replace(/^#+ /, "");
+      out.push(n <= 2 ? <h3 key={out.length} className="pls-h4">{t}</h3> : <h4 key={out.length} className="pls-h5">{t}</h4>);
+    } else if (l.startsWith("- ")) list.push(l.slice(2));
+    else if (l.trim()) { flush(); out.push(<p key={out.length}>{l}</p>); }
+    else flush();
+  }
+  flush();
+  return <div className="pls-notices">{out}</div>;
 }
 
 /** 画面にそのまま出せる文か（英語の項目名・JSON の場所・内部の語を含まない） */
