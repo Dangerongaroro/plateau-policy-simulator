@@ -350,7 +350,7 @@ export function buildSummary(r: RunResult, planName: string, changedPaths?: stri
       if (improved.length >= 2) p2.push(`ほかに${improved.length - 1}つの指標が良くなります。`);
       if (worsened.length >= 2) p2.push(`ほかに${worsened.length - 1}つの指標が悪くなります。`);
       p2.push(...streetCornerSentences(r, views, improved[0], worsened[0]));
-      if (p2.some((x) => /現行法を100とすると/.test(x))) p2.push("件数は、現行法を100としたときの値で比べています。");
+      if (p2.some((x) => /現行法を100とすると/.test(x))) p2.push("件数は現行法を100としたときの値で比べています。");
       if (p2.length) paras.push(p2);
     }
   }
@@ -385,7 +385,7 @@ export function cornerLead(r: RunResult): string {
 export function riskCornerNote(r: RunResult): string | null {
   const c = r.summary.city, cs = c.corners;
   return cs && cs.dangerAfter > cs.dangerBefore && c.riskDown > 0
-    ? "簡易危険度には、区間の途中の混み具合も含まれます。そのため、速さを下げる案では、止まりきれない角が増えても、区間の値は下がることがあります。"
+    ? "簡易危険度には区間の途中の混み具合も含まれます。そのため、速さを下げる案では、止まりきれない角が増えても、区間の値は下がることがあります。"
     : null;
 }
 
@@ -404,7 +404,7 @@ export function cornerSentences(r: RunResult): string[] {
       // 長い括弧にせず、2 つの文に分ける（監査 opus3 任-b）
       const ob = othersBefore(cs.byMobility, m);
       tail = v.after === cs.dangerAfter
-        ? (ob.length && cs.dangerBefore > v.before ? `。現行法の${num(cs.dangerBefore)}か所（${ob.join("・")}の角）も、この中に含まれます。` : "。")
+        ? (ob.length && cs.dangerBefore > v.before ? `。現行法の${num(cs.dangerBefore)}か所（${ob.join("・")}の角）もこの中に含まれます。` : "。")
         : `（${others.join("・")}も含めると、${num(cs.dangerBefore)}か所から${num(cs.dangerAfter)}か所）。`;
     }
     out.push(`建物などで見通しが悪く、${who}が人に気づいてから止まりきれない角は、${num(v.before)}か所から${num(v.after)}か所に${v.after > v.before ? "増えます" : "減ります"}${tail}`);
@@ -548,9 +548,10 @@ export function issueText(m: string): string | null {
     [/LLM は baseline を使えない/, () => "AIが「基準線」の根拠を使っています。この根拠はAIには使えません。"],
     [/source が (\S+) なのに根拠の引用がない/, (x) => `根拠が「${x[1] === "law" ? "条文" : "解釈"}」なのに、引用がありません。`],
     [/choiceId (\S+) が interpretationChoices にない/, (x) => `解釈が分かれる点の番号「${x[1]}」が見つかりません。`],
-    [/引用は条文にあるが、条の位置（(.+?)）が違う/, (x) => `引用した文は、${pathJa(x[1])}ではなく別の条にあります。`],
+    [/引用は条文にあるが、条の位置（(.+?)）が違う/, (x) => `引用した文は${pathJa(x[1])}ではなく別の条にあります。`],
     [/引用が入力の条文に見つからない: ?「(.+)」/, (x) => `引用した文が条文に見つかりません：「${x[1]}」`],
-    [/値 (\S+) が引用の中の数（(.*?)）と一致しない/, (x) => `値「${x[1]}」が、引用の中の数（${x[2]}）と合いません。`],
+    [/値 (\S+) が引用の中の数（(.*?)）と一致しない/, (x) => `値「${x[1]}」が引用の中の数（${x[2]}）と合いません。`],
+    [/交差点の手前の(距離|速さ) (\S+) が引用の中の数（(.*?)）と一致しない/, (x) => `交差点の手前の${x[1]}「${x[2]}」が引用の中の数（${x[3]}）と合いません。`],
     [/conditional なのに条件がない/, () => "条件つきの通行なのに、条件が書かれていません。"],
   ];
   for (const [re, f] of rules) { const x = m.match(re); if (x) return f(x); }
