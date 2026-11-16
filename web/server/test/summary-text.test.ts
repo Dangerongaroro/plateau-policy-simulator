@@ -102,7 +102,7 @@ describe.skipIf(!ok)("まとめの定型文（都市データがあるとき）"
   }, 120000);
 
   it("新たに止まりきれなくなる角と解消する角が両方あるときは差し引きだと書き、増える主体と減る主体を両方書く（監査 final-app 推-1）", async () => {
-    const r = await run("b30-kxx-vsl-a04"); // 見本 3 と同じ組
+    const r = await run("b30-kxx-vsl-a04"); // デモ 3 と同じ組
     const cs = r.summary.city.corners!;
     const n = (x: number) => x.toLocaleString("ja-JP");
     const b = buildSummary(r, "テスト案", []);
@@ -166,17 +166,17 @@ describe("増減のピルの括弧（監査 opus3 推-C）", () => {
   });
 });
 
-// 公開版の実行結果（app/demo-public/demo。見本 3 と、名前のない道路をシミュレーションした案）
+// 公開版の実行結果（app/demo-public/demo。デモ 3 と、名前のない道路をシミュレーションした案）
 const DEMO = fileURLToPath(new URL("../../app/demo-public/demo/", import.meta.url));
 const demo = (name: string) => JSON.parse(readFileSync(DEMO + name, "utf8")) as RunResult;
 const demoOk = existsSync(DEMO + "run-bike-sidewalk-3m-corner4kmh.json") && existsSync(DEMO + "run-inv-bxx-k25-vsl.json");
 
-describe.skipIf(!demoOk)("見本 3・名前のない道路の文（監査 final-recheck）", () => {
-  it("見本 3: 交差点の手前を遅くした効果を「ではありません」と言い切らない。主な理由の文は段落 2 にだけ出す（推-2・任-2）", () => {
+describe.skipIf(!demoOk)("デモ 3・名前のない道路の文（監査 final-recheck）", () => {
+  it("デモ 3: 交差点の手前を遅くした効果を「ではありません」と言い切らない。主な理由の文は段落 2 にだけ出す（推-2・任-2）", () => {
     const r = demo("run-bike-sidewalk-3m-corner4kmh.json");
-    const b = buildSummary(r, "見本3", []);
+    const b = buildSummary(r, "デモ3", []);
     const p = pinnedCornerLimits(r, metricViews(r));
-    expect(p.reason).toContain("交差点の手前を遅くしたことによる差は、はっきりしません（手前の定めがない見本1と同じ乱数で比べた結果です）。");
+    expect(p.reason).toContain("交差点の手前を遅くしたことによる差は、はっきりしません（手前の定めがないデモ1と同じ乱数で比べた結果です）。");
     expect(text(b)).not.toContain("ためではありません");
     // 段落 2 には理由と反応時間の文の両方。「仮定と限界」には反応時間の文だけを出す（SummaryScreen）
     expect(p.reaction).toMatch(/^反応時間を1\.0・1\.5秒にすると/);
@@ -184,10 +184,10 @@ describe.skipIf(!demoOk)("見本 3・名前のない道路の文（監査 final-
     expect(b.paras.flat()).toContain(p.reaction);
   });
 
-  it("見本 3: 新たに生じる角と解消する角の差し引きのカードは「合計」と言う（任-1）", () => {
+  it("デモ 3: 新たに生じる角と解消する角の差し引きのカードは「合計」と言う（任-1）", () => {
     const r = demo("run-bike-sidewalk-3m-corner4kmh.json");
     const cs = r.summary.city.corners!;
-    const card = buildSummary(r, "見本3", []).cards.find((c) => c.label === "止まりきれない角")!;
+    const card = buildSummary(r, "デモ3", []).cards.find((c) => c.label === "止まりきれない角")!;
     expect(cs.newlyDanger).toBeGreaterThan(0);
     expect(cs.resolved).toBeGreaterThan(0);
     expect(card.dir).toBe("better");

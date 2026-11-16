@@ -1,6 +1,6 @@
 {
- "generatedBy": "web/tools/calib/measure.ts --ped 0.5,1,2 --reaction 1,1.5,2,2.5 --seeds 20、uncalibrated は --ped 1/0.5282（2026-11-15、integ/next: calib・sight・roads・approach を統合したデータ。通りの選び方（pickStreet）を広げた後、見本 3 の通りを見本 1 と同じ都道402号に指定した後（5d64a9c）に作り直した）",
- "note": "見本 1・見本 2・見本 3 の感度分析。pedScale は建物から推計した歩行者の量に掛けた係数（較正値 0.528 が ×1）。reactionS は人が乗る主体（自転車・キックボード）の停止距離の反応時間 [秒]（既定は 2.5）。street の値は 20 シードの平均（件/時・100m）で、significant は対応のある差の 95% 信頼区間が 0 をまたがないこと。見本 3 の通りは、見本の定義で指定した都道402号（chiyoda-g04384・右側）で、どの条件でも同じ通りになる（見本 1・2 は条件ごとに自動で選ぶ）",
+ "generatedBy": "web/tools/calib/measure.ts --ped 0.5,1,2 --reaction 1,1.5,2,2.5 --seeds 20、uncalibrated は --ped 1/0.5282（2026-11-15、integ/next: calib・sight・roads・approach を統合したデータ。通りの選び方（pickStreet）を広げた後、デモ 3 の通りをデモ 1 と同じ都道402号に指定した後（5d64a9c）に作り直した）",
+ "note": "デモ 1・デモ 2・デモ 3 の感度分析。pedScale は建物から推計した歩行者の量に掛けた係数（較正値 0.528 が ×1）。reactionS は人が乗る主体（自転車・キックボード）の停止距離の反応時間 [秒]（既定は 2.5）。street の値は 20 シードの平均（件/時・100m）で、significant は対応のある差の 95% 信頼区間が 0 をまたがないこと。デモ 3 の通りは、デモの定義で指定した都道402号（chiyoda-g04384・右側）で、どの条件でも同じ通りになる（デモ 1・2 は条件ごとに自動で選ぶ）",
  "uncalibrated": [
   {
    "sample": 1,

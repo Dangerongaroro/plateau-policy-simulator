@@ -177,7 +177,7 @@ const loadSamples = () => {
   return readdirSync(SAMPLES_DIR).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(SAMPLES_DIR, f), "utf8")))
     .sort((a: any, b: any) => (a.order ?? 99) - (b.order ?? 99));
 };
-/** 見本の一覧（読み取り結果を同梱しているので、AI を呼ばずにすぐ結果が出る） */
+/** デモの一覧（読み取り結果を同梱しているので、AI を呼ばずにすぐ結果が出る） */
 app.get("/api/samples", (c) => c.json(loadSamples().map((x: any) => ({ id: x.id, title: x.title, description: x.description, newArticles: x.newArticles }))));
 
 const StreetPinBody = z.object({ linkId: z.string().min(1).max(80), side: z.enum(["left", "right"]).optional(), reason: z.string().max(80).optional() });
@@ -187,10 +187,10 @@ app.post("/api/run", async (c) => {
   const baseArticles = ArticleInputs.parse(body.baseArticles) as ArticleInput[];
   const newArticles = ArticleInputs.parse(body.newArticles) as ArticleInput[];
   const sample = body.sampleId ? loadSamples().find((x: any) => x.id === body.sampleId) ?? inverseSample(String(body.sampleId)) : null;
-  // 見本は、条文が見本のままのときだけ同梱の読み取り結果を使う（探した案は並びの違いを問わない）
+  // デモは、条文がデモのままのときだけ同梱の読み取り結果を使う（探した案は並びの違いを問わない）
   const fixed = sample && (JSON.stringify(sample.newArticles) === JSON.stringify(newArticles) || (sample.inverse && articleMap(sample.newArticles) === articleMap(newArticles))) ? sample.fixed : undefined;
-  // シミュレーションする通りの指定（2026-11-15）。body.street があればそれを、なければ見本の定義の street（条文が見本のままのときだけ）を使う。
-  // どちらもなければ、影響の大きい通りを自動で選ぶ。画面からは送らない（見本 3 を見本 1 と同じ通りで比べるため）
+  // シミュレーションする通りの指定（2026-11-15）。body.street があればそれを、なければデモの定義の street（条文がデモのままのときだけ）を使う。
+  // どちらもなければ、影響の大きい通りを自動で選ぶ。画面からは送らない（デモ 3 をデモ 1 と同じ通りで比べるため）
   const street = StreetPinBody.optional().parse(body.street) ?? (fixed && sample?.street ? StreetPinBody.parse(sample.street) : undefined);
   const provider = pickProvider(body.provider);
   const job = startJob("run", async (log, self) => runAmendment({

@@ -1,4 +1,4 @@
-// 見本の区内の当てはめの数値（区間数・簡易危険度が上がる/下がる区間数・歩道を通れる延長・止まりきれない角）を出す。
+// デモの区内の当てはめの数値（区間数・簡易危険度が上がる/下がる区間数・歩道を通れる延長・止まりきれない角）を出す。
 // データ（roads.json・road-attrs.json など）を作り直したときに、前後の数値を比べるために使う。AI は呼ばない。
 // 使い方: npx tsx scripts/city-metrics.ts [DATA_DIR]   （既定は web/data）
 import { readdirSync, readFileSync } from "node:fs";

@@ -7,7 +7,7 @@
 **この 4 つが詳細の正。食い違うときは下の「統括の決定」が優先。**
 
 ## 統括の決定
-- アプリ名「道の条文ラボ」。副題「PLATEAUの道路と建物で、条文の改正を試す」。政府・デジタル庁の名前やロゴは使わない。フッターに「政府の提供するサービスではありません」。
+- アプリ名「道の条文ラボ」。副題「PLATEAUの道路と建物で、条文の改正の実験場」。政府・デジタル庁の名前やロゴは使わない。フッターに「政府の提供するサービスではありません」。
 - 手順は 3 つ: ① 条文 ② シミュレーション（進行中だけの表示） ③ まとめ。画面は「条文」と「まとめ」の 2 枚＋開閉する詳細。7 タブ・ティッカー・株価ボード風の濃紺パネル・比較タブ・提案タブ・感度分析の画面・地区タブは捨てる。
 - デザイン: B2 のとおり DADS の公式トークン（@digital-go-jp/design-tokens@2.1.0）と公式 HTML 版コンポーネントの CSS を取り込む（MIT。LICENSE と THIRD_PARTY_NOTICES）。キーカラーは cyan 系（B2）。1 カラム 46rem、地図と表だけ広く。改善＝緑、悪化＝赤、はっきりした差なし＝灰。色に必ず ▲▼ と文字を添える。
 - 文言: D2 の決まり・用語集・表をそのまま使う。「簡易危険度」「まとめ」。数字と単位の間に空白なし。
@@ -19,14 +19,14 @@
 
 ## サーバ API（統括が実装済み。web/server/src/main.ts・run.ts）
 - `GET /api/baseline` → `{ articles: ArticleInput[], spec: RuleSpec }`（現行法の条文の束と、条文から作った基準線（専門家の確認前））
-- `GET /api/samples` → `[{ id, title, description, newArticles }]`（見本。読み取り結果を同梱、AI を呼ばずにすぐ結果が出る）
-- `POST /api/run { baseArticles, newArticles, provider?, sampleId? }` → `{ jobId, fixed }`。ジョブ `GET /api/jobs/:id` → `{ state, stage, stages, progress[], result?: RunResult, error? }`。stage は `base|amend|city|street|summary`（見本は city から）。RunResult は run.ts の型（summary.ruleChanges・city（区内の集計・主体ごとの歩道を通れる延長・影響の大きい通り 5 本）・street（影響最大の通り 1 本を改正前後で同じ乱数で 20 シード、指標ごとに before/after/diff/ci95/significant）・assumptions・warnings）と、city（全区間の riskIndex/baseRiskIndex 等）、base.spec / amended.spec。
+- `GET /api/samples` → `[{ id, title, description, newArticles }]`（デモ。読み取り結果を同梱、AI を呼ばずにすぐ結果が出る）
+- `POST /api/run { baseArticles, newArticles, provider?, sampleId? }` → `{ jobId, fixed }`。ジョブ `GET /api/jobs/:id` → `{ state, stage, stages, progress[], result?: RunResult, error? }`。stage は `base|amend|city|street|summary`（デモは city から）。RunResult は run.ts の型（summary.ruleChanges・city（区内の集計・主体ごとの歩道を通れる延長・影響の大きい通り 5 本）・street（影響最大の通り 1 本を改正前後で同じ乱数で 20 シード、指標ごとに before/after/diff/ci95/significant）・assumptions・warnings）と、city（全区間の riskIndex/baseRiskIndex 等）、base.spec / amended.spec。
 - `POST /api/draft { articles, goal, provider? }` → ジョブ。結果 `{ draft: { title, rationale, amendments[] }, newArticles, errors[] }`（AI 起草。1 回だけ）
 - `GET /api/city/links`（地図用の道路、gzip 約 0.2MB）、`POST /api/city/simulate`、`GET /api/egov/known`・`/api/egov/article`、`GET /api/llm/providers`
-- 速さの実測: 改正の読み取り 約 25〜30 秒（変わった条だけ）、区内の当てはめ 約 0.6〜1.3 秒（角と勾配を含む）、通りのシミュレーション 20 シード 約 3 秒、見本は数秒。ジョブの確認は 500ms おき。
+- 速さの実測: 改正の読み取り 約 25〜30 秒（変わった条だけ）、区内の当てはめ 約 0.6〜1.3 秒（角と勾配を含む）、通りのシミュレーション 20 シード 約 3 秒、デモは数秒。ジョブの確認は 500ms おき。
 
 ## 画面の流れ（A2 を基に）
-1. 開くと ① 条文。先頭に見本のカード（「見本を開く」→ 条文に見本の改正が入る → 「シミュレーションを開始」で数秒でまとめ）。
+1. 開くと ① 条文。先頭にデモのカード（「デモを開く」→ 条文にデモの改正が入る → 「シミュレーションを開始」で数秒でまとめ）。
 2. ① 条文: 関係する条（第 17 条の 2、第 63 条の 4 など、現行法の束から）を開いて編集。e-Gov から条を追加。編集した所は新旧対照表（改正後｜改正前、変更部分に傍線）で真下に出る。「AIで文案を作成」（目的を書く→文案が対照表で出る→取り込む／取り込まない）。主ボタン「シミュレーションを開始」1 つ。
 3. ② 進行中: 段階のチェックリスト（D2 の文言）と経過時間。読み取りの段階では、変わった条文を表示。
 4. ③ まとめ: 結論（D2 の定型文）、通行ルールの変化（主体・場所・前→後・根拠の文言）、数値カード（区内で通行が変わる道路の延長／簡易危険度が上がる区間数／影響が最も大きい通りでの歩行者との接近の変化（差がはっきりしないときは灰色）など D2 の 4 つ）、2D 地図（区内の色分け、影響の大きい通りに印）、仮定と限界 3 行。その下に開閉する詳細: 規則の読み取り結果（主体×区画の表、値を押すと根拠の文言）、通りのシミュレーション（数値の表・2D 横断面ライブ・「3Dで見る」）、影響の大きい通りの一覧、使ったデータと出典。ボタン「条文に戻って直す」「印刷・PDF」。

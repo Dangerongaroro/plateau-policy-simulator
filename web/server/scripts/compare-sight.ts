@@ -1,4 +1,4 @@
-// 角の見通し（intersections.json）の版どうしで、見本 1・見本 2 の「止まりきれない角」と見通しの分布を比べる。AI は呼ばない。
+// 角の見通し（intersections.json）の版どうしで、デモ 1・デモ 2 の「止まりきれない角」と見通しの分布を比べる。AI は呼ばない。
 // 使い方: npx tsx scripts/compare-sight.ts <前の版の intersections.json> [<新しい版>（既定 data/city/intersections.json）]
 import { existsSync, mkdirSync, readFileSync, symlinkSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

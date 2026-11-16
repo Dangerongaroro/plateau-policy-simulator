@@ -1,6 +1,6 @@
 // 通りの 3D 表示。CesiumJS 1.146.0（Cesium ion は使わない）＋ PLATEAU 3D Tiles（道路 LOD3 → 建物 LOD2 の順）＋ 地理院タイル。
 // 「3Dで見る」を押したときだけ動的 import で読む。requestRenderMode で、再生中だけ描き直す（C2 §3-2）。
-// 2026-11-11: 通りの両端の角の見通しを描く。見通しの線（建物にさえぎられずに見える所どうし）と、歩道を走る車両が止まるのに要る距離の所どうしの線、
+// 2026-11-11: 通りの両端の角の見通しを描く。見通しの線（建物にさえぎられずに見える所どうし）と、歩道を走る車両が止まるまでの距離の所どうしの線、
 // その線をさえぎる建物を色で示す（見通しの計算は tools/city/intersections、建物 LOD2 の壁を目の高さで切った線から）。
 // 2026-11-15: 見通しの計算に、目の高さに届く都市設備（frn）と植生（veg）を足した。角の場面では frn・veg の LOD3 を読み、
 // さえぎった物の種類（建物・街路樹・植え込み・設備）と、その所を示す。
@@ -59,7 +59,7 @@ export function cornerCaption(cv: CornerView, blocker: BlockerState = "found"): 
   if (!cv.mob || cv.stopAfter == null) return `${where}${other}：見通し${sight}。改正案では、この側の歩道を走れる車両はありません。`;
   const who = MOB_LABEL[cv.mob as Mob];
   if (!cv.dangerAfter) return `${where}${other}：見通し（青い線）${sight}。改正案で歩道を走る${who}が止まるまでの約${num(cv.stopAfter, 1)}m（緑の点）は、見通しの中に収まります。`;
-  const head = `${where}${other}：見通し（青い線）${sight}。改正案で歩道を走る${who}は止まるまでに約${num(cv.stopAfter, 1)}m要ります。その距離にある2つの点を結ぶ赤い点線は、`;
+  const head = `${where}${other}：見通し（青い線）${sight}。改正案で歩道を走る${who}が止まるまでの距離は約${num(cv.stopAfter, 1)}mです。その距離にある2つの点を結ぶ赤い点線は、`;
   if (blocker === "found") return `${head}${what}（赤）にさえぎられて見えません。`;
   if (blocker === "searching") return `${head}${what}にさえぎられて見えません（さえぎる${what}を探しています）。`;
   return `${head}${what}にさえぎられて見えません。さえぎる${what}は色分けできませんでした（見通しの値は計算済みです）。`;
@@ -182,7 +182,7 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
         dot(cv.blockPoint, eye, col);
         label(Cartesian3.fromDegrees(cv.blockPoint[0], cv.blockPoint[1], eye), `さえぎる物：${BLOCKER_LABEL[cv.blockedBy]}${cv.blockerLabel && cv.blockedBy === "furniture" ? `（${cv.blockerLabel}）` : ""}`, col, 10);
       }
-      // 止まるのに要る距離 s の所どうし（改正案）
+      // 止まるまでの距離 s の所どうし（改正案）
       if (cv.mob && cv.stopAfter != null) {
         const s = cv.stopAfter;
         const As = offset(cv.p, cv.bearings[0], s), Bs = offset(cv.p, cv.bearings[1], s);
@@ -190,7 +190,7 @@ export default function Map3D({ section, spec, demand, ends, focus = "street" }:
         if (cv.dangerAfter) line(As, Bs, eye, new PolylineDashMaterialProperty({ color: BAD, dashLength: 12 }), 4);
         dot(As, eye, Color.fromCssColorString(MOBILITY_COLORS[cv.mob])); dot(Bs, eye, Color.fromCssColorString(MOBILITY_COLORS.pedestrian));
         // 文字は 2 つの点の真ん中の上に置き、端の点（人・車両の印）に重ねない（監査 opus3 任-f）
-        label(Cartesian3.fromDegrees((As[0] + Bs[0]) / 2, (As[1] + Bs[1]) / 2, eye + 0.6), `${MOB_LABEL[cv.mob as Mob]}が止まるのに ${num(s, 1)}m${cv.dangerAfter ? "（▲ 見えない）" : "（止まれる）"}`, col, 46);
+        label(Cartesian3.fromDegrees((As[0] + Bs[0]) / 2, (As[1] + Bs[1]) / 2, eye + 0.6), `${MOB_LABEL[cv.mob as Mob]}が止まるまでの距離 ${num(s, 1)}m${cv.dangerAfter ? "（▲ 見えない）" : "（止まれる）"}`, col, 46);
       }
     };
 

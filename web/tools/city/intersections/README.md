@@ -23,7 +23,7 @@ cd ../intersections && python3 -I build_intersections.py --frn-dir DIR/udx/frn -
 python3 -I build_intersections.py --buildings-only --out /tmp/x.json --stats /tmp/x.stats.json   # 建物だけ（2026-11-11 の版と同じ値）
 python3 -I inspect_street_objects.py --frn-dir DIR/udx/frn --veg-dir DIR/udx/veg --out ../../../data/city/street-objects.stats.json  # 都市設備・植生の中身の集計
 node --experimental-strip-types ../../../data/city/check-intersections.ts
-cd ../../../server && npx tsx scripts/compare-sight.ts <前の版の intersections.json>   # 見本 1・2 の止まりきれない角を前の版と比べる
+cd ../../../server && npx tsx scripts/compare-sight.ts <前の版の intersections.json>   # デモ 1・2 の止まりきれない角を前の版と比べる
 ```
 
 - 必要なもの: `build_roads.py` と同じ（numpy・scipy・Pillow・scikit-image）。`build_roads.py` の関数を読み込んで使う。

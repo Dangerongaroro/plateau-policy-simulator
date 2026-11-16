@@ -1,6 +1,6 @@
 // 探索の結果（data/inverse/explore.json）の文だけを、今の explore.ts（GOALS）と draft.ts（keyPoints・planName）に合わせて書き直す。
 // 数値・並び・AI の読み返しは変えない（探索をやり直さずに、画面に出る文だけを直すため。2026-11-15）。
-// 2026-11-16: 現行法（base）と見本の、主体ごとの止まりきれない角の数（corners.byMobility）がなければ、区内を計算し直して足す（画面の「今は254か所（…）」の内訳に使う）。
+// 2026-11-16: 現行法（base）とデモの、主体ごとの止まりきれない角の数（corners.byMobility）がなければ、区内を計算し直して足す（画面の「今は254か所（…）」の内訳に使う）。
 // 使い方: npx tsx scripts/refresh-inverse-text.ts
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -27,7 +27,7 @@ for (const c of d.candidates) {
   const p = keyPoints(k), n = planName(k);
   if (JSON.stringify(p) !== JSON.stringify(c.draft.points) || n !== c.draft.planName) { c.draft.points = p; c.draft.planName = n; points++; }
 }
-// 現行法と見本の主体ごとの角の数
+// 現行法とデモの主体ごとの角の数
 let mobs = 0;
 if (!d.base.corners.byMobility || d.samples.some((x: any) => !x.metrics.corners.byMobility)) {
   const gold = RuleSpec.parse(JSON.parse(readFileSync(join(DATA, "baseline/current-law.rulespec.json"), "utf8")));

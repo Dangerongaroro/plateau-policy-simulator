@@ -284,7 +284,7 @@ del.pls-diff { text-decoration: underline 2px; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
-/* 見本の改正案（2 枚を横に並べる。狭い画面では縦） */
+/* デモ用の改正案（2 枚を横に並べる。狭い画面では縦） */
 .pls-samples { margin: 1.5rem 0; }
 .pls-samples__list { list-style: none; padding: 0; margin: .75rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; }
 .pls-samples__list .pls-card { margin: 0; display: flex; flex-direction: column; align-items: flex-start; }
@@ -404,7 +404,7 @@ textarea.pls-law-text { resize: none; overflow: hidden; min-height: 3.5rem; }
 .pls-explore-entry p { margin: 0; }
 .pls-explore-entry > .dads-button { flex: none; }
 .pls-samples .pls-explore-entry { margin: 1rem 0 0; padding-block: 1rem; }
-/* 見本のカードの横に、PLATEAU の 3D で角を見た絵を添える（監査 opus2 推-4） */
+/* デモのカードの横に、PLATEAU の 3D で角を見た絵を添える（監査 opus2 推-4） */
 .pls-samples__wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); gap: 1rem; align-items: start; margin-top: .75rem; }
 .pls-samples__wrap .pls-samples__list { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pls-samples__credit { display: block; margin-top: .125rem; font-size: 11px; line-height: 1.4; color: var(--color-neutral-solid-gray-600); }
@@ -415,7 +415,7 @@ textarea.pls-law-text { resize: none; overflow: hidden; min-height: 3.5rem; }
 .pls-sample__desc { font-size: var(--font-size-14); line-height: 1.6; margin: 0 0 .75rem; }
 .pls-samples__fig img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--color-neutral-solid-gray-200); }
 .pls-samples__fig figcaption { margin: .375rem 0 0; font-size: var(--font-size-14); line-height: 1.5; }
-/* 幅 1280px 前後では絵を少し小さくして、見本のカードの名前を 2 行に収める（1280×800 で「目標から探す」まで 1 画面に。監査 opus3 任-c） */
+/* 幅 1280px 前後では絵を少し小さくして、デモのカードの名前を 2 行に収める（1280×800 で「目標から探す」まで 1 画面に。監査 opus3 任-c） */
 @media (max-width: 1399px) { .pls-samples__wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 14rem); } }
 @media (max-width: 1100px) { .pls-samples__wrap { grid-template-columns: 1fr; } .pls-samples__fig { max-width: 24rem; } }
 @media (max-width: 640px) { .pls-samples__wrap .pls-samples__list { grid-template-columns: 1fr; } }

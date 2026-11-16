@@ -41,7 +41,7 @@ export interface RunSummary {
     /** 勾配 [%]（centerline の始点→終点で上りが正）。LOD3 がなければ null */
     grade?: { pct: number; maxPct: number | null } | null;
     ends?: StreetEnd[];
-    /** 通りを指定して選んだとき（見本 3 は見本 1 と同じ通り）。reason は「見本1と同じ通りで比べる」など。古い結果・自動で選んだときはない */
+    /** 通りを指定して選んだとき（デモ 3 はデモ 1 と同じ通り）。reason は「デモ1と同じ通りで比べる」など。古い結果・自動で選んだときはない */
     pinned?: { reason: string | null };
   };
   /** 歩行者の量の較正（サーバ run.ts の pedCalibration）。古い結果にはない */

@@ -1,4 +1,4 @@
-// 公開版（見本だけ動く静的版）の JSON を作る。ローカルサーバ（127.0.0.1:8787）が動いている状態で実行する。
+// 公開版（デモだけ動く静的版）の JSON を作る。ローカルサーバ（127.0.0.1:8787）が動いている状態で実行する。
 // 出力: web/app/demo-public/demo/*.json（都市データを含むので Git に入れない）。その後 npm run build:static -w @pls/app。
 // 使い方: node --experimental-strip-types tools/demo/build-static-data.ts [http://127.0.0.1:8787]
 import { mkdirSync, writeFileSync } from "node:fs";

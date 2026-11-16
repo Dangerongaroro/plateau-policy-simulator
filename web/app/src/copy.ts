@@ -2,7 +2,7 @@
 import type { MetricKey } from "@pls/schema";
 
 export const APP_NAME = "道の条文ラボ";
-export const APP_TAGLINE = "PLATEAUの道路と建物で、条文の改正を試す";
+export const APP_TAGLINE = "PLATEAUの道路と建物で、条文の改正の実験場";
 
 export type Mob = "pedestrian" | "bicycle" | "escooter" | "escooter_sidewalk" | "delivery_robot" | "car" | "av_l4";
 export type ZoneKey = "sidewalk" | "sidewalk_bike" | "bike_lane" | "roadway";

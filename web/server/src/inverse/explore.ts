@@ -25,7 +25,7 @@ export interface CityMetrics {
   /** 止まりきれない角（規則どおりに歩道を走っても、建物 LOD2 の壁から計算した見通しの中で止まれない角）の数 */
   corners: {
     before: number; after: number; newlyDanger: number; resolved: number;
-    /** 主体ごとの止まりきれない角の数（重なりあり。2026-11-16 追加。古い探索結果では、現行法（base）と見本にだけ refresh-inverse-text.ts で足してある） */
+    /** 主体ごとの止まりきれない角の数（重なりあり。2026-11-16 追加。古い探索結果では、現行法（base）とデモにだけ refresh-inverse-text.ts で足してある） */
     byMobility?: Partial<Record<Mobility, { before: number; after: number }>>;
   };
   /** 坂の区間（LOD3 の標高から求めた勾配の大きさが 2% 以上） */

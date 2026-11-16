@@ -11,7 +11,7 @@ export interface InvMetrics {
   riskUp: number; riskDown: number; changedLinks: number; changedLengthKm: number;
   corners: {
     before: number; after: number; newlyDanger: number; resolved: number;
-    /** 主体ごとの止まりきれない角の数（重なりあり。2026-11-16。現行法と見本にだけある） */
+    /** 主体ごとの止まりきれない角の数（重なりあり。2026-11-16。現行法とデモにだけある） */
     byMobility?: Partial<Record<"bicycle" | "escooter_sidewalk" | "delivery_robot", { before: number; after: number }>>;
   };
   slope: { links: number; riskUp: number; riskDown: number; cornersBefore: number; cornersAfter: number };
@@ -46,12 +46,12 @@ export interface InvStreet {
 }
 export interface InvCandidate {
   id: string; knobs: InvKnobs; metrics: InvMetrics; pareto: boolean;
-  /** パレート最適の案・見本と同じ案・目標の上位の案だけに付く */
+  /** パレート最適の案・デモと同じ案・目標の上位の案だけに付く */
   draft?: { planName: string; points: string[]; rows: InvRow[]; check: InvCheck };
   /** 通りのシミュレーション（20 回）で確かめた結果 */
   street?: InvStreet | null;
   ai?: InvAi;
-  /** 見本と同じ案なら、その見本の id */
+  /** デモと同じ案なら、そのデモの id */
   sampleId?: string;
 }
 export interface InvGoal {

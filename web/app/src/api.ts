@@ -53,10 +53,10 @@ const liveApi = {
   inverse: () => getJson<InverseData>("/api/inverse").then(expandInverse),
 };
 
-/** 公開版（静的配信、VITE_STATIC=1 で build）。サーバを持たず、見本の結果を前もって作った JSON から返す。
+/** 公開版（静的配信、VITE_STATIC=1 で build）。サーバを持たず、デモの結果を前もって作った JSON から返す。
  *  条文を書き換えた案・AI の文案・e-Gov の取り込みはローカル版だけで使える。 */
 export const IS_STATIC = import.meta.env.VITE_STATIC === "1";
-const STATIC_ONLY = "公開版では、見本の改正案だけを試せます。条文を書き換えて試すには、ローカル版を使ってください。";
+const STATIC_ONLY = "公開版では、デモ用の改正案だけを試せます。条文を書き換えて試すには、ローカル版を使ってください。";
 const demo = <T>(name: string) => req<T>(`${import.meta.env.BASE_URL}demo/${name}.json`);
 const staticJobs = new Map<string, { sampleId: string; startedAt: number }>();
 const STATIC_STAGES = ["city", "street", "summary"];
@@ -93,7 +93,7 @@ const staticApi: typeof liveApi = {
   job: async <T>(id: string): Promise<Job<T>> => {
     const j = staticJobs.get(id);
     if (!j) throw new ApiError("途中で処理が止まりました。");
-    // 見本は結果を前もって作ってあるので、段階の表示だけ短く見せる
+    // デモは結果を前もって作ってあるので、段階の表示だけ短く見せる
     const k = Math.min(STATIC_STAGES.length, Math.floor((Date.now() - j.startedAt) / 450));
     const base = { id, kind: "run", startedAt: j.startedAt, stages: STATIC_STAGES, progress: STATIC_STAGES.slice(0, Math.min(k + 1, 3)).map((x) => STATIC_LABELS[x]!) };
     if (k < STATIC_STAGES.length) return { ...base, state: "running", stage: STATIC_STAGES[k] };

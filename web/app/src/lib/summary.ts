@@ -420,7 +420,7 @@ export function cornerSentences(r: RunResult): string[] {
     const who = m ? `歩道を走る${MOB_LABEL[m]}` : "歩道を走る車両";
     const mixed = mixedMobText(cs);
     if (mixed) {
-      // 増える主体と減る主体が混じるとき（見本 3 など）は、両方を書く。減った主体だけが主語に見えないようにする（監査 final-app 推-1・final-tech 4）
+      // 増える主体と減る主体が混じるとき（デモ 3 など）は、両方を書く。減った主体だけが主語に見えないようにする（監査 final-app 推-1・final-tech 4）
       const same = (Object.entries(cs.byMobility) as [Mob, { before: number; after: number }][]).filter(([, x]) => x.after === x.before).map(([k]) => MOB_LABEL[k]);
       out.push(`建物などで見通しが悪く、歩道を走る車両が人に気づいてから止まりきれない角は、${mixed}。${same.length ? `${same.join("・")}も含めた合計は` : "合計は"}${num(cs.dangerBefore)}か所から${num(cs.dangerAfter)}か所です。`);
       const ap = (r.amended.spec.mobilities.bicycle.zones.sidewalk.cornerApproach?.value ?? null) as ApproachValue | null;
@@ -466,7 +466,7 @@ export function streetReason(r: RunResult): string {
   const cv = cornerViews(st.ends).find((x) => x.ahead);
   // 「変化の大きい名前のない道路」は読みにくいので、名前がないときは「通り（名前のない道路）」と言う（監査 final-recheck 任-5）
   const name = st.name ?? `通り（${UNNAMED_ROAD}）`;
-  // 見本の定義で通りを決めたとき（見本 3 は見本 1 と同じ通りで比べる。2026-11-15）
+  // デモの定義で通りを決めたとき（デモ 3 はデモ 1 と同じ通りで比べる。2026-11-15）
   if (st.pinned) return st.pinned.reason ? `通りのシミュレーションは${st.pinned.reason}ため、${name}で行いました。` : `通りのシミュレーションは${name}で行いました。`;
   return cv && cv.dangerAfter !== cv.dangerBefore
     ? `通りのシミュレーションは、改正によって先の角で${cv.dangerAfter ? "止まりきれなくなる" : "止まれるようになる"}通りのうち、変化の大きい${name}で行いました。`
@@ -481,7 +481,7 @@ function streetCornerSentences(r: RunResult, views: MetricView[], imp?: MetricVi
   if (st && cv && cv.mob && cv.stopAfter != null) {
     const sight = cv.capped ? `${num(cv.sightM, 0)}m以上` : `${m1(cv.sightM)}m`;
     const who = `歩道を走る${MOB_LABEL[cv.mob as Mob]}`;
-    if (cv.dangerAfter) out.push(`この通りの先の角は、${BLOCKER_LABEL[cv.blockedBy ?? "building"]}で見通しが${sight}しかありません。改正案では、${who}が止まるまでに約${num(cv.stopAfter, 1)}m要るので、人が見えてからでは止まりきれません。`);
+    if (cv.dangerAfter) out.push(`この通りの先の角は、${BLOCKER_LABEL[cv.blockedBy ?? "building"]}で見通しが${sight}しかありません。改正案では、${who}が止まるまでの距離が約${num(cv.stopAfter, 1)}mあるので、人が見えてからでは止まりきれません。`);
     else out.push(`この通りの先の角は、見通しが${sight}あります。改正案では、${who}は約${num(cv.stopAfter, 1)}mで止まれるので、人が見えてからでも間に合います。`);
   }
   const v = views.find((x) => x.key === "corner_conflict");
@@ -493,8 +493,8 @@ function streetCornerSentences(r: RunResult, views: MetricView[], imp?: MetricVi
 }
 
 /**
- * 見本 3（見本 1 と同じ通りに指定し、交差点の手前の速さを定めた案）で、角での出会い頭が増えるときの読み方と限界（監査 final-tech 2・5）。
- * 反応時間を変えたときの値は感度分析（data/calibration/sensitivity.json）の同じ通りの行から出す。見本 1 との対の比較は監査の計算（20 回）による。
+ * デモ 3（デモ 1 と同じ通りに指定し、交差点の手前の速さを定めた案）で、角での出会い頭が増えるときの読み方と限界（監査 final-tech 2・5）。
+ * 反応時間を変えたときの値は感度分析（data/calibration/sensitivity.json）の同じ通りの行から出す。デモ 1 との対の比較は監査の計算（20 回）による。
  */
 export function pinnedCornerLimits(r: RunResult, views: MetricView[]): { reason: string | null; reaction: string | null } {
   const none = { reason: null, reaction: null };
@@ -502,8 +502,8 @@ export function pinnedCornerLimits(r: RunResult, views: MetricView[]): { reason:
   const ap = r.amended.spec.mobilities.bicycle.zones.sidewalk.cornerApproach?.value as ApproachValue | null | undefined;
   const v = views.find((x) => x.key === "corner_conflict");
   if (!st?.pinned || !ap?.required || !v || v.dir !== "worse") return none;
-  // 見本 3 − 見本 1 は ＋6.3±10.0（20 回）で、言えるのは「差ははっきりしない」まで。「ためではありません」と言い切らない（監査 final-recheck 推-2）
-  const reason = "角での出会い頭が現行法より多い主な理由は、歩道を開いたことで、歩道から角に来る自転車が増えたことです。交差点の手前を遅くしたことによる差は、はっきりしません（手前の定めがない見本1と同じ乱数で比べた結果です）。";
+  // デモ 3 − デモ 1 は ＋6.3±10.0（20 回）で、言えるのは「差ははっきりしない」まで。「ためではありません」と言い切らない（監査 final-recheck 推-2）
+  const reason = "角での出会い頭が現行法より多い主な理由は、歩道を開いたことで、歩道から角に来る自転車が増えたことです。交差点の手前を遅くしたことによる差は、はっきりしません（手前の定めがないデモ1と同じ乱数で比べた結果です）。";
   const rows = (sensitivity.rows as { sample: number; cond: { reactionS?: number }; street?: { linkId?: string; side?: string; corner_conflict?: StreetMetric } | null }[])
     .filter((x) => x.sample === 3 && x.cond.reactionS != null && x.cond.reactionS < 2 && x.street?.linkId === st.linkId && x.street?.side === st.side && x.street.corner_conflict)
     .sort((a, b) => a.cond.reactionS! - b.cond.reactionS!);

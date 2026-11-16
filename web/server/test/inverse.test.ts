@@ -52,7 +52,7 @@ describe("条文への書き起こしと、条文 → RuleSpec の決定的な�
       expect(c.validate.errors).toBe(0);
     }
   });
-  it("見本 2 件と同じ組は、見本とまったく同じ条文になる（見本の条文の書き方に合わせた）", () => {
+  it("デモ 2 件と同じ組は、デモとまったく同じ条文になる（デモの条文の書き方に合わせた）", () => {
     expect(JSON.stringify(draftArticles(base, parseKnobsId("b30-kxx-vsl")!).newArticles)).toBe(JSON.stringify(sample("bike-sidewalk-3m").newArticles));
     expect(JSON.stringify(draftArticles(base, parseKnobsId("b30-kxx-v06")!).newArticles)).toBe(JSON.stringify(sample("bike-sidewalk-3m-6kmh").newArticles));
   });
@@ -157,7 +157,7 @@ describe("パレート最適と目標", () => {
 });
 
 describe.skipIf(!hasCity)("区内での評価（都市データがあるとき）", () => {
-  it("見本と同じ組のひな形の読み取りは、見本の AI の読み取りと区内の指標がすべて同じ", () => {
+  it("デモと同じ組のひな形の読み取りは、デモの AI の読み取りと区内の指標がすべて同じ", () => {
     const city = loadCity(DATA);
     const before = screenCity(city, gold, gold, DEFAULT_BEHAVIOR);
     for (const [sid, id] of [["bike-sidewalk-3m", "b30-kxx-vsl"], ["bike-sidewalk-3m-6kmh", "b30-kxx-v06"], ["bike-sidewalk-3m-corner4kmh", "b30-kxx-vsl-a04"]]) {
@@ -183,7 +183,7 @@ describe.skipIf(!existsSync(EXPLORE))("探索の結果（data/inverse/explore.js
     const weak = items.filter((a) => !items.some((b) => b !== a && allWorse(a.metrics, b.metrics))).length;
     expect(weak).toBeGreaterThan(front.size);
   });
-  it("現行法と見本には、主体ごとの止まりきれない角の数がある（画面の「今は254か所。うち…」に使う）", () => {
+  it("現行法とデモには、主体ごとの止まりきれない角の数がある（画面の「今は254か所。うち…」に使う）", () => {
     const by = d.base.corners.byMobility;
     expect(by).toBeDefined();
     expect(Math.max(...Object.values(by as Record<string, { after: number }>).map((x) => x.after))).toBeLessThanOrEqual(d.base.corners.after);

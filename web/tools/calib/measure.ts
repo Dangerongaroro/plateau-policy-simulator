@@ -1,8 +1,8 @@
-// 見本（既定はすべて）と区内の主な数値を、サーバを立てずに計算して表にする（較正の前後比較と感度分析）。
+// デモ（既定はすべて）と区内の主な数値を、サーバを立てずに計算して表にする（較正の前後比較と感度分析）。
 // 使い方（web/ で）: npx tsx tools/calib/measure.ts OUT.json [--ped 0.5,1,2] [--reaction 1,1.5,2,2.5] [--seeds 20] [--samples id1,id2]
 //   --ped      : 歩行者の量に掛ける倍率（較正した値を 1 とする）。複数書くと感度分析
 //   --reaction : 停止距離の反応時間 [秒] をすべての車両系でこの値にする（感度分析）。書かなければ主体ごとの既定値
-// 出力: OUT.json（行ごとに 見本・条件・止まりきれない角・簡易危険度・通りの 3 指標）。標準出力にも表を出す。
+// 出力: OUT.json（行ごとに デモ・条件・止まりきれない角・簡易危険度・通りの 3 指標）。標準出力にも表を出す。
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { RuleSpec, SimConfig, type Demand, type RoadSection, type ScenarioResult } from "@pls/schema";
@@ -23,7 +23,7 @@ const seeds = Number(opt("--seeds") ?? 20);
 const conds: CityOptions[] = [...peds.map((k) => ({ pedScaleMult: k })), ...reactions.map((r) => ({ reactionS: r }))];
 
 const articles = JSON.parse(readFileSync(join(DATA, "baseline", "current-law.articles.json"), "utf8"));
-// 見本は --samples で id を選ぶ（既定は data/samples のすべてを order の順に。2026-11-15 の統合で見本 3 が加わった）
+// デモは --samples で id を選ぶ（既定は data/samples のすべてを order の順に。2026-11-15 の統合でデモ 3 が加わった）
 const sampleIds = opt("--samples")?.split(",");
 const samples = readdirSync(join(DATA, "samples")).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(DATA, "samples", f), "utf8")))
   .filter((s) => !sampleIds || sampleIds.includes(s.id)).sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
@@ -46,7 +46,7 @@ for (const c of conds) {
       behavior: DEFAULT_BEHAVIOR, baseDemand: DEFAULT_DEMAND,
       fixed: { base: RuleSpec.parse(s.fixed.base), amended: RuleSpec.parse(s.fixed.amended), changedPaths: s.fixed.changedPaths },
       simulate: (spec, section, demand) => simulate(spec, section, demand, c.reactionS), onStage: () => {},
-      street: s.street, // 見本の定義の通り（見本 3 は見本 1 と同じ通り。2026-11-15）
+      street: s.street, // デモの定義の通り（デモ 3 はデモ 1 と同じ通り。2026-11-15）
     });
     const sc = r.summary.city, st = r.summary.street;
     const m = (k: string) => { const x = (st?.metrics as any)?.[k]; return x ? { before: +x.before.toFixed(3), after: +x.after.toFixed(3), diff: +x.diff.toFixed(3), ci95: +x.ci95.toFixed(3), significant: x.significant } : null; };
@@ -58,7 +58,7 @@ for (const c of conds) {
     };
     rows.push(row);
     const f = (x: any) => x ? `${x.before}→${x.after}${x.significant ? "*" : ""}` : "-";
-    console.log([`見本${s.order}`, JSON.stringify(c), `ped×${row.pedScale}`, `角 ${sc.corners?.dangerBefore}→${sc.corners?.dangerAfter}`, `危険度 ▲${sc.riskUp} ▼${sc.riskDown}`,
+    console.log([`デモ${s.order}`, JSON.stringify(c), `ped×${row.pedScale}`, `角 ${sc.corners?.dangerBefore}→${sc.corners?.dangerAfter}`, `危険度 ▲${sc.riskUp} ▼${sc.riskDown}`,
       `通り ${st?.name ?? st?.linkId}`, `角の出会い頭 ${f(row.street?.corner_conflict)}`, `ヒヤリ ${f(row.street?.ped_conflict_near_miss)}`, `重大 ${f(row.street?.ped_conflict_severe)}`].join(" | "));
   }
 }

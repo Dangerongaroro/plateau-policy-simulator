@@ -1,5 +1,5 @@
-// 回帰の確認: 見本の結果（区内と通りのシミュレーション）を JSON に書き出す。規則を変えない限り、変更の前後で同じになるはず。
-// 使い方: npx tsx scripts/regress-samples.ts <出力先.json> [見本の id ...]
+// 回帰の確認: デモの結果（区内と通りのシミュレーション）を JSON に書き出す。規則を変えない限り、変更の前後で同じになるはず。
+// 使い方: npx tsx scripts/regress-samples.ts <出力先.json> [デモの id ...]
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

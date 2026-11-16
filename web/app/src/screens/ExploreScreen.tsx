@@ -1,4 +1,4 @@
-// 「目標から改正案を探す」（逆向きの仕組み）。条文の画面から開く。
+// 「目標から最適な改正案を提案する」（逆向きの仕組み）。条文の画面から開く。
 // 候補の通行ルールを区内のすべての道路で評価した結果（サーバが前もって計算。公開版は同梱の JSON）を、
 // 便利さ × 安全の散布図と一覧で見せる。「いちばん良い案」は決めず、引き換えを見て人が選ぶ。
 import { useEffect, useMemo, useState } from "react";
@@ -87,7 +87,7 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
       <div className="pls-explore__intro">
         <hgroup className="dads-heading pls-h1" data-size="32">
           <p className="dads-heading__shoulder">手順1／3　条文</p>
-          <h1 className="dads-heading__heading" ref={headingRef} tabIndex={-1}>目標から改正案を探す</h1>
+          <h1 className="dads-heading__heading" ref={headingRef} tabIndex={-1}>目標から最適な改正案を提案する</h1>
         </hgroup>
         <div className="pls-explore__lead">
           <p className="pls-lead">通行ルールの組み合わせを、千代田区のすべての道路で比べました。目標に合う案が上に来ます。どの案を試すかは引き換えを見て決めてください。</p>
@@ -128,7 +128,7 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
 
           <div className="pls-explore__grid">
             <section aria-labelledby="scatter-h" className="pls-explore__chart">
-              <h2 id="scatter-h" className="pls-h3">便利さと安全の引き換え</h2>
+              <h2 id="scatter-h" className="pls-h3">利便性と安全性の引き換え</h2>
               <div className="pls-explore__controls">
                 <div className="dads-form-control-label" data-size="sm">
                   <label className="dads-form-control-label__label" htmlFor="axis">縦軸（安全の指標）</label>
@@ -168,7 +168,7 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
                 {min6 && <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" className="pls-pt pls-pt--off" /></svg>時速4kmの案・交差点の手前が時速2kmの案（並びに入れていない案）</li>}
                 <li><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" className="pls-pt--rank" /></svg>番号：目標に合う順（上位3）</li>
                 <li><svg width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" transform="rotate(45 7 7)" className="pls-pt--law" /></svg>現行法</li>
-                <li><svg width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" className="pls-pt--sample" /></svg>見本</li>
+                <li><svg width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" className="pls-pt--sample" /></svg>デモ</li>
               </ul>
               <p className="pls-small">横軸は、自転車とキックボード（歩道モード）それぞれが通れるようになる延長を足した値です（区内の歩道のある道路はおよそ110kmなので、両方を開くと2倍近くになります）。</p>
             </section>
@@ -218,7 +218,7 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
   );
 }
 
-/** 見本の番号（見本の並びの順） */
+/** デモの番号（デモの並びの順） */
 const sampleNoOf = (data: InverseData, id: string) => data.samples.findIndex((s) => s.id === id) + 1;
 /** 交差点の手前の速さの事実（探索の結果から。古い JSON では出さない）。minAdded は負なら減る（2026-11-15） */
 function approachFact(data: InverseData): string | null {
@@ -257,7 +257,7 @@ function openCornerText(data: InverseData): string {
   const min = minNewlyDanger(data), min2 = data.facts.byApproach ? minNewlyDanger(data, 2) : null;
   const out: string[] = [];
   if (!n) out.push(`歩道を開く${open}通りは、どれも止まりきれない角が今より増えます。`);
-  // 解消する角は、どの案でも改正前に自転車が止まりきれなかった角（見本 3 は解消 155 = 自転車だけ 81 ＋ 自転車とキックボード 74。監査 final-recheck 必-1）
+  // 解消する角は、どの案でも改正前に自転車が止まりきれなかった角（デモ 3 は解消 155 = 自転車だけ 81 ＋ 自転車とキックボード 74。監査 final-recheck 必-1）
   else out.push(`歩道を開く${open}通りのうち、止まりきれない角の合計が今より増えない案は${num(n)}通りです。合計が増えないのは、すでに止まりきれない角（標識で今も自転車が歩道を通れる所の角）が、速さを落とすことで止まれるようになり、差し引きされるためです。`);
   if (min != null && min > 0) out.push(`${n ? "ただし、" : ""}歩道を開く案では、新たに止まりきれなくなる角がどの案でも出ます（いちばん少ない案で${num(min)}か所）。幅や速さの条件だけでは、角の危険は消せませんでした。`);
   if (min2 != null && min2 > 0) out.push("交差点の手前を時速2kmにしても、新たに止まりきれなくなる角は残ります。見通しが1.5m未満の角が残るためです（反応時間2.5秒の間に進む分だけで止まりきれません）。");
@@ -321,12 +321,12 @@ function Scatter({ data, ranking, axis, speed, approach, min6, selected, onSelec
           {data.samples.map((s) => (
             <g key={s.id}>
               <rect x={sx(s.metrics.convKm) - 6} y={sy(ax.get(s.metrics)) - 6} width={12} height={12} className="pls-pt--sample" />
-              <text x={sx(s.metrics.convKm) + (sampleNo(s.id) === 3 ? -50 : 10)} y={sy(ax.get(s.metrics)) + (sampleNo(s.id) === 2 ? -10 : sampleNo(s.id) === 3 ? 5 : 20)} className="pls-scatter__note">見本{sampleNo(s.id)}</text>
+              <text x={sx(s.metrics.convKm) + (sampleNo(s.id) === 3 ? -50 : 10)} y={sy(ax.get(s.metrics)) + (sampleNo(s.id) === 2 ? -10 : sampleNo(s.id) === 3 ? 5 : 20)} className="pls-scatter__note">デモ{sampleNo(s.id)}</text>
             </g>
           ))}
         </g>
       </svg>
-      <figcaption className="pls-small">点は{num(pts.length)}通り（{filt.label}）{min6 && pts.some(isSlow) ? `。うち時速4kmの案と交差点の手前が時速2kmの案の${num(pts.filter(isSlow).length)}通りは並びに入れていないので、白抜きにしています` : ""}。現行法と見本は、同じ方法で計算した位置です。</figcaption>
+      <figcaption className="pls-small">点は{num(pts.length)}通り（{filt.label}）{min6 && pts.some(isSlow) ? `。うち時速4kmの案と交差点の手前が時速2kmの案の${num(pts.filter(isSlow).length)}通りは並びに入れていないので、白抜きにしています` : ""}。現行法とデモは、同じ方法で計算した位置です。</figcaption>
     </figure>
   );
 }
@@ -364,7 +364,7 @@ function Detail({ c, data, lab, onTried }: { c: InvCandidate; data: InverseData;
       <p className="pls-explore__chips">
         {verified && <Chip color="green">通りで確認済み</Chip>}
         <SlowChip c={c} />
-        {sampleNo > 0 && <Chip>見本{sampleNo}と同じ</Chip>}
+        {sampleNo > 0 && <Chip>デモ{sampleNo}と同じ</Chip>}
         {c.pareto && <Chip color="cyan">{PARETO_SHORT}</Chip>}
       </p>
       <div className="pls-btns pls-explore__try">
@@ -401,7 +401,6 @@ function Detail({ c, data, lab, onTried }: { c: InvCandidate; data: InverseData;
         </Disclosure>
       )}
       <Disclosure summary={`改正案の条文（新旧対照表・${rows.length}か所）`}>
-        <p className="pls-trial">この改正案は試しに作ったもので、法的な効力はありません。</p>
         <DiffTable rows={rows} articles={articles} />
       </Disclosure>
     </article>

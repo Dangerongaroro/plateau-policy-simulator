@@ -130,7 +130,7 @@ export default function StreetDetail({ result }: { result: RunResult }) {
   );
 }
 
-/** 通りの両端の角の見通しと、歩道を走る車両が止まるのに要る距離（現行法と改正案） */
+/** 通りの両端の角の見通しと、歩道を走る車両が止まるまでの距離（現行法と改正案） */
 function CornerTable({ corners }: { corners: CornerView[] }) {
   const stop = (v: number | null, kmh: number | null) => (v == null ? "歩道を走れない" : `${num(v, 1)}m（時速${num(kmh ?? 0, 0)}km）`);
   return (
@@ -141,8 +141,8 @@ function CornerTable({ corners }: { corners: CornerView[] }) {
           <thead><tr>
             <th className="dads-table__col-header" scope="col">角</th>
             <th className="dads-table__col-header" scope="col">見通し</th>
-            <th className="dads-table__col-header" scope="col">止まるのに要る距離（現行法）</th>
-            <th className="dads-table__col-header" scope="col">止まるのに要る距離（改正案）</th>
+            <th className="dads-table__col-header" scope="col">止まるまでの距離（現行法）</th>
+            <th className="dads-table__col-header" scope="col">止まるまでの距離（改正案）</th>
             <th className="dads-table__col-header" scope="col">判定</th>
           </tr></thead>
           <tbody>
@@ -163,7 +163,7 @@ function CornerTable({ corners }: { corners: CornerView[] }) {
           </tbody>
         </table>
       </figure>
-      <p className="pls-small">止まるのに要る距離はルールの上限の速さ（下り坂では速くなる）で走ったときの値です。自転車の設計で使われる式（反応2.5秒、濡れた路面）で見積もっています。2.5秒は予期しないときの実測より長めの値です。見通しより長いと、人に気づいてからでは止まりきれません。</p>
+      <p className="pls-small">止まるまでの距離はルールの上限の速さ（下り坂では速くなる）で走ったときの値です。自転車の設計で使われる式（反応2.5秒、濡れた路面）で見積もっています。2.5秒は予期しないときの実測より長めの値です。見通しより長いと、人に気づいてからでは止まりきれません。</p>
     </div>
   );
 }

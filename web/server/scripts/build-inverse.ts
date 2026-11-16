@@ -2,11 +2,11 @@
 //   1. 候補を組み合わせる（RuleSpec の今の型で表せる範囲。draft.ts の enumerateKnobs）
 //   2. 全候補を区内のスクリーニングで評価する（別スレッドで並列）
 //   3. パレート最適の案を残し、目標ごとに並べる
-//   4. 数案を通りのシミュレーション（20 回）で確かめる（run.ts の runAmendment。見本と同じ流れ）。
+//   4. 数案を通りのシミュレーション（20 回）で確かめる（run.ts の runAmendment。デモと同じ流れ）。
 //      目標ごとの並びの上位（すべての速さで 6 件まで）と、「時速6km以上に限る」並び（画面の既定）の上位 3 件ずつ
 //   5. --ai のときだけ、確かめた案の条文を claude CLI（Opus 5.5）で 1 回ずつ読み返す。新しく読み返すのは 1 回の実行で 6 件まで。
-//      結果は data/inverse/ai-readback.json に残し、次からは使い回す。見本と同じ条文の案は、見本の AI の読み取り（Opus 5.5）で照合する
-//      （手で作った読み取りの見本（見本 3）は AI の読み取りではないので照合に使わない）。
+//      結果は data/inverse/ai-readback.json に残し、次からは使い回す。デモと同じ条文の案は、デモの AI の読み取り（Opus 5.5）で照合する
+//      （手で作った読み取りのデモ（デモ 3）は AI の読み取りではないので照合に使わない）。
 //      ai-readback.json は消さない・上書きしない（新しく読み返した案だけ足す）。通りで確かめる案から外れた案でも、
 //      条文が同じなら前の読み返しの結果を explore.json に載せる（2026-11-15。候補を足しても今の結果が画面から消えないように）
 // 候補（2026-11-15）: 交差点の手前の速さの軸（定めなし／時速6・4・2km）を足した。軸がない案の id・条文は前と同じ
@@ -44,7 +44,7 @@ const goldRaw = JSON.parse(readFileSync(join(DATA, "baseline/current-law.rulespe
 const gold = RuleSpec.parse(goldRaw);
 const samples = ["bike-sidewalk-3m", "bike-sidewalk-3m-6kmh", "bike-sidewalk-3m-corner4kmh"].filter((id) => existsSync(join(DATA, `samples/${id}.json`)))
   .map((id) => JSON.parse(readFileSync(join(DATA, `samples/${id}.json`), "utf8")));
-/** AI が読み取った見本（読み返しの照合に使える） */
+/** AI が読み取ったデモ（読み返しの照合に使える） */
 const aiSamples = samples.filter((x) => x.meta?.provider && x.meta.provider !== "human");
 mkdirSync(OUT, { recursive: true });
 
@@ -71,7 +71,7 @@ await new Promise<void>((resolve, reject) => {
 const screenSec = (Date.now() - t0) / 1000;
 console.log(`候補 ${ids.length} 件を ${screenSec.toFixed(1)} 秒で評価（${nWorkers} スレッド）`);
 
-// 現行法と見本の位置（同じ物差しで）
+// 現行法とデモの位置（同じ物差しで）
 const city = loadCity(DATA);
 const before = screenCity(city, gold, gold, DEFAULT_BEHAVIOR);
 const base = cityMetrics(city, gold, gold, DEFAULT_BEHAVIOR, before);
@@ -93,7 +93,7 @@ const goals = GOALS.map((g) => ({
 }));
 console.log(`パレート最適 ${front.size} 件`, goals.map((g) => `${g.id}: ${g.ranking.slice(0, 3).join(", ")}（時速6km以上: ${g.rankingMin6.slice(0, 3).join(", ")}）`).join(" / "));
 
-// 書き起こす案: パレート最適の案・見本と同じ案
+// 書き起こす案: パレート最適の案・デモと同じ案
 const draftIds = new Set([...frontList.map((x) => x.id), ...sampleRows.map((s) => s.candidateId).filter((x): x is string => !!x)]);
 const drafts = new Map<string, { planName: string; points: string[]; rows: ReturnType<typeof draftArticles>["rows"]; check: ReturnType<typeof checkDraft> }>();
 for (const id of draftIds) {
@@ -174,7 +174,7 @@ for (const id of verify) {
   const newArticles = draftArticles(baseArticles, k).newArticles;
   const h = hash(newArticles);
   if (aiCache[id]?.hash === h) { ai.set(id, aiCache[id].result); continue; }
-  // 見本と同じ条文の案は、見本を作ったときの AI の読み取り（Opus 5.5）で照合する（新たに AI は呼ばない）
+  // デモと同じ条文の案は、デモを作ったときの AI の読み取り（Opus 5.5）で照合する（新たに AI は呼ばない）
   const smp = aiSamples.find((x) => articleMap(x.newArticles) === articleMap(newArticles));
   if (smp) {
     const amended = RuleSpec.parse(smp.fixed.amended);
@@ -182,7 +182,7 @@ for (const id of verify) {
     const items = exp.map((e, i) => ({ label: e.label, expected: e.value, got: got[i].value, match: e.value === got[i].value }));
     const n = (smp.order as number | undefined) ?? samples.indexOf(smp) + 1;
     const result = { status: "done", model: smp.meta?.model ?? "claude-opus-5-5", valid: true, items, match: items.every((x) => x.match),
-      sameMetrics: sameMetrics(cityMetrics(city, amended, gold, DEFAULT_BEHAVIOR, before), metrics.get(id)!), message: `見本${n}と同じ条文なので、見本${n}を作ったときのAIの読み取りで照合しました。` };
+      sameMetrics: sameMetrics(cityMetrics(city, amended, gold, DEFAULT_BEHAVIOR, before), metrics.get(id)!), message: `デモ${n}と同じ条文なので、デモ${n}を作ったときのAIの読み取りで照合しました。` };
     ai.set(id, result); aiCache[id] = { hash: h, result };
     writeFileSync(AI_FILE, JSON.stringify(aiCache, null, 1));
     continue;

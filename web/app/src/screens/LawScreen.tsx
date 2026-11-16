@@ -1,5 +1,5 @@
 // 画面 1「条文」。現行法の条文を書き換えて改正案を作る。主ボタンは「シミュレーションを開始」の 1 つだけ。
-// PC の配置: 左（約 60%）に見本と条文の編集欄、右（約 40%・画面の高さに固定）に改正案の名前・新旧対照表・AI の文案・主ボタン。
+// PC の配置: 左（約 60%）にデモと条文の編集欄、右（約 40%・画面の高さに固定）に改正案の名前・新旧対照表・AI の文案・主ボタン。
 // 実行中は左を薄くして操作できなくし、右に段階と経過時間を出す（画面は切り替えない）。
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError, IS_STATIC, waitJob } from "../api.ts";
@@ -13,9 +13,9 @@ import { INV_PREFIX, sameArticles } from "../lib/inverse.ts";
 import cornerImg from "../assets/corner-3d.jpg";
 import type { Lab } from "../App.tsx";
 
-/** 見本の並び（見本2の説明が「見本1と比べると」と言うので、開放だけの案を先にする）。知らない見本はサーバの順で後ろに */
+/** デモの並び（デモ2の説明が「デモ1と比べると」と言うので、開放だけの案を先にする）。知らないデモはサーバの順で後ろに */
 const SAMPLE_ORDER = ["bike-sidewalk-3m", "bike-sidewalk-3m-6kmh", "bike-sidewalk-3m-corner4kmh"];
-/** 見本の改正案の名前（D2 5.3: 「〜案」で終わる 20 字以内。監査 v4 軽6） */
+/** デモ用の改正案の名前（D2 5.3: 「〜案」で終わる 20 字以内。監査 v4 軽6） */
 const SAMPLE_PLAN: Record<string, string> = {
   "bike-sidewalk-3m": "幅3m以上の歩道で自転車を通す案",
   "bike-sidewalk-3m-6kmh": "広い歩道を開放し時速6kmとする案",
@@ -43,7 +43,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
   const isInv = !!sampleId?.startsWith(INV_PREFIX);
   const sample = (isInv ? (lab.invPlan?.id === sampleId ? lab.invPlan : null) : samples.find((s) => s.id === sampleId)) ?? null;
   const sampleIntact = !!sample && (isInv ? sameArticles(sample.newArticles, articles) : JSON.stringify(sample.newArticles) === JSON.stringify(articles));
-  /** 公開版で実行できるか（見本そのまま、または通りまで確かめた探した案そのまま）。できないときは主ボタンを押せなくする（監査 opus2 必-3） */
+  /** 公開版で実行できるか（デモそのまま、または通りまで確かめた探した案そのまま）。できないときは主ボタンを押せなくする（監査 opus2 必-3） */
   const runnable = !IS_STATIC || (sampleIntact && (!isInv || lab.invVerified));
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const errRef = useRef<HTMLDivElement>(null);
@@ -64,7 +64,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
 
   const ordered = useMemo(() => orderSamples(samples), [samples]);
   const sampleNo = sample && !isInv ? ordered.indexOf(sample) + 1 : 0;
-  // 目標から探した案の名前も、利用者が付けた名前ではないので置き換えてよい（撮影で見つけた不具合: 案を試した後に見本を開くと、名前が残っていた）
+  // 目標から探した案の名前も、利用者が付けた名前ではないので置き換えてよい（撮影で見つけた不具合: 案を試した後にデモを開くと、名前が残っていた）
   const isDefault = (n: string) => isDefaultName(n, samples) || (lab.invPlan != null && n === lab.invPlan.title);
   const openSample = (s: Sample) => {
     setArticles(structuredClone(s.newArticles));
@@ -90,8 +90,8 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
 
   const help = !rows.length ? "条文を1つ以上書き換えると、押せるようになります。"
     : sampleIntact && isInv ? (IS_STATIC ? (lab.invVerified ? "通りで確認済みの案です。結果はすぐに表示されます。" : "公開版では、この案の結果を用意していません（通りで確認済みの案だけ試せます）。ローカル版なら試せます。") : "探した案です。ひな形の読み取りを使うので、結果は10秒ほどで表示されます。")
-    : sampleIntact ? (IS_STATIC ? "見本の改正案です。結果はすぐに表示されます。" : "見本の改正案です。結果は10秒ほどで表示されます。")
-    : IS_STATIC ? "公開版では、見本の改正案だけを試せます。書き換えた案はローカル版で試せます。"
+    : sampleIntact ? (IS_STATIC ? "デモ用の改正案です。結果はすぐに表示されます。" : "デモ用の改正案です。結果は10秒ほどで表示されます。")
+    : IS_STATIC ? "公開版では、デモ用の改正案だけを試せます。書き換えた案はローカル版で試せます。"
     : lab.lastAmendSec ? `書き換えた条文だけを読み直します。前回は${Math.round(lab.lastAmendSec)}秒でした。`
     : "書き換えた条文だけを読み直します。読み取りに30秒ほどかかります。";
 
@@ -125,28 +125,28 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
         {IS_STATIC && (
           <div className="pls-banner--slim pls-banner--one">
             <Banner type="info-1" title="公開版">
-              <p>AIを使わない版です。見本と、通りで確認済みの案を試せます。</p>
+              <p>AIを使わない版です。デモ用の改正案と、通りで確認済みの案を試せます。</p>
             </Banner>
           </div>
         )}
         {ordered.length > 0 && !sample && !rows.length && (
           <section className="pls-samples" aria-labelledby="samples-h">
-            <h2 id="samples-h" className="pls-h3">見本の改正案から始める</h2>
+            <h2 id="samples-h" className="pls-h3">デモ用の改正案</h2>
             <div className="pls-samples__wrap">
               <ul className="pls-samples__list">
                 {ordered.map((sm, i) => (
                   <li key={sm.id} className="pls-card pls-sample" data-sample={sm.id}>
-                    <p className="pls-card__eyebrow"><Chip color="cyan">見本{i + 1}</Chip></p>
+                    <p className="pls-card__eyebrow"><Chip color="cyan">デモ{i + 1}</Chip></p>
                     <h3 className="pls-h4" id={`sample-${sm.id}-h`}>{SAMPLE_PLAN[sm.id] ?? sm.title}</h3>
                     <p className="pls-sample__desc">{sm.title}</p>
-                    <Button type="outline" onClick={() => openSample(sm)} aria-describedby={`sample-${sm.id}-h`}>見本{i + 1}を開く</Button>
+                    <Button type="outline" onClick={() => openSample(sm)} aria-describedby={`sample-${sm.id}-h`}>デモ{i + 1}を開く</Button>
                   </li>
                 ))}
               </ul>
               <figure className="pls-samples__fig">
                 {/* 角に寄せて斜め上から撮り、建物の高さが見えるようにした。出典は絵に重ねず、説明の末尾に置く（監査 opus3 推-D） */}
-                <img src={cornerImg} width={640} height={400} alt="PLATEAUの3D都市モデルで、交差点の角を斜め上から見た図。角の赤い建物にさえぎられて、見通しは4.5m（青い線）しかなく、自転車が止まるのに要る5.1mに足りない。" />
-                <figcaption className="pls-small">PLATEAUの建物などから角の見通しを測り、止まりきれない角を数えます（図は見本2の角）。<span className="pls-samples__credit">出典：PLATEAU（国土交通省）を加工して作成・地理院タイル</span></figcaption>
+                <img src={cornerImg} width={640} height={400} alt="PLATEAUの3D都市モデルで、交差点の角を斜め上から見た図。角の赤い建物にさえぎられて、見通しは4.5m（青い線）しかなく、自転車が止まるまでの距離5.1mに足りない。" />
+                <figcaption className="pls-small">PLATEAUの建物などから角の見通しを測り、止まりきれない角を数えます（図はデモ2の角）。<span className="pls-samples__credit">出典：PLATEAU（国土交通省）を加工して作成・地理院タイル</span></figcaption>
               </figure>
             </div>
             {!busy && <ExploreEntry lab={lab} />}
@@ -164,17 +164,17 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
           </Banner>
         )}
         {sample && sampleIntact && !isInv && (
-          <Banner type="info-1" chip title={`見本${sampleNo}の改正案を開いています`} actions={<Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button>}>
+          <Banner type="info-1" chip title={`デモ${sampleNo}の改正案を開いています`} actions={<Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button>}>
             <p>{sample.description}「シミュレーションを開始」を押すと、{IS_STATIC ? "すぐに" : "10秒ほどで"}結果が表示されます。</p>
           </Banner>
         )}
         {sample && !sampleIntact && !isInv && (
-          <Banner type="info-1" chip title={`見本${sampleNo}から書き換えました`} actions={IS_STATIC ? <span className="pls-btns"><Button type="text" size="sm" onClick={() => openSample(sample)}>見本{sampleNo}に戻す</Button><Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button></span> : undefined}>
-            <p>{IS_STATIC ? `公開版では、書き換えた案は試せません。「見本${sampleNo}に戻す」か「現行法に戻す」を押してください。` : "実行すると、変えた部分をAIが読み取ります（30秒ほど）。"}</p>
+          <Banner type="info-1" chip title={`デモ${sampleNo}から書き換えました`} actions={IS_STATIC ? <span className="pls-btns"><Button type="text" size="sm" onClick={() => openSample(sample)}>デモ{sampleNo}に戻す</Button><Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button></span> : undefined}>
+            <p>{IS_STATIC ? `公開版では、書き換えた案は試せません。「デモ${sampleNo}に戻す」か「現行法に戻す」を押してください。` : "実行すると、変えた部分をAIが読み取ります（30秒ほど）。"}</p>
           </Banner>
         )}
 
-        {/* 探した案を開いているとき（その画面から来た）と、見本の欄に出しているときは出さない（監査 opus2 削る7） */}
+        {/* 探した案を開いているとき（その画面から来た）と、デモの欄に出しているときは出さない（監査 opus2 削る7） */}
         {!busy && !isInv && !(ordered.length > 0 && !sample && !rows.length) && <ExploreEntry lab={lab} />}
         <h2 className="pls-h2">関係する条文（{focused.length}か所）</h2>
         <p>本文を押すと書き換えられます。書き換えた部分は右の新旧対照表に下線で示します。</p>
@@ -250,7 +250,6 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
                   {fieldErrors["plan-name"] && <p id="plan-name-err" className="pls-field-error">{fieldErrors["plan-name"]}</p>}
                 </div>
               </div>
-              <p className="pls-trial">この改正案は試しに作ったもので、法的な効力はありません。</p>
 
               <h3 className="pls-h2 pls-side__h" id="diff-h">新旧対照表 {rows.length > 0 && <Chip>変更{rows.length}か所</Chip>}</h3>
               {rows.length ? (
@@ -292,12 +291,12 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
   );
 }
 
-/** 「目標から改正案を探す」の入口（見本の欄の中か、条文の上に出す） */
+/** 「目標から最適な改正案を提案する」の入口（デモの欄の中か、条文の上に出す） */
 function ExploreEntry({ lab }: { lab: Lab }) {
   return (
     <section className="pls-card pls-explore-entry" aria-labelledby="explore-entry-h">
       <div>
-        <h2 id="explore-entry-h" className="pls-h4">目標から改正案を探す</h2>
+        <h2 id="explore-entry-h" className="pls-h4">目標から最適な改正案を提案する</h2>
         <p>「簡易危険度が上がる区間を出さずに、通れる道を延ばしたい」のような目標を選ぶと、636通りの通行ルールを千代田区のすべての道路で比べて、合う改正案を示します。どれを試すかは引き換えを見て決めます。</p>
       </div>
       <Button type="outline" onClick={lab.openExplore}>目標から探す</Button>

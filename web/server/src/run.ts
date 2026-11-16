@@ -1,6 +1,6 @@
 // 「シミュレーション実行」の 1 本の流れ（2026-11-08 作り直し）。
 // 改正前の条文と改正後の条文を受け取り、
-//   1. 改正前の条文を解釈（キャッシュ・見本ならすぐ）
+//   1. 改正前の条文を解釈（キャッシュ・デモならすぐ）
 //   2. 改正の差分だけを解釈（変わる値だけ）
 //   3. 区内のすべての道路に、改正前と改正後の規則を当てる
 //   4. 影響の大きい通りを選び、改正前と改正後を同じ乱数でシミュレーション
@@ -53,7 +53,7 @@ export interface RunSummary {
     grade: { pct: number; maxPct: number | null } | null;
     /** この側の両端の角（見通しと停止距離。ahead は通りのシミュレーションで車両が向かう先の角） */
     ends: StreetEnd[];
-    /** 通りを指定して選んだとき（見本の定義の street）。その理由の文（「見本1と同じ通りで比べる」など）。自動で選んだときはない */
+    /** 通りを指定して選んだとき（デモの定義の street）。その理由の文（「デモ1と同じ通りで比べる」など）。自動で選んだときはない */
     pinned?: { reason: string | null };
   };
   /** 歩行者の量の較正（建物からの推計に掛けた係数と、合わせた実測）。古い結果の JSON にはない */
@@ -138,7 +138,7 @@ export function pickStreetSide(cands: StreetCandidate[]): { linkId: string; sect
   return top ? { linkId: top.linkId, section: top.sides[0].section, reason: "first" } : null;
 }
 
-/** シミュレーションする通りの指定（見本の定義の street、/api/run の street）。side がなければ歩行者の多い側 */
+/** シミュレーションする通りの指定（デモの定義の street、/api/run の street）。side がなければ歩行者の多い側 */
 export interface StreetPin { linkId: string; side?: "left" | "right"; reason?: string }
 
 export interface RunResult {
@@ -175,9 +175,9 @@ export async function runAmendment(args: {
   behavior: BehaviorAssumptions; baseDemand: Demand;
   simulate: (spec: RuleSpec, section: RoadSection, demand: Demand) => Promise<ScenarioResult>;
   onStage: (s: Stage, detail?: string) => void;
-  /** 見本など、読み取り結果が決まっているとき（LLM を呼ばない） */
+  /** デモなど、読み取り結果が決まっているとき（LLM を呼ばない） */
   fixed?: { base: RuleSpec; amended: RuleSpec; changedPaths: string[] };
-  /** シミュレーションする通りを決めるとき（見本 3 は見本 1 と同じ通りで比べる。2026-11-15）。なければ自動で選ぶ（pickStreet） */
+  /** シミュレーションする通りを決めるとき（デモ 3 はデモ 1 と同じ通りで比べる。2026-11-15）。なければ自動で選ぶ（pickStreet） */
   street?: StreetPin;
 }): Promise<RunResult> {
   const t = (s: Stage, f: () => Promise<any> | any) => { const t0 = Date.now(); args.onStage(s); return Promise.resolve(f()).then((r) => { timings[s] = (Date.now() - t0) / 1000; return r; }); };
@@ -274,7 +274,7 @@ export async function runAmendment(args: {
   let street: RunSummary["street"] = null;
   // 通りを選ぶ（2026-11-11、2026-11-15 に広げた）: 変化の大きい上位 STREET_POOL 区間を変化の大きい順に見て、
   // シミュレーションで車両が進む先の角について、交わる通りに歩行者がいて、改正により
-  // 「止まりきれない主体の顔ぶれ」か「主体の止まるのに要る距離」が変わる最初の通りと側を選ぶ（cornerShifts）。
+  // 「止まりきれない主体の顔ぶれ」か「主体の止まるまでの距離」が変わる最初の通りと側を選ぶ（cornerShifts）。
   // なければ、進む先に角があり交わる通りに歩行者がいる最初の側、それもなければいちばん上の通りの歩行者の多い側（pickStreetSide）。
   const STREET_POOL = 30;
   const pickStreet = () => {

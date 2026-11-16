@@ -15,8 +15,8 @@ const sample2 = existsSync(DATA + "samples/bike-sidewalk-3m-6kmh.json") ? JSON.p
 const hasX = existsSync(DATA + "city/intersections.json");
 const sample3 = existsSync(DATA + "samples/bike-sidewalk-3m-corner4kmh.json") ? JSON.parse(readFileSync(DATA + "samples/bike-sidewalk-3m-corner4kmh.json", "utf8")) : null;
 
-// 都市データ（Git に入れていない）と見本がないときは飛ばす
-describe.skipIf(!hasCity || !sample)("シミュレーション実行（見本・AI を呼ばない）", () => {
+// 都市データ（Git に入れていない）とデモがないときは飛ばす
+describe.skipIf(!hasCity || !sample)("シミュレーション実行（デモ・AI を呼ばない）", () => {
   it("改正前後の規則の差・区内の集計・通りの比較がそろう", async () => {
     const city = loadCity(DATA);
     const stages: string[] = [];
@@ -46,13 +46,13 @@ describe.skipIf(!hasCity || !sample)("シミュレーション実行（見本・
     expect(r.summary.city.slope.thresholdPct).toBe(2);
   }, 120000);
 
-  it.skipIf(!hasX || !sample2)("歩道を時速6kmまでにすると、停止距離が短くなり、出会い頭の危険な角が見本1より減る", () => {
+  it.skipIf(!hasX || !sample2)("歩道を時速6kmまでにすると、停止距離が短くなり、出会い頭の危険な角がデモ1より減る", () => {
     const city = loadCity(DATA);
     const a = screenCity(city, sample.fixed.amended, sample.fixed.base, DEFAULT_BEHAVIOR);
     const b = screenCity(city, sample2.fixed.amended, sample2.fixed.base, DEFAULT_BEHAVIOR);
     expect(b.corners.dangerAfter).toBeLessThan(a.corners.dangerAfter);
     expect(b.corners.dangerBefore).toBe(a.corners.dangerBefore); // 現行法は同じ
-    // 簡易危険度に角の効果が入るので、時速6kmの見本は下がる区間が出る
+    // 簡易危険度に角の効果が入るので、時速6kmのデモは下がる区間が出る
     expect(b.summary.riskDown).toBeGreaterThan(0);
   }, 120000);
 
@@ -112,7 +112,7 @@ describe("通りの選び方（pickStreet）", () => {
   });
 });
 
-describe.skipIf(!hasCity || !hasX || !sample3)("見本 3（交差点の手前 30m は時速 4km）の通り", () => {
+describe.skipIf(!hasCity || !hasX || !sample3)("デモ 3（交差点の手前 30m は時速 4km）の通り", () => {
   it("進む先に角があり、交わる通りに歩行者がいる通りを選ぶ", async () => {
     const city = loadCity(DATA);
     const r = await runAmendment({
@@ -126,7 +126,7 @@ describe.skipIf(!hasCity || !hasX || !sample3)("見本 3（交差点の手前 30
     expect(ahead).toBeDefined();
     expect(ahead!.crossPedPerHour).toBeGreaterThan(0);
   }, 120000);
-  it("見本の定義の通り（見本 1 と同じ都道402号の右側）を指定すると、その通りで比べる", async () => {
+  it("デモの定義の通り（デモ 1 と同じ都道402号の右側）を指定すると、その通りで比べる", async () => {
     expect(sample3.street).toMatchObject({ linkId: "chiyoda-g04384", side: "right" });
     const city = loadCity(DATA);
     const run = (street?: { linkId: string; side?: "left" | "right"; reason?: string }, s = sample3) => runAmendment({
@@ -137,9 +137,9 @@ describe.skipIf(!hasCity || !hasX || !sample3)("見本 3（交差点の手前 30
       onStage: () => {}, street,
     });
     const r3 = await run(sample3.street);
-    expect(r3.summary.street).toMatchObject({ linkId: "chiyoda-g04384", side: "right", pinned: { reason: "見本1と同じ通りで比べる" } });
+    expect(r3.summary.street).toMatchObject({ linkId: "chiyoda-g04384", side: "right", pinned: { reason: "デモ1と同じ通りで比べる" } });
     expect(r3.summary.city.topStreets.some((x) => x.linkId === "chiyoda-g04384")).toBe(true);
-    // 見本 1 は自動で選んで同じ通りになる（指定はない）
+    // デモ 1 は自動で選んで同じ通りになる（指定はない）
     const r1 = await run(undefined, sample);
     expect(r1.summary.street).toMatchObject({ linkId: "chiyoda-g04384", side: "right" });
     expect(r1.summary.street?.pinned).toBeUndefined();

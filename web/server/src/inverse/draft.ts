@@ -1,6 +1,6 @@
 // 逆向きの仕組み（2026-11-11）その 1: 候補の「つまみ」と、条文への書き起こし。
 // つまみ（Knobs）から、
-//   1. 新旧対照表の改正案（道路交通法の条文の文体。見本 2 件と同じ書き方）をひな形で作り、
+//   1. 新旧対照表の改正案（道路交通法の条文の文体。デモ 2 件と同じ書き方）をひな形で作り、
 //   2. その条文に対応する RuleSpec を、基準線（現行法）に差分を当てて作る（根拠の引用は、作った条文の文言そのもの）。
 //   3. 条文 → RuleSpec の対応を決定的に検査する（validate.ts の引用・数値の検査、幅員の数の検査、条文からのつまみの読み返し）。
 // AI は使わない。AI の読み返しは最終候補だけ（scripts/build-inverse.ts）。
@@ -163,7 +163,7 @@ export function draftArticles(base: ArticleInput[], k: Knobs): { newArticles: Ar
     replace(P.b1, "普通自転車は、次に掲げるときは、第十七条第一項の規定にかかわらず、", "普通自転車は、第十七条第一項の規定にかかわらず、");
     for (const p of [P.b1_1, P.b1_2, P.b1_3]) out.splice(out.indexOf(find(p)), 1);
   } else if (k.bicycle != null) {
-    // 見本と同じ書き方: 第一号の次に号を加える
+    // デモと同じ書き方: 第一号の次に号を加える
     const i = out.indexOf(find(P.b1_1));
     out.splice(i + 1, 0, { ...out[i], articlePath: P.b1_1_2, text: `当該歩道の有効幅員が${kanjiNum(k.bicycle)}メートル以上であるとき。` });
   }
@@ -230,7 +230,7 @@ const minWidth = (w: number): Condition => ({ type: "min_width", zone: "sidewalk
 
 /**
  * つまみから、改正後の RuleSpec を作る（基準線に差分を当てる）。根拠の引用は draftArticles が作った条文の文言そのもの。
- * 条件の並びは見本 1（AI の読み取り）と同じにする（標識の次に幅員）。
+ * 条件の並びはデモ 1（AI の読み取り）と同じにする（標識の次に幅員）。
  */
 export function draftSpec(baseline: RuleSpec, k: Knobs): RuleSpec {
   const s = structuredClone(baseline);
@@ -259,7 +259,7 @@ export function draftSpec(baseline: RuleSpec, k: Knobs): RuleSpec {
     setParam(bike.sidewalk_bike.speedLimitKmh, k.speedKmh, "interpretation", [
       { articlePath: P.b2, quote: `当該普通自転車通行指定部分）を時速${n}キロメートル以下で徐行しなければならず`, supports: `普通自転車通行指定部分でも、原則は時速${k.speedKmh}キロメートル以下で徐行する。` },
       { articlePath: P.b2, quote: "歩道の状況に応じた安全な速度と方法で進行することができる", supports: "ただし書きにより、歩行者がいないときは上限が外れる。" },
-    ], `ただし書きがあるので上限は歩行者がいるときだけかかる。固定の上限で表すときは${k.speedKmh}を採る（見本2と同じ扱い）。`);
+    ], `ただし書きがあるので上限は歩行者がいるときだけかかる。固定の上限で表すときは${k.speedKmh}を採る（デモ2と同じ扱い）。`);
   }
   if (k.scooter === 0) {
     for (const z of [sc.sidewalk, sc.sidewalk_bike]) {

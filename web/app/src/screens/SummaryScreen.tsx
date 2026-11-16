@@ -113,7 +113,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
               <p className="dads-heading__shoulder">手順3／3</p>
               <h1 className="dads-heading__heading" id="summary-h" ref={headingRef} tabIndex={-1}>まとめ</h1>
             </hgroup>
-            <p className="pls-compare">「{done.planName}」と現行法の比較　<Chip>法的な効力なし</Chip></p>
+            <p className="pls-compare">「{done.planName}」と現行法の比較</p>
             {hasAi && <p className="pls-small"><Chip color="purple" style="filled-1">AI起草</Chip> この改正案には、AIが起草した条文が含まれます。</p>}
           </div>
           {actions("top")}
@@ -144,7 +144,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
       <section className="pls-city" aria-labelledby="city-h">
         <div className="pls-city__map">
           <h2 className="pls-h2" id="city-h">千代田区の道路</h2>
-          <p className="pls-city__about">歩道の幅と坂の勾配はPLATEAUの道路モデルから、角の見通しは建物・都市設備・植生のモデルから、歩行者の量は建物モデルから求めています。簡易危険度は歩行者の混み具合、歩道を通る車両の量と速さ（坂では向きで変わります）、通りの両端の角で止まりきれるかから出した値です。</p>
+          <p className="pls-city__about">歩道の幅と坂の勾配はPLATEAUの道路モデルから、角の見通しは建物・都市設備・植生のモデルから、歩行者の量は建物モデルから求めています。簡易危険度は、歩行者の混み具合、歩道を通る車両の量と速さ（坂では上りか下りかで変わります）、通りの両端の角で止まりきれるかどうかの3つを合わせて出した値です。</p>
           {st && (
             <div className="pls-seg pls-no-print" role="group" aria-label="地図の表示">
               <button type="button" className="pls-seg__btn" aria-pressed={view === "2d"} onClick={() => setView("2d")}>千代田区の全体（2D）</button>
@@ -213,11 +213,11 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
         <Banner type="warning" chip title="数値は、案どうしを比べるための目安です" headingLevel={3}>
           <ul className="pls-limits">
             <li>{pedLimitText(r.summary.pedCalibration)}</li>
-            {r.summary.pedCalibration?.method === "area_station_ridership" && <li>歩行者の量を半分や2倍にしても、見本1〜3で、簡易危険度が上がるか下がるかの向きは変わりませんでした（見本2は2倍で上がる区間が1つ出ます）。通りのシミュレーションでヒヤリハットが増える向きも、見本1と見本3では変わりませんでした。見本2は2倍にするとシミュレーションする通りが変わり（都道405号）、はっきりした差は出ませんでした。上がる・下がる区間の数は、歩行者の量で変わります。</li>}
+            {r.summary.pedCalibration?.method === "area_station_ridership" && <li>歩行者の量を半分や2倍にしても、デモ1〜3で、簡易危険度が上がるか下がるかの向きは変わりませんでした（デモ2は2倍で上がる区間が1つ出ます）。通りのシミュレーションでヒヤリハットが増える向きも、デモ1とデモ3では変わりませんでした。デモ2は2倍にするとシミュレーションする通りが変わり（都道405号）、はっきりした差は出ませんでした。上がる・下がる区間の数は、歩行者の量で変わります。</li>}
             <li>ルールを守る人の割合なども仮の値にして、現行法と改正案でそろえています。</li>
             <li>交差点は角の見通しと出会い頭だけを扱っています。信号と右左折は扱っていません。件数は増えたか減ったかの向きを見てください。</li>
             <li>角の見通しはPLATEAUの建物の壁と、目の高さに届く都市設備・街路樹・植え込みから計算しています。都市設備と植生のモデルがあるのは区の一部（東京駅のまわりなど）だけで、そのほかの場所の街路樹は入っていません。塀は向こうが見える柵と見分けられないため、目の高さより高い物（8件）しか入れていません。駐車車両も入っていないので、実際にはもっと見通しの悪い角があります。</li>
-            <li>止まるまでの距離では、自転車と電動キックボードの反応時間を速さによらず2.5秒（自転車の設計値）にしています。文献では、反応時間は速さよりも「止まることを予期しているか」で変わり、予期しないときの実測も2.5秒より短めです。そのため、止まりきれない角は多めに出ます（1.0秒にすると、見本1では1,025か所が616か所になります）。また、現行法の「徐行」も時速10kmとみなすため、今の法律のままでも止まりきれない角が出ます。</li>
+            <li>止まるまでの距離では、自転車と電動キックボードの反応時間を速さによらず2.5秒（自転車の設計値）にしています。文献では、反応時間は速さよりも「止まることを予期しているか」で変わり、予期しないときの実測も2.5秒より短めです。そのため、止まりきれない角は多めに出ます（1.0秒にすると、デモ1では1,025か所が616か所になります）。また、現行法の「徐行」も時速10kmとみなすため、今の法律のままでも止まりきれない角が出ます。</li>
             <li>角での出会い頭は、止まりきれない車両が歩く人と同じ時に角に入る回数だけを数えています。ぶつかる速さ（けがの重さ）と、歩く人がよけたり止まったりすることは入っていません。見通しは2人が角の交点から同じ距離にいるとして測っています。</li>
             {/* 「主な理由」の文は段落 2 に出すので、ここでは仮定（反応時間）の文だけにする（監査 final-recheck 任-2） */}
             {pinned.reaction && <li>この案の通りの先の角の結果は仮定で変わります。{pinned.reaction}</li>}
@@ -274,7 +274,7 @@ export function SummaryScreen({ lab, headingRef }: { lab: Lab; headingRef: React
           </Disclosure>
           <Disclosure summary="使ったAIとデータ">
             <dl className="dads-description-list pls-dl">
-              <div className="dads-description-list__item"><dt>条文の読み取り</dt><dd>{done.fixed ? (done.inverse ? "ひな形で書き起こした条文なので、ひな形から決まる読み取り結果を使いました（AIは使っていません）。" : "見本に同梱した読み取り結果を使いました（AIは使っていません）。") : `${done.providerLabel}。${r.amended.cached ? "前回の読み取り結果を使いました。" : r.timings.amend ? `読み取りに${fmtDuration(r.timings.amend)}かかりました。` : ""}`}</dd></div>
+              <div className="dads-description-list__item"><dt>条文の読み取り</dt><dd>{done.fixed ? (done.inverse ? "ひな形で書き起こした条文なので、ひな形から決まる読み取り結果を使いました（AIは使っていません）。" : "デモに同梱した読み取り結果を使いました（AIは使っていません）。") : `${done.providerLabel}。${r.amended.cached ? "前回の読み取り結果を使いました。" : r.timings.amend ? `読み取りに${fmtDuration(r.timings.amend)}かかりました。` : ""}`}</dd></div>
               <div className="dads-description-list__item"><dt>処理にかかった時間</dt><dd>{(["base", "amend", "city", "street"] as const).filter((k) => r.timings[k] != null).map((k) => `${{ base: "現行法の読み取り", amend: "改正の読み取り", city: "千代田区の道路への当てはめ", street: "通りのシミュレーション" }[k]} ${fmtDuration(r.timings[k]!)}`).join("、") || "—"}{IS_STATIC ? "（公開版の結果を作ったときの時間）" : ""}</dd></div>
               <div className="dads-description-list__item"><dt>読み取りの確かさ（測定）</dt><dd>{evalText()}</dd></div>
               <div className="dads-description-list__item"><dt>千代田区の道路</dt><dd>歩道のある{num(c.screened)}区間。3D都市モデル（Project PLATEAU）の道路モデルと建物モデルから作りました。西側の道路モデルがLOD1だけの区間は、歩道の幅を推計しています。</dd></div>
