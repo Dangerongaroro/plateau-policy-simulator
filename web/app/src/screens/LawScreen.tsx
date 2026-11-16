@@ -89,7 +89,7 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
   };
 
   const help = !rows.length ? "条文を1つ以上書き換えると、押せるようになります。"
-    : sampleIntact && isInv ? (IS_STATIC ? (lab.invVerified ? "通りで確認済みの案です。結果はすぐに表示されます。" : "公開版では、この案の結果を用意していません（通りで確認済みの案だけ試せます）。ローカル版なら試せます。") : "探した案です。ひな形の読み取りを使うので、結果は10秒ほどで表示されます。")
+    : sampleIntact && isInv ? (IS_STATIC ? (lab.invVerified ? "通りで確認済みの案です。結果はすぐに表示されます。" : "公開版では、この案の結果を用意していません（通りで確認済みの案だけ試せます）。ローカル版なら試せます。") : "提案した案です。ひな形の読み取りを使うので、結果は10秒ほどで表示されます。")
     : sampleIntact ? (IS_STATIC ? "デモ用の改正案です。結果はすぐに表示されます。" : "デモ用の改正案です。結果は10秒ほどで表示されます。")
     : IS_STATIC ? "公開版では、デモ用の改正案だけを試せます。書き換えた案はローカル版で試せます。"
     : lab.lastAmendSec ? `書き換えた条文だけを読み直します。前回は${Math.round(lab.lastAmendSec)}秒でした。`
@@ -159,8 +159,8 @@ export function LawScreen({ lab, headingRef }: { lab: Lab; headingRef: React.Ref
           </Banner>
         )}
         {sample && !sampleIntact && isInv && (
-          <Banner type="info-1" chip title="探した案から書き換えました" actions={IS_STATIC ? <span className="pls-btns"><Button type="text" size="sm" onClick={lab.openExplore}>目標から探す</Button><Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button></span> : undefined}>
-            <p>{IS_STATIC ? "公開版では、書き換えた案は試せません。「目標から探す」で案を選び直すか、「現行法に戻す」を押してください。" : "実行すると、変えた部分をAIが読み取ります（30秒ほど）。"}</p>
+          <Banner type="info-1" chip title="探した案から書き換えました" actions={IS_STATIC ? <span className="pls-btns"><Button type="text" size="sm" onClick={lab.openExplore}>目標から提案する</Button><Button type="text" size="sm" onClick={closeSample}>現行法に戻す</Button></span> : undefined}>
+            <p>{IS_STATIC ? "公開版では、書き換えた案は試せません。「目標から提案する」で案を選び直すか、「現行法に戻す」を押してください。" : "実行すると、変えた部分をAIが読み取ります（30秒ほど）。"}</p>
           </Banner>
         )}
         {sample && sampleIntact && !isInv && (
@@ -299,7 +299,7 @@ function ExploreEntry({ lab }: { lab: Lab }) {
         <h2 id="explore-entry-h" className="pls-h4">目標から最適な改正案を提案する</h2>
         <p>「簡易危険度が上がる区間を出さずに、通れる道を延ばしたい」のような目標を選ぶと、636通りの通行ルールを千代田区のすべての道路で比較して、目標を満たす改正案を示します。どれを試すかは引き換えを見て決めます。</p>
       </div>
-      <Button type="outline" onClick={lab.openExplore}>目標から探す</Button>
+      <Button type="outline" onClick={lab.openExplore}>目標から提案する</Button>
     </section>
   );
 }

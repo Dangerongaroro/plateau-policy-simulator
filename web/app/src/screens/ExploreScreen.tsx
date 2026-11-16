@@ -90,7 +90,7 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
           <h1 className="dads-heading__heading" ref={headingRef} tabIndex={-1}>目標から最適な改正案を提案する</h1>
         </hgroup>
         <div className="pls-explore__lead">
-          <p className="pls-lead">通行ルールの組み合わせを、千代田区のすべての道路で比べました。目標に合う案が上に来ます。どの案を試すかは引き換えを見て決めてください。</p>
+          <p className="pls-lead">通行ルールの組み合わせを、千代田区のすべての道路で比較しました。目標を満たす案が上に来ます。どの案を試すかは引き換えを見て決めてください。</p>
           <Button type="outline" onClick={onClose}>条文に戻る</Button>
         </div>
       </div>
@@ -160,13 +160,13 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
                   ))}
                 </fieldset>
               </div>
-              <p className="pls-small pls-explore__axis-note">縦軸は上ほど少なく（安全）、横軸は右ほど長く（便利）なります。右上ほど便利で安全な案です。</p>
+              <p className="pls-small pls-explore__axis-note">縦軸は上ほど少なく（安全性が高い）、横軸は右ほど長く（利便性が高い）なります。右上ほど利便性と安全性の高い案です。</p>
               <Scatter data={data} ranking={ranking} axis={axis} speed={speed} approach={approach} min6={min6} selected={sel} onSelect={setSel} />
               <ul className="pls-explore__legend" aria-label="凡例">
                 <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" className="pls-pt pls-pt--front" /></svg>{PARETO}（{data.facts.byApproach ? "6" : "5"}つの指標で比べるので、この図の2つの軸だけでは決まりません。押すと右に詳しく出ます）</li>
                 <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="3" className="pls-pt" /></svg>{NOT_PARETO}</li>
                 {min6 && <li><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" className="pls-pt pls-pt--off" /></svg>時速4kmの案・交差点の手前が時速2kmの案（並びに入れていない案）</li>}
-                <li><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" className="pls-pt--rank" /></svg>番号：目標に合う順（上位3）</li>
+                <li><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" className="pls-pt--rank" /></svg>番号：目標を満たす順（上位3）</li>
                 <li><svg width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" transform="rotate(45 7 7)" className="pls-pt--law" /></svg>現行法</li>
                 <li><svg width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" className="pls-pt--sample" /></svg>デモ</li>
               </ul>
@@ -174,7 +174,7 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
             </section>
 
             <section aria-labelledby="ranking-h" className="pls-explore__side">
-              <h2 id="ranking-h" className="pls-h3">目標に合う案</h2>
+              <h2 id="ranking-h" className="pls-h3">目標を満たす案</h2>
               {ranking.length ? (
                 <ol className="pls-explore__rank">
                   {ranking.slice(0, 3).map((id, i) => {
@@ -202,8 +202,8 @@ export function ExploreScreen({ lab, headingRef, onClose }: { lab: Lab; headingR
           <Disclosure summary="探し方と、数値の読み方">
             <ul className="pls-body">
               <li>候補は今の通行ルールの型（RuleSpec）で表せる組み合わせです。自転車と電動キックボード（歩道モード）のそれぞれについて「今のまま（標識のある歩道だけ）／幅の条件なしで歩道を通れる／有効幅員2m・2.5m・3m・3.5m・4m以上の歩道を通れる」、歩道での速さは「徐行のまま／時速8km・6km・4km」、交差点の手前30mの速さは「定めなし／時速6km・4km・2km」（歩道での速さより遅いときだけ）。合わせて{num(data.counts.candidates)}通りです。配送ロボットは今の法律ですでに歩道を通れるので、変えていません。</li>
-              <li>指標は6つです。便利さは「歩道を通れるようになる道路の長さ」「歩道で出せる速さ」「交差点の手前で出せる速さ」、安全は「簡易危険度が上がる区間の数」「止まりきれない角の数」「坂の区間で簡易危険度が上がる区間の数」。止まりきれない角は、角の見通しより止まるまでの距離が長い角です。見通しはPLATEAUの建物の壁と、目の高さに届く都市設備・街路樹・植え込みから計算しています（都市設備と植生のモデルは区の一部だけ）。交差点の手前の速さの規定がある案では、角へ向かう速さをその上限にして止まるまでの距離を計算します。坂はPLATEAUの道路（LOD3）の標高から求めた勾配が2%以上の区間です。</li>
-              <li>速さを便利さに入れているのは、入れないと「時速4km」がどの指標でも損をしない案になってしまうからです。実際には、時速4kmで自転車に乗り続けるのは難しく、守る人の割合も変わるはずです。その違いは計算に入っていません（守る人の割合は今と同じと仮定）。「徐行」は時速10kmとみなしています。</li>
+              <li>指標は6つです。利便性は「歩道を通れるようになる道路の長さ」「歩道で出せる速さ」「交差点の手前で出せる速さ」、安全は「簡易危険度が上がる区間の数」「止まりきれない角の数」「坂の区間で簡易危険度が上がる区間の数」。止まりきれない角は、角の見通しより止まるまでの距離が長い角です。見通しはPLATEAUの建物の壁と、目の高さに届く都市設備・街路樹・植え込みから計算しています（都市設備と植生のモデルは区の一部だけ）。交差点の手前の速さの規定がある案では、角へ向かう速さをその上限にして止まるまでの距離を計算します。坂はPLATEAUの道路（LOD3）の標高から求めた勾配が2%以上の区間です。</li>
+              <li>速さを利便性に入れているのは、入れないと「時速4km」がどの指標でも損をしない案になってしまうからです。実際には、時速4kmで自転車に乗り続けるのは難しく、守る人の割合も変わるはずです。その違いは計算に入っていません（守る人の割合は今と同じと仮定）。「徐行」は時速10kmとみなしています。</li>
               <li>区内の評価は影響の大きい所を見つけるための簡易な指標です。数値は比べるための目安で、実際の事故の件数ではありません。上位の案は通りのシミュレーション（20回）でも確かめました。</li>
               <li>改正案の条文は決まったひな形で書き起こしました（AIは使っていません）。条文の文言と通行ルールの対応は、引用の文言・数値・条文からの読み返しで機械的に確かめています。AIを使ったのは、通りで確かめた案の読み返しだけです。書き起こした条文がねらいどおりのルールに読めるかを、1回ずつ確かめました。</li>
               <li>{openCornerText(data)}</li>
@@ -286,7 +286,7 @@ function Scatter({ data, ranking, axis, speed, approach, min6, selected, onSelec
       <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`散布図。横軸は${CONV}、縦軸は${ax.label}（上ほど少ない）`}>
         {ticks(xMax).map((t) => <g key={`x${t}`}><line x1={sx(t)} x2={sx(t)} y1={mt} y2={H - mb} className="pls-scatter__grid" /><text x={sx(t)} y={H - mb + 20} textAnchor="middle" className="pls-scatter__tick">{num(t)}</text></g>)}
         {ticks(yMax).map((t) => <g key={`y${t}`}><line x1={ml} x2={W - mr} y1={sy(t)} y2={sy(t)} className="pls-scatter__grid" /><text x={ml - 8} y={sy(t) + 5} textAnchor="end" className="pls-scatter__tick">{num(t)}</text></g>)}
-        <text x={(ml + W - mr) / 2} y={H - 10} textAnchor="middle" className="pls-scatter__label">{CONV}（km）→ 便利</text>
+        <text x={(ml + W - mr) / 2} y={H - 10} textAnchor="middle" className="pls-scatter__label">{CONV}（km）→ 利便性</text>
         <text transform={`translate(16 ${(mt + H - mb) / 2}) rotate(-90)`} textAnchor="middle" className="pls-scatter__label">{ax.short}　↑ 少ない（安全）</text>
         {order.map((c) => {
           const x = sx(c.metrics.convKm), y = sy(ax.get(c.metrics));
@@ -380,8 +380,8 @@ function Detail({ c, data, lab, onTried }: { c: InvCandidate; data: InverseData;
       <h4 className="pls-h5">区内の数値（現行法と比べて）</h4>
       <dl className="pls-explore__nums">
         <div><dt>{CONV}</dt><dd>{num(m.convKm, 1)}km <Delta d={m.convKm} unit="km" lowerIsBetter={false} upText="延びる" downText="縮む" /><br /><span className="pls-small">自転車 {num(m.km.bicycle.after, 1)}km・キックボード {num(m.km.escooter_sidewalk.after, 1)}km（今は {num(m.km.bicycle.before, 1)}km・{num(m.km.escooter_sidewalk.before, 1)}km）</span></dd></div>
-        <div><dt>歩道を通る自転車の速さの上限</dt><dd>{speedText(c.knobs.speedKmh)} {c.knobs.speedKmh == null ? <span className="pls-delta" data-dir="same">変わりません</span> : <span className="pls-delta" data-dir="worse">▼ 遅くなる（便利さは悪化）</span>}<br /><span className="pls-small">今の「徐行」は時速10kmとみなして比べています。遅いほど安全ですが、便利さは下がります。</span></dd></div>
-        <div><dt>交差点の手前の速さの上限</dt><dd>{c.knobs.approachKmh == null ? "定めなし" : `手前30m以内は時速${c.knobs.approachKmh}km`} {c.knobs.approachKmh == null ? <span className="pls-delta" data-dir="same">変わりません</span> : <span className="pls-delta" data-dir="worse">▼ 遅くなる（便利さは悪化）</span>}<br /><span className="pls-small">今は数値の定めがありません（歩道の「徐行」のまま）。止まりきれない角は、角へ向かう速さをこの上限にして数えます。</span></dd></div>
+        <div><dt>歩道を通る自転車の速さの上限</dt><dd>{speedText(c.knobs.speedKmh)} {c.knobs.speedKmh == null ? <span className="pls-delta" data-dir="same">変わりません</span> : <span className="pls-delta" data-dir="worse">▼ 遅くなる（利便性は悪化）</span>}<br /><span className="pls-small">今の「徐行」は時速10kmとみなして比べています。遅いほど安全ですが、利便性は下がります。</span></dd></div>
+        <div><dt>交差点の手前の速さの上限</dt><dd>{c.knobs.approachKmh == null ? "定めなし" : `手前30m以内は時速${c.knobs.approachKmh}km`} {c.knobs.approachKmh == null ? <span className="pls-delta" data-dir="same">変わりません</span> : <span className="pls-delta" data-dir="worse">▼ 遅くなる（利便性は悪化）</span>}<br /><span className="pls-small">今は数値の定めがありません（歩道の「徐行」のまま）。止まりきれない角は、角へ向かう速さをこの上限にして数えます。</span></dd></div>
         <div><dt>簡易危険度が上がる区間</dt><dd>{num(m.riskUp)}区間 <Delta d={m.riskUp} unit="区間" lowerIsBetter /><br /><span className="pls-small">下がる区間は{num(m.riskDown)}区間</span></dd></div>
         <div><dt>止まりきれない角</dt><dd>{num(m.corners.after)}か所 <Delta d={m.corners.after - b.corners.after} unit="か所" lowerIsBetter /><br /><span className="pls-small">{baseCornerText(b)}</span></dd></div>
         <div><dt>坂の区間で簡易危険度が上がる区間</dt><dd>{num(m.slope.riskUp)}区間 <Delta d={m.slope.riskUp} unit="区間" lowerIsBetter /><br /><span className="pls-small">坂の区間は区内に{num(m.slope.links)}区間</span></dd></div>

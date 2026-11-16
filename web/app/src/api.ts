@@ -76,7 +76,7 @@ const staticApi: typeof liveApi = {
       const id = body.sampleId.slice(INV_PREFIX.length);
       const c = inv.candidates.find((x) => x.id === id);
       if (!c?.draft || !sameArticles(applyDraft(b.articles, c.draft.rows), body.newArticles)) throw new ApiError(STATIC_ONLY, "static");
-      if (!inv.verified.includes(id)) throw new ApiError("公開版では、目標から探した案のうち「通りで確認済み」の案だけを試せます。ほかの案はローカル版で試せます。", "static");
+      if (!inv.verified.includes(id)) throw new ApiError("公開版では、目標から提案した案のうち「通りで確認済み」の案だけを試せます。ほかの案はローカル版で試せます。", "static");
       const jid = `static-inv-${id}-${Date.now()}`;
       staticJobs.set(jid, { sampleId: `inv-${id}`, startedAt: Date.now() });
       return { jobId: jid, fixed: true };

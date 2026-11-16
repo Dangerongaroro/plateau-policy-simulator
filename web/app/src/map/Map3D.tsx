@@ -58,7 +58,7 @@ export function cornerCaption(cv: CornerView, blocker: BlockerState = "found"): 
     + (shortenedByStreetObjects(cv) ? `、${what}にさえぎられる。建物だけなら${num(cv.buildingOnlyM, 1)}m` : "");
   if (!cv.mob || cv.stopAfter == null) return `${where}${other}：見通し${sight}。改正案では、この側の歩道を走れる車両はありません。`;
   const who = MOB_LABEL[cv.mob as Mob];
-  if (!cv.dangerAfter) return `${where}${other}：見通し（青い線）${sight}。改正案で歩道を走る${who}が止まるまでの約${num(cv.stopAfter, 1)}m（緑の点）は、見通しの中に収まります。`;
+  if (!cv.dangerAfter) return `${where}${other}：見通し（青い線）${sight}。改正案で歩道を走る${who}が止まるまでの距離 約${num(cv.stopAfter, 1)}m（緑の点）は、見通しの中に収まります。`;
   const head = `${where}${other}：見通し（青い線）${sight}。改正案で歩道を走る${who}が止まるまでの距離は約${num(cv.stopAfter, 1)}mです。その距離にある2つの点を結ぶ赤い点線は、`;
   if (blocker === "found") return `${head}${what}（赤）にさえぎられて見えません。`;
   if (blocker === "searching") return `${head}${what}にさえぎられて見えません（さえぎる${what}を探しています）。`;

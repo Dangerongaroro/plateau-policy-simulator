@@ -482,7 +482,7 @@ function streetCornerSentences(r: RunResult, views: MetricView[], imp?: MetricVi
     const sight = cv.capped ? `${num(cv.sightM, 0)}m以上` : `${m1(cv.sightM)}m`;
     const who = `歩道を走る${MOB_LABEL[cv.mob as Mob]}`;
     if (cv.dangerAfter) out.push(`この通りの先の角は、${BLOCKER_LABEL[cv.blockedBy ?? "building"]}で見通しが${sight}しかありません。改正案では、${who}が止まるまでの距離が約${num(cv.stopAfter, 1)}mあるので、人が見えてからでは止まりきれません。`);
-    else out.push(`この通りの先の角は、見通しが${sight}あります。改正案では、${who}は約${num(cv.stopAfter, 1)}mで止まれるので、人が見えてからでも間に合います。`);
+    else out.push(`この通りの先の角は、見通しが${sight}あります。改正案では、${who}が止まるまでの距離は約${num(cv.stopAfter, 1)}mなので、人が見えてからでも間に合います。`);
   }
   const v = views.find((x) => x.key === "corner_conflict");
   if (v && v !== imp && v !== wor) {
