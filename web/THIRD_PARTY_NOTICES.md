@@ -80,4 +80,4 @@ SOFTWARE.
 - 地理院タイル（淡色地図）（国土地理院） — https://maps.gsi.go.jp/development/ichiran.html
 - 道路の属性: © OpenStreetMap contributors（Open Database License） — https://www.openstreetmap.org/copyright
 - 交通規制（普通自転車歩道通行可・普通自転車専用通行帯・一方通行・最高速度）: 「交通規制情報」（公益財団法人日本道路交通情報センター）（https://www.jartic.or.jp/service/opendata/ 、2026年9月分・2026年11月1日公開を 2026年11月15日に利用）を加工して作成。東京都（警視庁）の CSV から千代田区付近の線の規制を選び、道路の区間に重ねました。利用規約: https://www.jartic.or.jp/d/opendata/riyou_kiyaku.pdf （出典の記載が必要。クリエイティブ・コモンズ 表示 4.0 国際と互換）。加工した情報は、同センターや国が作ったものではありません。
-- 法令: e-Gov法令検索の法令データ — https://laws.e-gov.go.jp/ 。画面に表示する改正案は試案で、法的な効力はありません。
+- 法令: e-Gov法令検索の法令データ — https://laws.e-gov.go.jp/ 。
