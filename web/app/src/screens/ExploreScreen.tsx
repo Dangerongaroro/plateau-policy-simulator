@@ -369,7 +369,7 @@ function Detail({ c, data, lab, onTried }: { c: InvCandidate; data: InverseData;
       </p>
       <div className="pls-btns pls-explore__try">
         {canRun
-          ? <Button type="solid-fill" onClick={tryIt}>この案で試す</Button>
+          ? <Button type="solid-fill" onClick={tryIt}>シミュレーションを続行</Button>
           : <Button type="outline" onClick={tryIt}>条文の画面で見る</Button>}
       </div>
       <p className="pls-small">{canRun ? "条文の画面の新旧対照表に読み込みます。そこから、いつもどおりシミュレーションを始められます。" : "公開版では、この案のシミュレーションの結果を用意していません。条文の画面で、改正案の条文だけを見られます（ローカル版なら試せます）。"}</p>
