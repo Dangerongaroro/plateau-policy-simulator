@@ -297,7 +297,7 @@ function ExploreEntry({ lab }: { lab: Lab }) {
     <section className="pls-card pls-explore-entry" aria-labelledby="explore-entry-h">
       <div>
         <h2 id="explore-entry-h" className="pls-h4">目標から最適な改正案を提案する</h2>
-        <p>「簡易危険度が上がる区間を出さずに、通れる道を延ばしたい」のような目標を選ぶと、636通りの通行ルールを千代田区のすべての道路で比べて、合う改正案を示します。どれを試すかは引き換えを見て決めます。</p>
+        <p>「簡易危険度が上がる区間を出さずに、通れる道を延ばしたい」のような目標を選ぶと、636通りの通行ルールを千代田区のすべての道路で比較して、目標を満たす改正案を示します。どれを試すかは引き換えを見て決めます。</p>
       </div>
       <Button type="outline" onClick={lab.openExplore}>目標から探す</Button>
     </section>
