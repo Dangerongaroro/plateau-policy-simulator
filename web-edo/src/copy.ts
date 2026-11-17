@@ -1,7 +1,7 @@
 // 画面の文言・出典・色。用語は docs/edo/glossary.md にそろえる。
 // URL は PLATEAU データカタログ（api.plateau.reearth.io/datacatalog/plateau-datasets、2026-11-17 調査）による。ハッシュ入りで、データ更新時に変わり得る。
 
-/** 建物 LOD1 の 3D Tiles（文京区 2025）。LOD2 はコースの範囲で約 4% の棟にしかないので、すべての棟がある LOD1 を使う（docs/edo/reports/impl.md） */
+/** 建物 LOD1 の 3D Tiles（文京区 2025）。LOD2 はコースの範囲で 3.4% の棟にしかないので、すべての棟がある LOD1 を使う（docs/edo/reports/impl.md） */
 export const BLDG_LOD1 = "https://assets.cms.plateau.reearth.io/assets/2a/2e5263-b983-44aa-838d-ad12a80e438a/13105_bunkyo-ku_pref_2025_citygml_1_op_bldg_3dtiles_13105_bunkyo-ku_lod1/tileset.json";
 export const GSI_PALE = "https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png";
 
@@ -9,16 +9,18 @@ export const ATTR = {
   gsi: "地理院タイル（淡色地図）",
   gsiUrl: "https://maps.gsi.go.jp/development/ichiran.html",
   plateau: "3D都市モデル（Project PLATEAU）文京区（2025年度）（国土交通省）を加工して作成",
-  plateauTerrain: "PLATEAU 文京区 地形（dem）",
+  plateauTerrain: "PLATEAU 文京区 地形",
   plateauUrl: "https://www.geospatial.jp/ckan/dataset/plateau-13105-bunkyo-ku-2025",
-  edo: "国立国会図書館デジタルコレクション『江戸切絵図』（尾張屋版）／位置合わせ：CODH 江戸マップ・日本版 Map Warper",
+  edo: "国立国会図書館デジタルコレクション『江戸切絵図』（尾張屋版）／位置合わせ：CODH 江戸マップ（CC BY-SA 4.0）・日本版 Map Warper",
 };
 
-export const NOTICE = "古地図は数十mずれることがあります。1本ずつではなく区域の割合で見てください。";
+export const NOTICE = "古地図は数十mずれることがあります。1本ずつではなく区域の割合で見てください。切絵図には当時の表記がそのまま含まれます。";
+/** スマホで出典欄を畳んだときの 1 行 */
+export const ATTR_SHORT = "出典：国立国会図書館・CODH 江戸マップ・PLATEAU（国土交通省）・地理院タイル";
 
 /** 土地の種類の色（Tools/edo/classify_edo.py の COLORS と同じ） */
 export const LANDUSE_LEGEND: [string, string][] = [
-  ["武家地", "rgb(250,250,250)"], ["寺社", "rgb(214,50,40)"], ["町屋", "rgb(110,110,110)"],
+  ["白（凡例では武家地）", "rgb(250,250,250)"], ["赤（寺社）", "rgb(214,50,40)"], ["灰色（町屋など）", "rgb(110,110,110)"],
   ["道", "rgb(235,190,40)"], ["水", "rgb(40,110,220)"], ["緑地", "rgb(40,140,70)"],
 ];
 
@@ -42,27 +44,37 @@ export const USE_LEGEND: [string, string][] = [
 export const HEIGHT_STOPS: [number, string][] = [[45, "#08306b"], [30, "#2171b5"], [20, "#6baed6"], [10, "#c6dbef"], [0, "#f7fbff"]];
 export const HEIGHT_LEGEND: [string, string][] = [["45m以上", "#08306b"], ["30〜45m", "#2171b5"], ["20〜30m", "#6baed6"], ["10〜20m", "#c6dbef"], ["10m未満", "#f7fbff"]];
 
-export const LICENSE = [
+export const CC_BY_SA_URL = "https://creativecommons.org/licenses/by-sa/4.0/deed.ja";
+export const PLATEAU_POLICY_URL = "https://www.mlit.go.jp/plateau/site-policy/";
+
+export const LICENSE: { head: string; lines: string[]; links?: [string, string][] }[] = [
   {
     head: "江戸切絵図",
     lines: [
-      "国立国会図書館デジタルコレクション『〔江戸切絵図〕. 本郷湯島絵図』（尾張屋清七、嘉永2〜文久2年刊、doi:10.11501/1286676）ほか、尾張屋版9枚を使いました。",
-      "国立国会図書館デジタルコレクションで、保護期間満了としてインターネット公開されている画像です（IIIF の表示はパブリックドメイン・マーク）。申し込みなしで使えます。",
-      "位置合わせ：ROIS-DS 人文学オープンデータ共同利用センター（CODH）「江戸マップ」が日本版 Map Warper で位置を合わせた画像を使いました。CODH のサイトは CC BY-SA 4.0 と表示しています。これに従い、出典を示し、色を読み取った画像も同じ条件で扱います。",
-      "切絵図には当時の表記がそのまま含まれます。現代では適切でない表現を含むことがあります。",
+      "国立国会図書館デジタルコレクションより。尾張屋版の『本郷湯島絵図』ほか9枚を使いました。",
+      "『本郷湯島絵図』は尾張屋清七の刊行で、1849〜1862年ごろの刊です。",
+      "どの図も、保護期間が満了した資料として公開されています。申し込みなしで使えます。",
+      "図を今の地図に合わせる位置合わせは、人文学オープンデータ共同利用センター（CODH）の「江戸マップ」のものです。",
+      "CODHのサイトは、クリエイティブ・コモンズ 表示-継承 4.0（CC BY-SA 4.0）と表示しています。この作品もこれに従います。",
+      "切絵図の色を読み取った画像（区画の色分け）は、CC BY-SA 4.0で提供します。",
+      "切絵図には当時の表記がそのまま含まれます。今では適切でない表現を含むことがあります。",
     ],
+    links: [["CC BY-SA 4.0 の内容", CC_BY_SA_URL], ["CODH 江戸マップ", "https://codh.rois.ac.jp/edo-maps/"], ["本郷湯島絵図（国立国会図書館）", "https://dl.ndl.go.jp/pid/1286676"]],
   },
   {
     head: "PLATEAU",
     lines: [
-      "3D都市モデル（Project PLATEAU）文京区（2025年度）（国土交通省）を加工して作成。建物（3D Tiles・CityGML）、道路、地形、都市計画決定情報を使いました。",
+      "3D都市モデル（Project PLATEAU）文京区（2025年度）（国土交通省）を加工して作成しました。",
+      "建物・道路・地形・都市計画のデータを使いました。PLATEAUのサイトポリシーに従って使っています。",
     ],
+    links: [["PLATEAU のサイトポリシー", PLATEAU_POLICY_URL]],
   },
-  { head: "背景地図", lines: ["地理院タイル（淡色地図、国土地理院）。"] },
+  { head: "背景地図", lines: ["地理院タイル（淡色地図、国土地理院）を使いました。"] },
   {
     head: "読み取りと集計",
     lines: [
-      "切絵図の色から土地の種類を読み取る処理と、区域ごとの集計は、この作品で行いました。結果は人による確認をしていません。",
+      "切絵図の色の読み取りと、区画の色ごとの集計は、この作品で行いました。",
+      "結果は人による確認をしていません。",
     ],
   },
 ];

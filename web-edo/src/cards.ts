@@ -1,8 +1,9 @@
 // 数のカードの中身を numbers.json から作る（画面に数を手で書かない）。tests/cards.test.ts で確かめる。
+// 区域は切絵図の色で呼ぶ（白・灰色・赤の区画の跡）。比べるのは「灰色と白」。赤は参考として「赤と白」を並べる。
 import type { Metric, Numbers, Place } from "./types.ts";
 
 /** カードに出す指標の順（numbers.json の key） */
-export const CARD_KEYS = ["coverage", "fireDistrictShare", "meanElevationM", "narrowRoadShare", "notFireproofShare", "meanHeightM", "residentialShare"] as const;
+export const CARD_KEYS = ["coverage", "fireDistrictShare", "meanElevationM", "narrowRoadShare", "otherStructShare", "notFireproofShare", "meanHeightM", "residentialShare"] as const;
 
 export type Verdict = "machi" | "buke" | "unclear";
 
@@ -12,43 +13,61 @@ export interface Card {
   unit: string;
   buke: string;
   machi: string;
+  jisha: string;
   bukeRange: string;
   machiRange: string;
+  jishaRange: string;
   verdict: Verdict;
   verdictText: string;
+  jishaText: string;
+  note: string | null;
   how: string;
 }
 
 /** 数と単位（% はそのまま付け、ほかは「m」「階」など） */
 export function fmt(v: number | null | undefined, unit: string): string {
   if (v == null || Number.isNaN(v)) return "—";
-  const s = v.toFixed(1);
-  return `${s}${unit}`;
+  return `${v.toFixed(1)}${unit}`;
 }
 
 export function verdictOf(m: Metric): Verdict {
   if (!m.stable) return "unclear";
-  return m.machiVsBuke.startsWith("町屋") ? "machi" : "buke";
+  return m.machiVsBuke > 0 ? "machi" : "buke";
 }
 
-const VERDICT_TEXT: Record<Verdict, string> = {
-  machi: "▲ 町屋の跡が大きい（ずらしても同じ）",
-  buke: "▲ 武家地の跡が大きい（ずらしても同じ）",
-  unclear: "― 違いははっきりしない",
-};
+/** 判定の文。指標ごとの言い方（高い・大きい・多い）を使う */
+export function verdictText(m: Metric): string {
+  const v = verdictOf(m);
+  if (v === "unclear") return "― 灰色と白の違いははっきりしない";
+  return `▲ ${v === "machi" ? "灰色" : "白"}の区画の跡が${m.word}（ずらしても同じ）`;
+}
+
+export function jishaText(m: Metric): string {
+  if (!m.jishaStable) return "参考・赤と白：違いははっきりしない";
+  return `参考・赤と白：${m.jishaVsBuke > 0 ? "赤" : "白"}の区画の跡が${m.word}（ずらしても同じ）`;
+}
+
+const range = (r: [number, number] | null, unit: string) => (r ? `${fmt(r[0], unit)}〜${fmt(r[1], unit)}` : "—");
 
 export function cardsFrom(n: Numbers): Card[] {
   const out: Card[] = [];
   for (const key of CARD_KEYS) {
     const m = n.metrics.find((x) => x.key === key);
     if (!m) continue;
-    const v = verdictOf(m);
+    let note: string | null = null;
+    if (key === "meanElevationM") note = `コースの中の地面の標高は${fmt(n.courseTotal.elevMinM, "m")}〜${fmt(n.courseTotal.elevMaxM, "m")}です。差はこれより小さい値です。`;
+    if (key === "notFireproofShare") note = "準耐火造（燃えにくい造り）も数えています。";
+    if (m.grayExcluded && m.grayExcluded.machi != null && key !== "meanElevationM") {
+      const g = m.grayExcluded;
+      const keepDir = g.stable && g.machiVsBuke === m.machiVsBuke;
+      const s = `組屋敷などと書かれた灰色の区画を外すと、灰色は${fmt(g.machi, m.unit)}${m.stable ? (keepDir ? "（向きは同じ）" : "（向きが変わる）") : ""}。`;
+      note = note ? `${note}${s}` : s;
+    }
     out.push({
       key, label: m.label, unit: m.unit, how: m.how,
-      buke: fmt(m.values.buke, m.unit), machi: fmt(m.values.machi, m.unit),
-      bukeRange: m.range.buke ? `${fmt(m.range.buke[0], m.unit)}〜${fmt(m.range.buke[1], m.unit)}` : "—",
-      machiRange: m.range.machi ? `${fmt(m.range.machi[0], m.unit)}〜${fmt(m.range.machi[1], m.unit)}` : "—",
-      verdict: v, verdictText: VERDICT_TEXT[v],
+      buke: fmt(m.values.buke, m.unit), machi: fmt(m.values.machi, m.unit), jisha: fmt(m.values.jisha, m.unit),
+      bukeRange: range(m.range.buke, m.unit), machiRange: range(m.range.machi, m.unit), jishaRange: range(m.range.jisha, m.unit),
+      verdict: verdictOf(m), verdictText: verdictText(m), jishaText: jishaText(m), note,
     });
   }
   return out;

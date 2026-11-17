@@ -1,7 +1,7 @@
 """段階 1・2 の出力を確かめる。
 
 1. 件数・範囲・欠けの有無・四隅の座標の一致（edo.json・terrain.json・roads.json と COURSE_BBOX）
-2. 作り直して同じになるか（--rebuild：スクリプトを走らせ、出力のハッシュを前後で比べる）
+2. 作り直して同じになるか（--rebuild：一時フォルダーにスクリプトを走らせ、本物の出力・文書とハッシュを比べる。本物は上書きしない）
 3. 地形と切絵図を重ねた確認画像（--image <path>）
 
 使い方：
@@ -78,17 +78,30 @@ def basic():
     check(total <= 15e6, f"出力の合計 {total / 1e6:.1f}MB（15MB 以下）")
 
 
-def digest():
-    return {f: hashlib.sha256(open(os.path.join(OUT_DIR, f), "rb").read()).hexdigest() for f in FILES}
+DOC_FILES = ["numbers.md", "classify-check.md"]
+
+
+def digest(out_dir, docs_dir):
+    d = {f: hashlib.sha256(open(os.path.join(out_dir, f), "rb").read()).hexdigest() for f in FILES}
+    d.update({f: hashlib.sha256(open(os.path.join(docs_dir, f), "rb").read()).hexdigest() for f in DOC_FILES})
+    return d
 
 
 def rebuild():
-    before = digest()
+    """一時フォルダーに中間データ・出力・文書を作り直し、本物と比べる（本物は上書きしない。監査 1 の軽-10）。"""
+    import tempfile
+    tmp = tempfile.mkdtemp(prefix="edo-rebuild-")
+    env = dict(os.environ, EDO_OUT_DIR=os.path.join(tmp, "data"), EDO_DERIVED_DIR=os.path.join(tmp, "derived"),
+               EDO_DOCS_OUT=os.path.join(tmp, "docs"))
+    for d in ("data", "derived", "docs"):
+        os.makedirs(os.path.join(tmp, d))
     for s in SCRIPTS:
-        subprocess.run([sys.executable, os.path.join(ROOT, "Tools", "edo", s)], check=True, stdout=subprocess.DEVNULL)
-    after = digest()
-    for f in FILES:
-        check(before[f] == after[f], f"作り直して同じ：{f}")
+        subprocess.run([sys.executable, os.path.join(ROOT, "Tools", "edo", s)], check=True, stdout=subprocess.DEVNULL, env=env)
+    real = digest(OUT_DIR, os.path.join(ROOT, "docs", "edo"))
+    new = digest(env["EDO_OUT_DIR"], env["EDO_DOCS_OUT"])
+    for f in FILES + DOC_FILES:
+        check(real[f] == new[f], f"作り直して同じ：{f}")
+    print(f"     一時フォルダー：{tmp}")
 
 
 def overlay_image(path):

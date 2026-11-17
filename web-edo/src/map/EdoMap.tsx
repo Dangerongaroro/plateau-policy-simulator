@@ -7,7 +7,7 @@ import {
   ImageryLayer, Math as CMath, Rectangle, SingleTileImageryProvider, UrlTemplateImageryProvider, Viewer,
 } from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
-import { ATTR, BLDG_LOD1, GSI_PALE, USE_COLORS, USE_OTHER_COLOR, HEIGHT_STOPS } from "../copy.ts";
+import { ATTR, ATTR_SHORT, BLDG_LOD1, GSI_PALE, USE_COLORS, USE_OTHER_COLOR, HEIGHT_STOPS } from "../copy.ts";
 import type { Camera, Layers } from "../stops.ts";
 import type { EdoMeta, TerrainMeta } from "../types.ts";
 import { TerrainGrid } from "./terrain.ts";
@@ -40,6 +40,8 @@ export default function EdoMap({ state, camera, stopId, base, stopExaggeration }
   const terrainRef = useRef<TerrainGrid | null>(null);
   const [ready, setReady] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  /** スマホの幅では出典欄を畳む（畳んでも 1 行の出典は常に出す） */
+  const [creditsOpen, setCreditsOpen] = useState(false);
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -92,7 +94,7 @@ export default function EdoMap({ state, camera, stopId, base, stopExaggeration }
             }
             return out;
           },
-          credit: new Credit(ATTR.plateauTerrain, false),
+          credit: new Credit(ATTR.plateauTerrain, true),
         });
         viewer.scene.verticalExaggerationRelativeHeight = tm.geoidM;
 
@@ -180,9 +182,13 @@ export default function EdoMap({ state, camera, stopId, base, stopExaggeration }
   }, [ready, stopId, stopExaggeration, camera.lon, camera.lat, camera.range, camera.headingDeg, camera.pitchDeg]);
 
   return (
-    <div className="map-wrap">
+    <div className={`map-wrap${creditsOpen ? " credits-open" : ""}`}>
       <div ref={el} className="map" aria-label="3D の地図" />
       {state.exaggeration !== 1 && <div className="badge" role="status">高さを{state.exaggeration}倍に強調しています{state.buildings ? "（建物も）" : ""}</div>}
+      <div className="credit-short">
+        <span>{ATTR_SHORT}</span>
+        <button type="button" onClick={() => setCreditsOpen((v) => !v)} aria-expanded={creditsOpen}>{creditsOpen ? "出典を畳む" : "出典をすべて表示"}</button>
+      </div>
       {!ready && !err && <div className="map-msg">地図を読み込んでいます</div>}
       {err && <div className="map-msg error" role="alert">{err}</div>}
     </div>

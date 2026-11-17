@@ -6,9 +6,11 @@ import os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 RAW_DIR = os.environ.get("EDO_RAW_DIR", "/Users/okatomo/Desktop/コンペ/開発/plateau-raw/bunkyo")
-OUT_DIR = os.path.join(ROOT, "web-edo", "public", "data")
+# 出力先は環境変数で一時フォルダーに変えられる（check_data.py --rebuild が本物を上書きしないため）
+OUT_DIR = os.environ.get("EDO_OUT_DIR", os.path.join(ROOT, "web-edo", "public", "data"))
 EDO_DIR = os.path.join(ROOT, "UnityProject", "Assets", "EdoMap", "Resources")  # 読むだけ
-DERIVED = os.path.join(RAW_DIR, "derived")  # 中間データ（Git に入れない）
+DERIVED = os.environ.get("EDO_DERIVED_DIR", os.path.join(RAW_DIR, "derived"))  # 中間データ（Git に入れない）
+DOCS_OUT = os.environ.get("EDO_DOCS_OUT", os.path.join(ROOT, "docs", "edo"))  # numbers.md・classify-check.md の出力先
 
 # コースの範囲（計画書 5.2：北緯 35.703〜35.714、東経 139.752〜139.768）。
 # 切絵図の切り抜き・地形の格子・建物の集計は、すべてこの範囲で行う。

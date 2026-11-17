@@ -24,8 +24,9 @@ function Cards({ n }: { n: Numbers }) {
   return (
     <section className="cards" aria-label="数のカード" data-cards={cards.length}>
       <div className="cards-head">
-        <span>武家地の跡<small>{zoneSummary(n, "buke")}</small></span>
-        <span>町屋の跡<small>{zoneSummary(n, "machi")}</small></span>
+        <span>{n.zones.buke.name}<small>{n.zones.buke.legend}・{zoneSummary(n, "buke")}</small></span>
+        <span>{n.zones.machi.name}<small>{n.zones.machi.legend}・{zoneSummary(n, "machi")}</small></span>
+        <span className="ref">{n.zones.jisha.name}（参考）<small>{n.zones.jisha.legend}・{zoneSummary(n, "jisha")}</small></span>
       </div>
       {cards.map((c) => (
         <article key={c.key} className={`card ${c.verdict}`} data-key={c.key}>
@@ -33,11 +34,14 @@ function Cards({ n }: { n: Numbers }) {
           <div className="vals">
             <div><span className="v" data-zone="buke">{c.buke}</span><small>ずらすと {c.bukeRange}</small></div>
             <div><span className="v" data-zone="machi">{c.machi}</span><small>ずらすと {c.machiRange}</small></div>
+            <div className="ref"><span className="v" data-zone="jisha">{c.jisha}</span><small>ずらすと {c.jishaRange}</small></div>
           </div>
           <p className="verdict">{c.verdictText}</p>
+          <p className="verdict-ref">{c.jishaText}</p>
+          {c.note && <p className="card-note">{c.note}</p>}
         </article>
       ))}
-      <p className="fine">「ずらすと」は、切絵図を東西南北に20m・40mずらしたときの幅です。求め方は「出典とライセンス」の下にあります。</p>
+      <p className="fine">「ずらすと」は、切絵図を東西南北に20m・40mずらしたときの幅です。赤の区画の跡は、読み取りの正しさが低めなので参考です。求め方は「出典とライセンス」の下にあります。</p>
     </section>
   );
 }
@@ -48,7 +52,11 @@ function LicenseDialog({ n, onClose }: { n: Numbers | null; onClose: () => void 
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="lic-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="lic-title">出典とライセンス</h2>
         {LICENSE.map((s) => (
-          <section key={s.head}><h3>{s.head}</h3>{s.lines.map((l) => <p key={l}>{l}</p>)}</section>
+          <section key={s.head}>
+            <h3>{s.head}</h3>
+            {s.lines.map((l) => <p key={l}>{l}</p>)}
+            {s.links && <ul className="links">{s.links.map(([t, u]) => <li key={u}><a href={u} target="_blank" rel="noopener">{t}</a></li>)}</ul>}
+          </section>
         ))}
         {n && (
           <section>
@@ -81,6 +89,9 @@ export default function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (showLic) { if (e.key === "Escape") setShowLic(false); return; }
+      // 入力欄・スライダー・選択にフォーカスがあるときは、矢印キーをその部品に任せる（監査 1 の軽-4）
+      const t = e.target as HTMLElement | null;
+      if (t && t.closest("input, select, textarea")) return;
       if (e.key === "ArrowRight") setI((x) => Math.min(x + 1, stops.length - 1));
       if (e.key === "ArrowLeft") setI((x) => Math.max(x - 1, 0));
     };
@@ -117,7 +128,7 @@ export default function App() {
               <input type="range" min={0} max={1} step={0.05} value={state.edoAlpha} onChange={(e) => set({ edoAlpha: Number(e.target.value) })} aria-label="切絵図の濃さ" />
             </label>
             {!state.bunkyo && <>
-              <label className="row"><input type="checkbox" checked={state.landuse} onChange={(e) => set({ landuse: e.target.checked })} />土地の種類の色分け</label>
+              <label className="row"><input type="checkbox" checked={state.landuse} onChange={(e) => set({ landuse: e.target.checked })} />区画の色分け</label>
               <label className="row"><input type="checkbox" checked={state.buildings} onChange={(e) => set({ buildings: e.target.checked })} />今の建物</label>
               {state.buildings && (
                 <div className="row seg" role="radiogroup" aria-label="建物の色">
@@ -133,13 +144,14 @@ export default function App() {
               </label>
             </>}
           </fieldset>
-          {state.landuse && <Legend title="土地の種類（切絵図の色）" items={LANDUSE_LEGEND} />}
+          {state.landuse && <Legend title="区画の色（切絵図の凡例）" items={LANDUSE_LEGEND} />}
           {state.buildings && <Legend title={state.colorBy === "use" ? "建物の用途" : "建物の高さ"} items={state.colorBy === "use" ? USE_LEGEND : HEIGHT_LEGEND} />}
           {stop.limits && (
             <ul className="limits">
-              <li>色の読み取りの一致は、調整に使っていない{numbers.classify.holdoutN}点で{numbers.classify.holdoutAccuracy.toFixed(1)}%です。人による確認はしていません。</li>
-              <li>建物は、足元の中心がある区域に数えました。道は、近い区域に割り当てました。</li>
-              <li>今の建物の構造は「耐火の種類」の値だけを使い、建築年は使っていません（PLATEAUの文京区のデータにないため）。</li>
+              <li>色の読み取りの一致は、調整に使っていない{numbers.classify.holdoutN}点で{numbers.classify.holdoutAccuracy.toFixed(1)}%（95%の幅 {numbers.classify.holdoutCi[0].toFixed(1)}〜{numbers.classify.holdoutCi[1].toFixed(1)}%）です。ラベルは色を見て付けたもので、人による確認はしていません。</li>
+              <li>灰色の区画には「御中間」「家来屋鋪」と書かれたものもあります。灰色は凡例では町屋ですが、すべてが町人の町とは限りません。</li>
+              <li>建物は、足元の中心がある区域に数えました。範囲の{numbers.buildingsTotal.toLocaleString("ja-JP")}棟のうち{numbers.buildingsZoned.toLocaleString("ja-JP")}棟です。江戸の道の上にある{numbers.buildingsOnEdoRoad.toLocaleString("ja-JP")}棟は数えていません。</li>
+              <li>建物の構造は「耐火の種類」の値だけを使いました。建築年は、PLATEAUの文京区のデータにないので使っていません。</li>
             </ul>
           )}
           <button type="button" className="link" onClick={() => setShowLic(true)}>出典とライセンス</button>

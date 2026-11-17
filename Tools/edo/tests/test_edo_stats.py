@@ -102,5 +102,39 @@ class TestBorder(unittest.TestCase):
         self.assertFalse(mask[2, 0] or mask[2, 9])
 
 
+class TestRaster(unittest.TestCase):
+    def test_square_area_is_close_to_true(self):
+        # 10m 四方の正方形を 0.97m の格子に塗る。真は 100m2（監査 1 の重大-1：PIL は 113.8m2 だった）
+        px = 0.97
+        s = 10 / px
+        # 1 つの位置では画素の数が 10×10 か 11×11 に分かれるので、位置をずらした平均で確かめる
+        areas = []
+        for i in range(10):
+            off = i / 10
+            ring = [(5 + off, 5 + off), (5 + off + s, 5 + off), (5 + off + s, 5 + off + s), (5 + off, 5 + off + s)]
+            areas.append(S.raster_polygons((40, 40), [ring]).sum() * px * px)
+        self.assertAlmostEqual(sum(areas) / len(areas), 100, delta=3)
+
+    def test_holes(self):
+        m = S.raster_polygons((20, 20), [[(0, 0), (20, 0), (20, 20), (0, 20)]], [[(5, 5), (15, 5), (15, 15), (5, 15)]])
+        self.assertEqual(int(m.sum()), 400 - 100)
+
+
+class TestWilsonAndSpur(unittest.TestCase):
+    def test_wilson(self):
+        lo, hi = S.wilson(89, 100)
+        self.assertAlmostEqual(lo, 0.814, places=3)
+        self.assertAlmostEqual(hi, 0.937, places=3)
+
+    def test_spur(self):
+        w = np.zeros((5, 60))
+        w[2, :] = 8.0          # 幅 8m の道
+        w[3, 10] = 2.0         # 1 画素の切れ端（幅 8m の道に接する）
+        w[0, 40:60] = 3.0      # 離れた長い細い道（10m 以上）
+        sp = S.spur_mask(w, 0.5)
+        self.assertTrue(sp[3, 10])
+        self.assertFalse(sp[0, 50])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,15 +1,15 @@
 // デモの筋書きを最初から最後まで通し、場面ごとに写真を撮る（Playwright）。
 // 使い方：node scripts/walkthrough.mjs <写真の出力先> [URL] [幅x高さ ...]
 //   例：node scripts/walkthrough.mjs /tmp/shots http://127.0.0.1:5192/ 1440x900 768x1024 375x812
-// Playwright は環境変数 PLAYWRIGHT_DIR（既定 ~/Desktop/卒論/zoomラン/node_modules/playwright）から読む。
+// Playwright は devDependencies の playwright（1.64.1）を使う。ブラウザーが入っていなければ npx playwright install chromium。
+// 別の場所の Playwright を使うときは環境変数 PLAYWRIGHT_DIR を指定する。
 // GPU=1 で画面のあるブラウザを使う（既定はヘッドレス＋SwiftShader）。
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { homedir } from "node:os";
 
 const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.PLAYWRIGHT_DIR ?? join(homedir(), "Desktop/卒論/zoomラン/node_modules/playwright"));
+const { chromium } = require(process.env.PLAYWRIGHT_DIR ?? "playwright");
 const [out, url = "http://127.0.0.1:5192/", ...sizes] = process.argv.slice(2);
 if (!out) { console.error("出力先を指定してください"); process.exit(2); }
 mkdirSync(out, { recursive: true });

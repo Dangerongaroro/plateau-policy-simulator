@@ -77,6 +77,7 @@ def building_stats(blds, zone_of):
             "medianStoreys": float(np.median(sts)) if sts else None,
             "residentialShare": share(sum(u in RESIDENTIAL for u in uses), len(uses)),
             "notFireproofShare": share(sum(f in NOT_FIREPROOF for f in fires), len(fires)),
+            "otherStructShare": share(sum(f == "その他" for f in fires), len(fires)),
             "meanFootprintM2": float(np.mean([b["area"] for b in sel])) if sel else None,
         }
     return out
@@ -120,3 +121,55 @@ def accuracy(truth, pred, classes):
     for t, p in zip(truth, pred):
         table[t][p] += 1
     return hit / n if n else None, table
+
+
+def wilson(k, n, z=1.96):
+    """二項の割合 k/n の 95% の幅（Wilson）。"""
+    if n == 0:
+        return None
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / d
+    return c - h, c + h
+
+
+def precision(truth, pred, cls_name):
+    """読み取りが cls_name だった点のうち、ラベルも cls_name だった割合と点の数。"""
+    sel = [t for t, p in zip(truth, pred) if p == cls_name]
+    return (share(sum(t == cls_name for t in sel), len(sel)), len(sel))
+
+
+def raster_polygons(shape, rings, holes=()):
+    """多角形（画素の座標 (x, y) の列）を、画素の中心が中にあるかで塗る。
+    画素 (i, j) は x∈[i, i+1)、y∈[j, j+1) を受け持ち、中心は (i+0.5, j+0.5)。
+    PIL の ImageDraw.polygon は縁にかかる画素も塗るので、小さな多角形の面積が大きく出る（監査 1 の重大-1）。"""
+    from skimage.draw import polygon as skpoly
+    m = np.zeros(shape, bool)
+    for ring in rings:
+        xs = [p[0] - 0.5 for p in ring]
+        ys = [p[1] - 0.5 for p in ring]
+        rr, cc = skpoly(ys, xs, shape)
+        m[rr, cc] = True
+    for ring in holes:
+        xs = [p[0] - 0.5 for p in ring]
+        ys = [p[1] - 0.5 for p in ring]
+        rr, cc = skpoly(ys, xs, shape)
+        m[rr, cc] = False
+    return m
+
+
+def spur_mask(width, pxm, max_len_m=10.0, wide_m=4.0):
+    """幅4m未満の中心線の塊（8 近傍）のうち、長さ max_len_m 未満で、幅 wide_m 以上の中心線に接するもの（細線化の切れ端）。
+    監査 1 の軽-3（docs/edo/audit/spur_check.py）と同じ決め方。"""
+    c = width > 0
+    nar = c & (width < 4)
+    lab, n = ndimage.label(nar, structure=np.ones((3, 3)))
+    if n == 0:
+        return np.zeros(width.shape, bool)
+    size = np.bincount(lab.ravel())[1:]
+    grow = ndimage.grey_dilation(np.where(c & (width >= wide_m), width, 0), size=(3, 3))
+    adj = ndimage.maximum(grow, lab, index=np.arange(1, n + 1))
+    spur = (size * pxm < max_len_m) & (np.asarray(adj) >= wide_m)
+    keep = np.concatenate([[False], spur])
+    return keep[lab]

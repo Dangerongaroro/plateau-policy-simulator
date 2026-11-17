@@ -69,3 +69,23 @@ body { background: var(--bg); }
   .panel { padding: 8px 12px 16px; }
   .notice { font-size: 12px; padding: 4px 12px; }
 }
+/* 数のカード：3 列目（赤の区画の跡）は参考 */
+.cards-head { grid-template-columns: 1fr 1fr 1fr; }
+.vals { grid-template-columns: 1fr 1fr 1fr; }
+.ref, .ref .v { color: var(--sub); }
+.ref .v { font-size: 16px; }
+.verdict-ref, .card-note { font-size: 12px !important; color: var(--sub); margin: 2px 0 0 !important; }
+.links { padding-left: 18px; margin: 4px 0; }
+/* Cesium の出典欄：ion の印は使っていないので出さない。英語の「Data attribution」も出さない（出典はすべて画面に出す） */
+.cesium-credit-logoContainer, .cesium-credit-expand-link { display: none !important; }
+.credit-short { display: none; }
+@media (max-width: 600px) {
+  /* スマホ：出典欄を畳み、1 行の出典とボタンだけ出す。ボタンで全文を開く */
+  .credit-short { display: flex; position: absolute; left: 0; right: 0; bottom: 0; gap: 6px; align-items: center; background: rgba(255,255,255,.9); font-size: 10px; padding: 2px 6px; line-height: 1.3; z-index: 2; }
+  .credit-short span { flex: 1; }
+  .credit-short button { font: inherit; font-size: 11px; border: 1px solid var(--accent); color: var(--accent); background: #fff; border-radius: 4px; padding: 4px 6px; min-height: 28px; white-space: nowrap; }
+  .map-wrap:not(.credits-open) .cesium-widget-credits { display: none !important; }
+  .map-wrap.credits-open .cesium-widget-credits { bottom: 34px !important; background: rgba(255,255,255,.95); }
+  .cards-head, .vals { gap: 4px; }
+  .v { font-size: 17px; }
+}

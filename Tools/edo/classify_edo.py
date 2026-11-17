@@ -9,7 +9,7 @@
    墨（文字・線）から 3 画素以内の画素と、色むらの大きい画素（文字の上）は、にじみで灰色に見えるので数えない。
 3. 寺社の名前の白い枠：小さな白い区画で、周りの 6 割以上が赤なら寺社にする。
    家紋：小さな赤い区画で、周りの 8 割以上が白なら武家地にする（大名屋敷の家紋）。
-4. 他の図の題や余白が重なる所（図の外の透明・極端に暗い所）は「その他」。
+4. 他の図の題や余白が重なる所（図の外の透明な所と、MASKS で手で囲んだ所）は「その他」。
 
 出力：web-edo/public/data/landuse.png（種類の番号を色にした画像。経緯度は edo_hongo と同じ）
       plateau-raw/bunkyo/derived/landuse.npy（種類の番号の格子。段階 2 の集計用）
@@ -24,7 +24,7 @@ from PIL import Image
 from scipy import ndimage
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import DERIVED, OUT_DIR, RAW_DIR  # noqa: E402
+from common import COURSE_BBOX, DERIVED, OUT_DIR  # noqa: E402
 
 # 種類の番号（画面・集計で共通）
 OTHER, BUKE, JISHA, MACHI, ROAD, WATER, GREEN = 0, 1, 2, 3, 4, 5, 6
@@ -40,6 +40,11 @@ FLAT_STD = 10.0     # 色むらのしきい値（明るさの標準偏差）
 CREST_PX = 6000     # 家紋の大きさの上限（約 6,000 画素）
 SPECK_PX = 300      # これより小さい灰・白の点は、周りに合わせる
 RED_SHARE = 0.3
+# 集計から外す所（「その他」にする）。監査 1 の軽-2：西の縁に重なる隣の図の題の札（黄色く、「道」と読まれていた）。
+# 頂点は（緯度, 経度）。2026-11-17 に元の画像を見て手で囲んだ
+MASKS = [
+    ("隣の図の題の札（西の縁）", [(35.70867, 139.75200), (35.70854, 139.75273), (35.70656, 139.75209), (35.70651, 139.75200)]),
+]
 
 
 def classify_pixels(rgb):
@@ -132,18 +137,34 @@ def regions(px, alpha, flat):
     return cls
 
 
+def mask_polygons(shape):
+    """MASKS（隣の図の題の札など）を画素の真偽にする。画素の中心で判定する。"""
+    from skimage.draw import polygon as skpoly
+    h, w = shape
+    b = COURSE_BBOX
+    m = np.zeros(shape, bool)
+    for _, ring in MASKS:
+        xs = [(lo - b["west"]) / (b["east"] - b["west"]) * w - 0.5 for _, lo in ring]
+        ys = [(b["north"] - la) / (b["north"] - b["south"]) * h - 0.5 for la, _ in ring]
+        rr, cc = skpoly(ys, xs, shape)
+        m[rr, cc] = True
+    return m
+
+
 def classify(rgba):
     rgb, alpha = rgba[..., :3], rgba[..., 3]
     px = classify_pixels(rgb)
     px[alpha == 0] = OTHER
-    return regions(px, alpha, flat_mask(rgb))
+    cls = regions(px, alpha, flat_mask(rgb))
+    cls[mask_polygons(cls.shape)] = OTHER
+    return cls
 
 
 def main():
     rgba = np.asarray(Image.open(os.path.join(DERIVED, "edo_hongo.png")).convert("RGBA"))
     cls = classify(rgba)
-    os.makedirs(os.path.join(RAW_DIR, "derived"), exist_ok=True)
-    np.save(os.path.join(RAW_DIR, "derived", "landuse.npy"), cls)
+    os.makedirs(DERIVED, exist_ok=True)
+    np.save(os.path.join(DERIVED, "landuse.npy"), cls)
     pal = np.zeros((7, 4), np.uint8)
     for k, c in COLORS.items():
         pal[k] = c

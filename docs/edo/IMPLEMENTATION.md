@@ -15,11 +15,11 @@ cd web-edo && npm run dev                                         # 開発用 ht
 
 ## 2. 検査
 ```
-cd web-edo && npm run typecheck && npm test                       # 型・カードの値（Node 5 件）・集計の式（Python 9 件）
-python3 Tools/edo/check_data.py --rebuild                         # データの件数・範囲・作り直して同じか
+cd web-edo && npm run typecheck && npm test                       # 型・カードと文の値（Node 8 件）・集計の式（Python 13 件）
+python3 Tools/edo/check_data.py --rebuild                         # データの件数・範囲・一時フォルダーに作り直して同じか（本物は上書きしない）
 node web-edo/scripts/walkthrough.mjs <写真の出力先> http://127.0.0.1:5192/ 1440x900 768x1024 375x812
 ```
-- walkthrough は全 8 場面を「次へ」で通し、地図の読み込み（`html[data-map=ready]`）を待って写真を撮る。カードの値と numbers.json の一致、出典の画面、横スクロールの有無、コンソールのエラーを見る。GPU=1 で画面のあるブラウザを使う。
+- walkthrough は devDependencies の Playwright 1.64.1 を使う（ブラウザーがなければ `npx playwright install chromium`）。全 8 場面を「次へ」で通し、地図の読み込み（`html[data-map=ready]`）を待って写真を撮る。カードの値と numbers.json の一致、出典の画面、横スクロールの有無、コンソールのエラーを見る。GPU=1 で画面のあるブラウザを使う。
 
 ## 3. 検証の結果（2026-11-17、確かめた）
 - `npm run typecheck`：エラーなし。`npm test`：Node 5 件・Python 9 件とも合格。
@@ -53,3 +53,12 @@ node web-edo/scripts/walkthrough.mjs <写真の出力先> http://127.0.0.1:5192/
 - 次へのボタン：`[data-next]`。キーボードの → ← でも進める。
 - 場面の id：bunkyo・terrain・landuse・buildings・cards・kikuzaka・tandan・limits。
 - 2 場面目（台地と谷）と 8 場面目は、地形のタイルの読み込みに 15〜18 秒かかった（ヘッドレス）。録画では切って「省略」の札を出す（(A) と同じ）。
+
+## 7. 監査 1 のあとの検証（2026-11-17、確かめた）
+- 対応の一覧：`docs/edo/AUDIT-1-RESPONSE.md`。
+- `npm run typecheck`：エラーなし。`npm test`：Node 8 件・Python 13 件とも合格。
+- `check_data.py --rebuild`（一時フォルダーに作り直し）：13 の出力と numbers.md・classify-check.md が本物と同じ。
+- 監査の `docs/edo/audit/coverage_check.py` の値（白 41.0%・灰色 45.0%・赤 40.3%・全体 41.7%）と、numbers.json の値が一致。
+- 静的版を 5192 で配り、PC 1440×900・タブレット 768×1024・スマホ 375×812 で全 8 場面を通した。全場面で地図の読み込みが終わり、カード 8 枚の値が numbers.json と一致。出典の画面あり、横スクロールなし、コンソールのエラー 0 件。
+- スマホ：出典欄を畳んだとき地図に重なるのは 32px（8.2%）。ボタンで全文が開く（`375x812_credits-open.png`）。スライダーにフォーカスして → を押しても場面は進まない。
+- 写真：`/Users/okatomo/Desktop/コンペ/開発/edo-demo/shots-impl/`（撮り直した）。

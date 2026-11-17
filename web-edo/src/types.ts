@@ -6,11 +6,20 @@ export interface Metric {
   label: string;
   unit: string;
   how: string;
+  /** 大きい側の言い方（高い・大きい・多い） */
+  word: string;
   values: Record<ZoneKey, number | null>;
   range: Record<ZoneKey, [number, number] | null>;
+  /** 灰色と白：9 通りで向きが同じか、その向き（+1 灰色が大きい / -1 白が大きい / 0） */
   stable: boolean;
-  machiVsBuke: string;
+  machiVsBuke: number;
+  /** 赤と白（参考） */
+  jishaStable: boolean;
+  jishaVsBuke: number;
+  /** 組屋敷などと書かれた灰色の区画を外したとき */
+  grayExcluded: { machi: number | null; stable: boolean; machiVsBuke: number };
   borderExcluded: Record<ZoneKey, number | null>;
+  noSpur: Record<ZoneKey, number | null> | null;
 }
 
 export interface Place {
@@ -20,20 +29,31 @@ export interface Place {
   elevMinM: number;
   elevMaxM: number;
   narrowRoadShare: number | null;
+  narrowRoadShareNoSpur: number | null;
   coverage: number;
   zoneShare: Record<ZoneKey, number>;
 }
 
+export interface Precision { n: number; hit: number; value: number; ci: [number, number] }
+
 export interface Numbers {
-  zones: Record<ZoneKey, { name: string; count: number; areaM2: number; roadCenterM: number }>;
+  zones: Record<ZoneKey, { name: string; legend: string; count: number; areaM2: number; roadCenterM: number }>;
   metrics: Metric[];
-  classify: { n: number; accuracy: number; holdoutN: number; holdoutAccuracy: number; perClass: Record<string, number | null> };
+  classify: {
+    n: number; accuracy: number; holdoutN: number; holdoutAccuracy: number; holdoutCi: [number, number];
+    perClass: Record<string, number | null>; precision_machi?: Precision; precision_jisha?: Precision;
+  };
   shiftsM: [number, number][];
   borderM: number;
   buildingsTotal: number;
+  buildingsZoned: number;
+  buildingsOnEdoRoad: number;
+  buildingsOther: number;
+  grayExcludedHa: number;
+  grayExcludedBlocks: number;
   places: Place[];
   placeRadiusM: number;
-  courseTotal: { narrowRoadShare: number; coverage: number };
+  courseTotal: { narrowRoadShare: number; narrowRoadShareNoSpur: number; coverage: number; elevMinM: number; elevMaxM: number };
 }
 
 export interface Bounds { north: number; south: number; east: number; west: number }
