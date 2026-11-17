@@ -1,0 +1,121 @@
+[
+ {
+  "case": "号の新設（有効幅員 3m 以上の歩道は自転車通行可）",
+  "seconds": 24.578,
+  "ok": true,
+  "attempts": 1,
+  "expected": true,
+  "changedPaths": [
+   "/mobilities/bicycle/zones/sidewalk/access",
+   "/mobilities/bicycle/zones/sidewalk_bike/access"
+  ],
+  "bicycleSidewalk": [
+   {
+    "type": "signage",
+    "sign": "bicycle_sidewalk_ok"
+   },
+   {
+    "type": "min_width",
+    "zone": "sidewalk",
+    "minWidthM": 3
+   },
+   {
+    "type": "rider_age",
+    "minAge": null,
+    "maxAge": 12
+   },
+   {
+    "type": "rider_age",
+    "minAge": 70,
+    "maxAge": null
+   },
+   {
+    "type": "other",
+    "text": "運転者が内閣府令で定める身体の障害を有する者（施行令第二十六条第三号。束に未収録）"
+   },
+   {
+    "type": "unavoidable"
+   }
+  ],
+  "requirements": [],
+  "errors": []
+ },
+ {
+  "case": "号の削除（標識による歩道通行の許可をやめる）",
+  "seconds": 29.196,
+  "ok": true,
+  "attempts": 1,
+  "expected": true,
+  "changedPaths": [
+   "/mobilities/bicycle/zones/sidewalk/access",
+   "/mobilities/bicycle/zones/sidewalk_bike/access"
+  ],
+  "bicycleSidewalk": [
+   {
+    "type": "rider_age",
+    "minAge": null,
+    "maxAge": 12
+   },
+   {
+    "type": "rider_age",
+    "minAge": 70,
+    "maxAge": null
+   },
+   {
+    "type": "other",
+    "text": "運転者が内閣府令で定める身体の障害を有する者（施行令第二十六条第三号。束に未収録）"
+   },
+   {
+    "type": "unavoidable"
+   }
+  ],
+  "requirements": [],
+  "errors": []
+ },
+ {
+  "case": "号に絞り込みを付ける（標識があっても有効幅員 3m 以上の歩道に限る）",
+  "seconds": 27.045,
+  "ok": true,
+  "attempts": 1,
+  "expected": true,
+  "changedPaths": [
+   "/mobilities/bicycle/zones/sidewalk/access",
+   "/mobilities/bicycle/zones/sidewalk_bike/access"
+  ],
+  "bicycleSidewalk": [
+   {
+    "type": "all_of",
+    "conditions": [
+     {
+      "type": "signage",
+      "sign": "bicycle_sidewalk_ok"
+     },
+     {
+      "type": "min_width",
+      "zone": "sidewalk",
+      "minWidthM": 3
+     }
+    ]
+   },
+   {
+    "type": "rider_age",
+    "minAge": null,
+    "maxAge": 12
+   },
+   {
+    "type": "rider_age",
+    "minAge": 70,
+    "maxAge": null
+   },
+   {
+    "type": "other",
+    "text": "運転者が内閣府令で定める身体の障害を有する者（施行令第二十六条第三号。束に未収録）"
+   },
+   {
+    "type": "unavoidable"
+   }
+  ],
+  "requirements": [],
+  "errors": []
+ }
+]

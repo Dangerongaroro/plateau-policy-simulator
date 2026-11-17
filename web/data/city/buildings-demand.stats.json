@@ -1,0 +1,234 @@
+{
+  "source": "3D 都市モデル（Project PLATEAU）千代田区（2025 年度）CityGML bldg 全 21 メッシュ（国土交通省）を加工して作成",
+  "generatedBy": "web/tools/city/demand/build_demand.py",
+  "peakBand": "noon",
+  "pedestrianShare": 0.733,
+  "buildingsParsed": 38743,
+  "buildingsUsed": 12558,
+  "buildingsInJson": 9594,
+  "excludedNoGeometry": 0,
+  "duplicateIdsDropped": 0,
+  "excludedSmallFromJson": {
+    "count": 2964,
+    "floorAreaM2": 135567.5,
+    "rule": "延床 100m² 未満は JSON から除外（下の合計には含む）"
+  },
+  "excludedOtherCity": {
+    "13103": 1787,
+    "13104": 5899,
+    "13105": 3719,
+    "13102": 7753,
+    "13106": 7027
+  },
+  "floorAreaSource": {
+    "footprint_x_height": 1880,
+    "footprint_x_storeys": 10678
+  },
+  "shapeFactorSource": {
+    "lod2": 9787,
+    "none": 631,
+    "coef": 2140,
+    "note": "lod2=LOD2 の体積÷(建築面積×高さ)、coef=gen『延べ面積換算係数』、none=補正なし(1.0)"
+  },
+  "byUsage": {
+    "401 業務施設": {
+      "count": 5161.0,
+      "floorAreaM2": 15847241.3,
+      "tripsPerDay": 6021951.7,
+      "pedTripsPeakPerHour": 485550.0,
+      "deliveriesPerDay": 31694.5
+    },
+    "402 商業施設": {
+      "count": 872.0,
+      "floorAreaM2": 835145.7,
+      "tripsPerDay": 1720400.1,
+      "pedTripsPeakPerHour": 126105.3,
+      "deliveriesPerDay": 8351.5
+    },
+    "403 宿泊施設": {
+      "count": 110.0,
+      "floorAreaM2": 1222875.8,
+      "tripsPerDay": 158973.9,
+      "pedTripsPeakPerHour": 11652.8,
+      "deliveriesPerDay": 4646.9
+    },
+    "411 住宅": {
+      "count": 816.0,
+      "floorAreaM2": 118784.8,
+      "tripsPerDay": 8314.9,
+      "pedTripsPeakPerHour": 304.7,
+      "deliveriesPerDay": 297.0
+    },
+    "412 共同住宅": {
+      "count": 1046.0,
+      "floorAreaM2": 3183241.0,
+      "tripsPerDay": 222826.9,
+      "pedTripsPeakPerHour": 8166.6,
+      "deliveriesPerDay": 7958.1
+    },
+    "413 店舗等併用住宅": {
+      "count": 1614.0,
+      "floorAreaM2": 678005.1,
+      "tripsPerDay": 311882.4,
+      "pedTripsPeakPerHour": 20574.9,
+      "deliveriesPerDay": 2712.0
+    },
+    "415 作業所併用住宅": {
+      "count": 84.0,
+      "floorAreaM2": 13035.6,
+      "tripsPerDay": 912.5,
+      "pedTripsPeakPerHour": 33.4,
+      "deliveriesPerDay": 32.6
+    },
+    "421 官公庁施設": {
+      "count": 179.0,
+      "floorAreaM2": 747557.6,
+      "tripsPerDay": 284071.9,
+      "pedTripsPeakPerHour": 22904.7,
+      "deliveriesPerDay": 1495.1
+    },
+    "422 文教厚生施設": {
+      "count": 590.0,
+      "floorAreaM2": 2348136.9,
+      "tripsPerDay": 469627.4,
+      "pedTripsPeakPerHour": 27538.9,
+      "deliveriesPerDay": 8922.9
+    },
+    "431 運輸倉庫施設": {
+      "count": 188.0,
+      "floorAreaM2": 227028.9,
+      "tripsPerDay": 11351.4,
+      "pedTripsPeakPerHour": 665.6,
+      "deliveriesPerDay": 862.7
+    },
+    "441 工場": {
+      "count": 20.0,
+      "floorAreaM2": 3967.6,
+      "tripsPerDay": 198.4,
+      "pedTripsPeakPerHour": 11.6,
+      "deliveriesPerDay": 15.1
+    },
+    "452 供給処理施設": {
+      "count": 27.0,
+      "floorAreaM2": 19914.3,
+      "tripsPerDay": 199.1,
+      "pedTripsPeakPerHour": 11.7,
+      "deliveriesPerDay": 10.0
+    },
+    "454 その他": {
+      "count": 116.0,
+      "floorAreaM2": 17412.7,
+      "tripsPerDay": 1741.3,
+      "pedTripsPeakPerHour": 102.1,
+      "deliveriesPerDay": 66.2
+    },
+    "461 不明": {
+      "count": 1735.0,
+      "floorAreaM2": 848806.3,
+      "tripsPerDay": 84880.6,
+      "pedTripsPeakPerHour": 4977.4,
+      "deliveriesPerDay": 3225.5
+    }
+  },
+  "areas": {
+    "ward": {
+      "count": 12558.0,
+      "floorAreaM2": 26111153.6,
+      "tripsPerDay": 9297332.4,
+      "pedTripsPeakPerHour": 708599.9,
+      "deliveriesPerDay": 70290.0,
+      "footprintM2": 3095912.0,
+      "pedTripsPerHour_morning": 549710.9,
+      "pedTripsPerHour_noon": 708599.9,
+      "pedTripsPerHour_afternoon": 603125.6
+    },
+    "daimaruyu_district_plan": {
+      "count": 422.0,
+      "floorAreaM2": 6684369.0,
+      "tripsPerDay": 2765304.7,
+      "pedTripsPeakPerHour": 218187.6,
+      "deliveriesPerDay": 16210.6,
+      "footprintM2": 494977.5,
+      "pedTripsPerHour_morning": 172172.7,
+      "pedTripsPerHour_noon": 218187.6,
+      "pedTripsPerHour_afternoon": 175922.1
+    },
+    "otemachi_marunouchi": {
+      "count": 173.0,
+      "floorAreaM2": 6161402.5,
+      "tripsPerDay": 2444354.2,
+      "pedTripsPeakPerHour": 194115.6,
+      "deliveriesPerDay": 14102.8,
+      "footprintM2": 430226.1,
+      "pedTripsPerHour_morning": 162002.9,
+      "pedTripsPerHour_noon": 194115.6,
+      "pedTripsPerHour_afternoon": 151151.3
+    }
+  },
+  "areaDefinitions": {
+    "ward": "千代田区の全建物（GML 21 メッシュ）",
+    "daimaruyu_district_plan": "gen:stringAttribute『地区計画』= 大手町・丸の内・有楽町地区（大丸有。公表値の 約120ha と同じ範囲の目安）",
+    "otemachi_marunouchi": "住所（xAL LocalityName）が大手町・丸の内。住所がない建物は大字コードを住所のある建物から多数決で町名に対応づけて判定"
+  },
+  "oazaCodeToTown": {
+    "13101001": "飯田橋",
+    "13101002": "一番町",
+    "13101003": "岩本町",
+    "13101004": "内神田",
+    "13101005": "内幸町",
+    "13101006": "大手町",
+    "13101007": "鍛冶町",
+    "13101008": "霞が関",
+    "13101009": "神田相生町",
+    "13101010": "神田淡路町",
+    "13101011": "神田和泉町",
+    "13101012": "神田岩本町",
+    "13101013": "神田小川町",
+    "13101014": "神田鍛冶町",
+    "13101015": "神田北乗物町",
+    "13101016": "神田紺屋町",
+    "13101017": "神田佐久間河岸",
+    "13101018": "神田佐久間町",
+    "13101019": "神田神保町",
+    "13101020": "神田須田町",
+    "13101021": "神田駿河台",
+    "13101022": "神田多町",
+    "13101023": "神田司町",
+    "13101024": "神田富山町",
+    "13101025": "神田錦町",
+    "13101026": "神田西福田町",
+    "13101027": "神田練塀町",
+    "13101028": "神田花岡町",
+    "13101029": "神田東紺屋町",
+    "13101030": "神田東松下町",
+    "13101031": "神田平河町",
+    "13101032": "神田松永町",
+    "13101033": "神田美倉町",
+    "13101034": "神田美土代町",
+    "13101035": "紀尾井町",
+    "13101036": "北の丸公園",
+    "13101037": "九段北",
+    "13101038": "九段南",
+    "13101039": "皇居外苑",
+    "13101040": "麹町",
+    "13101041": "五番町",
+    "13101042": "神田猿楽町",
+    "13101043": "三番町",
+    "13101044": "外神田",
+    "13101045": "千代田",
+    "13101046": "永田町",
+    "13101047": "西神田",
+    "13101048": "二番町",
+    "13101049": "隼町",
+    "13101050": "東神田",
+    "13101051": "一ツ橋",
+    "13101052": "日比谷公園",
+    "13101053": "平河町",
+    "13101054": "富士見",
+    "13101055": "丸の内",
+    "13101056": "神田三崎町",
+    "13101057": "有楽町",
+    "13101058": "四番町",
+    "13101059": "六番町"
+  }
+}

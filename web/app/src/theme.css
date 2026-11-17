@@ -1,0 +1,27 @@
+/* 作品のローカルデザインシステム。DADS の作法に従い、キーカラーだけを cyan 系に上書きする（B2 §4）。
+   公式の部品は --color-key-900 を基準色、1000 を hover、1200 を押下に使うので、1 段ずらして当てる。
+   意味色（success・error・warning）、フォーカス（黒＋黄）、gray-420 の線は変えない。 */
+:root {
+  --color-key-50: var(--color-primitive-cyan-50);
+  --color-key-100: var(--color-primitive-cyan-100);
+  --color-key-200: var(--color-primitive-cyan-200);
+  --color-key-300: var(--color-primitive-cyan-300);
+  --color-key-400: var(--color-primitive-cyan-500);
+  --color-key-500: var(--color-primitive-cyan-600);
+  --color-key-600: var(--color-primitive-cyan-700);
+  --color-key-700: var(--color-primitive-cyan-800);
+  --color-key-800: var(--color-primitive-cyan-900);
+  --color-key-900: var(--color-primitive-cyan-1000);
+  --color-key-1000: var(--color-primitive-cyan-1100);
+  --color-key-1100: var(--color-primitive-cyan-1200);
+  --color-key-1200: var(--color-primitive-cyan-1200);
+
+  /* 増減の意味色。色だけで伝えず、必ず ▲▼ と「改善／悪化／はっきりした差なし」の文字を添える */
+  --pls-delta-worse: var(--color-semantic-error-2);
+  --pls-delta-better: var(--color-semantic-success-2);
+  --pls-delta-noise: var(--color-neutral-solid-gray-600);
+}
+
+/* global.css のリンクの色（青の直書き）をキーカラーに */
+:where(a):any-link { color: var(--color-key-1000); }
+@media (hover: hover) { :where(a):hover { color: var(--color-key-900); } }

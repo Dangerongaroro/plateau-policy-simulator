@@ -1,0 +1,54 @@
+# Unity
+UnityProject/[Ll]ibrary/
+UnityProject/[Tt]emp/
+UnityProject/[Oo]bj/
+UnityProject/[Bb]uild/
+UnityProject/[Bb]uilds/
+UnityProject/[Ll]ogs/
+UnityProject/[Uu]ser[Ss]ettings/
+UnityProject/*.csproj
+UnityProject/*.sln
+UnityProject/*.slnx
+.DS_Store
+
+# PLATEAU SDK の tgz（761MB）は各自でダウンロードする
+LocalPackages/
+
+# ---- Web アプリ（web/） ----
+# 依存とビルド成果物
+web/node_modules/
+web/**/node_modules
+web/**/dist/
+# 公開版（見本だけ動く静的版）のビルドと、その元の JSON（都市データを含むので 1MB を超える）
+web/**/dist-static/
+web/app/demo-public/
+*.tsbuildinfo
+# LLM の解釈・e-Gov 応答のキャッシュ（再実行で作り直せる。利用枠を使った結果なので共有しない）
+web/data/cache/
+# 大きい都市データ（1MB 超）はコミットしない。web/tools/city/*/README.md の手順で再生成する
+#   roads.json（PLATEAU 道路モデルから約 12MB。LOD1 だけの道路の推計の区間を含む）、buildings-demand.json（PLATEAU 建物から約 2MB）、
+#   road-attrs.json（OSM から約 1.2MB、ODbL）、intersections.json（交差点と角の見通し、約 5MB）、
+#   road-attrs-jartic.json（JARTIC の交通規制情報から約 0.8MB。web/tools/city/attrs/build_jartic_attrs.py で作り直す）
+web/data/city/roads.json
+web/data/city/road-attrs-jartic.json
+web/data/city/buildings-demand.json
+web/data/city/road-attrs.json
+web/data/city/intersections.json
+# ローカルの設定・秘密・ログ
+.env
+.env.*
+!.env.example
+web/.claude/
+*.log
+# Python のキャッシュ・仮想環境
+__pycache__/
+*.pyc
+.venv/
+# 生データ（CityGML など）を誤って置いた場合の保険
+*.gml
+*.osm.pbf
+*.tgz
+# 角の見通しの前の版の控え（tools/city/intersections の比べ直し用）
+web/data/city/prev-*/
+# 提出版 v8（submission-v8）の生成データの控え（integ/next を tomoya_dev に統合したときに退避。比べ直し用）
+web/data/_prev-submission-v8/

@@ -1,0 +1,794 @@
+{
+ "generatedBy": "web/tools/city/attrs/build_targets.py",
+ "count": 24,
+ "targets": [
+  {
+   "id": "car-r1-hibiyadori-otemachi-12h",
+   "quantity": 23012,
+   "unit": "台/12h（7〜19時・上下合計）",
+   "period": "2021-09-28（平日） 7:00〜19:00",
+   "note": "ピーク比率 9%。同じ調査単位区間の他の基本区間と同値。2021-09-28 は緊急事態宣言下（9/30 まで）の平日",
+   "place": "日比谷通り（国道1号）大手町湯島線〜皇居前東京停車場線（大手町〜行幸通り）",
+   "lon": 139.76294,
+   "lat": 35.684309,
+   "mobility": "car",
+   "method": "道路交通センサス 一般交通量調査（観測）。CSV 列: 昼間１２時間自動車類交通量（上下合計）／合計、２４時間…、昼間１２時間ピーク比率。時間帯別は zkntrf13.csv の 小型+大型・上下合計",
+   "sourceTitle": "国土交通省 令和3年度 全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表・時間帯別交通量表（東京都）",
+   "sourceUrl": "https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv",
+   "reliability": "measured",
+   "census": {
+    "basicSectionId": "13300010080",
+    "unitSection": "13100-10020",
+    "observationPoint": "千代田区丸の内２丁目３?１",
+    "lanes": "7",
+    "designatedMaxSpeedKmh": "60",
+    "bicycleOnSidewalkCode": "1",
+    "largeVehicleSharePct": "11.3",
+    "dayNightRatio": "1.41",
+    "congestionDegree": "0.53",
+    "travelSpeedKmh": [
+     "20.5",
+     "16.9"
+    ]
+   },
+   "sectionId": "otemachi-route1-ns"
+  },
+  {
+   "id": "car-r1-hibiyadori-otemachi-24h",
+   "quantity": 32447,
+   "unit": "台/24h（上下合計）",
+   "period": "2021-09-28（平日） 24時間（12時間観測区間は昼夜率で換算）",
+   "note": "昼夜率 1.41。2021-09-28 は緊急事態宣言下（9/30 まで）の平日",
+   "place": "日比谷通り（国道1号）大手町湯島線〜皇居前東京停車場線（大手町〜行幸通り）",
+   "lon": 139.76294,
+   "lat": 35.684309,
+   "mobility": "car",
+   "method": "道路交通センサス 一般交通量調査（観測）。CSV 列: 昼間１２時間自動車類交通量（上下合計）／合計、２４時間…、昼間１２時間ピーク比率。時間帯別は zkntrf13.csv の 小型+大型・上下合計",
+   "sourceTitle": "国土交通省 令和3年度 全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表・時間帯別交通量表（東京都）",
+   "sourceUrl": "https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv",
+   "reliability": "measured",
+   "census": {
+    "basicSectionId": "13300010080",
+    "unitSection": "13100-10020",
+    "observationPoint": "千代田区丸の内２丁目３?１",
+    "lanes": "7",
+    "designatedMaxSpeedKmh": "60",
+    "bicycleOnSidewalkCode": "1",
+    "largeVehicleSharePct": "11.3",
+    "dayNightRatio": "1.41",
+    "congestionDegree": "0.53",
+    "travelSpeedKmh": [
+     "20.5",
+     "16.9"
+    ]
+   },
+   "sectionId": "otemachi-route1-ns"
+  },
+  {
+   "id": "car-r1-hibiyadori-otemachi-peak",
+   "quantity": 2079,
+   "unit": "台/h（上下合計・ピーク時）",
+   "period": "2021-09-28（平日） 9時台",
+   "note": "時間帯別交通量表から計算（7〜18時台の最大）。hourly は 7時台からの12時間（上下・小型+大型の合計）。2021-09-28 は緊急事態宣言下（9/30 まで）の平日",
+   "hourly7to18": [
+    1603,
+    1745,
+    2079,
+    2073,
+    1890,
+    2064,
+    1816,
+    1997,
+    1915,
+    1833,
+    1969,
+    2028
+   ],
+   "place": "日比谷通り（国道1号）大手町湯島線〜皇居前東京停車場線（大手町〜行幸通り）",
+   "lon": 139.76294,
+   "lat": 35.684309,
+   "mobility": "car",
+   "method": "道路交通センサス 一般交通量調査（観測）。CSV 列: 昼間１２時間自動車類交通量（上下合計）／合計、２４時間…、昼間１２時間ピーク比率。時間帯別は zkntrf13.csv の 小型+大型・上下合計",
+   "sourceTitle": "国土交通省 令和3年度 全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表・時間帯別交通量表（東京都）",
+   "sourceUrl": "https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv",
+   "reliability": "measured",
+   "census": {
+    "basicSectionId": "13300010080",
+    "unitSection": "13100-10020",
+    "observationPoint": "千代田区丸の内２丁目３?１",
+    "lanes": "7",
+    "designatedMaxSpeedKmh": "60",
+    "bicycleOnSidewalkCode": "1",
+    "largeVehicleSharePct": "11.3",
+    "dayNightRatio": "1.41",
+    "congestionDegree": "0.53",
+    "travelSpeedKmh": [
+     "20.5",
+     "16.9"
+    ]
+   },
+   "sectionId": "otemachi-route1-ns"
+  },
+  {
+   "id": "car-r406-marunouchi-12h",
+   "quantity": 20801,
+   "unit": "台/12h（7〜19時・上下合計）",
+   "period": "2021-09-28（平日） 7:00〜19:00",
+   "note": "ピーク比率 11.8%。同じ調査単位区間の他の基本区間と同値。2021-09-28 は緊急事態宣言下（9/30 まで）の平日",
+   "place": "都道406号 皇居前鍛冶橋線（OSM名: 鍛冶橋通り）錦町有楽町線〜丸の内室町線",
+   "lon": 139.764264,
+   "lat": 35.677884,
+   "mobility": "car",
+   "method": "道路交通センサス 一般交通量調査（観測）。CSV 列: 昼間１２時間自動車類交通量（上下合計）／合計、２４時間…、昼間１２時間ピーク比率。時間帯別は zkntrf13.csv の 小型+大型・上下合計",
+   "sourceTitle": "国土交通省 令和3年度 全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表・時間帯別交通量表（東京都）",
+   "sourceUrl": "https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv",
+   "reliability": "measured",
+   "census": {
+    "basicSectionId": "13604060030",
+    "unitSection": "13100-60460",
+    "observationPoint": "千代田区丸の内1-11-6",
+    "lanes": "6",
+    "designatedMaxSpeedKmh": "60",
+    "bicycleOnSidewalkCode": "1",
+    "largeVehicleSharePct": "10.7",
+    "dayNightRatio": "1.41",
+    "congestionDegree": "1.18",
+    "travelSpeedKmh": [
+     "24.6",
+     "17.4"
+    ]
+   },
+   "sectionId": "marunouchi-route406"
+  },
+  {
+   "id": "car-r406-marunouchi-24h",
+   "quantity": 29329,
+   "unit": "台/24h（上下合計）",
+   "period": "2021-09-28（平日） 24時間（12時間観測区間は昼夜率で換算）",
+   "note": "昼夜率 1.41。2021-09-28 は緊急事態宣言下（9/30 まで）の平日",
+   "place": "都道406号 皇居前鍛冶橋線（OSM名: 鍛冶橋通り）錦町有楽町線〜丸の内室町線",
+   "lon": 139.764264,
+   "lat": 35.677884,
+   "mobility": "car",
+   "method": "道路交通センサス 一般交通量調査（観測）。CSV 列: 昼間１２時間自動車類交通量（上下合計）／合計、２４時間…、昼間１２時間ピーク比率。時間帯別は zkntrf13.csv の 小型+大型・上下合計",
+   "sourceTitle": "国土交通省 令和3年度 全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表・時間帯別交通量表（東京都）",
+   "sourceUrl": "https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv",
+   "reliability": "measured",
+   "census": {
+    "basicSectionId": "13604060030",
+    "unitSection": "13100-60460",
+    "observationPoint": "千代田区丸の内1-11-6",
+    "lanes": "6",
+    "designatedMaxSpeedKmh": "60",
+    "bicycleOnSidewalkCode": "1",
+    "largeVehicleSharePct": "10.7",
+    "dayNightRatio": "1.41",
+    "congestionDegree": "1.18",
+    "travelSpeedKmh": [
+     "24.6",
+     "17.4"
+    ]
+   },
+   "sectionId": "marunouchi-route406"
+  },
+  {
+   "id": "car-r406-marunouchi-peak",
+   "quantity": 2462,
+   "unit": "台/h（上下合計・ピーク時）",
+   "period": "2021-09-28（平日） 14時台",
+   "note": "時間帯別交通量表から計算（7〜18時台の最大）。hourly は 7時台からの12時間（上下・小型+大型の合計）。2021-09-28 は緊急事態宣言下（9/30 まで）の平日",
+   "hourly7to18": [
+    1306,
+    1585,
+    1713,
+    1774,
+    1789,
+    1712,
+    1784,
+    2462,
+    1284,
+    1856,
+    1895,
+    1641
+   ],
+   "place": "都道406号 皇居前鍛冶橋線（OSM名: 鍛冶橋通り）錦町有楽町線〜丸の内室町線",
+   "lon": 139.764264,
+   "lat": 35.677884,
+   "mobility": "car",
+   "method": "道路交通センサス 一般交通量調査（観測）。CSV 列: 昼間１２時間自動車類交通量（上下合計）／合計、２４時間…、昼間１２時間ピーク比率。時間帯別は zkntrf13.csv の 小型+大型・上下合計",
+   "sourceTitle": "国土交通省 令和3年度 全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表・時間帯別交通量表（東京都）",
+   "sourceUrl": "https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv",
+   "reliability": "measured",
+   "census": {
+    "basicSectionId": "13604060030",
+    "unitSection": "13100-60460",
+    "observationPoint": "千代田区丸の内1-11-6",
+    "lanes": "6",
+    "designatedMaxSpeedKmh": "60",
+    "bicycleOnSidewalkCode": "1",
+    "largeVehicleSharePct": "10.7",
+    "dayNightRatio": "1.41",
+    "congestionDegree": "1.18",
+    "travelSpeedKmh": [
+     "24.6",
+     "17.4"
+    ]
+   },
+   "sectionId": "marunouchi-route406"
+  },
+  {
+   "id": "car-r402-marunouchi-12h",
+   "quantity": 19737,
+   "unit": "台/12h（7〜19時・上下合計）",
+   "period": "2021年秋（非観測区間・推定） 7:00〜19:00",
+   "note": "ピーク比率 9.3%。同じ調査単位区間の他の基本区間と同値",
+   "place": "都道402号 錦町有楽町線（OSM名: 大名小路）皇居前東京停車場線〜皇居前鍛冶橋線",
+   "lon": 139.763706,
+   "lat": 35.678694,
+   "mobility": "car",
+   "method": "道路交通センサス 一般交通量調査（非観測区間の推定値）。CSV 列: 昼間１２時間自動車類交通量（上下合計）／合計、２４時間…、昼間１２時間ピーク比率。時間帯別は zkntrf13.csv の 小型+大型・上下合計",
+   "sourceTitle": "国土交通省 令和3年度 全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表・時間帯別交通量表（東京都）",
+   "sourceUrl": "https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv",
+   "reliability": "estimated",
+   "census": {
+    "basicSectionId": "13604020060",
+    "unitSection": "13100-60320",
+    "observationPoint": null,
+    "lanes": "4",
+    "designatedMaxSpeedKmh": "40",
+    "bicycleOnSidewalkCode": "1",
+    "largeVehicleSharePct": "11.1",
+    "dayNightRatio": "1.37",
+    "congestionDegree": "1.02",
+    "travelSpeedKmh": [
+     "12.3",
+     "13"
+    ]
+   },
+   "sectionId": "marunouchi-route402"
+  },
+  {
+   "id": "car-r402-marunouchi-24h",
+   "quantity": 27040,
+   "unit": "台/24h（上下合計）",
+   "period": "2021年秋（非観測区間・推定） 24時間（12時間観測区間は昼夜率で換算）",
+   "note": "昼夜率 1.37",
+   "place": "都道402号 錦町有楽町線（OSM名: 大名小路）皇居前東京停車場線〜皇居前鍛冶橋線",
+   "lon": 139.763706,
+   "lat": 35.678694,
+   "mobility": "car",
+   "method": "道路交通センサス 一般交通量調査（非観測区間の推定値）。CSV 列: 昼間１２時間自動車類交通量（上下合計）／合計、２４時間…、昼間１２時間ピーク比率。時間帯別は zkntrf13.csv の 小型+大型・上下合計",
+   "sourceTitle": "国土交通省 令和3年度 全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表・時間帯別交通量表（東京都）",
+   "sourceUrl": "https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv",
+   "reliability": "estimated",
+   "census": {
+    "basicSectionId": "13604020060",
+    "unitSection": "13100-60320",
+    "observationPoint": null,
+    "lanes": "4",
+    "designatedMaxSpeedKmh": "40",
+    "bicycleOnSidewalkCode": "1",
+    "largeVehicleSharePct": "11.1",
+    "dayNightRatio": "1.37",
+    "congestionDegree": "1.02",
+    "travelSpeedKmh": [
+     "12.3",
+     "13"
+    ]
+   },
+   "sectionId": "marunouchi-route402"
+  },
+  {
+   "id": "car-r402-marunouchi-peak",
+   "quantity": 1830,
+   "unit": "台/h（上下合計・ピーク時）",
+   "period": "2021年秋（非観測区間・推定） 14時台",
+   "note": "時間帯別交通量表から計算（7〜18時台の最大）。hourly は 7時台からの12時間（上下・小型+大型の合計）",
+   "hourly7to18": [
+    1216,
+    1553,
+    1640,
+    1791,
+    1767,
+    1523,
+    1671,
+    1830,
+    1769,
+    1660,
+    1781,
+    1536
+   ],
+   "place": "都道402号 錦町有楽町線（OSM名: 大名小路）皇居前東京停車場線〜皇居前鍛冶橋線",
+   "lon": 139.763706,
+   "lat": 35.678694,
+   "mobility": "car",
+   "method": "道路交通センサス 一般交通量調査（非観測区間の推定値）。CSV 列: 昼間１２時間自動車類交通量（上下合計）／合計、２４時間…、昼間１２時間ピーク比率。時間帯別は zkntrf13.csv の 小型+大型・上下合計",
+   "sourceTitle": "国土交通省 令和3年度 全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表・時間帯別交通量表（東京都）",
+   "sourceUrl": "https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv",
+   "reliability": "estimated",
+   "census": {
+    "basicSectionId": "13604020060",
+    "unitSection": "13100-60320",
+    "observationPoint": null,
+    "lanes": "4",
+    "designatedMaxSpeedKmh": "40",
+    "bicycleOnSidewalkCode": "1",
+    "largeVehicleSharePct": "11.1",
+    "dayNightRatio": "1.37",
+    "congestionDegree": "1.02",
+    "travelSpeedKmh": [
+     "12.3",
+     "13"
+    ]
+   },
+   "sectionId": "marunouchi-route402"
+  },
+  {
+   "id": "car-r404-gyokodori-12h",
+   "quantity": 25541,
+   "unit": "台/12h（7〜19時・上下合計）",
+   "period": "2021年秋（非観測区間・推定） 7:00〜19:00",
+   "note": "ピーク比率 9.2%。同じ調査単位区間の他の基本区間と同値",
+   "place": "都道404号 皇居前東京停車場線（行幸通り）一般国道1号〜錦町有楽町線",
+   "lon": 139.7633,
+   "lat": 35.6818,
+   "mobility": "car",
+   "method": "道路交通センサス 一般交通量調査（非観測区間の推定値）。CSV 列: 昼間１２時間自動車類交通量（上下合計）／合計、２４時間…、昼間１２時間ピーク比率。時間帯別は zkntrf13.csv の 小型+大型・上下合計",
+   "sourceTitle": "国土交通省 令和3年度 全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表・時間帯別交通量表（東京都）",
+   "sourceUrl": "https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv",
+   "reliability": "estimated",
+   "census": {
+    "basicSectionId": "13604040020",
+    "unitSection": "13100-60340",
+    "observationPoint": null,
+    "lanes": "8",
+    "designatedMaxSpeedKmh": "60",
+    "bicycleOnSidewalkCode": "1",
+    "largeVehicleSharePct": "10.1",
+    "dayNightRatio": "1.41",
+    "congestionDegree": "0.6",
+    "travelSpeedKmh": [
+     "8.1",
+     "9.2"
+    ]
+   },
+   "sectionId": null
+  },
+  {
+   "id": "car-r404-gyokodori-24h",
+   "quantity": 36013,
+   "unit": "台/24h（上下合計）",
+   "period": "2021年秋（非観測区間・推定） 24時間（12時間観測区間は昼夜率で換算）",
+   "note": "昼夜率 1.41",
+   "place": "都道404号 皇居前東京停車場線（行幸通り）一般国道1号〜錦町有楽町線",
+   "lon": 139.7633,
+   "lat": 35.6818,
+   "mobility": "car",
+   "method": "道路交通センサス 一般交通量調査（非観測区間の推定値）。CSV 列: 昼間１２時間自動車類交通量（上下合計）／合計、２４時間…、昼間１２時間ピーク比率。時間帯別は zkntrf13.csv の 小型+大型・上下合計",
+   "sourceTitle": "国土交通省 令和3年度 全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表・時間帯別交通量表（東京都）",
+   "sourceUrl": "https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv",
+   "reliability": "estimated",
+   "census": {
+    "basicSectionId": "13604040020",
+    "unitSection": "13100-60340",
+    "observationPoint": null,
+    "lanes": "8",
+    "designatedMaxSpeedKmh": "60",
+    "bicycleOnSidewalkCode": "1",
+    "largeVehicleSharePct": "10.1",
+    "dayNightRatio": "1.41",
+    "congestionDegree": "0.6",
+    "travelSpeedKmh": [
+     "8.1",
+     "9.2"
+    ]
+   },
+   "sectionId": null
+  },
+  {
+   "id": "car-r404-gyokodori-peak",
+   "quantity": 2351,
+   "unit": "台/h（上下合計・ピーク時）",
+   "period": "2021年秋（非観測区間・推定） 9時台",
+   "note": "時間帯別交通量表から計算（7〜18時台の最大）。hourly は 7時台からの12時間（上下・小型+大型の合計）",
+   "hourly7to18": [
+    1676,
+    2169,
+    2351,
+    2095,
+    1946,
+    2184,
+    2222,
+    2273,
+    2263,
+    2080,
+    2083,
+    2199
+   ],
+   "place": "都道404号 皇居前東京停車場線（行幸通り）一般国道1号〜錦町有楽町線",
+   "lon": 139.7633,
+   "lat": 35.6818,
+   "mobility": "car",
+   "method": "道路交通センサス 一般交通量調査（非観測区間の推定値）。CSV 列: 昼間１２時間自動車類交通量（上下合計）／合計、２４時間…、昼間１２時間ピーク比率。時間帯別は zkntrf13.csv の 小型+大型・上下合計",
+   "sourceTitle": "国土交通省 令和3年度 全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表・時間帯別交通量表（東京都）",
+   "sourceUrl": "https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv",
+   "reliability": "estimated",
+   "census": {
+    "basicSectionId": "13604040020",
+    "unitSection": "13100-60340",
+    "observationPoint": null,
+    "lanes": "8",
+    "designatedMaxSpeedKmh": "60",
+    "bicycleOnSidewalkCode": "1",
+    "largeVehicleSharePct": "10.1",
+    "dayNightRatio": "1.41",
+    "congestionDegree": "0.6",
+    "travelSpeedKmh": [
+     "8.1",
+     "9.2"
+    ]
+   },
+   "sectionId": null
+  },
+  {
+   "id": "car-r1-hibiya-12h",
+   "quantity": 38110,
+   "unit": "台/12h（7〜19時・上下合計）",
+   "period": "2021-09-28（平日） 7:00〜19:00",
+   "note": "ピーク比率 9.1%。同じ調査単位区間の他の基本区間と同値。2021-09-28 は緊急事態宣言下（9/30 まで）の平日",
+   "place": "国道1号 日比谷豊洲埠頭東雲町線〜白山祝田田町線（日比谷公園付近）",
+   "lon": 139.7595,
+   "lat": 35.6751,
+   "mobility": "car",
+   "method": "道路交通センサス 一般交通量調査（観測）。CSV 列: 昼間１２時間自動車類交通量（上下合計）／合計、２４時間…、昼間１２時間ピーク比率。時間帯別は zkntrf13.csv の 小型+大型・上下合計",
+   "sourceTitle": "国土交通省 令和3年度 全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表・時間帯別交通量表（東京都）",
+   "sourceUrl": "https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv",
+   "reliability": "measured",
+   "census": {
+    "basicSectionId": "13300010110",
+    "unitSection": "13100-10030",
+    "observationPoint": "千代田区日比谷公園１",
+    "lanes": "7",
+    "designatedMaxSpeedKmh": "60",
+    "bicycleOnSidewalkCode": "1",
+    "largeVehicleSharePct": "12.4",
+    "dayNightRatio": "1.41",
+    "congestionDegree": "0.42",
+    "travelSpeedKmh": [
+     "18",
+     "26.7"
+    ]
+   },
+   "sectionId": null
+  },
+  {
+   "id": "car-r1-hibiya-24h",
+   "quantity": 53735,
+   "unit": "台/24h（上下合計）",
+   "period": "2021-09-28（平日） 24時間（12時間観測区間は昼夜率で換算）",
+   "note": "昼夜率 1.41。2021-09-28 は緊急事態宣言下（9/30 まで）の平日",
+   "place": "国道1号 日比谷豊洲埠頭東雲町線〜白山祝田田町線（日比谷公園付近）",
+   "lon": 139.7595,
+   "lat": 35.6751,
+   "mobility": "car",
+   "method": "道路交通センサス 一般交通量調査（観測）。CSV 列: 昼間１２時間自動車類交通量（上下合計）／合計、２４時間…、昼間１２時間ピーク比率。時間帯別は zkntrf13.csv の 小型+大型・上下合計",
+   "sourceTitle": "国土交通省 令和3年度 全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表・時間帯別交通量表（東京都）",
+   "sourceUrl": "https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv",
+   "reliability": "measured",
+   "census": {
+    "basicSectionId": "13300010110",
+    "unitSection": "13100-10030",
+    "observationPoint": "千代田区日比谷公園１",
+    "lanes": "7",
+    "designatedMaxSpeedKmh": "60",
+    "bicycleOnSidewalkCode": "1",
+    "largeVehicleSharePct": "12.4",
+    "dayNightRatio": "1.41",
+    "congestionDegree": "0.42",
+    "travelSpeedKmh": [
+     "18",
+     "26.7"
+    ]
+   },
+   "sectionId": null
+  },
+  {
+   "id": "car-r1-hibiya-peak",
+   "quantity": 3450,
+   "unit": "台/h（上下合計・ピーク時）",
+   "period": "2021-09-28（平日） 13時台",
+   "note": "時間帯別交通量表から計算（7〜18時台の最大）。hourly は 7時台からの12時間（上下・小型+大型の合計）。2021-09-28 は緊急事態宣言下（9/30 まで）の平日",
+   "hourly7to18": [
+    2830,
+    3218,
+    3243,
+    3318,
+    3433,
+    3407,
+    3450,
+    3372,
+    2684,
+    3250,
+    3286,
+    2619
+   ],
+   "place": "国道1号 日比谷豊洲埠頭東雲町線〜白山祝田田町線（日比谷公園付近）",
+   "lon": 139.7595,
+   "lat": 35.6751,
+   "mobility": "car",
+   "method": "道路交通センサス 一般交通量調査（観測）。CSV 列: 昼間１２時間自動車類交通量（上下合計）／合計、２４時間…、昼間１２時間ピーク比率。時間帯別は zkntrf13.csv の 小型+大型・上下合計",
+   "sourceTitle": "国土交通省 令和3年度 全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表・時間帯別交通量表（東京都）",
+   "sourceUrl": "https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv",
+   "reliability": "measured",
+   "census": {
+    "basicSectionId": "13300010110",
+    "unitSection": "13100-10030",
+    "observationPoint": "千代田区日比谷公園１",
+    "lanes": "7",
+    "designatedMaxSpeedKmh": "60",
+    "bicycleOnSidewalkCode": "1",
+    "largeVehicleSharePct": "12.4",
+    "dayNightRatio": "1.41",
+    "congestionDegree": "0.42",
+    "travelSpeedKmh": [
+     "18",
+     "26.7"
+    ]
+   },
+   "sectionId": null
+  },
+  {
+   "id": "car-r301-uchibori-12h",
+   "quantity": 11473,
+   "unit": "台/12h（7〜19時・上下合計）",
+   "period": "2021-09-28（平日） 7:00〜19:00",
+   "note": "ピーク比率 9.3%。同じ調査単位区間の他の基本区間と同値。観測地点は 港区西新橋1-1-3（同じ調査単位区間の代表値で、この区間で測った値ではない）。2021-09-28 は緊急事態宣言下（9/30 まで）の平日",
+   "place": "都道301号 白山祝田田町線（内堀通り）大手町湯島線〜皇居前東京停車場線",
+   "lon": 139.76,
+   "lat": 35.6829,
+   "mobility": "car",
+   "method": "道路交通センサス 一般交通量調査（観測）。CSV 列: 昼間１２時間自動車類交通量（上下合計）／合計、２４時間…、昼間１２時間ピーク比率。時間帯別は zkntrf13.csv の 小型+大型・上下合計",
+   "sourceTitle": "国土交通省 令和3年度 全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表・時間帯別交通量表（東京都）",
+   "sourceUrl": "https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv",
+   "reliability": "measured",
+   "census": {
+    "basicSectionId": "13403010100",
+    "unitSection": "13100-40990",
+    "observationPoint": "港区西新橋1-1-3",
+    "lanes": "6",
+    "designatedMaxSpeedKmh": "60",
+    "bicycleOnSidewalkCode": "1",
+    "largeVehicleSharePct": "2.6",
+    "dayNightRatio": "1.34",
+    "congestionDegree": "0.4",
+    "travelSpeedKmh": [
+     "19.9",
+     "18.3"
+    ]
+   },
+   "sectionId": null
+  },
+  {
+   "id": "car-r301-uchibori-24h",
+   "quantity": 15374,
+   "unit": "台/24h（上下合計）",
+   "period": "2021-09-28（平日） 24時間（12時間観測区間は昼夜率で換算）",
+   "note": "昼夜率 1.34。観測地点は 港区西新橋1-1-3（同じ調査単位区間の代表値で、この区間で測った値ではない）。2021-09-28 は緊急事態宣言下（9/30 まで）の平日",
+   "place": "都道301号 白山祝田田町線（内堀通り）大手町湯島線〜皇居前東京停車場線",
+   "lon": 139.76,
+   "lat": 35.6829,
+   "mobility": "car",
+   "method": "道路交通センサス 一般交通量調査（観測）。CSV 列: 昼間１２時間自動車類交通量（上下合計）／合計、２４時間…、昼間１２時間ピーク比率。時間帯別は zkntrf13.csv の 小型+大型・上下合計",
+   "sourceTitle": "国土交通省 令和3年度 全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表・時間帯別交通量表（東京都）",
+   "sourceUrl": "https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv",
+   "reliability": "measured",
+   "census": {
+    "basicSectionId": "13403010100",
+    "unitSection": "13100-40990",
+    "observationPoint": "港区西新橋1-1-3",
+    "lanes": "6",
+    "designatedMaxSpeedKmh": "60",
+    "bicycleOnSidewalkCode": "1",
+    "largeVehicleSharePct": "2.6",
+    "dayNightRatio": "1.34",
+    "congestionDegree": "0.4",
+    "travelSpeedKmh": [
+     "19.9",
+     "18.3"
+    ]
+   },
+   "sectionId": null
+  },
+  {
+   "id": "car-r301-uchibori-peak",
+   "quantity": 1071,
+   "unit": "台/h（上下合計・ピーク時）",
+   "period": "2021-09-28（平日） 13時台",
+   "note": "時間帯別交通量表から計算（7〜18時台の最大）。hourly は 7時台からの12時間（上下・小型+大型の合計）。観測地点は 港区西新橋1-1-3（同じ調査単位区間の代表値で、この区間で測った値ではない）。2021-09-28 は緊急事態宣言下（9/30 まで）の平日",
+   "hourly7to18": [
+    652,
+    832,
+    1017,
+    1053,
+    943,
+    919,
+    1071,
+    1052,
+    947,
+    1013,
+    1019,
+    955
+   ],
+   "place": "都道301号 白山祝田田町線（内堀通り）大手町湯島線〜皇居前東京停車場線",
+   "lon": 139.76,
+   "lat": 35.6829,
+   "mobility": "car",
+   "method": "道路交通センサス 一般交通量調査（観測）。CSV 列: 昼間１２時間自動車類交通量（上下合計）／合計、２４時間…、昼間１２時間ピーク比率。時間帯別は zkntrf13.csv の 小型+大型・上下合計",
+   "sourceTitle": "国土交通省 令和3年度 全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表・時間帯別交通量表（東京都）",
+   "sourceUrl": "https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv",
+   "reliability": "measured",
+   "census": {
+    "basicSectionId": "13403010100",
+    "unitSection": "13100-40990",
+    "observationPoint": "港区西新橋1-1-3",
+    "lanes": "6",
+    "designatedMaxSpeedKmh": "60",
+    "bicycleOnSidewalkCode": "1",
+    "largeVehicleSharePct": "2.6",
+    "dayNightRatio": "1.34",
+    "congestionDegree": "0.4",
+    "travelSpeedKmh": [
+     "19.9",
+     "18.3"
+    ]
+   },
+   "sectionId": null
+  },
+  {
+   "id": "bike-chiyoda-4pts-2h",
+   "place": "千代田区内4交差点（外神田5丁目・駿河台下・（仮称）飯田橋駅前交番東・一番町）合計",
+   "lon": null,
+   "lat": null,
+   "mobility": "bicycle",
+   "quantity": 1356,
+   "unit": "台/2h×4箇所の合計（各箇所 約100〜630台/2h）",
+   "period": "2024-11-26（火）箇所②③④ 7〜9時、箇所① 13〜15時",
+   "method": "ビデオ観測（千代田区）。資料 PDF 18 枚目（資料内頁 17）「6 交通量調査」図 走行位置別割合（4箇所合計）",
+   "sourceTitle": "千代田区 自転車活用推進計画 協議会 第2回 資料2（各種調査結果）",
+   "sourceUrl": "https://www.city.chiyoda.lg.jp/documents/31924/kyogikai2-shiryo2.pdf",
+   "reliability": "measured",
+   "note": "走行位置: 歩道 42%(566)・車道順走 57%(770)・車道逆走 1%(20)。ヘルメット着用 12%。丸の内・大手町の地点ではない。箇所別の台数は本文に範囲のみ"
+  },
+  {
+   "id": "escooter-chiyoda-4pts-2h",
+   "place": "千代田区内4交差点 合計（同上）",
+   "lon": null,
+   "lat": null,
+   "mobility": "e-scooter",
+   "quantity": 15,
+   "unit": "台/2h×4箇所の合計（特定小型原付）",
+   "period": "2024-11-26（火）同上",
+   "method": "同上 図 走行位置別割合（4箇所合計）の 特定小型原付 n=15",
+   "sourceTitle": "千代田区 自転車活用推進計画 協議会 第2回 資料2（各種調査結果）",
+   "sourceUrl": "https://www.city.chiyoda.lg.jp/documents/31924/kyogikai2-shiryo2.pdf",
+   "reliability": "measured",
+   "note": "自転車 1356 に対し 15（約1.1%）。走行位置: 歩道 0%・車道順走 87%(13)・逆走 13%(2)。電動キックボード以外の特定小型原付も含む可能性"
+  },
+  {
+   "id": "ped-nakadori-stay-weekday",
+   "place": "丸の内仲通り 車道上の仮設広場（アーバンテラス社会実験・可動イス48脚）",
+   "lon": 139.7627,
+   "lat": 35.6787,
+   "mobility": "pedestrian",
+   "quantity": 71,
+   "unit": "人（着座滞留者・2時間）",
+   "period": "2016-11-15（火）12:00〜14:00",
+   "method": "目視観察＋ビデオ（研究者）。芸術工学会誌 No.82 p.15–16 表1・表2",
+   "sourceTitle": "都市の中心部の広場空間における滞留行為に関する考察－丸の内仲通りの社会実験で見られた滞留行為の多様性（芸術工学会誌 No.82, 2021）",
+   "sourceUrl": "https://www.jstage.jst.go.jp/article/designresearch/82/0/82_14/_pdf",
+   "reliability": "measured",
+   "note": "通行量ではなく滞留者数。平均滞留 19 分。位置は仲通りの調査地点（論文図3）を区間中点で近似。可動イスの数に依存"
+  },
+  {
+   "id": "ped-nakadori-stay-holiday",
+   "place": "丸の内仲通り 車道上の仮設広場（同上）",
+   "lon": 139.7627,
+   "lat": 35.6787,
+   "mobility": "pedestrian",
+   "quantity": 117,
+   "unit": "人（着座滞留者・2時間）",
+   "period": "2016-11-13（日）12:00〜14:00",
+   "method": "同上 表2",
+   "sourceTitle": "同上",
+   "sourceUrl": "https://www.jstage.jst.go.jp/article/designresearch/82/0/82_14/_pdf",
+   "reliability": "measured",
+   "note": "平均滞留 27.2 分。通行量ではない"
+  },
+  {
+   "id": "ped-marubiru-b1-am-peak",
+   "place": "丸ビル 行幸通り側 地下1階通路（丸ビル方向 in1）",
+   "lon": 139.764,
+   "lat": 35.6815,
+   "mobility": "pedestrian",
+   "quantity": 380,
+   "unit": "人/h（概算・片方向）",
+   "period": "2021-01-15〜02-14 の平日平均 8時台",
+   "method": "論文 表2「平日平均流量」8時台 in1=18.96（3分間観測人数の平均）×20 で 1時間に換算（表1 の Q=16.73q^1.063 でも約380）。元データは国交省 大丸有人流オープンデータ（ログイン要のため未取得）",
+   "sourceTitle": "短時間人流観測による都市施設滞在人数推定－丸ビル周辺人流データを用いたケーススタディ－（都市開発研究所 2025）",
+   "sourceUrl": "https://udri.or.jp/repository/2025/report2025-paper1.pdf",
+   "reliability": "secondary",
+   "note": "地下通路で地上の歩道ではない。コロナ禍（緊急事態宣言下）の計測で通常より少ないとみられる。昼 12時台 in1=18.74→約375人/h、18時台 in2=15.66→約313人/h"
+  },
+  {
+   "id": "ped-daimaruyu-station-ridership",
+   "place": "大手町・丸の内・有楽町地区（約120ha）の 13 駅",
+   "lon": null,
+   "lat": null,
+   "mobility": "pedestrian",
+   "kind": "area_station_ridership",
+   "area": "daimaruyu_district_plan",
+   "quantity": 1170000,
+   "unit": "人/日（13駅の乗降者数の合計）",
+   "period": "協議会 2020 の公表値（調べた年度は資料に書かれていない）",
+   "method": "資料 p.2 の地区の基礎データ（エリア面積 約120ha・就業者数 約280,000人・28路線13駅・乗降者数117万人/日）を書き写した",
+   "sourceTitle": "大丸有まちづくり協議会 スマートシティ推進委員会「大手町・丸の内・有楽町地区におけるエリアマネジメント型スマートシティの取組について」2021-02-08（東京都 都市整備局サイト掲載 資料8）",
+   "sourceUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/bunyabetsu/machizukuri/pdf/digital03_8.pdf",
+   "reliability": "secondary",
+   "railShare": 0.801,
+   "railShareRange": [
+    0.573,
+    0.801
+   ],
+   "railShareSource": "東京都 地域公共交通検討会 第2回 参考資料2 p.参2-4「発着施設別交通手段分担率」中枢広域拠点域・事務所・会社・銀行の鉄道 80.1%（全目的では 57.3%、p.参2-1）。平成30年 第6回 東京都市圏PT調査を基に東京都作成",
+   "railShareUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/bunyabetsu/kotsu_butsuryu/pdf/chiiki_koutsu_kentoukai02_5-2.pdf",
+   "note": "地区全体の較正に使う。駅の乗降者数 ÷ 鉄道分担率 = 地区の発生集中量（全手段）の目安。乗り換えや地区の外（八重洲・銀座など）へ向かう人も含むので、地区の値としては大きめ（この点では係数は上振れ）。一方、分担率に事務所の 80.1% を使ったことは下振れの向きに働く（大丸有には商業も混ざるので、地区全体の分担率は 80.1% より低いはず。全目的の 57.3% なら係数は 0.738）。大丸有は延床の大半が業務なので事務所の分担率 80.1% を中心にした"
+  }
+ ],
+ "notCollected": [
+  {
+   "item": "丸の内仲通り・大丸有の地上歩道の歩行者通行量（人/時）",
+   "reason": "国交省「大手町・丸の内・有楽町エリアにおける人流オープンデータ」（2021-01/02, 丸ビル仲通り側地上・地下, 1時間単位あり）は G空間情報センターでユーザ登録・ログインが必要なため取得しない（依頼の禁止事項）。Marunouchi Street Park の計測（三菱地所・大丸有協議会）は報道資料に人数の数値なし",
+   "url": "https://www.geospatial.jp/ckan/dataset/human-flow-marunouchi"
+  },
+  {
+   "item": "全国の人流オープンデータ（1kmメッシュ滞在人口）",
+   "reason": "ログイン必須（2026-11-15 に再確認: データセットのページに『ユーザ登録の後、ログイン状態で』とある）。また通行量でなく滞在人口（月平均）",
+   "url": "https://www.geospatial.jp/ckan/dataset/mlit-1km-fromto"
+  },
+  {
+   "item": "千代田区の歩行者通行量（地点別の人数）",
+   "reason": "千代田区 自転車活用推進計画 協議会の交通量調査（2024-11-26、4交差点）は歩行者も数えているが、資料には『総交通量の約6〜9割』という割合しかなく人数がない。区・都の歩行者通行量調査の公開値は見つけられなかった",
+   "url": "https://www.city.chiyoda.lg.jp/documents/31924/kyogikai2-shiryo2.pdf"
+  },
+  {
+   "item": "東京都市圏パーソントリップ調査のゾーン別集計表",
+   "reason": "tokyo-pt.jp は TLS 証明書の検証が通らない（検証を外した取得はしない）。区部・地域区分の分担率は東京都の資料（参考資料2）から使った",
+   "url": "https://www.tokyo-pt.jp/"
+  },
+  {
+   "item": "丸の内・大手町の自転車通行量（地点別）",
+   "reason": "千代田区の調査4地点は神田・飯田橋・一番町で丸の内にない。同資料の『自転車交通量データ有り 6地点』は地図のみで数値なし。東京都・警視庁の路線別自転車交通量の公開データは見つからず",
+   "url": "https://www.city.chiyoda.lg.jp/documents/31924/kyogikai2-shiryo2.pdf"
+  },
+  {
+   "item": "道路交通センサスの歩行者・自転車類交通量",
+   "reason": "R3・H27・H22 の箇所別基本表 CSV に歩行者・自転車の列なし（R3 説明書では混雑度計算にのみ自転車類が出る）",
+   "url": "https://www.mlit.go.jp/road/census/r3/"
+  },
+  {
+   "item": "電動キックボードのシェア利用統計（千代田区・丸の内）",
+   "reason": "Luup 等の区別・ポート別の利用回数は公表を見つけられず（未公表）。代わりに千代田区調査の特定小型原付 n=15 を採用",
+   "url": null
+  },
+  {
+   "item": "配送ロボットの通行量",
+   "reason": "未公表。丸の内仲通り・行幸通りでのパナソニック『ハコボ』無人販売実証（2022-12〜2023-02）の報道はあるが走行回数・距離の数値なし",
+   "url": "https://news.panasonic.com/jp/press/jn221130-1"
+  },
+  {
+   "item": "丸の内仲通り（区道）の自動車交通量",
+   "reason": "センサス対象外の区道。アーバンテラスの車両規制に係る交通量調査は実施の記載のみ（森記念財団講演資料 2017 p.28）で数値非公開",
+   "url": "https://mori-m-foundation.or.jp/pdf/lecture4_20171012.pdf"
+  }
+ ]
+}

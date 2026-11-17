@@ -1,0 +1,481 @@
+/* 画面の配置・新旧対照の傍線・数値カード・地図の枠・印刷。部品の見た目は DADS の CSS（vendor/dads）に任せる。
+   PC 向け（幅 1280〜1920px）: ヘッダーは全幅、本文の外枠は最大 100rem（1600px）で中央寄せ。
+   条文は 2 ペイン（左 60%：編集／右 40%：改正案・新旧対照・主ボタン。右は画面の高さに固定）、まとめはダッシュボード型。
+   余白は DADS の 8px 単位（8・16・24・32・40）で取る。 */
+:root {
+  --pls-header-h: 4rem;   /* 64px */
+  --pls-gutter: 2.5rem;   /* 40px（外枠の左右） */
+  --pls-gap: 2rem;        /* 32px（ペインの間） */
+  --pls-max: 100rem;      /* 1600px */
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { color: var(--color-neutral-solid-gray-800); background: var(--color-neutral-white); }
+body {
+  margin: 0; font-size: var(--font-size-16); line-height: 1.7; letter-spacing: 0.02em;
+  font-family: var(--font-family-sans); min-width: 1280px;
+}
+p { margin: 0 0 1rem; }
+ul, ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+h1, h2, h3, h4, h5 { margin: 0; }
+button { font-family: inherit; }
+
+.pls-skip { position: absolute; left: -9999px; top: 0; z-index: 1000; background: var(--color-neutral-white); padding: .5rem 1rem; }
+.pls-skip:focus { left: 1rem; top: .5rem; }
+
+/* ---- ヘッダー（全幅・上に固定）・手順（ヘッダーの中に 1 行）・フッター ---- */
+.pls-header { position: sticky; top: 0; z-index: 1100; /* 地図（Leaflet）の操作ボタン（z-index 1000）より上に */ height: var(--pls-header-h); border-bottom: 1px solid var(--color-neutral-solid-gray-200); background: var(--color-neutral-white); }
+.pls-header__inner, .pls-footer__inner, .pls-page {
+  max-width: var(--pls-max); margin: 0 auto; padding-left: var(--pls-gutter); padding-right: var(--pls-gutter);
+}
+.pls-header__inner { height: 100%; display: flex; align-items: center; gap: 1.5rem; }
+.pls-header__name { margin: 0; display: flex; align-items: baseline; gap: 1rem; min-width: 0; white-space: nowrap; }
+.pls-header__app { font-size: var(--font-size-20); font-weight: 700; line-height: 1.5; color: var(--color-neutral-solid-gray-900); }
+.pls-header__tag { font-size: var(--font-size-16); color: var(--color-neutral-solid-gray-600); overflow: hidden; text-overflow: ellipsis; }
+.pls-header__inner > .dads-button { flex-shrink: 0; }
+.pls-steps { margin-left: auto; flex-shrink: 0; }
+/* DADS のステップナビゲーション（小・横）を 1 行に詰める: 番号と名前を横に並べ、段の間は短い線でつなぐ */
+.pls-steps .dads-step-navigation { padding: 0; overflow: visible; }
+.pls-steps .dads-step-navigation > ul { align-items: center; }
+.pls-steps .dads-step-navigation__step { width: auto !important; min-width: 0 !important; padding: 0 !important; display: flex; align-items: center; }
+.pls-steps .dads-step-navigation__step::before { display: none; }
+.pls-steps .dads-step-navigation__step::after { position: static !important; display: block; width: 1.5rem !important; margin: 0 .75rem; border-bottom: 1px solid var(--color-neutral-solid-gray-420); }
+.pls-steps .dads-step-navigation__step[data-last]::after { display: none; }
+.pls-steps .dads-step-navigation__header { display: inline-flex !important; align-items: center; gap: .5rem; width: auto !important; white-space: nowrap; }
+.pls-steps .dads-step-navigation__number { margin: 0 !important; }
+.pls-steps .dads-step-navigation__title { margin: 0 !important; }
+.pls-print-head { display: none; }
+
+.pls-footer { margin-top: 5rem; background: var(--color-neutral-solid-gray-50); border-top: 1px solid var(--color-neutral-solid-gray-200); }
+.pls-footer__inner { padding-top: 2rem; padding-bottom: 2.5rem; font-size: var(--font-size-16); line-height: 1.7; }
+.pls-footer__inner ul { padding-left: 1.25rem; columns: 2; column-gap: var(--pls-gap); }
+
+/* ---- 本文 ---- */
+.pls-page { padding-top: 1.5rem; }
+.pls-col { max-width: 46rem; }
+.pls-col--flush { padding: 0; }
+.pls-h1 { margin: 1.5rem 0 1rem; }
+.pls-h1 .dads-heading__heading:focus { outline: none; }
+.pls-h1 .dads-heading__heading:focus-visible { outline: calc(4 / 16 * 1rem) solid var(--color-neutral-black); }
+.pls-h2 { font-size: var(--font-size-28); font-weight: 700; line-height: 1.5; margin: 3rem 0 1rem; color: var(--color-neutral-solid-gray-900); }
+.pls-h3 { font-size: var(--font-size-22); font-weight: 700; line-height: 1.5; margin: 0 0 .75rem; color: var(--color-neutral-solid-gray-900); }
+.pls-h4 { font-size: var(--font-size-20); font-weight: 700; line-height: 1.5; margin: 1.5rem 0 .75rem; }
+.pls-h5 { font-size: var(--font-size-17); font-weight: 700; line-height: 1.6; margin: 1.5rem 0 .5rem; }
+.pls-h2 .dads-chip-label { vertical-align: middle; margin-left: .5rem; }
+.pls-lead { font-size: var(--font-size-18); line-height: 1.6; }
+.pls-small { font-size: var(--font-size-16); color: var(--color-neutral-solid-gray-700); }
+.pls-muted { color: var(--color-neutral-solid-gray-600); }
+.pls-empty { color: var(--color-neutral-solid-gray-700); padding: 1rem 1.25rem; background: var(--color-neutral-solid-gray-50); border-radius: var(--border-radius-8); }
+.pls-ok { color: var(--color-semantic-success-2); font-weight: 700; margin: .75rem 0; }
+.pls-field-error { color: var(--color-semantic-error-2); margin: .5rem 0 0; font-size: var(--font-size-16); }
+.pls-btns { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; margin: 1rem 0; }
+.pls-end { margin-top: 3rem; }
+.dads-notification-banner { margin: 1.5rem 0; }
+.dads-notification-banner:focus { outline: none; }
+.dads-notification-banner:focus-visible { outline: calc(4 / 16 * 1rem) solid var(--color-neutral-black); }
+.dads-notification-banner__body ul { margin-bottom: 0; }
+.dads-disclosure { margin: 1rem 0; }
+.dads-chip-label { white-space: nowrap; }
+
+.pls-card { border: 1px solid var(--color-neutral-solid-gray-420); border-radius: var(--border-radius-8); padding: 1.5rem; margin: 1.5rem 0; }
+.pls-card__eyebrow { margin-bottom: .5rem; }
+.pls-sample { background: var(--color-key-50); border-color: var(--color-key-800); }
+.pls-sample .pls-small { margin: 1rem 0 0; }
+
+.pls-field { margin: 1.5rem 0; }
+#plan-name { width: min(100%, 36rem); }
+.pls-trial { display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap; font-size: var(--font-size-16); color: var(--color-neutral-solid-gray-700); }
+.pls-article { padding-bottom: .75rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--color-neutral-solid-gray-200); }
+/* 書き換えた条・新設の条は、左の帯（キーカラー）で一目で分かるようにする。帯は外枠の余白に置き、本文の位置は変えない */
+.pls-article[data-state="changed"], .pls-article[data-state="new"] { border-left: 4px solid var(--color-key-800); margin-left: calc(-1rem - 4px); padding-left: 1rem; }
+.pls-article .pls-field { margin-bottom: .5rem; }
+.pls-article .dads-form-control-label__label { display: flex; flex-wrap: wrap; gap: .25rem .5rem; align-items: center; }
+.pls-article .dads-textarea, .pls-article .dads-textarea__textarea { width: 100%; }
+.pls-article__actions { display: flex; gap: .5rem; margin-top: .25rem; }
+.pls-law-text { font-size: var(--font-size-17); line-height: 1.75; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; }
+textarea.pls-law-text { resize: vertical; }
+
+.pls-others { list-style: none; padding: 0; margin: 0; }
+.pls-others li { display: flex; gap: 1rem; justify-content: space-between; align-items: center; padding: .75rem 0; border-bottom: 1px solid var(--color-neutral-solid-gray-200); }
+.pls-others__title { font-weight: 700; margin: 0; }
+.pls-others__text { margin: 0; color: var(--color-neutral-solid-gray-600); font-size: var(--font-size-16); }
+.pls-add__row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0 1rem; }
+.pls-add__row .pls-field { margin: .75rem 0; }
+.pls-add .dads-input-text, .pls-add .dads-input-text__input { width: 100%; }
+.pls-add .dads-textarea, .pls-add .dads-textarea__textarea { width: 100%; }
+
+/* 新旧対照表: 変わった字に下線（傍線）と淡い地。改正前の側も取り消し線ではなく下線にする（法令の新旧対照表の作法） */
+.pls-diff { text-decoration: underline 2px; text-underline-offset: 4px; background: var(--color-key-50); color: inherit; }
+del.pls-diff { text-decoration: underline 2px; }
+.pls-diff-table .dads-table__table { width: 100%; }
+.pls-diff-table td { vertical-align: top; }
+.pls-diff-table__article th { text-align: left; font-weight: 700; background: var(--color-neutral-solid-gray-50); padding: .5rem .75rem; }
+
+.pls-draft { margin: 2.5rem 0 0; }
+.pls-draft__result { margin-top: 1.5rem; border-top: 1px solid var(--color-neutral-solid-gray-200); }
+.pls-draft .dads-textarea, .pls-draft .dads-textarea__textarea { width: 100%; }
+
+.pls-run { padding: 1rem 1.5rem 1.25rem; border-top: 1px solid var(--color-neutral-solid-gray-420); background: var(--color-neutral-white); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
+.pls-run__help { margin: 0; flex: 1 1 14rem; font-size: var(--font-size-16); line-height: 1.6; color: var(--color-neutral-solid-gray-700); }
+.pls-inline-progress { margin-top: 1rem; }
+.pls-progress .dads-progress-indicator__linear { width: min(100%, 30rem); }
+.pls-progress-row { margin: 1rem 0 2rem; }
+
+/* ---- 進行中 ---- */
+.pls-now { font-size: var(--font-size-24); font-weight: 700; line-height: 1.5; margin: 0 0 .5rem; }
+.pls-reading { list-style: none; padding: 0; }
+.pls-reading li { padding: .5rem 0; border-bottom: 1px solid var(--color-neutral-solid-gray-200); }
+.pls-reading__path { font-weight: 700; }
+.pls-log { list-style: none; padding: 0; font-size: var(--font-size-16); color: var(--color-neutral-solid-gray-700); }
+
+/* ---- まとめ ---- */
+.pls-compare { font-size: var(--font-size-18); }
+.pls-conclusion { font-size: var(--font-size-24); font-weight: 700; line-height: 1.5; margin: 2rem 0 1rem; color: var(--color-neutral-solid-gray-900); }
+.pls-body { font-size: var(--font-size-18); line-height: 1.8; }
+.pls-scroll { overflow-x: auto; }
+.pls-progress { align-items: flex-start !important; text-align: left; }
+.pls-col > .dads-step-navigation[data-orientation="vertical"] { margin-bottom: 2rem; }
+.pls-scroll .dads-table__table { min-width: 36rem; }
+/* 数値カード: 4 枚とも同じ作り（上辺の帯・見出し・値・増減・注）。帯は改善＝緑、悪化＝赤、それ以外＝灰で、色だけに頼らず ▲▼ と文字を添える */
+.pls-stats { list-style: none; padding: 0; margin: 2.5rem 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem; }
+.pls-stat { border: 1px solid var(--color-neutral-solid-gray-420); border-top: 4px solid var(--color-neutral-solid-gray-420); border-radius: var(--border-radius-8); padding: 1.25rem 1.5rem; display: flex; flex-direction: column; }
+.pls-stat__label { font-weight: 700; margin-bottom: .5rem; min-height: 3.4em; color: var(--color-neutral-solid-gray-800); }
+.pls-stat__value { font-size: var(--font-size-36); font-weight: 700; line-height: 1.3; margin-bottom: .5rem; font-variant-numeric: tabular-nums; color: var(--color-neutral-solid-gray-900); letter-spacing: 0; }
+.pls-stat__value[data-dir="same"] { font-size: var(--font-size-22); line-height: 1.6; color: var(--pls-delta-noise); }
+.pls-stat__delta { font-weight: 700; margin: 0 0 .75rem; align-self: flex-start; display: inline-block; padding: .125rem .75rem; border-radius: 999px; background: var(--color-neutral-solid-gray-50); line-height: 1.6; }
+.pls-stat__delta:empty { display: none; }
+.pls-stat__note { font-size: var(--font-size-16); color: var(--color-neutral-solid-gray-700); margin: 0; }
+[data-dir="worse"].pls-stat__delta, .pls-delta[data-dir="worse"] { color: var(--pls-delta-worse); }
+[data-dir="better"].pls-stat__delta, .pls-delta[data-dir="better"] { color: var(--pls-delta-better); }
+[data-dir="same"].pls-stat__delta, .pls-delta[data-dir="same"] { color: var(--pls-delta-noise); }
+/* 差はあるが良し悪しを付けない量（灰色は「差なし」だけに使う） */
+[data-dir="neutral"].pls-stat__delta, .pls-delta[data-dir="neutral"] { color: var(--color-primitive-blue-900); }
+.pls-delta[data-dir="neutral"] { background: var(--color-primitive-blue-50); }
+.pls-stat__delta[data-dir="worse"] { background: var(--color-primitive-red-50); }
+.pls-stat__delta[data-dir="better"] { background: var(--color-primitive-green-50); }
+.pls-stat:has(.pls-stat__delta[data-dir="worse"]) { border-top-color: var(--pls-delta-worse); }
+.pls-stat:has(.pls-stat__delta[data-dir="better"]) { border-top-color: var(--pls-delta-better); }
+/* 表の中の判定もカードと同じピルにそろえる */
+.pls-nowrap { white-space: nowrap; }
+.pls-delta { font-weight: 700; white-space: nowrap; display: inline-block; padding: 0 .625rem; border-radius: 999px; background: var(--color-neutral-solid-gray-50); line-height: 1.6; }
+.pls-delta[data-dir="worse"] { background: var(--color-primitive-red-50); }
+.pls-delta[data-dir="better"] { background: var(--color-primitive-green-50); }
+.pls-delta + br + .pls-muted { display: inline-block; margin-top: .25rem; }
+
+.pls-city { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--pls-gap); align-items: start; margin-top: 2.5rem; }
+.pls-city__list .dads-table__table { width: 100%; }
+.pls-city__list th[scope="row"], .pls-city__list .pls-link-btn { white-space: nowrap; }
+.pls-col .dads-table__row-header { white-space: nowrap; }
+/* 選んだ通り: 地図と同じ行を淡い地と左の帯で示す */
+.pls-city__list tr[aria-selected="true"] { background: var(--color-key-50); }
+.pls-city__list tr[aria-selected="true"] > th:first-child { background: var(--color-key-50); box-shadow: inset 4px 0 0 var(--color-key-900); }
+.pls-link-btn { background: none; border: 0; padding: 0; color: var(--color-key-1000); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font: inherit; font-weight: 700; text-align: left; }
+.pls-link-btn:hover { text-decoration-thickness: 3px; }
+/* 通りの一覧の番号は、地図の印（黒い丸）と同じ見た目にして対応を示す */
+.pls-link-btn .pls-map-pin { margin-right: .5rem; vertical-align: -0.3em; }
+/* リンク風のボタンのフォーカス表示（DADS のリンクと同じ: 黒の枠＋黄の地） */
+.pls-link-btn:focus-visible, .pls-cell-btn:focus-visible {
+  outline: calc(4 / 16 * 1rem) solid var(--color-neutral-black); outline-offset: calc(2 / 16 * 1rem); border-radius: calc(4 / 16 * 1rem);
+  background-color: var(--color-primitive-yellow-300); box-shadow: 0 0 0 calc(2 / 16 * 1rem) var(--color-primitive-yellow-300); color: var(--color-neutral-black);
+}
+/* 地図の操作ボタンは地図の右上に重ねる（Leaflet の拡大縮小と同じ扱い。固定ヘッダー（1100）より下） */
+.pls-map2d { position: relative; }
+.pls-map2d__badge { position: absolute; left: 3.25rem; top: .625rem; z-index: 500; margin: 0; padding: .25rem .625rem; border-radius: 6px; background: rgba(255, 255, 255, .94);
+  border: 1px solid var(--color-neutral-solid-gray-420); font-size: var(--font-size-14); font-weight: 700; color: var(--pls-delta-worse); pointer-events: none; }
+.pls-map-toolbar { position: absolute; top: .625rem; right: .625rem; z-index: 1000; display: flex; gap: .5rem; align-items: center; margin: 0; }
+.pls-map-toolbar .dads-button { background: var(--color-neutral-white); box-shadow: 0 1px 5px rgba(0, 0, 0, .3); }
+.pls-map-toolbar > .pls-small { background: var(--color-neutral-white); padding: .125rem .5rem; border-radius: var(--border-radius-4, 4px); box-shadow: 0 1px 5px rgba(0, 0, 0, .3); }
+.pls-map2d__map { height: max(26rem, 62vh); border: 1px solid var(--color-neutral-solid-gray-420); border-radius: var(--border-radius-8); overflow: hidden; background: var(--color-neutral-solid-gray-50); }
+.pls-map2d__map .leaflet-container { font-family: var(--font-family-sans); }
+.leaflet-popup-content { font-size: 15px; line-height: 1.6; margin: 12px 16px; }
+.pls-map-print { display: none; }
+.pls-map-loading { padding: 2rem; color: var(--color-neutral-solid-gray-700); }
+.pls-map-err { color: var(--color-semantic-error-2); }
+.pls-legend { list-style: none; padding: 0; margin: .5rem 0; display: flex; flex-wrap: wrap; gap: .25rem .75rem; font-size: var(--font-size-14); line-height: 1.6; }
+.pls-legend li { display: inline-flex; align-items: center; gap: .5rem; }
+.pls-map-pin { display: flex !important; align-items: center; justify-content: center; }
+.pls-map-pin span { display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 50%;
+  background: var(--color-neutral-solid-gray-900); color: #fff; font-weight: 700; font-size: 14px; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--color-neutral-solid-gray-900); }
+.pls-map-pin--legend { display: inline-flex !important; }
+.pls-map-pin--legend span { width: 22px; height: 22px; font-size: 12px; }
+.pls-limits { margin: 0; }
+/* 詳細: 開閉する項目を罫線で区切り、一覧として読めるようにする */
+.pls-details { margin-top: .5rem; }
+.pls-details > .dads-disclosure { margin: 0; padding: .875rem 0; border-top: 1px solid var(--color-neutral-solid-gray-200); }
+.pls-details > .dads-disclosure:last-of-type { border-bottom: 1px solid var(--color-neutral-solid-gray-200); }
+.pls-details > .dads-disclosure > .dads-disclosure__summary { font-size: var(--font-size-17); font-weight: 700; }
+.pls-details > .dads-disclosure > .dads-disclosure__content { margin-bottom: .5rem; }
+.pls-details p, .pls-details .dads-description-list { max-width: 60rem; }
+.pls-num-table td, .pls-num-table th { white-space: nowrap; }
+.pls-num, .pls-num-table td { font-variant-numeric: tabular-nums; }
+.pls-dl dd { margin-left: 0; }
+.pls-rules td { white-space: nowrap; }
+.pls-cell-btn { background: none; border: 1px solid transparent; padding: .125rem .25rem; border-radius: var(--border-radius-4); font: inherit; color: var(--color-key-1000); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pls-cell-btn[aria-pressed="true"] { background: var(--color-key-50); border-color: var(--color-key-900); text-decoration: none; }
+.pls-rules td[data-access="prohibited"] .pls-cell-btn { color: var(--color-neutral-solid-gray-700); }
+.pls-evidence { margin-top: 1rem; }
+.pls-quotes { list-style: none; padding: 0; }
+.pls-quotes li { padding: .5rem .75rem; border-left: 4px solid var(--color-key-800); background: var(--color-neutral-solid-gray-50); margin-bottom: .5rem; }
+
+.pls-xsec svg { width: 100%; max-width: 48rem; height: auto; }
+.pls-speed { display: inline-flex; align-items: center; gap: .5rem; }
+.pls-live-pair { margin: 1rem 0; }
+.pls-live-label { font-weight: 700; margin: .75rem 0 .25rem; }
+.pls-live-label span { font-weight: 400; color: var(--color-neutral-solid-gray-700); }
+.pls-live { width: 100%; border: 1px solid var(--color-neutral-solid-gray-420); border-radius: var(--border-radius-8); overflow: hidden; }
+.pls-live canvas { display: block; }
+.pls-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+.pls-dot--viol { background: #fff; border: 2.5px solid #E0102B; }
+.pls-map3d { position: relative; margin: 1rem 0; }
+.pls-map3d__view { height: max(28rem, 70vh); border: 1px solid var(--color-neutral-solid-gray-420); border-radius: var(--border-radius-8); overflow: hidden; }
+
+.pls-drawer { width: min(100vw, 26rem); }
+.pls-drawer--wide { width: min(100vw, 46rem); }
+.pls-drawer .dads-drawer__header { display: flex; justify-content: space-between !important; align-items: center; padding: 1rem 1.5rem; border-bottom: 1px solid var(--color-neutral-solid-gray-200); }
+.pls-drawer__body { padding: 1.5rem; overflow-y: auto; }
+.pls-drawer .dads-radio { margin-bottom: 1rem; align-items: flex-start; }
+.pls-notices { font-size: var(--font-size-16); line-height: 1.7; overflow-wrap: anywhere; }
+.pls-notices .pls-h4 { margin: 1.5rem 0 .5rem; }
+.pls-notices .pls-h5 { margin: 1rem 0 .25rem; }
+.pls-notices__text { white-space: pre-wrap; font-size: var(--font-size-14); line-height: 1.5; background: var(--color-neutral-solid-gray-50); padding: .75rem; margin: .5rem 0; }
+
+
+/* ---- 印刷（A4・まとめ）---- */
+@page { size: A4; margin: 14mm 14mm 16mm; }
+@media print {
+  .pls-header, .pls-steps, .pls-skip, .pls-no-print, .pls-print-hide, .pls-banner--slim, .pls-map-toolbar, .dads-disclosure, .pls-details,
+  .dads-notification-banner[data-type="success"], .leaflet-control-zoom, dialog { display: none !important; }
+  .pls-print-head { display: block; font-size: 10pt; color: #333; border-bottom: 1px solid #999; padding-bottom: 2mm; margin-bottom: 4mm; }
+  body { font-size: 10.5pt; line-height: 1.6; }
+  body { min-width: 0; }
+  .pls-page { padding: 0; max-width: none; }
+  .pls-print-only { display: block !important; }
+  .pls-dash__head { display: block; }
+  .pls-dash__lead { max-width: none; }
+  .pls-city { margin-top: 0; }
+  .pls-city__about { display: none; }
+  .pls-col { max-width: none; }
+  .pls-h1 { margin: 0 0 3mm; }
+  .pls-h2 { font-size: 14pt; margin: 6mm 0 2mm; break-after: avoid; }
+  .pls-h3 { font-size: 12pt; }
+  .pls-conclusion { font-size: 14pt; margin: 3mm 0; }
+  .pls-body { font-size: 11pt; }
+  .pls-stats { grid-template-columns: repeat(5, 1fr); gap: 3mm; margin: 4mm 0; break-inside: avoid; }
+  .pls-stat { padding: 3mm; }
+  .pls-stat__label { min-height: 0; font-size: 9.5pt; }
+  .pls-stat__value { font-size: 16pt; }
+  .pls-stat__value[data-dir="same"] { font-size: 11pt; }
+  .pls-stat__note, .pls-stat__delta { font-size: 9pt; }
+  .pls-city__map { break-inside: avoid; }
+  .pls-city { grid-template-columns: 1fr; gap: 3mm; }
+  .pls-map2d__map { display: none !important; }
+  .pls-map-print { display: block; width: 100%; height: auto; border: 1px solid #999; }
+  .pls-city__map > .pls-small, .pls-city__list .dads-button { display: none !important; }
+  .pls-city__list .dads-table__table th, .pls-city__list .dads-table__table td { padding: 1mm 2mm; }
+  .pls-city__list .dads-table__table br { display: none; }
+  .pls-legend { font-size: 9pt; margin: 1mm 0; }
+  .pls-city__list .dads-table__table { font-size: 9pt; }
+  .pls-scroll { overflow: visible; }
+  .pls-scroll .dads-table__table { min-width: 0; font-size: 9.5pt; }
+  .pls-footer { margin-top: 6mm; background: none; border-top: 1px solid #999; }
+  .pls-footer__inner { padding: 2mm 0 0; font-size: 8.5pt; }
+  .pls-footer__inner p:last-child { display: none; }
+  .dads-notification-banner { break-inside: avoid; margin: 3mm 0; }
+  a { color: inherit !important; text-decoration: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* デモ用の改正案（2 枚を横に並べる。狭い画面では縦） */
+.pls-samples { margin: 1.5rem 0; }
+.pls-samples__list { list-style: none; padding: 0; margin: .75rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; }
+.pls-samples__list .pls-card { margin: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.pls-samples__list .pls-card > p:last-of-type { flex: 1; }
+.pls-samples .pls-small { margin: .75rem 0 0; }
+
+/* 3D の左下の Cesium ion のロゴ（ion は使っていない。出典は地図の下の欄に出す。監査 v4 軽12） */
+.cesium-credit-logoContainer { display: none !important; }
+
+/* ================= PC の配置 ================= */
+.pls-print-only { display: none; }
+
+@media screen {
+/* ---- 条文: 2 ペイン ---- */
+.pls-law { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--pls-gap); align-items: start; }
+.pls-law__main { min-width: 0; transition: opacity .2s; }
+.pls-law[data-busy] .pls-law__main { opacity: .4; }
+.pls-law__intro { margin-bottom: .5rem; }
+.pls-law__intro .pls-h1 { margin: 0 0 .25rem; }
+.pls-law__intro .pls-lead { margin: 0; }
+.pls-law .pls-h2 { font-size: var(--font-size-24); margin: 2rem 0 .5rem; }
+.pls-law .pls-samples { margin: 1.25rem 0 0; }
+.pls-law .pls-article { margin-bottom: 1rem; }
+.pls-law .pls-field { margin: 1rem 0; }
+.pls-law .pls-article .pls-field { margin: .75rem 0 .25rem; }
+textarea.pls-law-text { resize: none; overflow: hidden; min-height: 3.5rem; }
+/* 右: 画面の高さに固定し、中だけスクロール。主ボタンは右の下端に常に見える */
+.pls-law__side {
+  position: sticky; top: calc(var(--pls-header-h) + 1.5rem);
+  height: calc(100vh - var(--pls-header-h) - 3rem);
+  display: flex; flex-direction: column; min-width: 0;
+  border: 1px solid var(--color-neutral-solid-gray-420); border-radius: var(--border-radius-8); background: var(--color-neutral-white); overflow: hidden;
+}
+/* 右の上端: 欄の名前（改正案）。下端の主ボタンの帯と対にして、欄の枠を作る */
+.pls-side__head { display: flex; align-items: center; gap: .75rem; padding: .875rem 1.5rem; border-bottom: 1px solid var(--color-neutral-solid-gray-200); background: var(--color-neutral-solid-gray-50); }
+.pls-side__head .pls-h3 { margin: 0; font-size: var(--font-size-18); }
+.pls-side__scroll { flex: 1 1 auto; overflow-y: auto; padding: .5rem 1.5rem 1.5rem; overscroll-behavior: contain; }
+.pls-side__name { margin-top: .75rem !important; }
+.pls-side__name #plan-name, #plan-name { width: 100%; }
+.pls-side__name .dads-input-text { display: block; }
+.pls-law__side .pls-side__h { font-size: var(--font-size-22); margin: 1.25rem 0 .5rem; }
+.pls-law__side .pls-diff-table td, .pls-law__side .pls-diff-table th { font-size: var(--font-size-16); }
+.pls-law__side .pls-law-text { font-size: var(--font-size-16); line-height: 1.7; }
+.pls-law__side .pls-draft { margin-top: 1.5rem; }
+.pls-law__side .pls-card { padding: 1.25rem; }
+.pls-law__side .pls-trial { margin-bottom: 0; }
+/* 進行中（右の中） */
+.pls-running__head { margin: 1rem 0 .75rem !important; }
+.pls-running .pls-now { font-size: var(--font-size-20); }
+.pls-running .pls-progress-row { margin: .75rem 0 1.5rem; }
+.pls-running .dads-step-navigation[data-orientation="vertical"] { margin-bottom: 1.5rem; }
+
+/* ---- まとめ: ダッシュボード ---- */
+.pls-banner--slim .dads-notification-banner { padding: .5rem 1.25rem; row-gap: 0; margin: 0 0 1rem; grid-template-columns: 1.75rem auto 1fr; column-gap: .75rem; align-items: center; }
+.pls-banner--slim .dads-notification-banner__heading { grid-column: 1 / 3; }
+.pls-banner--slim .dads-notification-banner__body { grid-column: 3 / 4 !important; grid-row: 1; margin: 0; padding: 0 !important; }
+.pls-banner--slim .dads-notification-banner__body p { margin: 0; }
+.pls-dash__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem 2rem; }
+.pls-dash__head .pls-h1 { margin: 0; }
+.pls-dash__head .pls-compare { margin-bottom: .25rem; }
+.pls-dash__actions { margin: 1rem 0 0; flex-shrink: 0; }
+.pls-dash__lead { max-width: 72rem; }
+.pls-dash .pls-conclusion { font-size: var(--font-size-22); margin: 1rem 0 .5rem; }
+.pls-dash .pls-body { font-size: var(--font-size-16); line-height: 1.75; margin-bottom: .25rem; }
+.pls-dash .pls-stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1.25rem; margin: 1.5rem 0 0; }
+.pls-dash .pls-stat__label { min-height: 0; margin-bottom: .25rem; }
+.pls-dash .pls-stat { padding: 1rem 1.25rem; }
+.pls-dash .pls-stat__value { font-size: var(--font-size-32); }
+.pls-dash .pls-stat__value[data-dir="same"] { font-size: var(--font-size-22); line-height: 1.6; }
+.pls-dash .pls-stat__note { font-size: var(--font-size-14); line-height: 1.6; }
+.pls-dash .pls-city .pls-h2 { font-size: var(--font-size-24); margin: 0 0 .25rem; }
+.pls-city__about { margin-bottom: .5rem; color: var(--color-neutral-solid-gray-700); }
+.pls-city__list { min-width: 0; }
+.pls-city__list .pls-h3 { font-size: var(--font-size-20); margin: 0 0 .5rem; }
+.pls-city__list .pls-print-hide { margin-bottom: 1.75rem; }
+.pls-city__list .dads-table { margin: 0 0 .5rem; }
+.pls-city__list .dads-table__table :is(th, td) { padding-top: .5rem; padding-bottom: .5rem; line-height: 1.55; }
+.pls-rule-changes { width: 100%; }
+/* 行見出し（「電動キックボード（歩道モード）」など）は折り返してよい。「変わる点」の列が細くならないよう、幅を確保する（監査 final-app 必-1） */
+.pls-city__list .pls-rule-changes th[scope="row"] { white-space: normal; min-width: 5em; width: 22%; }
+.pls-rule-changes td:nth-child(2) { width: 24%; }
+.pls-rule-changes td:last-child { min-width: 12em; }
+.pls-rule-quote { margin: .25rem 0 0; font-size: var(--font-size-14); line-height: 1.6; color: var(--color-neutral-solid-gray-700); }
+.pls-dash__limits .pls-h2, .pls-dash .pls-details .pls-h2 { font-size: var(--font-size-24); margin: 2.5rem 0 .75rem; }
+.pls-dash__limits .dads-notification-banner { margin: 0; }
+.pls-dash__limits .pls-limits { columns: 2; column-gap: 2.5rem; }
+.pls-dash__limits .pls-limits li { break-inside: avoid; }
+.pls-dash .pls-details .dads-table__table { width: 100%; }
+.pls-dash .pls-end { justify-content: flex-start; }
+.pls-street__top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--pls-gap); align-items: start; }
+.pls-street__top .pls-xsec svg { max-width: 36rem; }
+.pls-street__top > div > .pls-h5:first-child { margin-top: 0; }
+.pls-dash summary, .pls-dash [id] { scroll-margin-top: calc(var(--pls-header-h) + 1rem); }
+}
+
+/* 地図の表示の切り替え（2D／3D）。DADS のセグメントの見た目に合わせた 2 つ並びのボタン */
+.pls-seg { display: inline-flex; margin: 0 0 .5rem; border: 1px solid var(--color-key-900, #00788a); border-radius: 8px; overflow: hidden; }
+.pls-seg__btn { font: inherit; font-size: var(--font-size-16); padding: .375rem .875rem; border: 0; background: var(--color-neutral-white, #fff); color: var(--color-key-900, #00788a); cursor: pointer; }
+.pls-seg__btn + .pls-seg__btn { border-left: 1px solid var(--color-key-900, #00788a); }
+.pls-seg__btn[aria-pressed="true"] { background: var(--color-key-900, #00788a); color: #fff; font-weight: 700; }
+.pls-seg__btn:focus-visible { outline: 4px solid var(--color-primitive-yellow-300, #ffd43d); outline-offset: -4px; }
+
+/* ---- 止まりきれない角の印（2D 地図）。色に必ず ▲▼ を添える ---- */
+.pls-corner-mark { background: none; border: 0; }
+.pls-corner-mark span { display: block; width: 14px; height: 14px; line-height: 14px; text-align: center; font-size: 12px; font-weight: 700;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }
+.pls-corner-mark span[data-s="new"] { color: var(--pls-delta-worse); }
+.pls-corner-mark span[data-s="resolved"] { color: var(--pls-delta-better); }
+.pls-corner-mark--legend { display: inline-block; vertical-align: middle; margin-right: .25rem; }
+.pls-street-shape { margin-bottom: .75rem; }
+.pls-caption-left { text-align: left; caption-side: top; padding-bottom: .25rem; }
+.pls-sight-notes { margin: .25rem 0 .5rem; padding-left: 1.25rem; }
+
+/* ---- 目標から条文の案を探す（逆向きの仕組み） ---- */
+.pls-explore-entry { margin: 1.5rem 0; background: var(--color-neutral-solid-gray-50); display: flex; gap: 1rem 1.5rem; align-items: center; justify-content: space-between; }
+.pls-explore-entry .pls-h4 { margin-top: 0; margin-bottom: .25rem; }
+.pls-explore-entry p { margin: 0; }
+.pls-explore-entry > .dads-button { flex: none; }
+.pls-samples .pls-explore-entry { margin: 1rem 0 0; padding-block: 1rem; }
+/* デモのカードの横に、PLATEAU の 3D で角を見た絵を添える（監査 opus2 推-4） */
+.pls-samples__wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); gap: 1rem; align-items: start; margin-top: .75rem; }
+.pls-samples__wrap .pls-samples__list { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pls-samples__credit { display: block; margin-top: .125rem; font-size: 11px; line-height: 1.4; color: var(--color-neutral-solid-gray-600); }
+.pls-samples__fig { margin: 0; }
+.pls-samples__wrap .pls-sample { padding: 1rem 1.25rem 1.25rem; }
+.pls-samples__wrap .pls-sample .pls-card__eyebrow { margin: 0 0 .25rem; }
+.pls-samples__wrap .pls-sample .pls-h4 { margin: 0 0 .375rem; }
+.pls-sample__desc { font-size: var(--font-size-14); line-height: 1.6; margin: 0 0 .75rem; }
+.pls-samples__fig img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--color-neutral-solid-gray-200); }
+.pls-samples__fig figcaption { margin: .375rem 0 0; font-size: var(--font-size-14); line-height: 1.5; }
+/* 幅 1280px 前後では絵を少し小さくして、デモのカードの名前を 2 行に収める（1280×800 で「目標から探す」まで 1 画面に。監査 opus3 任-c） */
+@media (max-width: 1399px) { .pls-samples__wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 14rem); } }
+@media (max-width: 1100px) { .pls-samples__wrap { grid-template-columns: 1fr; } .pls-samples__fig { max-width: 24rem; } }
+@media (max-width: 640px) { .pls-samples__wrap .pls-samples__list { grid-template-columns: 1fr; } }
+.pls-banner--one .dads-notification-banner { margin-bottom: .75rem; }
+.pls-explore__min6 { margin: 0 0 .75rem; }
+.pls-explore__min6 .pls-small { margin: 0 0 0 1.75rem; }
+.pls-explore__try { margin: .75rem 0 .25rem; }
+.pls-explore__axis-note { margin: 0 0 .25rem; }
+.pls-explore__intro .pls-lead { max-width: 60rem; }
+.pls-explore__facts { display: flex; flex-wrap: wrap; gap: .125rem 2rem; list-style: none; padding: 0; margin: .25rem 0 .5rem; font-size: var(--font-size-16); }
+.pls-explore__lead { display: flex; gap: 2rem; align-items: flex-start; justify-content: space-between; }
+.pls-explore__lead .dads-button { flex-shrink: 0; }
+.pls-explore .dads-notification-banner { margin: 1rem 0; }
+.pls-explore__goals { margin: 0; border: 0; padding: 0; }
+.pls-explore__goal-list { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.pls-explore__goal { border: 1px solid var(--color-neutral-solid-gray-420); border-radius: var(--border-radius-8); padding: .75rem 1rem; align-items: flex-start; }
+.pls-explore__goal[data-checked] { border: 2px solid var(--color-key-900); background: var(--color-key-50); }
+.pls-explore__goal-desc { margin: .5rem 0 .5rem; max-width: 72rem; color: var(--color-neutral-solid-gray-700); font-size: var(--font-size-14); line-height: 1.6; }
+.pls-explore__chart { position: sticky; top: calc(var(--pls-header-h) + 1rem); }
+.pls-explore__grid { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: var(--pls-gap); align-items: start; }
+.pls-explore__controls { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: flex-end; margin-bottom: .75rem; }
+.pls-explore__speed { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: center; }
+.pls-explore__speed legend { font-weight: 700; font-size: var(--font-size-16); margin-bottom: .25rem; padding: 0; }
+.pls-scatter { margin: 0; }
+.pls-scatter svg { width: 100%; height: auto; display: block; border: 1px solid var(--color-neutral-solid-gray-200); border-radius: var(--border-radius-8); background: var(--color-neutral-white); }
+.pls-scatter__grid { stroke: var(--color-neutral-solid-gray-100); }
+.pls-scatter__tick { font-size: 13px; fill: var(--color-neutral-solid-gray-700); }
+.pls-scatter__label { font-size: 14px; fill: var(--color-neutral-solid-gray-800); font-weight: 700; }
+.pls-scatter__note { font-size: 13px; font-weight: 700; fill: var(--color-neutral-solid-gray-900); paint-order: stroke; stroke: var(--color-neutral-white); stroke-width: 4px; }
+.pls-scatter__rank { font-size: 15px; font-weight: 700; fill: var(--color-key-900); paint-order: stroke; stroke: var(--color-neutral-white); stroke-width: 4px; }
+.pls-pt { fill: var(--color-neutral-solid-gray-300); }
+.pls-pt--front { fill: var(--color-key-800); stroke: var(--color-neutral-white); stroke-width: 1.5; cursor: pointer; }
+.pls-pt--front:hover, .pls-pt--front:focus-visible { stroke: var(--color-neutral-black); stroke-width: 2.5; outline: none; }
+.pls-pt--off { fill: var(--color-neutral-white); stroke: var(--color-neutral-solid-gray-420); stroke-width: 1.25; }
+.pls-pt--sel { stroke: var(--color-neutral-black); stroke-width: 3; }
+.pls-pt--rank { fill: none; stroke: var(--color-key-900); stroke-width: 2.5; }
+.pls-pt--law { fill: var(--color-neutral-black); }
+.pls-pt--sample { fill: var(--color-neutral-white); stroke: var(--color-neutral-black); stroke-width: 2; }
+.pls-explore__legend { list-style: none; padding: 0; margin: .75rem 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: var(--font-size-16); }
+.pls-explore__legend li { display: inline-flex; align-items: center; gap: .375rem; }
+.pls-explore__rank { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: .5rem; }
+.pls-explore__rank-btn { display: flex; gap: .75rem; align-items: flex-start; width: 100%; text-align: left; font: inherit; background: var(--color-neutral-white); border: 1px solid var(--color-neutral-solid-gray-420); border-radius: var(--border-radius-8); padding: .75rem 1rem; cursor: pointer; color: inherit; }
+.pls-explore__rank-btn[aria-pressed="true"] { border: 2px solid var(--color-key-900); background: var(--color-key-50); }
+.pls-explore__rank-btn:focus-visible { outline: 4px solid var(--color-neutral-black); outline-offset: 2px; }
+.pls-explore__rank-no { flex: 0 0 auto; width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 2px solid var(--color-key-900); color: var(--color-key-900); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.pls-explore__detail { margin-top: 0; }
+.pls-explore__chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pls-explore__nums { margin: 0; }
+.pls-explore__nums > div { display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--color-neutral-solid-gray-200); }
+.pls-explore__nums dt { font-weight: 700; }
+.pls-explore__nums dd { margin: 0; }
+.pls-explore__checks { list-style: none; padding: 0; }
+.pls-explore__checks li { padding: .375rem 0; }
+.pls-explore__checks li[data-ok] { color: var(--color-semantic-success-2); }
+.pls-explore__street { padding-left: 1.25rem; }
+.pls-explore__ai { width: 100%; }
+.pls-explore tr[aria-current="true"] { background: var(--color-key-50); }
+
+/* 幅 1280px 未満では、横にスクロールすることを先に伝える（監査 opus2 任-5） */
+.pls-narrow-note { display: none; }
+@media screen and (max-width: 1279px) {
+  .pls-narrow-note { display: block; margin: 0; padding: .5rem 1rem; font-size: var(--font-size-14); line-height: 1.6; background: var(--color-primitive-yellow-50, #fffbe6); border-bottom: 1px solid var(--color-neutral-solid-gray-420); }
+}

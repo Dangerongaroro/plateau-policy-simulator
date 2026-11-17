@@ -1,0 +1,54 @@
+{
+  "dataset": "3D 都市モデル（Project PLATEAU）千代田区（2025 年度）CityGML tran",
+  "baseUrl": "https://assets.cms.plateau.reearth.io/assets/5d/dc07c5-ace7-465a-9c99-53f6d78f6164/13101_chiyoda-ku_pref_2025_citygml_1_op/udx/tran/",
+  "meshes": [
+    "53394611",
+    "53394621",
+    "53394610"
+  ],
+  "stepM": 10,
+  "maxLengthM": 250,
+  "minLengthM": 100,
+  "sections": [
+    {
+      "id": "marunouchi-nakadori",
+      "name": "丸の内仲通り（推定・行幸通りから南へ 3 街区目）",
+      "anchor": [
+        35.678975,
+        139.762481
+      ],
+      "side": "east",
+      "sideLabel": "東側"
+    },
+    {
+      "id": "otemachi-route1-ns",
+      "name": "国道1号 大手町〜丸の内の南北道路（日比谷通りと推定）",
+      "anchor": [
+        35.684378,
+        139.762916
+      ],
+      "side": "east",
+      "sideLabel": "東側（ビル側）"
+    },
+    {
+      "id": "marunouchi-route406",
+      "name": "都道406号 丸の内南部の東西道路（馬場先通りと推定）",
+      "anchor": [
+        35.67779,
+        139.764154
+      ],
+      "side": "north",
+      "sideLabel": "北側"
+    },
+    {
+      "id": "marunouchi-route402",
+      "name": "都道402号 丸の内の南北道路（仲通りの一本東・通称は未確認）",
+      "anchor": [
+        35.678919,
+        139.763742
+      ],
+      "side": "east",
+      "sideLabel": "東側"
+    }
+  ]
+}

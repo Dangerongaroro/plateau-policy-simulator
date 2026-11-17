@@ -1,0 +1,56 @@
+{
+ "provider": "claude-cli",
+ "interpret": {
+  "seconds": 93.781,
+  "ok": true,
+  "attempts": 1,
+  "llmValues": 43,
+  "errors": 0,
+  "coverageOfGoldLawValues": "58.1%（43/74）",
+  "accuracyOfLlmValues": "100.0%（43/43）",
+  "accuracyOfLlmZoneAccess": "100.0%（19/19）"
+ },
+ "amend": {
+  "seconds": 28.649,
+  "ok": true,
+  "attempts": 1,
+  "changedPaths": [
+   "/mobilities/bicycle/zones/sidewalk/access",
+   "/mobilities/bicycle/zones/sidewalk_bike/access"
+  ],
+  "autoReverted": [],
+  "bicycleSidewalk": {
+   "access": "conditional",
+   "conditions": [
+    {
+     "type": "signage",
+     "sign": "bicycle_sidewalk_ok"
+    },
+    {
+     "type": "min_width",
+     "zone": "sidewalk",
+     "minWidthM": 3
+    },
+    {
+     "type": "rider_age",
+     "minAge": null,
+     "maxAge": 12
+    },
+    {
+     "type": "rider_age",
+     "minAge": 70,
+     "maxAge": null
+    },
+    {
+     "type": "other",
+     "text": "運転者が内閣府令で定める身体の障害を有する者（施行令第二十六条第三号。入力に未収録）"
+    },
+    {
+     "type": "unavoidable"
+    }
+   ]
+  },
+  "issues": []
+ },
+ "mismatches": []
+}

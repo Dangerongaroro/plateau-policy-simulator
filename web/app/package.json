@@ -1,0 +1,30 @@
+{
+  "name": "@pls/app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "build:static": "tsc --noEmit && VITE_STATIC=1 vite build"
+  },
+  "dependencies": {
+    "@digital-go-jp/design-tokens": "2.1.0",
+    "@pls/schema": "*",
+    "@pls/sim": "*",
+    "cesium": "1.146.0",
+    "leaflet": "1.9.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/leaflet": "1.9.20",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^5.1.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.1.0"
+  }
+}

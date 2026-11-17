@@ -1,0 +1,5328 @@
+{
+ "id": "bike-sidewalk-3m-6kmh",
+ "title": "広い歩道は自転車が通れるようにし、歩道では時速6キロメートルまでにする",
+ "description": "デモ1と同じく有効幅員3メートル以上の歩道では標識がなくても自転車が通れるようにし、あわせて第63条の4第2項の「徐行」に「時速6キロメートル以下で」を加える改正の試案です。デモ1と比べると、速さの上限の効き目が分かります。",
+ "newArticles": [
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第二条第一項第十号ロ",
+   "text": "車体の大きさ及び構造が自転車道における他の車両の通行を妨げるおそれのないものであり、かつ、その運転に関し高い技能を要しないものである車として内閣府令で定める基準に該当するもの"
+  },
+  {
+   "docId": "335M50000002060",
+   "lawTitle": "道路交通法施行規則",
+   "articlePath": "第一条の二の二第一項第二号ロ",
+   "text": "二十キロメートル毎時を超える速度を出すことができないこと。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第十七条の二第一項",
+   "text": "特定小型原動機付自転車のうち、次の各号のいずれにも該当するもので、他の車両を牽引していないもの（遠隔操作により通行させることができるものを除く。以下この条及び次条において「特例特定小型原動機付自転車」という。）は、前条第一項の規定にかかわらず、道路標識等により特例特定小型原動機付自転車が歩道を通行することができることとされているときは、当該歩道を通行することができる。ただし、警察官等が歩行者の安全を確保するため必要があると認めて当該歩道を通行してはならない旨を指示したときは、この限りでない。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第十七条の二第一項第一号",
+   "text": "歩道等を通行する間、当該特定小型原動機付自転車が歩道等を通行することができるものであることを内閣府令で定める方法により表示していること。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第十七条の二第一項第二号",
+   "text": "前号の規定による表示をしている場合においては、車体の構造上、歩道等における歩行者の通行を妨げるおそれのない速度として内閣府令で定める速度を超える速度を出すことができないものであること。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第十七条の二第二項",
+   "text": "前項の場合において、特例特定小型原動機付自転車は、当該歩道の中央から車道寄りの部分（普通自転車通行指定部分があるときは、当該普通自転車通行指定部分）を徐行しなければならず、また、特例特定小型原動機付自転車の進行が歩行者の通行を妨げることとなるときは、一時停止しなければならない。ただし、普通自転車通行指定部分については、当該普通自転車通行指定部分を通行し、又は通行しようとする歩行者がないときは、歩道の状況に応じた安全な速度と方法で進行することができる。"
+  },
+  {
+   "docId": "335M50000002060",
+   "lawTitle": "道路交通法施行規則",
+   "articlePath": "第五条の六の二第一項",
+   "text": "法第十七条の二第一項第一号の内閣府令で定める方法は、道路運送車両の保安基準第六十六条の十七第二項及び第三項の基準に適合する最高速度表示灯を点滅させることにより表示する方法とする。"
+  },
+  {
+   "docId": "335M50000002060",
+   "lawTitle": "道路交通法施行規則",
+   "articlePath": "第五条の六の二第二項",
+   "text": "法第十七条の二第一項第二号の内閣府令で定める速度は、六キロメートル毎時とする。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第十八条第一項",
+   "text": "車両（トロリーバスを除く。）は、車両通行帯の設けられた道路を通行する場合を除き、自動車及び一般原動機付自転車（原動機付自転車のうち第二条第一項第十号イに該当するものをいう。以下同じ。）にあつては道路の左側に寄つて、特定小型原動機付自転車及び軽車両（以下「特定小型原動機付自転車等」という。）にあつては道路の左側端に寄つて、それぞれ当該道路を通行しなければならない。ただし、追越しをするとき、第二十五条第二項若しくは第三十四条第二項若しくは第四項の規定により道路の中央若しくは右側端に寄るとき、又は道路の状況その他の事情によりやむを得ないときは、この限りでない。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第六十四条の二第一項",
+   "text": "十六歳未満の者は、特定小型原動機付自転車を運転してはならない。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第七十一条の四第三項",
+   "text": "特定小型原動機付自転車の運転者は、乗車用ヘルメットをかぶるよう努めなければならない。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第十七条第一項",
+   "text": "車両は、歩道又は路側帯（以下この条及び次条第一項において「歩道等」という。）と車道の区別のある道路においては、車道を通行しなければならない。ただし、道路外の施設又は場所に出入するためやむを得ない場合において歩道等を横断するとき、又は第四十七条第三項若しくは第四十八条の規定により歩道等で停車し、若しくは駐車するため必要な限度において歩道等を通行するときは、この限りでない。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第十七条第四項",
+   "text": "車両は、道路（歩道等と車道の区別のある道路においては、車道。以下第九節の二までにおいて同じ。）の中央（軌道が道路の側端に寄つて設けられている場合においては当該道路の軌道敷を除いた部分の中央とし、道路標識等による中央線が設けられているときはその中央線の設けられた道路の部分を中央とする。以下同じ。）から左の部分（以下「左側部分」という。）を通行しなければならない。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第二十二条第一項",
+   "text": "車両は、道路標識等によりその最高速度が指定されている道路においてはその最高速度を、その他の道路においては政令で定める最高速度をこえる速度で進行してはならない。"
+  },
+  {
+   "docId": "335CO0000000270",
+   "lawTitle": "道路交通法施行令",
+   "articlePath": "第十一条第一項",
+   "text": "法第二十二条第一項の政令で定める最高速度（以下この条、次条及び第二十七条において「最高速度」という。）のうち、自動車及び原動機付自転車が高速自動車国道の本線車道（第二十七条の二に規定する本線車道を除く。第一号イ及び第二十七条において同じ。）並びにこれに接する加速車線及び減速車線以外の道路（以下この条及び次条において「一般道路」という。）を通行する場合の最高速度は、自動車にあつては次の各号に掲げる一般道路の区分に応じ当該各号に定める速度、原動機付自転車にあつては三十キロメートル毎時とする。"
+  },
+  {
+   "docId": "335CO0000000270",
+   "lawTitle": "道路交通法施行令",
+   "articlePath": "第十一条第一項第一号",
+   "text": "次に掲げる一般道路　六十キロメートル毎時"
+  },
+  {
+   "docId": "335CO0000000270",
+   "lawTitle": "道路交通法施行令",
+   "articlePath": "第十一条第一項第一号ハ",
+   "text": "道路標識等による中央線又は車両通行帯が設けられている一般道路"
+  },
+  {
+   "docId": "335CO0000000270",
+   "lawTitle": "道路交通法施行令",
+   "articlePath": "第十一条第一項第一号ニ",
+   "text": "道路の構造上又は柵その他の内閣府令で定める工作物により自動車の通行が往復の方向別に分離されている一般道路"
+  },
+  {
+   "docId": "335CO0000000270",
+   "lawTitle": "道路交通法施行令",
+   "articlePath": "第十一条第一項第二号",
+   "text": "前号に掲げる一般道路以外の一般道路　三十キロメートル毎時"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第二条第一項第十一号の二",
+   "text": "自転車　ペダル又はハンド・クランクを用い、かつ、人の力により運転する二輪以上の車（レールにより運転する車を除く。）であつて、身体障害者用の車、小児用の車及び歩行補助車等以外のもの（原動機を用いるものにあつては、人の力を補うため原動機を用いるものであつて内閣府令で定める基準に該当するものを含み、移動用小型車及び遠隔操作により通行させることができるものを除く。）をいう。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第六十三条の四第一項",
+   "text": "普通自転車は、次に掲げるときは、第十七条第一項の規定にかかわらず、歩道を通行することができる。ただし、警察官等が歩行者の安全を確保するため必要があると認めて当該歩道を通行してはならない旨を指示したときは、この限りでない。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第六十三条の四第一項第一号",
+   "text": "道路標識等により普通自転車が当該歩道を通行することができることとされているとき。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第六十三条の四第一項第一号の二",
+   "text": "当該歩道の有効幅員が三メートル以上であるとき。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第六十三条の四第一項第二号",
+   "text": "当該普通自転車の運転者が、児童、幼児その他の普通自転車により車道を通行することが危険であると認められるものとして政令で定める者であるとき。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第六十三条の四第一項第三号",
+   "text": "前二号に掲げるもののほか、車道又は交通の状況に照らして当該普通自転車の通行の安全を確保するため当該普通自転車が歩道を通行することがやむを得ないと認められるとき。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第六十三条の四第二項",
+   "text": "前項の場合において、普通自転車は、当該歩道の中央から車道寄りの部分（道路標識等により普通自転車が通行すべき部分として指定された部分（以下この項において「普通自転車通行指定部分」という。）があるときは、当該普通自転車通行指定部分）を時速六キロメートル以下で徐行しなければならず、また、普通自転車の進行が歩行者の通行を妨げることとなるときは、一時停止しなければならない。ただし、普通自転車通行指定部分については、当該普通自転車通行指定部分を通行し、又は通行しようとする歩行者がないときは、歩道の状況に応じた安全な速度と方法で進行することができる。"
+  },
+  {
+   "docId": "335CO0000000270",
+   "lawTitle": "道路交通法施行令",
+   "articlePath": "第二十六条第一項第一号",
+   "text": "児童及び幼児"
+  },
+  {
+   "docId": "335CO0000000270",
+   "lawTitle": "道路交通法施行令",
+   "articlePath": "第二十六条第一項第二号",
+   "text": "七十歳以上の者"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第六十三条の十一第一項",
+   "text": "自転車の運転者は、乗車用ヘルメットをかぶるよう努めなければならない。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第十八条第二項",
+   "text": "車両は、前項の規定により歩道と車道の区別のない道路を通行する場合その他の場合において、歩行者の側方を通過するときは、これとの間に安全な間隔を保ち、又は徐行しなければならない。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第十八条第三項",
+   "text": "車両（特定小型原動機付自転車等を除く。）は、当該車両と同一の方向に進行している特定小型原動機付自転車等（歩道又は自転車道を通行しているものを除く。）の右側を通過する場合（当該特定小型原動機付自転車等を追い越す場合を除く。）において、当該車両と当該特定小型原動機付自転車等との間に十分な間隔がないときは、当該特定小型原動機付自転車等との間隔に応じた安全な速度で進行しなければならない。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第十八条第四項",
+   "text": "前項に規定する場合においては、当該特定小型原動機付自転車等は、できる限り道路の左側端に寄つて通行しなければならない。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第二条第一項第十一号の五",
+   "text": "遠隔操作型小型車　人又は物の運送の用に供するための原動機を用いる小型の車であつて遠隔操作により通行させることができるもののうち、車体の大きさ及び構造が歩行者の通行を妨げるおそれのないものとして内閣府令で定める基準に該当するものであり、かつ、内閣府令で定める基準に適合する非常停止装置を備えているものをいう。"
+  },
+  {
+   "docId": "335M50000002060",
+   "lawTitle": "道路交通法施行規則",
+   "articlePath": "第一条の六第一項第二号ロ",
+   "text": "六キロメートル毎時を超える速度を出すことができないこと。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第四条第一項",
+   "text": "都道府県公安委員会（以下「公安委員会」という。）は、道路における危険を防止し、その他交通の安全と円滑を図り、又は交通公害その他の道路の交通に起因する障害を防止するため必要があると認めるときは、政令で定めるところにより、信号機又は道路標識等を設置し、及び管理して、交通整理、歩行者若しくは遠隔操作型小型車（遠隔操作により道路を通行しているものに限る。）（次条から第十三条の二までにおいて「歩行者等」という。）又は車両等の通行の禁止その他の道路における交通の規制をすることができる。この場合において、緊急を要するため道路標識等を設置するいとまがないとき、その他道路標識等による交通の規制をすることが困難であると認めるときは、公安委員会は、その管理に属する都道府県警察の警察官の現場における指示により、道路標識等の設置及び管理による交通の規制に相当する交通の規制をすることができる。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第十条第一項",
+   "text": "歩行者等は、歩道又は歩行者等の通行に十分な幅員を有する路側帯（次項及び次条において「歩道等」という。）と車道の区別のない道路においては、道路の右側端に寄つて通行しなければならない。ただし、道路の右側端を通行することが危険であるときその他やむを得ないときは、道路の左側端に寄つて通行することができる。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第十条第二項",
+   "text": "歩行者等は、歩道等と車道の区別のある道路においては、次の各号に掲げる場合を除き、歩道等を通行しなければならない。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第十四条の二第一項",
+   "text": "遠隔操作型小型車は、遠隔操作により道路を通行する場合において、歩行者の通行を妨げることとなるときは、当該歩行者に進路を譲らなければならない。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第十四条の三第一項",
+   "text": "遠隔操作型小型車（道路を通行しているものに限る。）の遠隔操作を行う者は、当該遠隔操作型小型車について遠隔操作のための装置を確実に操作し、かつ、道路、交通及び当該遠隔操作型小型車の状況に応じ、他人に危害を及ぼさないような速度と方法で通行させなければならない。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第十五条の三第一項",
+   "text": "遠隔操作型小型車（遠隔操作により道路において通行させるものに限る。以下この項及び次条において同じ。）の使用者は、内閣府令で定めるところにより、次に掲げる事項を当該遠隔操作型小型車を遠隔操作により通行させようとする場所を管轄する公安委員会に届け出なければならない。その届け出た事項を変更しようとするときも、同様とする。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第二条第一項第十七号の二",
+   "text": "特定自動運行　道路において、自動運行装置（当該自動運行装置を備えている自動車が第六十二条に規定する整備不良車両に該当することとなつたとき又は当該自動運行装置の使用が当該自動運行装置に係る使用条件（道路運送車両法第四十一条第二項に規定する条件をいう。以下同じ。）を満たさないこととなつたときに、直ちに自動的に安全な方法で当該自動車を停止させることができるものに限る。）を当該自動運行装置に係る使用条件で使用して当該自動運行装置を備えている自動車を運行すること（当該自動車の運行中の道路、交通及び当該自動車の状況に応じて当該自動車の装置を操作する者がいる場合のものを除く。）をいう。"
+  },
+  {
+   "docId": "335AC0000000105",
+   "lawTitle": "道路交通法",
+   "articlePath": "第七十五条の十二第一項",
+   "text": "特定自動運行を行おうとする者は、特定自動運行を行おうとする場所を管轄する公安委員会の許可を受けなければならない。"
+  }
+ ],
+ "fixed": {
+  "base": {
+   "title": "現行法（2026年11月7日時点）",
+   "summary": "自転車と特定小型原付は車道の左側端が原則で、自転車は標識・年齢（児童・幼児・70歳以上）・やむを得ないときに、特定小型原付は 6km/h の歩道モードで標識があるときに、歩道の車道寄りを徐行できる。自動配送ロボットは歩行者と同じく歩道を通り（届出制・6km/h 以下）、歩行者に道を譲る。自動車は車道を区間の規制速度で走り、自転車等の右側を通過するとき十分な間隔がなければ間隔に応じた安全な速度に落とす（間隔の数値の定めはない）。",
+   "lawRefs": [
+    "道路交通法 第二条第一項第十号ロ",
+    "道路交通法施行規則 第一条の二の二第一項第二号ロ",
+    "道路交通法 第十七条の二第一項",
+    "道路交通法 第十七条の二第一項第一号",
+    "道路交通法 第十七条の二第一項第二号",
+    "道路交通法 第十七条の二第二項",
+    "道路交通法施行規則 第五条の六の二第一項",
+    "道路交通法施行規則 第五条の六の二第二項",
+    "道路交通法 第十八条第一項",
+    "道路交通法 第六十四条の二第一項",
+    "道路交通法 第七十一条の四第三項",
+    "道路交通法 第十七条第一項",
+    "道路交通法 第十七条第四項",
+    "道路交通法 第二十二条第一項",
+    "道路交通法施行令 第十一条第一項",
+    "道路交通法施行令 第十一条第一項第一号",
+    "道路交通法施行令 第十一条第一項第一号ハ",
+    "道路交通法施行令 第十一条第一項第一号ニ",
+    "道路交通法施行令 第十一条第一項第二号",
+    "道路交通法 第二条第一項第十一号の二",
+    "道路交通法 第六十三条の四第一項",
+    "道路交通法 第六十三条の四第一項第一号",
+    "道路交通法 第六十三条の四第一項第二号",
+    "道路交通法 第六十三条の四第一項第三号",
+    "道路交通法 第六十三条の四第二項",
+    "道路交通法施行令 第二十六条第一項第一号",
+    "道路交通法施行令 第二十六条第一項第二号",
+    "道路交通法 第六十三条の十一第一項",
+    "道路交通法 第十八条第二項",
+    "道路交通法 第十八条第三項",
+    "道路交通法 第十八条第四項",
+    "道路交通法 第二条第一項第十一号の五",
+    "道路交通法施行規則 第一条の六第一項第二号ロ",
+    "道路交通法 第四条第一項",
+    "道路交通法 第十条第一項",
+    "道路交通法 第十条第二項",
+    "道路交通法 第十四条の二第一項",
+    "道路交通法 第十四条の三第一項",
+    "道路交通法 第十五条の三第一項",
+    "道路交通法 第二条第一項第十七号の二",
+    "道路交通法 第七十五条の十二第一項"
+   ],
+   "mobilities": {
+    "pedestrian": {
+     "status": {
+      "value": "permitted",
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 歩行者の通行を許可・届出の対象とする条文はない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "vehicleMaxSpeedKmh": {
+      "value": null,
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 歩行者に速度の定めはない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "minAge": {
+      "value": null,
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 歩行者に年齢の制限はない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "helmet": {
+      "value": "none",
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 歩行者にヘルメットの定めはない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "zones": {
+      "sidewalk": {
+       "access": {
+        "value": "allowed",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十条第二項",
+          "quote": "歩道等と車道の区別のある道路においては、次の各号に掲げる場合を除き、歩道等を通行しなければならない",
+          "supports": "歩道と車道の区別がある道路では歩行者等は歩道等を通行する。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十条第一項",
+          "quote": "歩道又は歩行者等の通行に十分な幅員を有する路側帯（次項及び次条において「歩道等」という。）",
+          "supports": "第十条の「歩道等」は歩道又は十分な幅員の路側帯。"
+         }
+        ],
+        "note": "第十条第二項各号（例外）は束に含めていない。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 歩行者に速度の定めはない",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 歩行者どうしの義務の定めはない",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 歩道内の位置の定めはない（第十条第一項の右側端は歩道のない道路の規定）",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "sidewalk_bike": {
+       "access": {
+        "value": "allowed",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十条第二項",
+          "quote": "歩道等と車道の区別のある道路においては、次の各号に掲げる場合を除き、歩道等を通行しなければならない",
+          "supports": "普通自転車通行指定部分も歩道の一部なので、歩行者等が通行する歩道等に含まれる。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第二項",
+          "quote": "当該普通自転車通行指定部分を通行し、又は通行しようとする歩行者がないとき",
+          "supports": "指定部分を歩行者が通行することを前提にした文言で、歩行者は指定部分を通れる。"
+         }
+        ],
+        "note": "第十条第三項（歩行者等は普通自転車通行指定部分をできるだけ避ける努力義務）は束に未収録。",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 歩行者に速度の定めはない",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 歩行者どうしの義務の定めはない",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 指定部分の中の位置の定めはない",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "bike_lane": {
+       "access": {
+        "value": "prohibited",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十条第二項",
+          "quote": "歩道等と車道の区別のある道路においては、次の各号に掲げる場合を除き、歩道等を通行しなければならない",
+          "supports": "歩道等と車道の区別がある道路では歩行者等は歩道等を通る。自転車専用通行帯は車道の一部と読む。"
+         }
+        ],
+        "note": "自転車専用通行帯が車道の一部（車両通行帯）であることは束の条文に書かれていない。",
+        "confidence": "high",
+        "choiceId": "bike_lane_is_roadway"
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "roadway": {
+       "access": {
+        "value": "prohibited",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十条第二項",
+          "quote": "歩道等と車道の区別のある道路においては、次の各号に掲げる場合を除き、歩道等を通行しなければならない",
+          "supports": "歩道等と車道の区別がある道路では歩行者等は歩道等を通行しなければならない。"
+         }
+        ],
+        "note": "横断など第十条第二項各号の例外は束に含めておらず、シミュレーションでも扱わない。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      }
+     }
+    },
+    "bicycle": {
+     "status": {
+      "value": "permitted",
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 自転車の運転に免許・届出はいらない（束にこれを定める条文はない）",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "vehicleMaxSpeedKmh": {
+      "value": null,
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 自転車の車体に構造上の上限速度の定めはない。電動アシストの補助が 24km/h 以上で切れる基準（施行規則第一条の三）は速度の上限ではないので束から除外した",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "minAge": {
+      "value": null,
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 自転車の運転に年齢の制限はない（第百二十五条第二項第四号の十六歳は反則制度の対象年齢で、運転の可否ではない）",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "helmet": {
+      "value": "effort",
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335AC0000000105",
+        "articlePath": "第六十三条の十一第一項",
+        "quote": "自転車の運転者は、乗車用ヘルメットをかぶるよう努めなければならない",
+        "supports": "努めなければならない＝努力義務。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "zones": {
+      "sidewalk": {
+       "access": {
+        "value": "conditional",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第一項",
+          "quote": "第十七条第一項の規定にかかわらず、歩道を通行することができる",
+          "supports": "次の各号のいずれかに当たるとき普通自転車は歩道を通行できる（条件つき）。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第一項第一号",
+          "quote": "道路標識等により普通自転車が当該歩道を通行することができることとされているとき",
+          "supports": "第1号: 普通自転車歩道通行可の標識等 → signage bicycle_sidewalk_ok。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第一項第二号",
+          "quote": "児童、幼児その他の普通自転車により車道を通行することが危険であると認められるものとして政令で定める者であるとき",
+          "supports": "第2号: 政令で定める者 → rider_age。"
+         },
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第二十六条第一項第一号",
+          "quote": "児童及び幼児",
+          "supports": "政令で定める者の第1号。児童・幼児の年齢の定義は束にない（第十四条第三項）。"
+         },
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第二十六条第一項第二号",
+          "quote": "七十歳以上の者",
+          "supports": "政令で定める者の第2号 → rider_age minAge 70。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第一項第三号",
+          "quote": "当該普通自転車が歩道を通行することがやむを得ないと認められるとき",
+          "supports": "第3号: やむを得ないとき → unavoidable。"
+         }
+        ],
+        "note": "児童の上限年齢 12 歳（13 歳未満）と身体障害者の条件は束の外の条文による。警察官等が通行してはならない旨を指示したときは通れない（第六十三条の四第一項ただし書。シミュレーションでは扱わない）。",
+        "confidence": "high",
+        "choiceId": "bicycle_child_age"
+       },
+       "conditions": [
+        {
+         "type": "signage",
+         "sign": "bicycle_sidewalk_ok"
+        },
+        {
+         "type": "rider_age",
+         "minAge": null,
+         "maxAge": 12
+        },
+        {
+         "type": "rider_age",
+         "minAge": 70,
+         "maxAge": null
+        },
+        {
+         "type": "other",
+         "text": "運転者が内閣府令で定める身体の障害を有する者（施行令第二十六条第三号。束に未収録）"
+        },
+        {
+         "type": "unavoidable"
+        }
+       ],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 歩道での速度の数値の定めはない。徐行義務は pedestrianDuty で表す",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "slow",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第二項",
+          "quote": "徐行しなければならず、また、普通自転車の進行が歩行者の通行を妨げることとなるときは、一時停止しなければならない",
+          "supports": "常に徐行、歩行者を妨げるときは一時停止。"
+         }
+        ],
+        "note": "徐行と一時停止の両方の義務がある。enum では 1 つしか選べないため、徐行の速度上限と歩行者への譲りの両方がシミュレーションに効く slow を採った。",
+        "confidence": "medium",
+        "choiceId": "duty_enum_mapping"
+       },
+       "position": {
+        "value": "roadway_side",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第二項",
+          "quote": "当該歩道の中央から車道寄りの部分",
+          "supports": "歩道の中央から車道寄りを通る。"
+         }
+        ],
+        "note": "",
+        "confidence": "high",
+        "choiceId": null
+       }
+      },
+      "sidewalk_bike": {
+       "access": {
+        "value": "conditional",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第一項",
+          "quote": "第十七条第一項の規定にかかわらず、歩道を通行することができる",
+          "supports": "次の各号のいずれかに当たるとき普通自転車は歩道を通行できる（条件つき）。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第一項第一号",
+          "quote": "道路標識等により普通自転車が当該歩道を通行することができることとされているとき",
+          "supports": "第1号: 普通自転車歩道通行可の標識等 → signage bicycle_sidewalk_ok。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第一項第二号",
+          "quote": "児童、幼児その他の普通自転車により車道を通行することが危険であると認められるものとして政令で定める者であるとき",
+          "supports": "第2号: 政令で定める者 → rider_age。"
+         },
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第二十六条第一項第一号",
+          "quote": "児童及び幼児",
+          "supports": "政令で定める者の第1号。児童・幼児の年齢の定義は束にない（第十四条第三項）。"
+         },
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第二十六条第一項第二号",
+          "quote": "七十歳以上の者",
+          "supports": "政令で定める者の第2号 → rider_age minAge 70。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第一項第三号",
+          "quote": "当該普通自転車が歩道を通行することがやむを得ないと認められるとき",
+          "supports": "第3号: やむを得ないとき → unavoidable。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第二項",
+          "quote": "があるときは、当該普通自転車通行指定部分）を徐行しなければならず",
+          "supports": "歩道を通れるとき、指定部分があればそこを通る。"
+         }
+        ],
+        "note": "指定部分は歩道通行が認められる場合に通る部分。指定部分の標示そのものが歩道通行可の標識等（第1号）に当たるかは束から決まらないので、sidewalk_bike_part も条件に入れた。",
+        "confidence": "medium",
+        "choiceId": "sidewalk_bike_part_sign"
+       },
+       "conditions": [
+        {
+         "type": "signage",
+         "sign": "sidewalk_bike_part"
+        },
+        {
+         "type": "signage",
+         "sign": "bicycle_sidewalk_ok"
+        },
+        {
+         "type": "rider_age",
+         "minAge": null,
+         "maxAge": 12
+        },
+        {
+         "type": "rider_age",
+         "minAge": 70,
+         "maxAge": null
+        },
+        {
+         "type": "other",
+         "text": "運転者が内閣府令で定める身体の障害を有する者（施行令第二十六条第三号。束に未収録）"
+        },
+        {
+         "type": "unavoidable"
+        }
+       ],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 指定部分での速度の数値の定めはない",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "stop_when_obstructing",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第二項",
+          "quote": "徐行しなければならず、また、普通自転車の進行が歩行者の通行を妨げることとなるときは、一時停止しなければならない",
+          "supports": "原則は徐行と一時停止。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第二項",
+          "quote": "歩道の状況に応じた安全な速度と方法で進行することができる",
+          "supports": "指定部分は歩行者がいなければ徐行しなくてよい（ただし書）。"
+         }
+        ],
+        "note": "ただし書で歩行者がいないときは徐行不要になるため、常時の速度上限がかかる slow ではなく stop_when_obstructing とした。",
+        "confidence": "medium",
+        "choiceId": "duty_enum_mapping"
+       },
+       "position": {
+        "value": "any",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第二項",
+          "quote": "があるときは、当該普通自転車通行指定部分）を徐行しなければならず",
+          "supports": "指定部分そのものを通る。指定部分の中の位置の定めはない。"
+         }
+        ],
+        "note": "",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "bike_lane": {
+       "access": {
+        "value": "allowed",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "自転車は車両として車道を通る。自転車専用通行帯は車道の一部と読む。"
+         }
+        ],
+        "note": "自転車専用通行帯の通行区分の条文（専用通行帯の規定）は束に未収録。",
+        "confidence": "high",
+        "choiceId": "bike_lane_is_roadway"
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第二十二条第一項",
+          "quote": "道路標識等によりその最高速度が指定されている道路においてはその最高速度を",
+          "supports": "標識の最高速度は車両である自転車にも及ぶ。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第二十二条第一項",
+          "quote": "その他の道路においては政令で定める最高速度をこえる速度で進行してはならない",
+          "supports": "政令の法定最高速度（施行令第十一条）は自動車・原付だけで自転車の欄はない。"
+         }
+        ],
+        "note": "値は区間の規制速度（RoadSection.speedLimitKmh）に従う。補助標識で対象が自動車等に限られる場合は自転車に及ばない（束にない）。",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第二項",
+          "quote": "歩行者の側方を通過するときは、これとの間に安全な間隔を保ち、又は徐行しなければならない",
+          "supports": "車両は歩行者の側方を通過するとき安全な間隔か徐行が必要。"
+         }
+        ],
+        "note": "第18条第2項は歩行者の側方を通過する場面の義務で、歩行者が原則いない車道・自転車専用通行帯では常時の義務にならないため none とした。",
+        "confidence": "medium",
+        "choiceId": "ped_side_pass_18_2"
+       },
+       "position": {
+        "value": "any",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "車両通行帯の設けられた道路を通行する場合を除き",
+          "supports": "車両通行帯のある道路では左側端に寄る規定が外れる。"
+         }
+        ],
+        "note": "自転車専用通行帯は車両通行帯なので第十八条第一項の左側端の規定は外れると読み、帯の中の位置は指定なしとした。",
+        "confidence": "medium",
+        "choiceId": "left_edge_with_lanes"
+       }
+      },
+      "roadway": {
+       "access": {
+        "value": "allowed",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "歩道と車道の区別がある道路では車両は車道を通る。"
+         }
+        ],
+        "note": "自転車が車両であること（第二条第一項第八号・第十一号）は束に未収録。自転車専用通行帯がある区間で車道の他の部分を通れるかは interpretationChoices bicycle_must_use_bike_lane。",
+        "confidence": "high",
+        "choiceId": "bicycle_must_use_bike_lane"
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第二十二条第一項",
+          "quote": "道路標識等によりその最高速度が指定されている道路においてはその最高速度を",
+          "supports": "標識の最高速度は車両である自転車にも及ぶ。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第二十二条第一項",
+          "quote": "その他の道路においては政令で定める最高速度をこえる速度で進行してはならない",
+          "supports": "政令の法定最高速度は自転車にはない。"
+         }
+        ],
+        "note": "値は区間の規制速度に従う。",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第二項",
+          "quote": "歩行者の側方を通過するときは、これとの間に安全な間隔を保ち、又は徐行しなければならない",
+          "supports": "車両は歩行者の側方を通過するとき安全な間隔か徐行が必要。"
+         }
+        ],
+        "note": "第18条第2項は歩行者の側方を通過する場面の義務で、歩行者が原則いない車道・自転車専用通行帯では常時の義務にならないため none とした。",
+        "confidence": "medium",
+        "choiceId": "ped_side_pass_18_2"
+       },
+       "position": {
+        "value": "left_edge",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "特定小型原動機付自転車及び軽車両（以下「特定小型原動機付自転車等」という。）にあつては道路の左側端に寄つて",
+          "supports": "特定小型原動機付自転車等（軽車両＝自転車を含む）は道路の左側端に寄る。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "車両通行帯の設けられた道路を通行する場合を除き",
+          "supports": "車両通行帯のある道路では除かれる。"
+         }
+        ],
+        "note": "車両通行帯のある道路では第十八条第一項が外れ、通行帯の規定（第二十条、束に未収録）で一番左の通行帯を通る。シミュレーションの横断面では左側端として扱う。",
+        "confidence": "medium",
+        "choiceId": "left_edge_with_lanes"
+       }
+      }
+     }
+    },
+    "escooter": {
+     "status": {
+      "value": "permitted",
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 特定小型原付は運転免許なしで運転できる（第八十四条等は束に未収録）。自賠責・標識（ナンバー）は別の法令",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "vehicleMaxSpeedKmh": {
+      "value": 20,
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335M50000002060",
+        "articlePath": "第一条の二の二第一項第二号ロ",
+        "quote": "二十キロメートル毎時を超える速度を出すことができないこと",
+        "supports": "車体の構造上 20km/h を超えられない。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "minAge": {
+      "value": 16,
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335AC0000000105",
+        "articlePath": "第六十四条の二第一項",
+        "quote": "十六歳未満の者は、特定小型原動機付自転車を運転してはならない",
+        "supports": "十六歳未満は運転禁止 → 16 歳以上なら運転できる。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "helmet": {
+      "value": "effort",
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335AC0000000105",
+        "articlePath": "第七十一条の四第三項",
+        "quote": "特定小型原動機付自転車の運転者は、乗車用ヘルメットをかぶるよう努めなければならない",
+        "supports": "努力義務。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "zones": {
+      "sidewalk": {
+       "access": {
+        "value": "prohibited",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "車両は車道を通る。特定小型原付は通常モードでは歩道を通れない。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第一項第二号",
+          "quote": "車体の構造上、歩道等における歩行者の通行を妨げるおそれのない速度として内閣府令で定める速度を超える速度を出すことができないものであること",
+          "supports": "歩道を通れるのは 6km/h のモードで表示しているもの（特例）だけ。"
+         }
+        ],
+        "note": "",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "sidewalk_bike": {
+       "access": {
+        "value": "prohibited",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "指定部分も歩道の一部。通常モードの特定小型原付は通れない。"
+         }
+        ],
+        "note": "",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "bike_lane": {
+       "access": {
+        "value": "allowed",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "特定小型原付は車両として車道を通る。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "特定小型原動機付自転車及び軽車両（以下「特定小型原動機付自転車等」という。）にあつては道路の左側端に寄つて",
+          "supports": "特定小型原付は左側端に寄る。"
+         }
+        ],
+        "note": "特定小型原付が自転車専用通行帯を通れるかは束の条文から決まらない（専用通行帯の規定・標識の対象は束に未収録）。一般には通行できるとされる。",
+        "confidence": "medium",
+        "choiceId": "escooter_bike_lane"
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": 30,
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第十一条第一項",
+          "quote": "原動機付自転車にあつては三十キロメートル毎時とする",
+          "supports": "原動機付自転車の一般道路の法定最高速度は 30km/h。特定小型原付も原動機付自転車。"
+         }
+        ],
+        "note": "標識でより低い最高速度が指定された区間はそちら（第二十二条）。車体の上限は 20km/h なので実際にはそちらで決まる。",
+        "confidence": "medium",
+        "choiceId": "escooter_roadway_speed"
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第二項",
+          "quote": "歩行者の側方を通過するときは、これとの間に安全な間隔を保ち、又は徐行しなければならない",
+          "supports": "車両は歩行者の側方を通過するとき安全な間隔か徐行が必要。"
+         }
+        ],
+        "note": "第18条第2項は歩行者の側方を通過する場面の義務で、歩行者が原則いない車道・自転車専用通行帯では常時の義務にならないため none とした。",
+        "confidence": "medium",
+        "choiceId": "ped_side_pass_18_2"
+       },
+       "position": {
+        "value": "any",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "車両通行帯の設けられた道路を通行する場合を除き",
+          "supports": "車両通行帯のある道路では左側端の規定が外れる。"
+         }
+        ],
+        "note": "自転車と同じ扱い。",
+        "confidence": "medium",
+        "choiceId": "left_edge_with_lanes"
+       }
+      },
+      "roadway": {
+       "access": {
+        "value": "allowed",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "歩道と車道の区別がある道路では車両は車道を通る。"
+         }
+        ],
+        "note": "",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": 30,
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第十一条第一項",
+          "quote": "原動機付自転車にあつては三十キロメートル毎時とする",
+          "supports": "原動機付自転車の一般道路の法定最高速度は 30km/h。"
+         }
+        ],
+        "note": "標識でより低い最高速度が指定された区間はそちら（第二十二条）。",
+        "confidence": "medium",
+        "choiceId": "escooter_roadway_speed"
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第二項",
+          "quote": "歩行者の側方を通過するときは、これとの間に安全な間隔を保ち、又は徐行しなければならない",
+          "supports": "車両は歩行者の側方を通過するとき安全な間隔か徐行が必要。"
+         }
+        ],
+        "note": "第18条第2項は歩行者の側方を通過する場面の義務で、歩行者が原則いない車道・自転車専用通行帯では常時の義務にならないため none とした。",
+        "confidence": "medium",
+        "choiceId": "ped_side_pass_18_2"
+       },
+       "position": {
+        "value": "left_edge",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "特定小型原動機付自転車及び軽車両（以下「特定小型原動機付自転車等」という。）にあつては道路の左側端に寄つて",
+          "supports": "特定小型原動機付自転車等は道路の左側端に寄る。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "車両通行帯の設けられた道路を通行する場合を除き",
+          "supports": "車両通行帯のある道路では除かれる。"
+         }
+        ],
+        "note": "車両通行帯のある道路では一番左の通行帯（第二十条、束に未収録）。横断面では左側端として扱う。",
+        "confidence": "medium",
+        "choiceId": "left_edge_with_lanes"
+       }
+      }
+     }
+    },
+    "escooter_sidewalk": {
+     "status": {
+      "value": "permitted",
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 特定小型原付と同じ",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "vehicleMaxSpeedKmh": {
+      "value": 6,
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335AC0000000105",
+        "articlePath": "第十七条の二第一項第二号",
+        "quote": "車体の構造上、歩道等における歩行者の通行を妨げるおそれのない速度として内閣府令で定める速度を超える速度を出すことができないものであること",
+        "supports": "表示中は内閣府令の速度を超えられない構造。"
+       },
+       {
+        "docId": "335M50000002060",
+        "articlePath": "第五条の六の二第二項",
+        "quote": "法第十七条の二第一項第二号の内閣府令で定める速度は、六キロメートル毎時とする",
+        "supports": "その速度は 6km/h。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "minAge": {
+      "value": 16,
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335AC0000000105",
+        "articlePath": "第六十四条の二第一項",
+        "quote": "十六歳未満の者は、特定小型原動機付自転車を運転してはならない",
+        "supports": "十六歳未満は運転禁止 → 16 歳以上なら運転できる。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "helmet": {
+      "value": "effort",
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335AC0000000105",
+        "articlePath": "第七十一条の四第三項",
+        "quote": "特定小型原動機付自転車の運転者は、乗車用ヘルメットをかぶるよう努めなければならない",
+        "supports": "努力義務。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "zones": {
+      "sidewalk": {
+       "access": {
+        "value": "conditional",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第一項",
+          "quote": "道路標識等により特例特定小型原動機付自転車が歩道を通行することができることとされているときは、当該歩道を通行することができる",
+          "supports": "標識等で認められた歩道だけ通れる。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第一項第一号",
+          "quote": "歩道等を通行することができるものであることを内閣府令で定める方法により表示していること",
+          "supports": "歩道モードの表示（最高速度表示灯の点滅）が要件。"
+         },
+         {
+          "docId": "335M50000002060",
+          "articlePath": "第五条の六の二第一項",
+          "quote": "最高速度表示灯を点滅させることにより表示する方法とする",
+          "supports": "表示の方法。"
+         }
+        ],
+        "note": "特例特定小型原付の歩道通行を認める標識を、普通自転車歩道通行可（bicycle_sidewalk_ok）と同じ標識と読んだ。標識の様式（標識令）は束に未収録。自転車と違い、年齢・やむを得ないときの条件はない。警察官等の指示による禁止（ただし書）は扱わない。",
+        "confidence": "medium",
+        "choiceId": "escooter_sidewalk_sign"
+       },
+       "conditions": [
+        {
+         "type": "signage",
+         "sign": "bicycle_sidewalk_ok"
+        }
+       ],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335M50000002060",
+          "articlePath": "第五条の六の二第二項",
+          "quote": "法第十七条の二第一項第二号の内閣府令で定める速度は、六キロメートル毎時とする",
+          "supports": "6km/h は車体の構造の要件。"
+         }
+        ],
+        "note": "6km/h は区画の速度制限ではなく車体の構造の要件なので vehicleMaxSpeedKmh に入れ、ここは null。徐行は pedestrianDuty。",
+        "confidence": "medium",
+        "choiceId": "sidewalk_6kmh_as_zone_limit"
+       },
+       "pedestrianDuty": {
+        "value": "slow",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第二項",
+          "quote": "特例特定小型原動機付自転車の進行が歩行者の通行を妨げることとなるときは、一時停止しなければならない",
+          "supports": "歩行者を妨げるときは一時停止。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第二項",
+          "quote": "当該歩道の中央から車道寄りの部分（普通自転車通行指定部分があるときは、当該普通自転車通行指定部分）を徐行しなければならず",
+          "supports": "徐行。"
+         }
+        ],
+        "note": "自転車の歩道と同じく、徐行＋一時停止を slow で表した。",
+        "confidence": "medium",
+        "choiceId": "duty_enum_mapping"
+       },
+       "position": {
+        "value": "roadway_side",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第二項",
+          "quote": "当該歩道の中央から車道寄りの部分（普通自転車通行指定部分があるときは、当該普通自転車通行指定部分）を徐行しなければならず",
+          "supports": "歩道の中央から車道寄りを通る。"
+         }
+        ],
+        "note": "",
+        "confidence": "high",
+        "choiceId": null
+       }
+      },
+      "sidewalk_bike": {
+       "access": {
+        "value": "conditional",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第一項",
+          "quote": "道路標識等により特例特定小型原動機付自転車が歩道を通行することができることとされているときは、当該歩道を通行することができる",
+          "supports": "標識等で認められた歩道だけ通れる。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第一項第一号",
+          "quote": "歩道等を通行することができるものであることを内閣府令で定める方法により表示していること",
+          "supports": "歩道モードの表示（最高速度表示灯の点滅）が要件。"
+         },
+         {
+          "docId": "335M50000002060",
+          "articlePath": "第五条の六の二第一項",
+          "quote": "最高速度表示灯を点滅させることにより表示する方法とする",
+          "supports": "表示の方法。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第二項",
+          "quote": "当該歩道の中央から車道寄りの部分（普通自転車通行指定部分があるときは、当該普通自転車通行指定部分）を徐行しなければならず",
+          "supports": "指定部分があればそこを通る。"
+         }
+        ],
+        "note": "自転車と同じく、指定部分の標示も条件に入れた。",
+        "confidence": "medium",
+        "choiceId": "sidewalk_bike_part_sign"
+       },
+       "conditions": [
+        {
+         "type": "signage",
+         "sign": "bicycle_sidewalk_ok"
+        },
+        {
+         "type": "signage",
+         "sign": "sidewalk_bike_part"
+        }
+       ],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335M50000002060",
+          "articlePath": "第五条の六の二第二項",
+          "quote": "法第十七条の二第一項第二号の内閣府令で定める速度は、六キロメートル毎時とする",
+          "supports": "6km/h は車体の構造の要件。"
+         }
+        ],
+        "note": "歩道と同じ。",
+        "confidence": "medium",
+        "choiceId": "sidewalk_6kmh_as_zone_limit"
+       },
+       "pedestrianDuty": {
+        "value": "stop_when_obstructing",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第二項",
+          "quote": "特例特定小型原動機付自転車の進行が歩行者の通行を妨げることとなるときは、一時停止しなければならない",
+          "supports": "一時停止。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第二項",
+          "quote": "歩道の状況に応じた安全な速度と方法で進行することができる",
+          "supports": "歩行者がいなければ徐行不要（ただし書）。"
+         }
+        ],
+        "note": "自転車の指定部分と同じ。",
+        "confidence": "medium",
+        "choiceId": "duty_enum_mapping"
+       },
+       "position": {
+        "value": "any",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第二項",
+          "quote": "普通自転車通行指定部分があるときは、当該普通自転車通行指定部分",
+          "supports": "指定部分そのものを通る。"
+         }
+        ],
+        "note": "",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "bike_lane": {
+       "access": {
+        "value": "allowed",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "特定小型原付は車両として車道を通る。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "特定小型原動機付自転車及び軽車両（以下「特定小型原動機付自転車等」という。）にあつては道路の左側端に寄つて",
+          "supports": "特定小型原付は左側端に寄る。"
+         }
+        ],
+        "note": "特定小型原付が自転車専用通行帯を通れるかは束の条文から決まらない（専用通行帯の規定・標識の対象は束に未収録）。一般には通行できるとされる。",
+        "confidence": "medium",
+        "choiceId": "escooter_bike_lane"
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": 30,
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第十一条第一項",
+          "quote": "原動機付自転車にあつては三十キロメートル毎時とする",
+          "supports": "原動機付自転車の一般道路の法定最高速度は 30km/h。特定小型原付も原動機付自転車。"
+         }
+        ],
+        "note": "標識でより低い最高速度が指定された区間はそちら（第二十二条）。車体の上限は 6km/h なので実際にはそちらで決まる。",
+        "confidence": "medium",
+        "choiceId": "escooter_roadway_speed"
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第二項",
+          "quote": "歩行者の側方を通過するときは、これとの間に安全な間隔を保ち、又は徐行しなければならない",
+          "supports": "車両は歩行者の側方を通過するとき安全な間隔か徐行が必要。"
+         }
+        ],
+        "note": "第18条第2項は歩行者の側方を通過する場面の義務で、歩行者が原則いない車道・自転車専用通行帯では常時の義務にならないため none とした。",
+        "confidence": "medium",
+        "choiceId": "ped_side_pass_18_2"
+       },
+       "position": {
+        "value": "any",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "車両通行帯の設けられた道路を通行する場合を除き",
+          "supports": "車両通行帯のある道路では左側端の規定が外れる。"
+         }
+        ],
+        "note": "自転車と同じ扱い。",
+        "confidence": "medium",
+        "choiceId": "left_edge_with_lanes"
+       }
+      },
+      "roadway": {
+       "access": {
+        "value": "allowed",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "歩道と車道の区別がある道路では車両は車道を通る。"
+         }
+        ],
+        "note": "第十七条の二は歩道通行を加えるだけで、車道を通ることは妨げない。歩道モードのまま車道を走る扱いはシミュレーション上の簡略化。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": 30,
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第十一条第一項",
+          "quote": "原動機付自転車にあつては三十キロメートル毎時とする",
+          "supports": "原動機付自転車の一般道路の法定最高速度は 30km/h。"
+         }
+        ],
+        "note": "標識でより低い最高速度が指定された区間はそちら（第二十二条）。",
+        "confidence": "medium",
+        "choiceId": "escooter_roadway_speed"
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第二項",
+          "quote": "歩行者の側方を通過するときは、これとの間に安全な間隔を保ち、又は徐行しなければならない",
+          "supports": "車両は歩行者の側方を通過するとき安全な間隔か徐行が必要。"
+         }
+        ],
+        "note": "第18条第2項は歩行者の側方を通過する場面の義務で、歩行者が原則いない車道・自転車専用通行帯では常時の義務にならないため none とした。",
+        "confidence": "medium",
+        "choiceId": "ped_side_pass_18_2"
+       },
+       "position": {
+        "value": "left_edge",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "特定小型原動機付自転車及び軽車両（以下「特定小型原動機付自転車等」という。）にあつては道路の左側端に寄つて",
+          "supports": "特定小型原動機付自転車等は道路の左側端に寄る。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "車両通行帯の設けられた道路を通行する場合を除き",
+          "supports": "車両通行帯のある道路では除かれる。"
+         }
+        ],
+        "note": "車両通行帯のある道路では一番左の通行帯（第二十条、束に未収録）。横断面では左側端として扱う。",
+        "confidence": "medium",
+        "choiceId": "left_edge_with_lanes"
+       }
+      }
+     }
+    },
+    "delivery_robot": {
+     "status": {
+      "value": "notification_required",
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335AC0000000105",
+        "articlePath": "第十五条の三第一項",
+        "quote": "の使用者は、内閣府令で定めるところにより",
+        "supports": "使用者は届け出る。"
+       },
+       {
+        "docId": "335AC0000000105",
+        "articlePath": "第十五条の三第一項",
+        "quote": "公安委員会に届け出なければならない",
+        "supports": "届出制（許可ではない）。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "vehicleMaxSpeedKmh": {
+      "value": 6,
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335M50000002060",
+        "articlePath": "第一条の六第一項第二号ロ",
+        "quote": "六キロメートル毎時を超える速度を出すことができないこと",
+        "supports": "構造上 6km/h を超えられない。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "minAge": {
+      "value": null,
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 遠隔操作を行う者の年齢の定めは束にない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "helmet": {
+      "value": "none",
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: ロボットにヘルメットの定めはない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "zones": {
+      "sidewalk": {
+       "access": {
+        "value": "allowed",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第四条第一項",
+          "quote": "歩行者若しくは遠隔操作型小型車（遠隔操作により道路を通行しているものに限る。）（次条から第十三条の二までにおいて「歩行者等」という。）",
+          "supports": "遠隔操作中の遠隔操作型小型車は歩行者等に含まれる。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十条第二項",
+          "quote": "歩道等と車道の区別のある道路においては、次の各号に掲げる場合を除き、歩道等を通行しなければならない",
+          "supports": "歩行者等は歩道等を通行する。"
+         }
+        ],
+        "note": "",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 歩道での速度の数値の定めはない（6km/h は車体の要件で vehicleMaxSpeedKmh）",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "no_obstruct",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十四条の二第一項",
+          "quote": "歩行者の通行を妨げることとなるときは、当該歩行者に進路を譲らなければならない",
+          "supports": "歩行者を妨げるときは進路を譲る。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十四条の三第一項",
+          "quote": "他人に危害を及ぼさないような速度と方法で通行させなければならない",
+          "supports": "遠隔操作者の義務。"
+         }
+        ],
+        "note": "「進路を譲る」を enum の no_obstruct（妨げてはならない）に対応させた。一時停止までは書かれていない。",
+        "confidence": "medium",
+        "choiceId": "robot_yield_enum"
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 歩道内の位置の定めはない",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "sidewalk_bike": {
+       "access": {
+        "value": "allowed",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第四条第一項",
+          "quote": "歩行者若しくは遠隔操作型小型車（遠隔操作により道路を通行しているものに限る。）（次条から第十三条の二までにおいて「歩行者等」という。）",
+          "supports": "遠隔操作中の遠隔操作型小型車は歩行者等。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十条第二項",
+          "quote": "歩道等と車道の区別のある道路においては、次の各号に掲げる場合を除き、歩道等を通行しなければならない",
+          "supports": "歩行者等は歩道等を通行する。指定部分も歩道の一部。"
+         }
+        ],
+        "note": "第十条第三項（歩行者等は指定部分をできるだけ避ける努力義務）は束に未収録。",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 速度の数値の定めはない",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "no_obstruct",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十四条の二第一項",
+          "quote": "歩行者の通行を妨げることとなるときは、当該歩行者に進路を譲らなければならない",
+          "supports": "進路を譲る。"
+         }
+        ],
+        "note": "歩道と同じ。",
+        "confidence": "medium",
+        "choiceId": "robot_yield_enum"
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 位置の定めはない",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "bike_lane": {
+       "access": {
+        "value": "prohibited",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第四条第一項",
+          "quote": "歩行者若しくは遠隔操作型小型車（遠隔操作により道路を通行しているものに限る。）（次条から第十三条の二までにおいて「歩行者等」という。）",
+          "supports": "遠隔操作型小型車は歩行者等。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十条第二項",
+          "quote": "歩道等と車道の区別のある道路においては、次の各号に掲げる場合を除き、歩道等を通行しなければならない",
+          "supports": "歩行者等は歩道等を通る。自転車専用通行帯は車道の一部と読む。"
+         }
+        ],
+        "note": "歩行者と同じ。",
+        "confidence": "high",
+        "choiceId": "bike_lane_is_roadway"
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "roadway": {
+       "access": {
+        "value": "prohibited",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第四条第一項",
+          "quote": "歩行者若しくは遠隔操作型小型車（遠隔操作により道路を通行しているものに限る。）（次条から第十三条の二までにおいて「歩行者等」という。）",
+          "supports": "遠隔操作型小型車は歩行者等。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十条第二項",
+          "quote": "歩道等と車道の区別のある道路においては、次の各号に掲げる場合を除き、歩道等を通行しなければならない",
+          "supports": "歩行者等は歩道等を通行しなければならない。"
+         }
+        ],
+        "note": "第十条第二項各号の例外は束に含めていない。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      }
+     }
+    },
+    "car": {
+     "status": {
+      "value": "permitted",
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 運転免許を受けた者が運転できる（免許の規定は束に未収録）",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "vehicleMaxSpeedKmh": {
+      "value": null,
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 自動車の車体の上限速度は扱わない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "minAge": {
+      "value": 18,
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 普通自動車の運転免許は 18 歳以上（第八十八条、束に未収録）。シミュレーションには効かない",
+      "confidence": "low",
+      "choiceId": null
+     },
+     "helmet": {
+      "value": "none",
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 四輪の自動車にヘルメットの定めはない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "zones": {
+      "sidewalk": {
+       "access": {
+        "value": "prohibited",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "車両は車道を通る。"
+         }
+        ],
+        "note": "道路外に出入りするための横断・駐停車のための通行（第十七条第一項ただし書）は扱わない。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "sidewalk_bike": {
+       "access": {
+        "value": "prohibited",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "指定部分も歩道の一部。車両は車道を通る。"
+         }
+        ],
+        "note": "",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "bike_lane": {
+       "access": {
+        "value": "prohibited",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 自転車専用通行帯は普通自転車の専用通行帯で、自動車は左折等の場合を除いて通れない。専用通行帯の規定は束に未収録",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "roadway": {
+       "access": {
+        "value": "allowed",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "車両は車道を通る。"
+         }
+        ],
+        "note": "",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第二十二条第一項",
+          "quote": "道路標識等によりその最高速度が指定されている道路においてはその最高速度を",
+          "supports": "標識で指定された最高速度に従う。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第二十二条第一項",
+          "quote": "その他の道路においては政令で定める最高速度をこえる速度で進行してはならない",
+          "supports": "標識がなければ政令の法定最高速度。"
+         },
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第十一条第一項第一号",
+          "quote": "次に掲げる一般道路　六十キロメートル毎時",
+          "supports": "中央線・車両通行帯等がある一般道路は 60km/h。"
+         },
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第十一条第一項第二号",
+          "quote": "前号に掲げる一般道路以外の一般道路　三十キロメートル毎時",
+          "supports": "それ以外の一般道路は 30km/h。"
+         }
+        ],
+        "note": "道路の種類と標識で決まるため値は null とし、区間の規制速度（RoadSection.speedLimitKmh）に従う。施行令第十一条の区分は 2026-09-01 施行。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第二項",
+          "quote": "歩行者の側方を通過するときは、これとの間に安全な間隔を保ち、又は徐行しなければならない",
+          "supports": "車両は歩行者の側方を通過するとき安全な間隔か徐行が必要。"
+         }
+        ],
+        "note": "第18条第2項は歩行者の側方を通過する場面の義務で、歩行者が原則いない車道・自転車専用通行帯では常時の義務にならないため none とした。",
+        "confidence": "medium",
+        "choiceId": "ped_side_pass_18_2"
+       },
+       "position": {
+        "value": "any",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "自動車及び一般原動機付自転車（原動機付自転車のうち第二条第一項第十号イに該当するものをいう。以下同じ。）にあつては道路の左側に寄つて",
+          "supports": "自動車は左側に寄る（左側端ではない）。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第四項",
+          "quote": "から左の部分（以下「左側部分」という。）を通行しなければならない",
+          "supports": "左側部分を通る。"
+         }
+        ],
+        "note": "左側部分＝横断面の片側。「左側に寄って」は左側端（left_edge）ではないので any とした。",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      }
+     }
+    },
+    "av_l4": {
+     "status": {
+      "value": "permit_required",
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335AC0000000105",
+        "articlePath": "第七十五条の十二第一項",
+        "quote": "特定自動運行を行おうとする場所を管轄する公安委員会の許可を受けなければならない",
+        "supports": "特定自動運行は公安委員会の許可制。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "vehicleMaxSpeedKmh": {
+      "value": null,
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 車体の上限速度の定めはない（使用条件で国土交通大臣が付す条件は束の外）",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "minAge": {
+      "value": null,
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 運転者がいないため年齢の定めは当たらない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "helmet": {
+      "value": "none",
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 定めはない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "zones": {
+      "sidewalk": {
+       "access": {
+        "value": "prohibited",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "車両は車道を通る。"
+         }
+        ],
+        "note": "道路外に出入りするための横断・駐停車のための通行（第十七条第一項ただし書）は扱わない。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "sidewalk_bike": {
+       "access": {
+        "value": "prohibited",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "指定部分も歩道の一部。車両は車道を通る。"
+         }
+        ],
+        "note": "",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "bike_lane": {
+       "access": {
+        "value": "prohibited",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 自転車専用通行帯は普通自転車の専用通行帯で、自動車は左折等の場合を除いて通れない。専用通行帯の規定は束に未収録",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "roadway": {
+       "access": {
+        "value": "allowed",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "車両は車道を通る。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第二条第一項第十七号の二",
+          "quote": "当該自動運行装置に係る使用条件で使用して当該自動運行装置を備えている自動車を運行すること",
+          "supports": "特定自動運行は自動車の運行の一形態なので車両の規定が及ぶ。"
+         }
+        ],
+        "note": "許可された特定自動運行計画の経路・時間帯（第七十五条の十二）の中に限る。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第二十二条第一項",
+          "quote": "道路標識等によりその最高速度が指定されている道路においてはその最高速度を",
+          "supports": "標識で指定された最高速度に従う。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第二十二条第一項",
+          "quote": "その他の道路においては政令で定める最高速度をこえる速度で進行してはならない",
+          "supports": "標識がなければ政令の法定最高速度。"
+         },
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第十一条第一項第一号",
+          "quote": "次に掲げる一般道路　六十キロメートル毎時",
+          "supports": "中央線・車両通行帯等がある一般道路は 60km/h。"
+         },
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第十一条第一項第二号",
+          "quote": "前号に掲げる一般道路以外の一般道路　三十キロメートル毎時",
+          "supports": "それ以外の一般道路は 30km/h。"
+         }
+        ],
+        "note": "道路の種類と標識で決まるため値は null とし、区間の規制速度（RoadSection.speedLimitKmh）に従う。施行令第十一条の区分は 2026-09-01 施行。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第二項",
+          "quote": "歩行者の側方を通過するときは、これとの間に安全な間隔を保ち、又は徐行しなければならない",
+          "supports": "車両は歩行者の側方を通過するとき安全な間隔か徐行が必要。"
+         }
+        ],
+        "note": "第18条第2項は歩行者の側方を通過する場面の義務で、歩行者が原則いない車道・自転車専用通行帯では常時の義務にならないため none とした。",
+        "confidence": "medium",
+        "choiceId": "ped_side_pass_18_2"
+       },
+       "position": {
+        "value": "any",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "自動車及び一般原動機付自転車（原動機付自転車のうち第二条第一項第十号イに該当するものをいう。以下同じ。）にあつては道路の左側に寄つて",
+          "supports": "自動車は左側に寄る（左側端ではない）。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第四項",
+          "quote": "から左の部分（以下「左側部分」という。）を通行しなければならない",
+          "supports": "左側部分を通る。"
+         }
+        ],
+        "note": "左側部分＝横断面の片側。「左側に寄って」は左側端（left_edge）ではないので any とした。",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      }
+     }
+    }
+   },
+   "carPassing": {
+    "appliesTo": [
+     "bicycle",
+     "escooter",
+     "escooter_sidewalk"
+    ],
+    "minLateralClearanceM": {
+     "value": null,
+     "source": "law",
+     "evidence": [
+      {
+       "docId": "335AC0000000105",
+       "articlePath": "第十八条第三項",
+       "quote": "十分な間隔がないときは",
+       "supports": "間隔は「十分な間隔」とだけあり数値はない。"
+      }
+     ],
+     "note": "第十八条第三項（2026-04-01 施行）。1m・1.5m などの目安は条文にない。",
+     "confidence": "high",
+     "choiceId": "side_pass_clearance"
+    },
+    "slowWhenClose": {
+     "value": {
+      "required": true,
+      "speedKmh": null
+     },
+     "source": "law",
+     "evidence": [
+      {
+       "docId": "335AC0000000105",
+       "articlePath": "第十八条第三項",
+       "quote": "間隔に応じた安全な速度で進行しなければならない",
+       "supports": "十分な間隔がないとき減速する義務。速度の数値はない。"
+      },
+      {
+       "docId": "335AC0000000105",
+       "articlePath": "第十八条第三項",
+       "quote": "車両（特定小型原動機付自転車等を除く。）は、当該車両と同一の方向に進行している特定小型原動機付自転車等（歩道又は自転車道を通行しているものを除く。）の右側を通過する場合",
+       "supports": "対象は同方向の特定小型原付・軽車両（自転車）で、歩道・自転車道を通るものは除く。義務を負うのは自動車など。"
+      }
+     ],
+     "note": "追い越す場合は除かれる（括弧書き）。通過される側はできる限り左側端に寄る（第十八条第四項）。",
+     "confidence": "high",
+     "choiceId": null
+    }
+   },
+   "interpretationChoices": [
+    {
+     "id": "bike_lane_is_roadway",
+     "question": "自転車専用通行帯は車道の一部（車両通行帯）か。束には専用通行帯の通行区分を定める条文がない。",
+     "chosen": "車道の一部として扱う。歩行者・遠隔操作型小型車は第十条第二項で通れず、自転車は第十七条第一項で通れる。",
+     "alternatives": [
+      {
+       "label": "束の条文からは決められないとして unspecified にする",
+       "changes": [
+        {
+         "path": "/mobilities/pedestrian/zones/bike_lane/access/source",
+         "value": "unspecified"
+        },
+        {
+         "path": "/mobilities/delivery_robot/zones/bike_lane/access/source",
+         "value": "unspecified"
+        },
+        {
+         "path": "/mobilities/bicycle/zones/bike_lane/access/source",
+         "value": "unspecified"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "escooter_bike_lane",
+     "question": "特定小型原付（通常・歩道モード）は自転車専用通行帯を通れるか。",
+     "chosen": "通れる（車道の一部であり、特定小型原付は自転車と同じく左側端を通る車両として扱う）。",
+     "alternatives": [
+      {
+       "label": "専用通行帯は普通自転車専用で、特定小型原付は通れない",
+       "changes": [
+        {
+         "path": "/mobilities/escooter/zones/bike_lane/access/value",
+         "value": "prohibited"
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/bike_lane/access/value",
+         "value": "prohibited"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bicycle_must_use_bike_lane",
+     "question": "自転車専用通行帯がある区間で、自転車・特定小型原付は車道の他の部分（自動車の車線）を通れるか。",
+     "chosen": "roadway も allowed のまま（専用通行帯の通行義務の条文は束にない）。",
+     "alternatives": [
+      {
+       "label": "専用通行帯がある区間では専用通行帯を通らなければならない（roadway を通れない）",
+       "changes": [
+        {
+         "path": "/mobilities/bicycle/zones/roadway/access/value",
+         "value": "prohibited"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bicycle_child_age",
+     "question": "第六十三条の四第一項第二号・施行令第二十六条第一号の「児童及び幼児」は何歳までか。また rider_age の maxAge は「以下」か「未満」か。",
+     "chosen": "児童・幼児を 13 歳未満（第十四条第三項。束に未収録）とし、maxAge を「以下」と読んで 12 とした。",
+     "alternatives": [
+      {
+       "label": "maxAge を「未満」と読む（13）",
+       "changes": [
+        {
+         "path": "/mobilities/bicycle/zones/sidewalk/conditions/1/maxAge",
+         "value": 13
+        },
+        {
+         "path": "/mobilities/bicycle/zones/sidewalk_bike/conditions/2/maxAge",
+         "value": 13
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sidewalk_bike_part_sign",
+     "question": "普通自転車通行指定部分の標示があるだけで、歩道通行の条件（第六十三条の四第一項第一号の標識等）を満たすか。",
+     "chosen": "満たすとして sidewalk_bike_part を条件に加えた（指定部分は歩道通行可の場所に設けられる）。",
+     "alternatives": [
+      {
+       "label": "指定部分の標示だけでは足りず、歩道通行可の標識が要る",
+       "changes": [
+        {
+         "path": "/mobilities/bicycle/zones/sidewalk_bike/conditions/0/sign",
+         "value": "bicycle_sidewalk_ok"
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/sidewalk_bike/conditions/1/sign",
+         "value": "bicycle_sidewalk_ok"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "duty_enum_mapping",
+     "question": "「徐行し、歩行者を妨げるときは一時停止」を pedestrianDuty の enum のどれにするか。指定部分ではただし書で歩行者がいなければ徐行不要。",
+     "chosen": "歩道は slow（徐行の上限と譲りの両方がシミュレーションに効く）、指定部分は stop_when_obstructing（常時の徐行上限なし・譲りあり）。",
+     "alternatives": [
+      {
+       "label": "歩道も stop_when_obstructing（条文の語に合わせる）",
+       "changes": [
+        {
+         "path": "/mobilities/bicycle/zones/sidewalk/pedestrianDuty/value",
+         "value": "stop_when_obstructing"
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/sidewalk/pedestrianDuty/value",
+         "value": "stop_when_obstructing"
+        }
+       ]
+      },
+      {
+       "label": "指定部分も slow（ただし書を無視して常に徐行）",
+       "changes": [
+        {
+         "path": "/mobilities/bicycle/zones/sidewalk_bike/pedestrianDuty/value",
+         "value": "slow"
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/sidewalk_bike/pedestrianDuty/value",
+         "value": "slow"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "escooter_sidewalk_sign",
+     "question": "特例特定小型原付の歩道通行を認める「道路標識等」は普通自転車歩道通行可の標識と同じか。",
+     "chosen": "同じ標識（bicycle_sidewalk_ok）で認められると読んだ。",
+     "alternatives": [
+      {
+       "label": "別の標識なので、bicycle_sidewalk_ok だけの区間では通れない",
+       "changes": [
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/sidewalk/access/value",
+         "value": "prohibited"
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/sidewalk_bike/access/value",
+         "value": "prohibited"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sidewalk_6kmh_as_zone_limit",
+     "question": "施行規則第五条の六の二第二項の 6km/h は区画（歩道）の速度上限か、車体の構造の要件か。",
+     "chosen": "車体の構造の要件（vehicleMaxSpeedKmh = 6）。歩道の speedLimitKmh は null。",
+     "alternatives": [
+      {
+       "label": "歩道の速度上限としても 6 を入れる",
+       "changes": [
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/sidewalk/speedLimitKmh/value",
+         "value": 6
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/sidewalk_bike/speedLimitKmh/value",
+         "value": 6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "robot_yield_enum",
+     "question": "遠隔操作型小型車の「歩行者に進路を譲らなければならない」を enum のどれにするか。",
+     "chosen": "no_obstruct",
+     "alternatives": [
+      {
+       "label": "stop_when_obstructing（譲るために止まる）",
+       "changes": [
+        {
+         "path": "/mobilities/delivery_robot/zones/sidewalk/pedestrianDuty/value",
+         "value": "stop_when_obstructing"
+        },
+        {
+         "path": "/mobilities/delivery_robot/zones/sidewalk_bike/pedestrianDuty/value",
+         "value": "stop_when_obstructing"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "left_edge_with_lanes",
+     "question": "第十八条第一項の「左側端に寄って」は「車両通行帯の設けられた道路を通行する場合を除き」とされる。車両通行帯のある道路（丸の内の多く）や自転車専用通行帯の中での位置をどうするか。",
+     "chosen": "車道では left_edge（通行帯の規定でも一番左を通るため）、自転車専用通行帯の中では any。",
+     "alternatives": [
+      {
+       "label": "車両通行帯のある道路では位置の定めなし（roadway も any）",
+       "changes": [
+        {
+         "path": "/mobilities/bicycle/zones/roadway/position/value",
+         "value": "any"
+        },
+        {
+         "path": "/mobilities/escooter/zones/roadway/position/value",
+         "value": "any"
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/roadway/position/value",
+         "value": "any"
+        }
+       ]
+      },
+      {
+       "label": "自転車専用通行帯の中でも左側端",
+       "changes": [
+        {
+         "path": "/mobilities/bicycle/zones/bike_lane/position/value",
+         "value": "left_edge"
+        },
+        {
+         "path": "/mobilities/escooter/zones/bike_lane/position/value",
+         "value": "left_edge"
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/bike_lane/position/value",
+         "value": "left_edge"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ped_side_pass_18_2",
+     "question": "第十八条第二項（歩行者の側方を通過するときは安全な間隔か徐行）を車道・自転車専用通行帯の pedestrianDuty に入れるか。",
+     "chosen": "none（歩行者は原則その区画にいないため常時の義務にしない）。",
+     "alternatives": [
+      {
+       "label": "slow（側方通過の義務を徐行として常にかける）",
+       "changes": [
+        {
+         "path": "/mobilities/bicycle/zones/bike_lane/pedestrianDuty/value",
+         "value": "slow"
+        },
+        {
+         "path": "/mobilities/bicycle/zones/roadway/pedestrianDuty/value",
+         "value": "slow"
+        },
+        {
+         "path": "/mobilities/escooter/zones/bike_lane/pedestrianDuty/value",
+         "value": "slow"
+        },
+        {
+         "path": "/mobilities/escooter/zones/roadway/pedestrianDuty/value",
+         "value": "slow"
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/bike_lane/pedestrianDuty/value",
+         "value": "slow"
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/roadway/pedestrianDuty/value",
+         "value": "slow"
+        },
+        {
+         "path": "/mobilities/car/zones/roadway/pedestrianDuty/value",
+         "value": "slow"
+        },
+        {
+         "path": "/mobilities/av_l4/zones/roadway/pedestrianDuty/value",
+         "value": "slow"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "escooter_roadway_speed",
+     "question": "特定小型原付の車道・自転車専用通行帯の速度上限を、施行令第十一条の原付 30km/h とするか、自動車と同じく区間の規制速度（null）とするか。",
+     "chosen": "30（条文から直接読める。標識でより低い区間はそちら）。",
+     "alternatives": [
+      {
+       "label": "null（区間の規制速度に従う）",
+       "changes": [
+        {
+         "path": "/mobilities/escooter/zones/roadway/speedLimitKmh/value",
+         "value": null
+        },
+        {
+         "path": "/mobilities/escooter/zones/bike_lane/speedLimitKmh/value",
+         "value": null
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/roadway/speedLimitKmh/value",
+         "value": null
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/bike_lane/speedLimitKmh/value",
+         "value": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "side_pass_clearance",
+     "question": "第十八条第三項の「十分な間隔」は何メートルか（条文に数値の定めはない）",
+     "chosen": "数値の定めなし（null）。シミュレーションでは仮定として 1.0m とみなす",
+     "alternatives": [
+      {
+       "label": "十分な間隔を 1.5m とみなす",
+       "changes": [
+        {
+         "path": "/carPassing/minLateralClearanceM/value",
+         "value": 1.5
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "outOfScope": [
+    "罰則・反則金（道路交通法第百二十五条、施行令第四十五条・別表第六）",
+    "自転車道（道路交通法第十七条第三項・第六十三条の三）。区画に自転車道がないため",
+    "路側帯の通行（道路交通法第十七条の三）。区画に路側帯がないため",
+    "交差点での右折方法（道路交通法第三十四条第三項）",
+    "並進（道路交通法第六十三条の五）",
+    "車体の大きさの基準（施行規則第一条の二の二第一号・第九条の二の二・第一条の六第一号、保安基準）",
+    "遠隔操作型小型車の届出事項・標識・非常停止装置、特定自動運行の許可申請事項・主任者・遵守事項",
+    "道路の設計（施行令第一条の二の路側帯・車両通行帯の幅員）",
+    "警察官等の指示で歩道通行が禁止される場合（第十七条の二第一項・第六十三条の四第一項のただし書）"
+   ],
+   "openQuestions": [
+    "第十条第三項（歩行者等は普通自転車通行指定部分をできるだけ避ける努力義務）が束にない。歩行者・ロボットの sidewalk_bike を allowed としたが、避ける行動は表せない。",
+    "自転車専用通行帯の通行区分（誰が通れ、誰が通らなければならないか）を定める条文と、特例特定小型原付・普通自転車の歩道通行の標識の様式（標識令）が束にない。",
+    "最高速度の標識に「自動車・原付」などの補助標識があるとき自転車に及ぶかは区間ごとの確認が要る。",
+    "普通自転車通行指定部分がある歩道で、自転車が指定部分以外（歩行者用部分）を通れないことは、区画ごとの許可では表せない（sidewalk は条件つきのまま）。",
+    "特例特定小型原付の要件（第十七条の二第一項第三号）は束に収録されていない（law-articles.json にない）。"
+   ]
+  },
+  "amended": {
+   "title": "道路交通法 第六十三条の四の改正（普通自転車の歩道通行：有効幅員3m以上の歩道を追加、歩道での速度は時速6km以下）",
+   "summary": "改正後は、有効幅員が3メートル以上の歩道でも普通自転車が通れるようになります。歩道では車道寄りの部分（普通自転車通行指定部分があるときはその部分）を時速6キロメートル以下で徐行しなければならず、歩行者の通行を妨げるときは一時停止が必要です。",
+   "lawRefs": [
+    "第十条第二項",
+    "第十条第一項",
+    "第六十三条の四第二項",
+    "第六十三条の十一第一項",
+    "第六十三条の四第一項",
+    "第六十三条の四第一項第一号の二",
+    "第十七条第一項",
+    "第二十二条第一項",
+    "第十八条第二項",
+    "第十八条第一項",
+    "第一条の二の二第一項第二号ロ",
+    "第六十四条の二第一項",
+    "第七十一条の四第三項",
+    "第十七条の二第一項第二号",
+    "第十一条第一項",
+    "第五条の六の二第二項",
+    "第十七条の二第一項",
+    "第十七条の二第一項第一号",
+    "第五条の六の二第一項",
+    "第十七条の二第二項",
+    "第十五条の三第一項",
+    "第一条の六第一項第二号ロ",
+    "第四条第一項",
+    "第十四条の二第一項",
+    "第十四条の三第一項",
+    "第十一条第一項第一号",
+    "第十一条第一項第二号",
+    "第十七条第四項",
+    "第七十五条の十二第一項",
+    "第二条第一項第十七号の二",
+    "第十八条第三項"
+   ],
+   "mobilities": {
+    "pedestrian": {
+     "status": {
+      "value": "permitted",
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 歩行者の通行を許可・届出の対象とする条文はない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "vehicleMaxSpeedKmh": {
+      "value": null,
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 歩行者に速度の定めはない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "minAge": {
+      "value": null,
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 歩行者に年齢の制限はない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "helmet": {
+      "value": "none",
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 歩行者にヘルメットの定めはない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "zones": {
+      "sidewalk": {
+       "access": {
+        "value": "allowed",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十条第二項",
+          "quote": "歩道等と車道の区別のある道路においては、次の各号に掲げる場合を除き、歩道等を通行しなければならない",
+          "supports": "歩道と車道の区別がある道路では歩行者等は歩道等を通行する。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十条第一項",
+          "quote": "歩道又は歩行者等の通行に十分な幅員を有する路側帯（次項及び次条において「歩道等」という。）",
+          "supports": "第十条の「歩道等」は歩道又は十分な幅員の路側帯。"
+         }
+        ],
+        "note": "第十条第二項各号（例外）は束に含めていない。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 歩行者に速度の定めはない",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 歩行者どうしの義務の定めはない",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 歩道内の位置の定めはない（第十条第一項の右側端は歩道のない道路の規定）",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "sidewalk_bike": {
+       "access": {
+        "value": "allowed",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十条第二項",
+          "quote": "歩道等と車道の区別のある道路においては、次の各号に掲げる場合を除き、歩道等を通行しなければならない",
+          "supports": "普通自転車通行指定部分も歩道の一部なので、歩行者等が通行する歩道等に含まれる。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第二項",
+          "quote": "当該普通自転車通行指定部分を通行し、又は通行しようとする歩行者がないとき",
+          "supports": "指定部分を歩行者が通行することを前提にした文言で、歩行者は指定部分を通れる。"
+         }
+        ],
+        "note": "第十条第三項（歩行者等は普通自転車通行指定部分をできるだけ避ける努力義務）は束に未収録。",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 歩行者に速度の定めはない",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 歩行者どうしの義務の定めはない",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 指定部分の中の位置の定めはない",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "bike_lane": {
+       "access": {
+        "value": "prohibited",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十条第二項",
+          "quote": "歩道等と車道の区別のある道路においては、次の各号に掲げる場合を除き、歩道等を通行しなければならない",
+          "supports": "歩道等と車道の区別がある道路では歩行者等は歩道等を通る。自転車専用通行帯は車道の一部と読む。"
+         }
+        ],
+        "note": "自転車専用通行帯が車道の一部（車両通行帯）であることは束の条文に書かれていない。",
+        "confidence": "high",
+        "choiceId": "bike_lane_is_roadway"
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "roadway": {
+       "access": {
+        "value": "prohibited",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十条第二項",
+          "quote": "歩道等と車道の区別のある道路においては、次の各号に掲げる場合を除き、歩道等を通行しなければならない",
+          "supports": "歩道等と車道の区別がある道路では歩行者等は歩道等を通行しなければならない。"
+         }
+        ],
+        "note": "横断など第十条第二項各号の例外は束に含めておらず、シミュレーションでも扱わない。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      }
+     }
+    },
+    "bicycle": {
+     "status": {
+      "value": "permitted",
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 自転車の運転に免許・届出はいらない（束にこれを定める条文はない）",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "vehicleMaxSpeedKmh": {
+      "value": null,
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 自転車の車体に構造上の上限速度の定めはない。電動アシストの補助が 24km/h 以上で切れる基準（施行規則第一条の三）は速度の上限ではないので束から除外した",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "minAge": {
+      "value": null,
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 自転車の運転に年齢の制限はない（第百二十五条第二項第四号の十六歳は反則制度の対象年齢で、運転の可否ではない）",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "helmet": {
+      "value": "effort",
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335AC0000000105",
+        "articlePath": "第六十三条の十一第一項",
+        "quote": "自転車の運転者は、乗車用ヘルメットをかぶるよう努めなければならない",
+        "supports": "努めなければならない＝努力義務。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "zones": {
+      "sidewalk": {
+       "access": {
+        "value": "conditional",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第一項",
+          "quote": "第十七条第一項の規定にかかわらず、歩道を通行することができる",
+          "supports": "普通自転車は、各号に当たるときに限って歩道を通れるので conditional。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第一項第一号の二",
+          "quote": "当該歩道の有効幅員が三メートル以上であるとき。",
+          "supports": "新設の号により、有効幅員3m以上の歩道が通れる条件に加わる。"
+         }
+        ],
+        "note": "access の値は変わらない。条件に幅員3m以上を追加。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [
+        {
+         "type": "signage",
+         "sign": "bicycle_sidewalk_ok"
+        },
+        {
+         "type": "min_width",
+         "zone": "sidewalk",
+         "minWidthM": 3
+        },
+        {
+         "type": "rider_age",
+         "minAge": null,
+         "maxAge": 12
+        },
+        {
+         "type": "rider_age",
+         "minAge": 70,
+         "maxAge": null
+        },
+        {
+         "type": "other",
+         "text": "運転者が内閣府令で定める身体の障害を有する者（施行令第二十六条第三号。束に未収録）"
+        },
+        {
+         "type": "unavoidable"
+        }
+       ],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": 6,
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第二項",
+          "quote": "を時速六キロメートル以下で徐行しなければならず",
+          "supports": "歩道を通る普通自転車は時速6キロメートル以下で徐行する。"
+         }
+        ],
+        "note": "改正で新たに速度の上限が明記された。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "slow",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第二項",
+          "quote": "時速六キロメートル以下で徐行しなければならず、また、普通自転車の進行が歩行者の通行を妨げることとなるときは、一時停止しなければならない",
+          "supports": "歩道では徐行する義務があり、歩行者の通行を妨げるときは一時停止する。"
+         }
+        ],
+        "note": "値は変わらない。根拠の文言が改正されたので言い直す。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "position": {
+        "value": "roadway_side",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第二項",
+          "quote": "当該歩道の中央から車道寄りの部分",
+          "supports": "歩道の中央から車道寄りを通る。"
+         }
+        ],
+        "note": "",
+        "confidence": "high",
+        "choiceId": null
+       }
+      },
+      "sidewalk_bike": {
+       "access": {
+        "value": "conditional",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第一項",
+          "quote": "第十七条第一項の規定にかかわらず、歩道を通行することができる",
+          "supports": "普通自転車通行指定部分も歩道の一部なので、第一項の各号に当たるときに限って通れる。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第一項第一号の二",
+          "quote": "当該歩道の有効幅員が三メートル以上であるとき。",
+          "supports": "新設の号により、有効幅員3m以上の歩道が通れる条件に加わる。"
+         }
+        ],
+        "note": "access の値は変わらない。条件に幅員3m以上を追加。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [
+        {
+         "type": "signage",
+         "sign": "sidewalk_bike_part"
+        },
+        {
+         "type": "signage",
+         "sign": "bicycle_sidewalk_ok"
+        },
+        {
+         "type": "min_width",
+         "zone": "sidewalk",
+         "minWidthM": 3
+        },
+        {
+         "type": "rider_age",
+         "minAge": null,
+         "maxAge": 12
+        },
+        {
+         "type": "rider_age",
+         "minAge": 70,
+         "maxAge": null
+        },
+        {
+         "type": "other",
+         "text": "運転者が内閣府令で定める身体の障害を有する者（施行令第二十六条第三号。束に未収録）"
+        },
+        {
+         "type": "unavoidable"
+        }
+       ],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": 6,
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第二項",
+          "quote": "当該普通自転車通行指定部分）を時速六キロメートル以下で徐行しなければならず",
+          "supports": "普通自転車通行指定部分でも、原則として時速6キロメートル以下で徐行する。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第二項",
+          "quote": "当該普通自転車通行指定部分を通行し、又は通行しようとする歩行者がないときは、歩道の状況に応じた安全な速度と方法で進行することができる",
+          "supports": "ただし書きにより、歩行者がいないときは6km/hの上限が外れる。"
+         }
+        ],
+        "note": "ただし書きがあるので、上限は歩行者がいるときだけかかる。固定の上限で表すときは6を採る。",
+        "confidence": "medium",
+        "choiceId": "sidewalk_bike_speed"
+       },
+       "pedestrianDuty": {
+        "value": "stop_when_obstructing",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第二項",
+          "quote": "普通自転車の進行が歩行者の通行を妨げることとなるときは、一時停止しなければならない",
+          "supports": "歩行者の通行を妨げるときは一時停止する。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第二項",
+          "quote": "歩道の状況に応じた安全な速度と方法で進行することができる",
+          "supports": "指定部分では、歩行者がいないときは徐行しなくてよい。"
+         }
+        ],
+        "note": "値は変わらない。根拠の条文が改正されたので確認のため言い直す。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第六十三条の四第二項",
+          "quote": "があるときは、当該普通自転車通行指定部分）を時速六キロメートル以下で徐行しなければならず",
+          "supports": "指定部分があるときはその部分を通るので、指定部分の中の位置は問わない。"
+         }
+        ],
+        "note": "値は変わらない。改正前の根拠の文言（「）を徐行しなければならず」）が改正で変わったので言い直す。",
+        "confidence": "high",
+        "choiceId": null
+       }
+      },
+      "bike_lane": {
+       "access": {
+        "value": "allowed",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "自転車は車両として車道を通る。自転車専用通行帯は車道の一部と読む。"
+         }
+        ],
+        "note": "自転車専用通行帯の通行区分の条文（専用通行帯の規定）は束に未収録。",
+        "confidence": "high",
+        "choiceId": "bike_lane_is_roadway"
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第二十二条第一項",
+          "quote": "道路標識等によりその最高速度が指定されている道路においてはその最高速度を",
+          "supports": "標識の最高速度は車両である自転車にも及ぶ。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第二十二条第一項",
+          "quote": "その他の道路においては政令で定める最高速度をこえる速度で進行してはならない",
+          "supports": "政令の法定最高速度（施行令第十一条）は自動車・原付だけで自転車の欄はない。"
+         }
+        ],
+        "note": "値は区間の規制速度（RoadSection.speedLimitKmh）に従う。補助標識で対象が自動車等に限られる場合は自転車に及ばない（束にない）。",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第二項",
+          "quote": "歩行者の側方を通過するときは、これとの間に安全な間隔を保ち、又は徐行しなければならない",
+          "supports": "車両は歩行者の側方を通過するとき安全な間隔か徐行が必要。"
+         }
+        ],
+        "note": "第18条第2項は歩行者の側方を通過する場面の義務で、歩行者が原則いない車道・自転車専用通行帯では常時の義務にならないため none とした。",
+        "confidence": "medium",
+        "choiceId": "ped_side_pass_18_2"
+       },
+       "position": {
+        "value": "any",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "車両通行帯の設けられた道路を通行する場合を除き",
+          "supports": "車両通行帯のある道路では左側端に寄る規定が外れる。"
+         }
+        ],
+        "note": "自転車専用通行帯は車両通行帯なので第十八条第一項の左側端の規定は外れると読み、帯の中の位置は指定なしとした。",
+        "confidence": "medium",
+        "choiceId": "left_edge_with_lanes"
+       }
+      },
+      "roadway": {
+       "access": {
+        "value": "allowed",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "歩道と車道の区別がある道路では車両は車道を通る。"
+         }
+        ],
+        "note": "自転車が車両であること（第二条第一項第八号・第十一号）は束に未収録。自転車専用通行帯がある区間で車道の他の部分を通れるかは interpretationChoices bicycle_must_use_bike_lane。",
+        "confidence": "high",
+        "choiceId": "bicycle_must_use_bike_lane"
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第二十二条第一項",
+          "quote": "道路標識等によりその最高速度が指定されている道路においてはその最高速度を",
+          "supports": "標識の最高速度は車両である自転車にも及ぶ。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第二十二条第一項",
+          "quote": "その他の道路においては政令で定める最高速度をこえる速度で進行してはならない",
+          "supports": "政令の法定最高速度は自転車にはない。"
+         }
+        ],
+        "note": "値は区間の規制速度に従う。",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第二項",
+          "quote": "歩行者の側方を通過するときは、これとの間に安全な間隔を保ち、又は徐行しなければならない",
+          "supports": "車両は歩行者の側方を通過するとき安全な間隔か徐行が必要。"
+         }
+        ],
+        "note": "第18条第2項は歩行者の側方を通過する場面の義務で、歩行者が原則いない車道・自転車専用通行帯では常時の義務にならないため none とした。",
+        "confidence": "medium",
+        "choiceId": "ped_side_pass_18_2"
+       },
+       "position": {
+        "value": "left_edge",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "特定小型原動機付自転車及び軽車両（以下「特定小型原動機付自転車等」という。）にあつては道路の左側端に寄つて",
+          "supports": "特定小型原動機付自転車等（軽車両＝自転車を含む）は道路の左側端に寄る。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "車両通行帯の設けられた道路を通行する場合を除き",
+          "supports": "車両通行帯のある道路では除かれる。"
+         }
+        ],
+        "note": "車両通行帯のある道路では第十八条第一項が外れ、通行帯の規定（第二十条、束に未収録）で一番左の通行帯を通る。シミュレーションの横断面では左側端として扱う。",
+        "confidence": "medium",
+        "choiceId": "left_edge_with_lanes"
+       }
+      }
+     }
+    },
+    "escooter": {
+     "status": {
+      "value": "permitted",
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 特定小型原付は運転免許なしで運転できる（第八十四条等は束に未収録）。自賠責・標識（ナンバー）は別の法令",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "vehicleMaxSpeedKmh": {
+      "value": 20,
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335M50000002060",
+        "articlePath": "第一条の二の二第一項第二号ロ",
+        "quote": "二十キロメートル毎時を超える速度を出すことができないこと",
+        "supports": "車体の構造上 20km/h を超えられない。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "minAge": {
+      "value": 16,
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335AC0000000105",
+        "articlePath": "第六十四条の二第一項",
+        "quote": "十六歳未満の者は、特定小型原動機付自転車を運転してはならない",
+        "supports": "十六歳未満は運転禁止 → 16 歳以上なら運転できる。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "helmet": {
+      "value": "effort",
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335AC0000000105",
+        "articlePath": "第七十一条の四第三項",
+        "quote": "特定小型原動機付自転車の運転者は、乗車用ヘルメットをかぶるよう努めなければならない",
+        "supports": "努力義務。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "zones": {
+      "sidewalk": {
+       "access": {
+        "value": "prohibited",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "車両は車道を通る。特定小型原付は通常モードでは歩道を通れない。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第一項第二号",
+          "quote": "車体の構造上、歩道等における歩行者の通行を妨げるおそれのない速度として内閣府令で定める速度を超える速度を出すことができないものであること",
+          "supports": "歩道を通れるのは 6km/h のモードで表示しているもの（特例）だけ。"
+         }
+        ],
+        "note": "",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "sidewalk_bike": {
+       "access": {
+        "value": "prohibited",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "指定部分も歩道の一部。通常モードの特定小型原付は通れない。"
+         }
+        ],
+        "note": "",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "bike_lane": {
+       "access": {
+        "value": "allowed",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "特定小型原付は車両として車道を通る。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "特定小型原動機付自転車及び軽車両（以下「特定小型原動機付自転車等」という。）にあつては道路の左側端に寄つて",
+          "supports": "特定小型原付は左側端に寄る。"
+         }
+        ],
+        "note": "特定小型原付が自転車専用通行帯を通れるかは束の条文から決まらない（専用通行帯の規定・標識の対象は束に未収録）。一般には通行できるとされる。",
+        "confidence": "medium",
+        "choiceId": "escooter_bike_lane"
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": 30,
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第十一条第一項",
+          "quote": "原動機付自転車にあつては三十キロメートル毎時とする",
+          "supports": "原動機付自転車の一般道路の法定最高速度は 30km/h。特定小型原付も原動機付自転車。"
+         }
+        ],
+        "note": "標識でより低い最高速度が指定された区間はそちら（第二十二条）。車体の上限は 20km/h なので実際にはそちらで決まる。",
+        "confidence": "medium",
+        "choiceId": "escooter_roadway_speed"
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第二項",
+          "quote": "歩行者の側方を通過するときは、これとの間に安全な間隔を保ち、又は徐行しなければならない",
+          "supports": "車両は歩行者の側方を通過するとき安全な間隔か徐行が必要。"
+         }
+        ],
+        "note": "第18条第2項は歩行者の側方を通過する場面の義務で、歩行者が原則いない車道・自転車専用通行帯では常時の義務にならないため none とした。",
+        "confidence": "medium",
+        "choiceId": "ped_side_pass_18_2"
+       },
+       "position": {
+        "value": "any",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "車両通行帯の設けられた道路を通行する場合を除き",
+          "supports": "車両通行帯のある道路では左側端の規定が外れる。"
+         }
+        ],
+        "note": "自転車と同じ扱い。",
+        "confidence": "medium",
+        "choiceId": "left_edge_with_lanes"
+       }
+      },
+      "roadway": {
+       "access": {
+        "value": "allowed",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "歩道と車道の区別がある道路では車両は車道を通る。"
+         }
+        ],
+        "note": "",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": 30,
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第十一条第一項",
+          "quote": "原動機付自転車にあつては三十キロメートル毎時とする",
+          "supports": "原動機付自転車の一般道路の法定最高速度は 30km/h。"
+         }
+        ],
+        "note": "標識でより低い最高速度が指定された区間はそちら（第二十二条）。",
+        "confidence": "medium",
+        "choiceId": "escooter_roadway_speed"
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第二項",
+          "quote": "歩行者の側方を通過するときは、これとの間に安全な間隔を保ち、又は徐行しなければならない",
+          "supports": "車両は歩行者の側方を通過するとき安全な間隔か徐行が必要。"
+         }
+        ],
+        "note": "第18条第2項は歩行者の側方を通過する場面の義務で、歩行者が原則いない車道・自転車専用通行帯では常時の義務にならないため none とした。",
+        "confidence": "medium",
+        "choiceId": "ped_side_pass_18_2"
+       },
+       "position": {
+        "value": "left_edge",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "特定小型原動機付自転車及び軽車両（以下「特定小型原動機付自転車等」という。）にあつては道路の左側端に寄つて",
+          "supports": "特定小型原動機付自転車等は道路の左側端に寄る。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "車両通行帯の設けられた道路を通行する場合を除き",
+          "supports": "車両通行帯のある道路では除かれる。"
+         }
+        ],
+        "note": "車両通行帯のある道路では一番左の通行帯（第二十条、束に未収録）。横断面では左側端として扱う。",
+        "confidence": "medium",
+        "choiceId": "left_edge_with_lanes"
+       }
+      }
+     }
+    },
+    "escooter_sidewalk": {
+     "status": {
+      "value": "permitted",
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 特定小型原付と同じ",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "vehicleMaxSpeedKmh": {
+      "value": 6,
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335AC0000000105",
+        "articlePath": "第十七条の二第一項第二号",
+        "quote": "車体の構造上、歩道等における歩行者の通行を妨げるおそれのない速度として内閣府令で定める速度を超える速度を出すことができないものであること",
+        "supports": "表示中は内閣府令の速度を超えられない構造。"
+       },
+       {
+        "docId": "335M50000002060",
+        "articlePath": "第五条の六の二第二項",
+        "quote": "法第十七条の二第一項第二号の内閣府令で定める速度は、六キロメートル毎時とする",
+        "supports": "その速度は 6km/h。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "minAge": {
+      "value": 16,
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335AC0000000105",
+        "articlePath": "第六十四条の二第一項",
+        "quote": "十六歳未満の者は、特定小型原動機付自転車を運転してはならない",
+        "supports": "十六歳未満は運転禁止 → 16 歳以上なら運転できる。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "helmet": {
+      "value": "effort",
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335AC0000000105",
+        "articlePath": "第七十一条の四第三項",
+        "quote": "特定小型原動機付自転車の運転者は、乗車用ヘルメットをかぶるよう努めなければならない",
+        "supports": "努力義務。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "zones": {
+      "sidewalk": {
+       "access": {
+        "value": "conditional",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第一項",
+          "quote": "道路標識等により特例特定小型原動機付自転車が歩道を通行することができることとされているときは、当該歩道を通行することができる",
+          "supports": "標識等で認められた歩道だけ通れる。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第一項第一号",
+          "quote": "歩道等を通行することができるものであることを内閣府令で定める方法により表示していること",
+          "supports": "歩道モードの表示（最高速度表示灯の点滅）が要件。"
+         },
+         {
+          "docId": "335M50000002060",
+          "articlePath": "第五条の六の二第一項",
+          "quote": "最高速度表示灯を点滅させることにより表示する方法とする",
+          "supports": "表示の方法。"
+         }
+        ],
+        "note": "特例特定小型原付の歩道通行を認める標識を、普通自転車歩道通行可（bicycle_sidewalk_ok）と同じ標識と読んだ。標識の様式（標識令）は束に未収録。自転車と違い、年齢・やむを得ないときの条件はない。警察官等の指示による禁止（ただし書）は扱わない。",
+        "confidence": "medium",
+        "choiceId": "escooter_sidewalk_sign"
+       },
+       "conditions": [
+        {
+         "type": "signage",
+         "sign": "bicycle_sidewalk_ok"
+        }
+       ],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335M50000002060",
+          "articlePath": "第五条の六の二第二項",
+          "quote": "法第十七条の二第一項第二号の内閣府令で定める速度は、六キロメートル毎時とする",
+          "supports": "6km/h は車体の構造の要件。"
+         }
+        ],
+        "note": "6km/h は区画の速度制限ではなく車体の構造の要件なので vehicleMaxSpeedKmh に入れ、ここは null。徐行は pedestrianDuty。",
+        "confidence": "medium",
+        "choiceId": "sidewalk_6kmh_as_zone_limit"
+       },
+       "pedestrianDuty": {
+        "value": "slow",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第二項",
+          "quote": "特例特定小型原動機付自転車の進行が歩行者の通行を妨げることとなるときは、一時停止しなければならない",
+          "supports": "歩行者を妨げるときは一時停止。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第二項",
+          "quote": "当該歩道の中央から車道寄りの部分（普通自転車通行指定部分があるときは、当該普通自転車通行指定部分）を徐行しなければならず",
+          "supports": "徐行。"
+         }
+        ],
+        "note": "自転車の歩道と同じく、徐行＋一時停止を slow で表した。",
+        "confidence": "medium",
+        "choiceId": "duty_enum_mapping"
+       },
+       "position": {
+        "value": "roadway_side",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第二項",
+          "quote": "当該歩道の中央から車道寄りの部分（普通自転車通行指定部分があるときは、当該普通自転車通行指定部分）を徐行しなければならず",
+          "supports": "歩道の中央から車道寄りを通る。"
+         }
+        ],
+        "note": "",
+        "confidence": "high",
+        "choiceId": null
+       }
+      },
+      "sidewalk_bike": {
+       "access": {
+        "value": "conditional",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第一項",
+          "quote": "道路標識等により特例特定小型原動機付自転車が歩道を通行することができることとされているときは、当該歩道を通行することができる",
+          "supports": "標識等で認められた歩道だけ通れる。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第一項第一号",
+          "quote": "歩道等を通行することができるものであることを内閣府令で定める方法により表示していること",
+          "supports": "歩道モードの表示（最高速度表示灯の点滅）が要件。"
+         },
+         {
+          "docId": "335M50000002060",
+          "articlePath": "第五条の六の二第一項",
+          "quote": "最高速度表示灯を点滅させることにより表示する方法とする",
+          "supports": "表示の方法。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第二項",
+          "quote": "当該歩道の中央から車道寄りの部分（普通自転車通行指定部分があるときは、当該普通自転車通行指定部分）を徐行しなければならず",
+          "supports": "指定部分があればそこを通る。"
+         }
+        ],
+        "note": "自転車と同じく、指定部分の標示も条件に入れた。",
+        "confidence": "medium",
+        "choiceId": "sidewalk_bike_part_sign"
+       },
+       "conditions": [
+        {
+         "type": "signage",
+         "sign": "bicycle_sidewalk_ok"
+        },
+        {
+         "type": "signage",
+         "sign": "sidewalk_bike_part"
+        }
+       ],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335M50000002060",
+          "articlePath": "第五条の六の二第二項",
+          "quote": "法第十七条の二第一項第二号の内閣府令で定める速度は、六キロメートル毎時とする",
+          "supports": "6km/h は車体の構造の要件。"
+         }
+        ],
+        "note": "歩道と同じ。",
+        "confidence": "medium",
+        "choiceId": "sidewalk_6kmh_as_zone_limit"
+       },
+       "pedestrianDuty": {
+        "value": "stop_when_obstructing",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第二項",
+          "quote": "特例特定小型原動機付自転車の進行が歩行者の通行を妨げることとなるときは、一時停止しなければならない",
+          "supports": "一時停止。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第二項",
+          "quote": "歩道の状況に応じた安全な速度と方法で進行することができる",
+          "supports": "歩行者がいなければ徐行不要（ただし書）。"
+         }
+        ],
+        "note": "自転車の指定部分と同じ。",
+        "confidence": "medium",
+        "choiceId": "duty_enum_mapping"
+       },
+       "position": {
+        "value": "any",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条の二第二項",
+          "quote": "普通自転車通行指定部分があるときは、当該普通自転車通行指定部分",
+          "supports": "指定部分そのものを通る。"
+         }
+        ],
+        "note": "",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "bike_lane": {
+       "access": {
+        "value": "allowed",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "特定小型原付は車両として車道を通る。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "特定小型原動機付自転車及び軽車両（以下「特定小型原動機付自転車等」という。）にあつては道路の左側端に寄つて",
+          "supports": "特定小型原付は左側端に寄る。"
+         }
+        ],
+        "note": "特定小型原付が自転車専用通行帯を通れるかは束の条文から決まらない（専用通行帯の規定・標識の対象は束に未収録）。一般には通行できるとされる。",
+        "confidence": "medium",
+        "choiceId": "escooter_bike_lane"
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": 30,
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第十一条第一項",
+          "quote": "原動機付自転車にあつては三十キロメートル毎時とする",
+          "supports": "原動機付自転車の一般道路の法定最高速度は 30km/h。特定小型原付も原動機付自転車。"
+         }
+        ],
+        "note": "標識でより低い最高速度が指定された区間はそちら（第二十二条）。車体の上限は 6km/h なので実際にはそちらで決まる。",
+        "confidence": "medium",
+        "choiceId": "escooter_roadway_speed"
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第二項",
+          "quote": "歩行者の側方を通過するときは、これとの間に安全な間隔を保ち、又は徐行しなければならない",
+          "supports": "車両は歩行者の側方を通過するとき安全な間隔か徐行が必要。"
+         }
+        ],
+        "note": "第18条第2項は歩行者の側方を通過する場面の義務で、歩行者が原則いない車道・自転車専用通行帯では常時の義務にならないため none とした。",
+        "confidence": "medium",
+        "choiceId": "ped_side_pass_18_2"
+       },
+       "position": {
+        "value": "any",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "車両通行帯の設けられた道路を通行する場合を除き",
+          "supports": "車両通行帯のある道路では左側端の規定が外れる。"
+         }
+        ],
+        "note": "自転車と同じ扱い。",
+        "confidence": "medium",
+        "choiceId": "left_edge_with_lanes"
+       }
+      },
+      "roadway": {
+       "access": {
+        "value": "allowed",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "歩道と車道の区別がある道路では車両は車道を通る。"
+         }
+        ],
+        "note": "第十七条の二は歩道通行を加えるだけで、車道を通ることは妨げない。歩道モードのまま車道を走る扱いはシミュレーション上の簡略化。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": 30,
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第十一条第一項",
+          "quote": "原動機付自転車にあつては三十キロメートル毎時とする",
+          "supports": "原動機付自転車の一般道路の法定最高速度は 30km/h。"
+         }
+        ],
+        "note": "標識でより低い最高速度が指定された区間はそちら（第二十二条）。",
+        "confidence": "medium",
+        "choiceId": "escooter_roadway_speed"
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第二項",
+          "quote": "歩行者の側方を通過するときは、これとの間に安全な間隔を保ち、又は徐行しなければならない",
+          "supports": "車両は歩行者の側方を通過するとき安全な間隔か徐行が必要。"
+         }
+        ],
+        "note": "第18条第2項は歩行者の側方を通過する場面の義務で、歩行者が原則いない車道・自転車専用通行帯では常時の義務にならないため none とした。",
+        "confidence": "medium",
+        "choiceId": "ped_side_pass_18_2"
+       },
+       "position": {
+        "value": "left_edge",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "特定小型原動機付自転車及び軽車両（以下「特定小型原動機付自転車等」という。）にあつては道路の左側端に寄つて",
+          "supports": "特定小型原動機付自転車等は道路の左側端に寄る。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "車両通行帯の設けられた道路を通行する場合を除き",
+          "supports": "車両通行帯のある道路では除かれる。"
+         }
+        ],
+        "note": "車両通行帯のある道路では一番左の通行帯（第二十条、束に未収録）。横断面では左側端として扱う。",
+        "confidence": "medium",
+        "choiceId": "left_edge_with_lanes"
+       }
+      }
+     }
+    },
+    "delivery_robot": {
+     "status": {
+      "value": "notification_required",
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335AC0000000105",
+        "articlePath": "第十五条の三第一項",
+        "quote": "の使用者は、内閣府令で定めるところにより",
+        "supports": "使用者は届け出る。"
+       },
+       {
+        "docId": "335AC0000000105",
+        "articlePath": "第十五条の三第一項",
+        "quote": "公安委員会に届け出なければならない",
+        "supports": "届出制（許可ではない）。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "vehicleMaxSpeedKmh": {
+      "value": 6,
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335M50000002060",
+        "articlePath": "第一条の六第一項第二号ロ",
+        "quote": "六キロメートル毎時を超える速度を出すことができないこと",
+        "supports": "構造上 6km/h を超えられない。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "minAge": {
+      "value": null,
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 遠隔操作を行う者の年齢の定めは束にない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "helmet": {
+      "value": "none",
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: ロボットにヘルメットの定めはない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "zones": {
+      "sidewalk": {
+       "access": {
+        "value": "allowed",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第四条第一項",
+          "quote": "歩行者若しくは遠隔操作型小型車（遠隔操作により道路を通行しているものに限る。）（次条から第十三条の二までにおいて「歩行者等」という。）",
+          "supports": "遠隔操作中の遠隔操作型小型車は歩行者等に含まれる。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十条第二項",
+          "quote": "歩道等と車道の区別のある道路においては、次の各号に掲げる場合を除き、歩道等を通行しなければならない",
+          "supports": "歩行者等は歩道等を通行する。"
+         }
+        ],
+        "note": "",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 歩道での速度の数値の定めはない（6km/h は車体の要件で vehicleMaxSpeedKmh）",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "no_obstruct",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十四条の二第一項",
+          "quote": "歩行者の通行を妨げることとなるときは、当該歩行者に進路を譲らなければならない",
+          "supports": "歩行者を妨げるときは進路を譲る。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十四条の三第一項",
+          "quote": "他人に危害を及ぼさないような速度と方法で通行させなければならない",
+          "supports": "遠隔操作者の義務。"
+         }
+        ],
+        "note": "「進路を譲る」を enum の no_obstruct（妨げてはならない）に対応させた。一時停止までは書かれていない。",
+        "confidence": "medium",
+        "choiceId": "robot_yield_enum"
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 歩道内の位置の定めはない",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "sidewalk_bike": {
+       "access": {
+        "value": "allowed",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第四条第一項",
+          "quote": "歩行者若しくは遠隔操作型小型車（遠隔操作により道路を通行しているものに限る。）（次条から第十三条の二までにおいて「歩行者等」という。）",
+          "supports": "遠隔操作中の遠隔操作型小型車は歩行者等。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十条第二項",
+          "quote": "歩道等と車道の区別のある道路においては、次の各号に掲げる場合を除き、歩道等を通行しなければならない",
+          "supports": "歩行者等は歩道等を通行する。指定部分も歩道の一部。"
+         }
+        ],
+        "note": "第十条第三項（歩行者等は指定部分をできるだけ避ける努力義務）は束に未収録。",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 速度の数値の定めはない",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "no_obstruct",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十四条の二第一項",
+          "quote": "歩行者の通行を妨げることとなるときは、当該歩行者に進路を譲らなければならない",
+          "supports": "進路を譲る。"
+         }
+        ],
+        "note": "歩道と同じ。",
+        "confidence": "medium",
+        "choiceId": "robot_yield_enum"
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 位置の定めはない",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "bike_lane": {
+       "access": {
+        "value": "prohibited",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第四条第一項",
+          "quote": "歩行者若しくは遠隔操作型小型車（遠隔操作により道路を通行しているものに限る。）（次条から第十三条の二までにおいて「歩行者等」という。）",
+          "supports": "遠隔操作型小型車は歩行者等。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十条第二項",
+          "quote": "歩道等と車道の区別のある道路においては、次の各号に掲げる場合を除き、歩道等を通行しなければならない",
+          "supports": "歩行者等は歩道等を通る。自転車専用通行帯は車道の一部と読む。"
+         }
+        ],
+        "note": "歩行者と同じ。",
+        "confidence": "high",
+        "choiceId": "bike_lane_is_roadway"
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "roadway": {
+       "access": {
+        "value": "prohibited",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第四条第一項",
+          "quote": "歩行者若しくは遠隔操作型小型車（遠隔操作により道路を通行しているものに限る。）（次条から第十三条の二までにおいて「歩行者等」という。）",
+          "supports": "遠隔操作型小型車は歩行者等。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十条第二項",
+          "quote": "歩道等と車道の区別のある道路においては、次の各号に掲げる場合を除き、歩道等を通行しなければならない",
+          "supports": "歩行者等は歩道等を通行しなければならない。"
+         }
+        ],
+        "note": "第十条第二項各号の例外は束に含めていない。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      }
+     }
+    },
+    "car": {
+     "status": {
+      "value": "permitted",
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 運転免許を受けた者が運転できる（免許の規定は束に未収録）",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "vehicleMaxSpeedKmh": {
+      "value": null,
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 自動車の車体の上限速度は扱わない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "minAge": {
+      "value": 18,
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 普通自動車の運転免許は 18 歳以上（第八十八条、束に未収録）。シミュレーションには効かない",
+      "confidence": "low",
+      "choiceId": null
+     },
+     "helmet": {
+      "value": "none",
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 四輪の自動車にヘルメットの定めはない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "zones": {
+      "sidewalk": {
+       "access": {
+        "value": "prohibited",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "車両は車道を通る。"
+         }
+        ],
+        "note": "道路外に出入りするための横断・駐停車のための通行（第十七条第一項ただし書）は扱わない。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "sidewalk_bike": {
+       "access": {
+        "value": "prohibited",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "指定部分も歩道の一部。車両は車道を通る。"
+         }
+        ],
+        "note": "",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "bike_lane": {
+       "access": {
+        "value": "prohibited",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 自転車専用通行帯は普通自転車の専用通行帯で、自動車は左折等の場合を除いて通れない。専用通行帯の規定は束に未収録",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "roadway": {
+       "access": {
+        "value": "allowed",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "車両は車道を通る。"
+         }
+        ],
+        "note": "",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第二十二条第一項",
+          "quote": "道路標識等によりその最高速度が指定されている道路においてはその最高速度を",
+          "supports": "標識で指定された最高速度に従う。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第二十二条第一項",
+          "quote": "その他の道路においては政令で定める最高速度をこえる速度で進行してはならない",
+          "supports": "標識がなければ政令の法定最高速度。"
+         },
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第十一条第一項第一号",
+          "quote": "次に掲げる一般道路　六十キロメートル毎時",
+          "supports": "中央線・車両通行帯等がある一般道路は 60km/h。"
+         },
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第十一条第一項第二号",
+          "quote": "前号に掲げる一般道路以外の一般道路　三十キロメートル毎時",
+          "supports": "それ以外の一般道路は 30km/h。"
+         }
+        ],
+        "note": "道路の種類と標識で決まるため値は null とし、区間の規制速度（RoadSection.speedLimitKmh）に従う。施行令第十一条の区分は 2026-09-01 施行。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第二項",
+          "quote": "歩行者の側方を通過するときは、これとの間に安全な間隔を保ち、又は徐行しなければならない",
+          "supports": "車両は歩行者の側方を通過するとき安全な間隔か徐行が必要。"
+         }
+        ],
+        "note": "第18条第2項は歩行者の側方を通過する場面の義務で、歩行者が原則いない車道・自転車専用通行帯では常時の義務にならないため none とした。",
+        "confidence": "medium",
+        "choiceId": "ped_side_pass_18_2"
+       },
+       "position": {
+        "value": "any",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "自動車及び一般原動機付自転車（原動機付自転車のうち第二条第一項第十号イに該当するものをいう。以下同じ。）にあつては道路の左側に寄つて",
+          "supports": "自動車は左側に寄る（左側端ではない）。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第四項",
+          "quote": "から左の部分（以下「左側部分」という。）を通行しなければならない",
+          "supports": "左側部分を通る。"
+         }
+        ],
+        "note": "左側部分＝横断面の片側。「左側に寄って」は左側端（left_edge）ではないので any とした。",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      }
+     }
+    },
+    "av_l4": {
+     "status": {
+      "value": "permit_required",
+      "source": "law",
+      "evidence": [
+       {
+        "docId": "335AC0000000105",
+        "articlePath": "第七十五条の十二第一項",
+        "quote": "特定自動運行を行おうとする場所を管轄する公安委員会の許可を受けなければならない",
+        "supports": "特定自動運行は公安委員会の許可制。"
+       }
+      ],
+      "note": "",
+      "confidence": "high",
+      "choiceId": null
+     },
+     "vehicleMaxSpeedKmh": {
+      "value": null,
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 車体の上限速度の定めはない（使用条件で国土交通大臣が付す条件は束の外）",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "minAge": {
+      "value": null,
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 運転者がいないため年齢の定めは当たらない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "helmet": {
+      "value": "none",
+      "source": "unspecified",
+      "evidence": [],
+      "note": "条文外の一般的な扱い: 定めはない",
+      "confidence": "medium",
+      "choiceId": null
+     },
+     "zones": {
+      "sidewalk": {
+       "access": {
+        "value": "prohibited",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "車両は車道を通る。"
+         }
+        ],
+        "note": "道路外に出入りするための横断・駐停車のための通行（第十七条第一項ただし書）は扱わない。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "sidewalk_bike": {
+       "access": {
+        "value": "prohibited",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "指定部分も歩道の一部。車両は車道を通る。"
+         }
+        ],
+        "note": "",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "bike_lane": {
+       "access": {
+        "value": "prohibited",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 自転車専用通行帯は普通自転車の専用通行帯で、自動車は左折等の場合を除いて通れない。専用通行帯の規定は束に未収録",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       },
+       "position": {
+        "value": "any",
+        "source": "unspecified",
+        "evidence": [],
+        "note": "条文外の一般的な扱い: 通行できない区画のため該当なし",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      },
+      "roadway": {
+       "access": {
+        "value": "allowed",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第一項",
+          "quote": "と車道の区別のある道路においては、車道を通行しなければならない",
+          "supports": "車両は車道を通る。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第二条第一項第十七号の二",
+          "quote": "当該自動運行装置に係る使用条件で使用して当該自動運行装置を備えている自動車を運行すること",
+          "supports": "特定自動運行は自動車の運行の一形態なので車両の規定が及ぶ。"
+         }
+        ],
+        "note": "許可された特定自動運行計画の経路・時間帯（第七十五条の十二）の中に限る。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "conditions": [],
+       "requirements": [],
+       "speedLimitKmh": {
+        "value": null,
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第二十二条第一項",
+          "quote": "道路標識等によりその最高速度が指定されている道路においてはその最高速度を",
+          "supports": "標識で指定された最高速度に従う。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第二十二条第一項",
+          "quote": "その他の道路においては政令で定める最高速度をこえる速度で進行してはならない",
+          "supports": "標識がなければ政令の法定最高速度。"
+         },
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第十一条第一項第一号",
+          "quote": "次に掲げる一般道路　六十キロメートル毎時",
+          "supports": "中央線・車両通行帯等がある一般道路は 60km/h。"
+         },
+         {
+          "docId": "335CO0000000270",
+          "articlePath": "第十一条第一項第二号",
+          "quote": "前号に掲げる一般道路以外の一般道路　三十キロメートル毎時",
+          "supports": "それ以外の一般道路は 30km/h。"
+         }
+        ],
+        "note": "道路の種類と標識で決まるため値は null とし、区間の規制速度（RoadSection.speedLimitKmh）に従う。施行令第十一条の区分は 2026-09-01 施行。",
+        "confidence": "high",
+        "choiceId": null
+       },
+       "pedestrianDuty": {
+        "value": "none",
+        "source": "interpretation",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第二項",
+          "quote": "歩行者の側方を通過するときは、これとの間に安全な間隔を保ち、又は徐行しなければならない",
+          "supports": "車両は歩行者の側方を通過するとき安全な間隔か徐行が必要。"
+         }
+        ],
+        "note": "第18条第2項は歩行者の側方を通過する場面の義務で、歩行者が原則いない車道・自転車専用通行帯では常時の義務にならないため none とした。",
+        "confidence": "medium",
+        "choiceId": "ped_side_pass_18_2"
+       },
+       "position": {
+        "value": "any",
+        "source": "law",
+        "evidence": [
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十八条第一項",
+          "quote": "自動車及び一般原動機付自転車（原動機付自転車のうち第二条第一項第十号イに該当するものをいう。以下同じ。）にあつては道路の左側に寄つて",
+          "supports": "自動車は左側に寄る（左側端ではない）。"
+         },
+         {
+          "docId": "335AC0000000105",
+          "articlePath": "第十七条第四項",
+          "quote": "から左の部分（以下「左側部分」という。）を通行しなければならない",
+          "supports": "左側部分を通る。"
+         }
+        ],
+        "note": "左側部分＝横断面の片側。「左側に寄って」は左側端（left_edge）ではないので any とした。",
+        "confidence": "medium",
+        "choiceId": null
+       }
+      }
+     }
+    }
+   },
+   "carPassing": {
+    "appliesTo": [
+     "bicycle",
+     "escooter",
+     "escooter_sidewalk"
+    ],
+    "minLateralClearanceM": {
+     "value": null,
+     "source": "law",
+     "evidence": [
+      {
+       "docId": "335AC0000000105",
+       "articlePath": "第十八条第三項",
+       "quote": "十分な間隔がないときは",
+       "supports": "間隔は「十分な間隔」とだけあり数値はない。"
+      }
+     ],
+     "note": "第十八条第三項（2026-04-01 施行）。1m・1.5m などの目安は条文にない。",
+     "confidence": "high",
+     "choiceId": "side_pass_clearance"
+    },
+    "slowWhenClose": {
+     "value": {
+      "required": true,
+      "speedKmh": null
+     },
+     "source": "law",
+     "evidence": [
+      {
+       "docId": "335AC0000000105",
+       "articlePath": "第十八条第三項",
+       "quote": "間隔に応じた安全な速度で進行しなければならない",
+       "supports": "十分な間隔がないとき減速する義務。速度の数値はない。"
+      },
+      {
+       "docId": "335AC0000000105",
+       "articlePath": "第十八条第三項",
+       "quote": "車両（特定小型原動機付自転車等を除く。）は、当該車両と同一の方向に進行している特定小型原動機付自転車等（歩道又は自転車道を通行しているものを除く。）の右側を通過する場合",
+       "supports": "対象は同方向の特定小型原付・軽車両（自転車）で、歩道・自転車道を通るものは除く。義務を負うのは自動車など。"
+      }
+     ],
+     "note": "追い越す場合は除かれる（括弧書き）。通過される側はできる限り左側端に寄る（第十八条第四項）。",
+     "confidence": "high",
+     "choiceId": null
+    }
+   },
+   "interpretationChoices": [
+    {
+     "id": "bike_lane_is_roadway",
+     "question": "自転車専用通行帯は車道の一部（車両通行帯）か。束には専用通行帯の通行区分を定める条文がない。",
+     "chosen": "車道の一部として扱う。歩行者・遠隔操作型小型車は第十条第二項で通れず、自転車は第十七条第一項で通れる。",
+     "alternatives": [
+      {
+       "label": "束の条文からは決められないとして unspecified にする",
+       "changes": [
+        {
+         "path": "/mobilities/pedestrian/zones/bike_lane/access/source",
+         "value": "unspecified"
+        },
+        {
+         "path": "/mobilities/delivery_robot/zones/bike_lane/access/source",
+         "value": "unspecified"
+        },
+        {
+         "path": "/mobilities/bicycle/zones/bike_lane/access/source",
+         "value": "unspecified"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "escooter_bike_lane",
+     "question": "特定小型原付（通常・歩道モード）は自転車専用通行帯を通れるか。",
+     "chosen": "通れる（車道の一部であり、特定小型原付は自転車と同じく左側端を通る車両として扱う）。",
+     "alternatives": [
+      {
+       "label": "専用通行帯は普通自転車専用で、特定小型原付は通れない",
+       "changes": [
+        {
+         "path": "/mobilities/escooter/zones/bike_lane/access/value",
+         "value": "prohibited"
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/bike_lane/access/value",
+         "value": "prohibited"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bicycle_must_use_bike_lane",
+     "question": "自転車専用通行帯がある区間で、自転車・特定小型原付は車道の他の部分（自動車の車線）を通れるか。",
+     "chosen": "roadway も allowed のまま（専用通行帯の通行義務の条文は束にない）。",
+     "alternatives": [
+      {
+       "label": "専用通行帯がある区間では専用通行帯を通らなければならない（roadway を通れない）",
+       "changes": [
+        {
+         "path": "/mobilities/bicycle/zones/roadway/access/value",
+         "value": "prohibited"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bicycle_child_age",
+     "question": "第六十三条の四第一項第二号・施行令第二十六条第一号の「児童及び幼児」は何歳までか。また rider_age の maxAge は「以下」か「未満」か。",
+     "chosen": "児童・幼児を 13 歳未満（第十四条第三項。束に未収録）とし、maxAge を「以下」と読んで 12 とした。",
+     "alternatives": [
+      {
+       "label": "maxAge を「未満」と読む（13）",
+       "changes": [
+        {
+         "path": "/mobilities/bicycle/zones/sidewalk/conditions/1/maxAge",
+         "value": 13
+        },
+        {
+         "path": "/mobilities/bicycle/zones/sidewalk_bike/conditions/2/maxAge",
+         "value": 13
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sidewalk_bike_part_sign",
+     "question": "普通自転車通行指定部分の標示があるだけで、歩道通行の条件（第六十三条の四第一項第一号の標識等）を満たすか。",
+     "chosen": "満たすとして sidewalk_bike_part を条件に加えた（指定部分は歩道通行可の場所に設けられる）。",
+     "alternatives": [
+      {
+       "label": "指定部分の標示だけでは足りず、歩道通行可の標識が要る",
+       "changes": [
+        {
+         "path": "/mobilities/bicycle/zones/sidewalk_bike/conditions/0/sign",
+         "value": "bicycle_sidewalk_ok"
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/sidewalk_bike/conditions/1/sign",
+         "value": "bicycle_sidewalk_ok"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "duty_enum_mapping",
+     "question": "「徐行し、歩行者を妨げるときは一時停止」を pedestrianDuty の enum のどれにするか。指定部分ではただし書で歩行者がいなければ徐行不要。",
+     "chosen": "歩道は slow（徐行の上限と譲りの両方がシミュレーションに効く）、指定部分は stop_when_obstructing（常時の徐行上限なし・譲りあり）。",
+     "alternatives": [
+      {
+       "label": "歩道も stop_when_obstructing（条文の語に合わせる）",
+       "changes": [
+        {
+         "path": "/mobilities/bicycle/zones/sidewalk/pedestrianDuty/value",
+         "value": "stop_when_obstructing"
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/sidewalk/pedestrianDuty/value",
+         "value": "stop_when_obstructing"
+        }
+       ]
+      },
+      {
+       "label": "指定部分も slow（ただし書を無視して常に徐行）",
+       "changes": [
+        {
+         "path": "/mobilities/bicycle/zones/sidewalk_bike/pedestrianDuty/value",
+         "value": "slow"
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/sidewalk_bike/pedestrianDuty/value",
+         "value": "slow"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "escooter_sidewalk_sign",
+     "question": "特例特定小型原付の歩道通行を認める「道路標識等」は普通自転車歩道通行可の標識と同じか。",
+     "chosen": "同じ標識（bicycle_sidewalk_ok）で認められると読んだ。",
+     "alternatives": [
+      {
+       "label": "別の標識なので、bicycle_sidewalk_ok だけの区間では通れない",
+       "changes": [
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/sidewalk/access/value",
+         "value": "prohibited"
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/sidewalk_bike/access/value",
+         "value": "prohibited"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sidewalk_6kmh_as_zone_limit",
+     "question": "施行規則第五条の六の二第二項の 6km/h は区画（歩道）の速度上限か、車体の構造の要件か。",
+     "chosen": "車体の構造の要件（vehicleMaxSpeedKmh = 6）。歩道の speedLimitKmh は null。",
+     "alternatives": [
+      {
+       "label": "歩道の速度上限としても 6 を入れる",
+       "changes": [
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/sidewalk/speedLimitKmh/value",
+         "value": 6
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/sidewalk_bike/speedLimitKmh/value",
+         "value": 6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "robot_yield_enum",
+     "question": "遠隔操作型小型車の「歩行者に進路を譲らなければならない」を enum のどれにするか。",
+     "chosen": "no_obstruct",
+     "alternatives": [
+      {
+       "label": "stop_when_obstructing（譲るために止まる）",
+       "changes": [
+        {
+         "path": "/mobilities/delivery_robot/zones/sidewalk/pedestrianDuty/value",
+         "value": "stop_when_obstructing"
+        },
+        {
+         "path": "/mobilities/delivery_robot/zones/sidewalk_bike/pedestrianDuty/value",
+         "value": "stop_when_obstructing"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "left_edge_with_lanes",
+     "question": "第十八条第一項の「左側端に寄って」は「車両通行帯の設けられた道路を通行する場合を除き」とされる。車両通行帯のある道路（丸の内の多く）や自転車専用通行帯の中での位置をどうするか。",
+     "chosen": "車道では left_edge（通行帯の規定でも一番左を通るため）、自転車専用通行帯の中では any。",
+     "alternatives": [
+      {
+       "label": "車両通行帯のある道路では位置の定めなし（roadway も any）",
+       "changes": [
+        {
+         "path": "/mobilities/bicycle/zones/roadway/position/value",
+         "value": "any"
+        },
+        {
+         "path": "/mobilities/escooter/zones/roadway/position/value",
+         "value": "any"
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/roadway/position/value",
+         "value": "any"
+        }
+       ]
+      },
+      {
+       "label": "自転車専用通行帯の中でも左側端",
+       "changes": [
+        {
+         "path": "/mobilities/bicycle/zones/bike_lane/position/value",
+         "value": "left_edge"
+        },
+        {
+         "path": "/mobilities/escooter/zones/bike_lane/position/value",
+         "value": "left_edge"
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/bike_lane/position/value",
+         "value": "left_edge"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ped_side_pass_18_2",
+     "question": "第十八条第二項（歩行者の側方を通過するときは安全な間隔か徐行）を車道・自転車専用通行帯の pedestrianDuty に入れるか。",
+     "chosen": "none（歩行者は原則その区画にいないため常時の義務にしない）。",
+     "alternatives": [
+      {
+       "label": "slow（側方通過の義務を徐行として常にかける）",
+       "changes": [
+        {
+         "path": "/mobilities/bicycle/zones/bike_lane/pedestrianDuty/value",
+         "value": "slow"
+        },
+        {
+         "path": "/mobilities/bicycle/zones/roadway/pedestrianDuty/value",
+         "value": "slow"
+        },
+        {
+         "path": "/mobilities/escooter/zones/bike_lane/pedestrianDuty/value",
+         "value": "slow"
+        },
+        {
+         "path": "/mobilities/escooter/zones/roadway/pedestrianDuty/value",
+         "value": "slow"
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/bike_lane/pedestrianDuty/value",
+         "value": "slow"
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/roadway/pedestrianDuty/value",
+         "value": "slow"
+        },
+        {
+         "path": "/mobilities/car/zones/roadway/pedestrianDuty/value",
+         "value": "slow"
+        },
+        {
+         "path": "/mobilities/av_l4/zones/roadway/pedestrianDuty/value",
+         "value": "slow"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "escooter_roadway_speed",
+     "question": "特定小型原付の車道・自転車専用通行帯の速度上限を、施行令第十一条の原付 30km/h とするか、自動車と同じく区間の規制速度（null）とするか。",
+     "chosen": "30（条文から直接読める。標識でより低い区間はそちら）。",
+     "alternatives": [
+      {
+       "label": "null（区間の規制速度に従う）",
+       "changes": [
+        {
+         "path": "/mobilities/escooter/zones/roadway/speedLimitKmh/value",
+         "value": null
+        },
+        {
+         "path": "/mobilities/escooter/zones/bike_lane/speedLimitKmh/value",
+         "value": null
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/roadway/speedLimitKmh/value",
+         "value": null
+        },
+        {
+         "path": "/mobilities/escooter_sidewalk/zones/bike_lane/speedLimitKmh/value",
+         "value": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "side_pass_clearance",
+     "question": "第十八条第三項の「十分な間隔」は何メートルか（条文に数値の定めはない）",
+     "chosen": "数値の定めなし（null）。シミュレーションでは仮定として 1.0m とみなす",
+     "alternatives": [
+      {
+       "label": "十分な間隔を 1.5m とみなす",
+       "changes": [
+        {
+         "path": "/carPassing/minLateralClearanceM/value",
+         "value": 1.5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sidewalk_bike_speed",
+     "question": "普通自転車通行指定部分での時速6km以下の上限は、ただし書き（歩行者がいないときは安全な速度で進める）があっても区画の上限として扱うか。",
+     "chosen": "6 km/h を上限とする（歩行者がいる状態を基本として扱う）",
+     "alternatives": [
+      {
+       "label": "ただし書きを優先し、指定部分では上限を置かない",
+       "changes": [
+        {
+         "path": "/mobilities/bicycle/zones/sidewalk_bike/speedLimitKmh",
+         "value": null
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "outOfScope": [
+    "罰則・反則金（道路交通法第百二十五条、施行令第四十五条・別表第六）",
+    "自転車道（道路交通法第十七条第三項・第六十三条の三）。区画に自転車道がないため",
+    "路側帯の通行（道路交通法第十七条の三）。区画に路側帯がないため",
+    "交差点での右折方法（道路交通法第三十四条第三項）",
+    "並進（道路交通法第六十三条の五）",
+    "車体の大きさの基準（施行規則第一条の二の二第一号・第九条の二の二・第一条の六第一号、保安基準）",
+    "遠隔操作型小型車の届出事項・標識・非常停止装置、特定自動運行の許可申請事項・主任者・遵守事項",
+    "道路の設計（施行令第一条の二の路側帯・車両通行帯の幅員）",
+    "警察官等の指示で歩道通行が禁止される場合（第十七条の二第一項・第六十三条の四第一項のただし書）",
+    "第六十三条の四第一項ただし書き（警察官等が歩道を通行してはならない旨を指示したとき）は個別の指示なので、横断面の規則としては扱わない。"
+   ],
+   "openQuestions": [
+    "第十条第三項（歩行者等は普通自転車通行指定部分をできるだけ避ける努力義務）が束にない。歩行者・ロボットの sidewalk_bike を allowed としたが、避ける行動は表せない。",
+    "自転車専用通行帯の通行区分（誰が通れ、誰が通らなければならないか）を定める条文と、特例特定小型原付・普通自転車の歩道通行の標識の様式（標識令）が束にない。",
+    "最高速度の標識に「自動車・原付」などの補助標識があるとき自転車に及ぶかは区間ごとの確認が要る。",
+    "普通自転車通行指定部分がある歩道で、自転車が指定部分以外（歩行者用部分）を通れないことは、区画ごとの許可では表せない（sidewalk は条件つきのまま）。",
+    "特例特定小型原付の要件（第十七条の二第一項第三号）は束に収録されていない（law-articles.json にない）。",
+    "「有効幅員」の測り方（植樹帯や電柱などを除いた幅か）が条文からは分からない。min_width は歩道の歩行に使える有効幅として当てはめた。",
+    "普通自転車通行指定部分がある歩道で、3メートルを歩道全体の有効幅員で判定するのか、指定部分を除いた幅で判定するのかが分からない。歩道全体（zone: sidewalk）で表した。",
+    "新設の第一号の二と6km/hの上限は普通自転車についての規定で、特例特定小型原動機付自転車（escooter_sidewalk）の歩道通行の条件には直接及ばないと見て、escooter_sidewalk の値は変えていない。準用の規定があるかは入力の条文からは確かめられない。"
+   ]
+  },
+  "changedPaths": [
+   "/mobilities/bicycle/zones/sidewalk/access",
+   "/mobilities/bicycle/zones/sidewalk/speedLimitKmh",
+   "/mobilities/bicycle/zones/sidewalk/pedestrianDuty",
+   "/mobilities/bicycle/zones/sidewalk_bike/access",
+   "/mobilities/bicycle/zones/sidewalk_bike/position",
+   "/mobilities/bicycle/zones/sidewalk_bike/speedLimitKmh",
+   "/mobilities/bicycle/zones/sidewalk_bike/pedestrianDuty"
+  ]
+ },
+ "meta": {
+  "provider": "claude-cli",
+  "model": "claude-opus-5-5",
+  "createdAt": "2026-11-07T17:11:55.741Z"
+ },
+ "order": 2
+}
