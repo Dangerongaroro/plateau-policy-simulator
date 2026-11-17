@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# 1MB を超える画面のデータは Git に入れない（Tools/edo/ のスクリプトで作り直せる）
+public/data/terrain.bin

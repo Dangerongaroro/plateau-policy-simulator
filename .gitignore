@@ -19,3 +19,6 @@ Data/plateau_bunkyo/
 
 # 江戸切絵図のタイルのキャッシュ（Tools/build_edo_overlay.py が作る）
 Data/edo_tiles/
+
+# Python のキャッシュ
+__pycache__/

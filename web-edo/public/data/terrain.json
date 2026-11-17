@@ -1,0 +1,1 @@
+{"east":139.77,"filledCells":834,"format":"Int16 little-endian, cm, row 0 = north, col 0 = west","geoidM":36.9846,"height":834,"heightRef":"標高（東京湾平均海面）。楕円体高にするには geoidM を足す","maxM":29.18,"minM":-0.62,"north":35.716,"source":"3D都市モデル（Project PLATEAU）文京区（2025年度）地形（dem）","south":35.701,"stepM":2.0,"west":139.75,"width":905}
