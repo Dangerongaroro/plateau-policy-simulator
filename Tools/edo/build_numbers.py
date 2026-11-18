@@ -50,7 +50,7 @@ GRAY_BLOCKS = [
 METRICS = [
     ("meanHeightM", "建物の平均の高さ", "m", "建物の計測した高さの平均", "高い"),
     ("medianStoreys", "建物の階数（中央値）", "階", "地上の階数の中央値", "多い"),
-    ("coverage", "建物の足元が占める割合", "%", "区域の面積に対する、建物の屋根の外形の面積の割合（地図を細かいます目に分け、ます目の中心が建物の中にあるかで数えた）", "大きい"),
+    ("coverage", "建物が建っている面積の割合", "%", "区域の面積に対する、建物の屋根の外形の面積の割合（地図を細かいます目に分け、ます目の中心が建物の中にあるかで数えた）", "大きい"),
     ("notFireproofShare", "「耐火」でない建物の割合（準耐火造を含む）", "%", "耐火の種類が「準耐火造」「その他」の棟数の割合（「不明」は除く）", "大きい"),
     ("otherStructShare", "耐火・準耐火造のどちらでもない建物の割合", "%", "耐火の種類が「その他」の棟数の割合（「不明」は除く）", "大きい"),
     ("narrowRoadShare", "幅4m未満の道の割合", "%", "道の中心線の延長のうち、幅4m未満の割合（道は近い区域に割り当てる）", "大きい"),
@@ -396,8 +396,8 @@ def write_numbers_md(n):
     c, ct = n["classify"], n["courseTotal"]
     L += ["", f"## 立ち寄り点の周り（半径 {n['placeRadiusM']}m）", "",
           "- 位置は `web-edo/src/config/course.json`（「あたり」の推定）。区域の割合ではなく、場所の様子を示す値。",
-          f"- コース全体：幅4m未満の道の割合 {ct['narrowRoadShare']}%（切れ端を除くと {ct['narrowRoadShareNoSpur']}%）、建物の足元が占める割合 {ct['coverage']}%、地面の標高 {ct['elevMinM']}〜{ct['elevMaxM']}m。",
-          "", "| 立ち寄り点 | 標高（点） | 標高の幅 | 幅4m未満の道の割合（切れ端を除く） | 建物の足元が占める割合 | 白・灰色・赤の区画の跡の割合 |", "|---|---:|---|---:|---:|---|"]
+          f"- コース全体：幅4m未満の道の割合 {ct['narrowRoadShare']}%（切れ端を除くと {ct['narrowRoadShareNoSpur']}%）、建物が建っている面積の割合 {ct['coverage']}%、地面の標高 {ct['elevMinM']}〜{ct['elevMaxM']}m。",
+          "", "| 立ち寄り点 | 標高（点） | 標高の幅 | 幅4m未満の道の割合（切れ端を除く） | 建物が建っている面積の割合 | 白・灰色・赤の区画の跡の割合 |", "|---|---:|---|---:|---:|---|"]
     for p in n["places"]:
         zz = p["zoneShare"]
         L.append(f"| {p['name']} | {p['elevationM']}m | {p['elevMinM']}〜{p['elevMaxM']}m | {p['narrowRoadShare']}%（{p['narrowRoadShareNoSpur']}%） | {p['coverage']}% | {zz['buke']}%・{zz['machi']}%・{zz['jisha']}% |")

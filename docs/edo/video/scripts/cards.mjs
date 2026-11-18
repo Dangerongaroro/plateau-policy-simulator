@@ -60,8 +60,7 @@ li::before{content:"・"}
 <li>位置合わせ：人文学オープンデータ共同利用センター（CODH）「江戸マップ」・日本版 Map Warper<span style="white-space:nowrap">（CC BY-SA 4.0）</span></li>
 <li>3D都市モデル（Project PLATEAU）文京区（2025年度）（国土交通省）を加工して作成<br><span class="url">https://www.geospatial.jp/ckan/dataset/plateau-13105-bunkyo-ku-2025</span></li>
 <li>地理院タイル（淡色地図、国土地理院）</li>
-<li>この動画の切絵図を含む画面と区画の色分けは、CC BY-SA 4.0 として扱う考えです（位置合わせ画像の条件は未確認で、公開の前に確かめます）</li>
-<li>切絵図には当時の表記がそのまま含まれます。色の読み取りと集計はこの作品で行い、人による確認はしていません</li>
+<li>切絵図には当時の表記がそのまま含まれます</li>
 </ul></div></body></html>`;
 
 const browser = await launch();

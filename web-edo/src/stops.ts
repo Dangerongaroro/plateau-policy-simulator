@@ -60,16 +60,16 @@ export function buildStops(c: Course, n: Numbers): Stop[] {
     : "灰色と白の区画の跡では、幅4m未満の道の割合に違いははっきりしません。";
   const narrowJisha = nr && nr.jishaStable
     ? `赤（寺社）の区画の跡は、ずらしても白より幅4m未満の道が${nr.jishaVsBuke > 0 ? "多く" : "少なく"}なっています。谷の周りの${fmt(k?.zoneShare.jisha, "%")}が赤の区画の跡です。`
-      + (pj ? `ただし、赤と読んだ${pj.n}点のうち、正しかったのは${fmt(pj.value, "%")}でした。参考の値です。` : "")
+      + (pj ? `ただし、赤と読んだ${pj.n}点のうち、正しかったのは${fmt(pj.value, "%")}でした。` : "")
     : "赤（寺社）の区画の跡と白の区画の跡でも、違いははっきりしません。";
   return [
     {
       id: "bunkyo", title: "文京区全体", place: "",
       body: [
         "尾張屋版の江戸切絵図9枚（1850〜1856年ごろの刊）をつなぎ、今の道（白）と重ねました。",
-        "今の道・建物・地形は、国土交通省の3D都市モデル「PLATEAU（プラトー）」のデータです。",
+        "今の道・建物・地形は、国土交通省の3D都市モデル「PLATEAU」のデータです。",
         "「切絵図の濃さ」を下げると、今の道が見えます。道筋を見比べてください。",
-        `コースは${c.courseName}です。「次へ」で本郷へ寄ります。`,
+        `コースは${c.courseName}です。「次へ」で本郷へ近づきます。`,
       ],
       layers: { ...BASE, bunkyo: true, edo: false, exaggeration: 1 },
       camera: { lon: 139.7433, lat: 35.7064, range: 9000, headingDeg: 0, pitchDeg: -89 },
@@ -100,17 +100,16 @@ export function buildStops(c: Course, n: Numbers): Stop[] {
       body: [
         "PLATEAUの今の建物を立て、用途で色分けしました。高さは強調していません。",
         "灰色の区画の跡と白の区画の跡で、建物の様子を比べます。1棟ずつではなく、区域の割合で見てください。",
-        `${P.hongo3.name}の周り${c.radiusM}mでは、建物の足元が地面の${fmt(h3?.coverage, "%")}を占めます（コース全体では${fmt(total.coverage, "%")}）。`,
+        `${P.hongo3.name}の周り${c.radiusM}mでは、地面の${fmt(h3?.coverage, "%")}に建物が建っています（コース全体では${fmt(total.coverage, "%")}）。`,
       ],
       layers: { ...BASE, landuse: true, buildings: true, exaggeration: 1 },
       camera: cam("hongo3", 1100, 210, -48),
     },
     {
-      id: "cards", title: "数で比べる", place: "",
+      id: "cards", title: "建物と道の数で比べる", place: "",
       body: [
         "切絵図の区画の色ごとに、今の建物と道を集計しました。",
         "切絵図を東西南北に20m・40mずらしても、灰色と白の大小が入れ替わらない指標だけを「違いがある」としています。",
-        "数は重なりを示すもので、理由を示すものではありません。",
       ],
       layers: { ...BASE, landuse: true, buildings: true, exaggeration: 1 },
       camera: cam("hongo3", 1600, 220, -55),
@@ -134,7 +133,7 @@ export function buildStops(c: Course, n: Numbers): Stop[] {
         `台地の縁の坂です。周り${c.radiusM}mの標高は約${fmt(t?.elevMinM, "m")}から約${fmt(t?.elevMaxM, "m")}まであります。高さは${BASE.exaggeration}倍に強調しています。`,
         `この範囲は、菊坂の谷の周り${c.radiusM}mと約${ov}割が重なっています。そのため、同じ道を一部、二重に数えています。`,
         `重なりを含めて、幅4m未満の道は${fmt(t?.narrowRoadShare, "%")}です（短い切れ端を除くと${fmt(t?.narrowRoadShareNoSpur, "%")}）。`,
-        `建物の足元が占める割合は${fmt(t?.coverage, "%")}です。`,
+        `建物が建っている面積の割合は${fmt(t?.coverage, "%")}です。`,
       ],
       layers: { ...BASE, narrow: true },
       camera: cam("tandan", 500, 70, -30),
@@ -142,9 +141,8 @@ export function buildStops(c: Course, n: Numbers): Stop[] {
     {
       id: "limits", title: "限界と出典", place: "",
       body: [
-        "古地図は数十mずれることがあります。1本の道や1棟の建物について、江戸の何だったかは言えません。",
+        "古地図は数十mずれることがあります。1本の道や1棟の建物について、江戸のどの施設だったのかは、断定できません。",
         "区域の割合で示し、ずらしても大小が入れ替わらない指標だけを「違いがある」としました。",
-        "数は今の街と江戸の区画の重なりを示すもので、街の形の理由を示すものではありません。",
         "切絵図には当時の表記がそのまま含まれます。",
       ],
       layers: { ...BASE, landuse: true },

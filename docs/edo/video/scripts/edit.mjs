@@ -22,17 +22,18 @@ const T = (expr) => {
   return base + (m[2] ? Number(m[2]) : 0);
 };
 // 場面ごとの切り出し：[始まりの印, 終わりの印, 画面での長さ（秒。null は残り）, "cut"＝前の切れ目で地図の読み込みの待ちを省いた]
+// 施主の校正（2026-11-18）：字幕 2・12・20・24・31 を消したので、場面 1 の最初を 17.8 秒にし、場面 5 は幅4m未満の道のカードで終え、場面 8 は出典とライセンスの画面を見せない
 // 字幕が数値や物を言う時刻に、それが画面に出るよう並べた（場面 5 は字幕 3＝足元のカード、4＝防火地域のカード、5＝幅4m未満の道のカード）
 const CLICK = (n) => [`s${n}_click-0.6`, `s${n}_click+0.2`, 0.8];
 const EDL = {
-  1: { pieces: [["s1_ready", "s1_fade", 22.4], ["s1_fade", "s1_end", null]] },
+  1: { pieces: [["s1_ready", "s1_fade", 17.8], ["s1_fade", "s1_end", null]] },
   2: { pieces: [CLICK(2), ["s2_ready", "s2_end", null, "cut"]], gap: ["s2_click+0.2", "s2_ready"] },
   3: { pieces: [CLICK(3), ["s3_ready", "s3_end", null, "cut"]], gap: ["s3_click+0.2", "s3_ready"] },
   4: { pieces: [CLICK(4), ["s4_ready", "s4_end", null, "cut"]], gap: ["s4_click+0.2", "s4_ready"] },
-  5: { pieces: [CLICK(5), ["s5_ready", "s5_cards", 3.4, "cut"], ["s5_cards", "s5_cov", 6.6], ["s5_cov", "s5_fire", 6.6], ["s5_fire", "s5_narrow", 5.6], ["s5_narrow", "s5_top", 4.6], ["s5_top", "s5_end", null]], gap: ["s5_click+0.2", "s5_ready"] },
+  5: { pieces: [CLICK(5), ["s5_ready", "s5_cards", 3.4, "cut"], ["s5_cards", "s5_cov", 6.6], ["s5_cov", "s5_fire", 6.6], ["s5_fire", "s5_narrow", 5.6], ["s5_narrow", "s5_top-1.5", null]], gap: ["s5_click+0.2", "s5_ready"] },
   6: { pieces: [CLICK(6), ["s6_ready", "s6_jisha", 11.6, "cut"], ["s6_jisha", "s6_end", null]], gap: ["s6_click+0.2", "s6_ready"] },
   7: { pieces: [CLICK(7), ["s7_ready", "s7_end", null, "cut"]], gap: ["s7_click+0.2", "s7_ready"] },
-  8: { pieces: [CLICK(8), ["s8_ready", "s8_notice", 7.5, "cut"], ["s8_notice", "s8_lic", 3.6], ["s8_lic", "s8_end", null]], gap: ["s8_click+0.2", "s8_ready"] },
+  8: { pieces: [CLICK(8), ["s8_ready", "s8_notice", 7.5, "cut"], ["s8_notice", "s8_end", null]], gap: ["s8_click+0.2", "s8_ready"] },
 };
 
 // ---- 省略の注記（画像）。アプリの倍率の札（地図の左上）と重ならないよう、その下に置く ----

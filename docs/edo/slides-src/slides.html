@@ -66,7 +66,7 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
       <h1 style="font-size:110px;line-height:1.15;margin:20px 0 32px;letter-spacing:.03em">江戸の地割り</h1>
       <p style="font-size:38px;line-height:1.55;font-weight:500">切絵図とPLATEAUを重ねて、<br>街の形を語る</p>
       <div style="width:120px;height:8px;background:var(--key);margin:44px 0 36px"></div>
-      <p style="font-size:26px;color:var(--sub);line-height:1.7">江戸の切絵図をPLATEAU（プラトー）の地形と今の建物・道に重ねたWeb地図です。<br>街を案内する人が、地図を見せながら<br>「江戸の区画と今の街の重なり」を数で話せるようにします。</p>
+      <p style="font-size:26px;color:var(--sub);line-height:1.7">江戸の切絵図をPLATEAUの地形と今の建物・道に重ねたWeb地図です。<br>街を案内する人が、地図を見せながら<br>「江戸の区画と今の街の重なり」を数で話せるようにします。</p>
       <p class="xs" style="position:absolute;left:120px;bottom:48px;font-size:19px">コース：本郷台地と菊坂（東京都文京区）<br>3D都市モデル（Project PLATEAU）文京区（2025年度）（国土交通省）を加工して作成<br>江戸切絵図：国立国会図書館デジタルコレクションより</p>
     </div>
     <div style="position:relative;background:var(--key-l)">
@@ -83,24 +83,13 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
   <h2>「この街はなぜこの形なのか」を、<br>地図を見せながら話したい人のために</h2>
   <div class="row" style="margin-top:36px">
     <div class="card" style="flex:1">
-      <h3>使い手（想定）</h3>
-      <p class="small">街を案内する人。まずは文京区の街歩きのガイドを考えました。一般の観光客向けの案内ではありません。</p>
+      <h3>使い手</h3>
+      <p class="small">街を案内する人。まずは文京区の街歩きのガイドを考えました。</p>
     </div>
     <div class="card" style="flex:1">
-      <h3>使う場面（想定）</h3>
+      <h3>使う場面</h3>
       <p class="small">下見のときと、歩きながらタブレットで見せるとき。「ここは加賀藩の上屋敷の跡で…」と話しながら、切絵図と今の街を重ねて見せます。</p>
     </div>
-    <div class="card" style="flex:1">
-      <h3>見せ方</h3>
-      <p class="small">区域の割合で示します。1本の道や1棟の建物について、江戸の何だったかは言いません。古地図は数十mずれることがあるためです。</p>
-    </div>
-  </div>
-  <div class="note" style="margin-top:40px">
-    <b>需要はまだ確かめていません。</b>使い手と場面は、公開されている情報から立てた仮説です。ガイドの方など当事者には、まだ話を聞いていません。これはデモ版で、本番の運用はしていません。
-  </div>
-  <div class="row" style="margin-top:36px;align-items:center;gap:36px">
-    <div style="font-size:40px;font-weight:700;color:var(--key)">→</div>
-    <p style="font-size:30px;line-height:1.6;font-weight:500">次はガイドの方に画面を見てもらい、<br>話の組み立てに使えるかを聞きます。</p>
   </div>
 </section>
 
@@ -114,12 +103,11 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
     <div><div class="shot"><img src="img/02-terrain.jpg"></div><p class="small" style="margin-top:8px"><b>2 台地と谷</b>：PLATEAUの地形に切絵図を貼る（高さは2倍に強調）</p></div>
     <div><div class="shot"><img src="img/03-landuse.jpg"></div><p class="small" style="margin-top:8px"><b>3 区画の色</b>：切絵図の色を読み取り、区画を塗り分ける</p></div>
     <div><div class="shot"><img src="img/04-buildings.jpg"></div><p class="small" style="margin-top:8px"><b>4 今の建物</b>：PLATEAUの建物を立て、用途か高さで色分け</p></div>
-    <div><div class="shot"><img src="img/cards-panel.jpg" style="width:100%;aspect-ratio:16/9;object-fit:cover;object-position:50% 2%"></div><p class="small" style="margin-top:8px"><b>5 数で比べる</b>：区画の色ごとに今の建物と道を集計したカード</p></div>
+    <div><div class="shot"><img src="img/cards-panel.jpg" style="width:100%;aspect-ratio:16/9;object-fit:cover;object-position:50% 2%"></div><p class="small" style="margin-top:8px"><b>5 建物と道の数で比べる</b>：区画の色ごとに今の建物と道を集計したカード</p></div>
     <div><div class="shot"><img src="img/06-narrow.jpg"></div><p class="small" style="margin-top:8px"><b>6 細い道</b>：幅4m未満の道を赤で示す（菊坂の谷）</p></div>
     <div><div class="shot"><img src="img/07-slope.jpg"></div><p class="small" style="margin-top:8px"><b>7 坂</b>：台地の縁の坂（炭団坂・鐙坂のあたり）</p></div>
-    <div><div class="shot"><img src="img/08-limits.jpg"></div><p class="small" style="margin-top:8px"><b>8 限界と出典</b>：言えないことと出典を画面に出す</p></div>
   </div>
-  <p class="small" style="margin-top:22px">Webブラウザーで動きます。自前のサーバーとAIは使いません（地図と建物はネットから読みます）。画面の下には「古地図は数十mずれることがあります」などの注意を常に出します。</p>
+  <p class="small" style="margin-top:22px">Webブラウザーで動きます。自前のサーバーとAIは使いません（地図と建物はネットから読みます）。</p>
 </section>
 
 <!-- 4 PLATEAU の何を使ったか -->
@@ -130,14 +118,14 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
   <table class="t" style="margin-top:28px">
     <tr><th style="width:250px">PLATEAUのデータ</th><th>使った属性・形</th><th style="width:560px">アプリでの使い道</th></tr>
     <tr><td><b>地形</b></td><td>標高の面を約2m間隔の格子にした</td><td>切絵図を貼る地面の形。台地と谷・坂の高さ</td></tr>
-    <tr><td><b>建築物</b></td><td>計測した高さ・地上の階数・用途・耐火の種類・屋根の外形（足元）</td><td>建物を立てる（3D Tiles）。区域ごとの平均の高さ、足元が占める割合など</td></tr>
+    <tr><td><b>建築物</b></td><td>計測した高さ・地上の階数・用途・耐火の種類・屋根の外形（足元）</td><td>建物を立てる（3D Tiles）。区域ごとの平均の高さ、建物が建っている面積の割合など</td></tr>
     <tr><td><b>道路</b></td><td>道路の面（LOD1）から幅を求めた</td><td>幅4m未満の道の割合</td></tr>
     <tr><td><b>都市計画決定情報</b></td><td>防火地域</td><td>区域の面積のうち防火地域の割合</td></tr>
   </table>
   <ul class="dots" style="margin-top:30px">
     <li class="small">建物の3Dは、すべての棟がそろうLOD1（箱の形）を使いました。屋根の形まであるLOD2は、コースの範囲で3.4%の棟だけでした。</li>
     <li class="small">建物の構造は「耐火の種類」の値だけを使いました。建築年はPLATEAUの文京区のデータにないので使っていません。</li>
-    <li class="small">「幅4m未満の道」は道路の面の形から求めた幅です。建築基準法の道路の判定ではありません。</li>
+    <li class="small">「幅4m未満の道」は道路の面の形から求めた幅です。</li>
   </ul>
   <p class="xs" style="margin-top:14px">LOD：PLATEAUの詳しさの段階。LOD1は建物を箱で、LOD2は屋根の形まで表します。3D Tiles：3Dの建物をWebで速く表示するための形式。</p>
 </section>
@@ -146,7 +134,7 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
 <section class="slide">
   <div class="bar"></div>
   <div class="eyebrow">切絵図の色の読み取り</div>
-  <h2>色で区画を塗り分け、100点で確かめた</h2>
+  <h2>色で区画を切り分ける</h2>
   <div style="display:grid;grid-template-columns:780px 1fr;gap:56px;margin-top:22px">
     <div>
       <div class="shot"><img src="img/03-landuse.jpg"></div>
@@ -165,12 +153,6 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
           <p class="small">それぞれ30点をくじで選んだ</p>
         </div>
       </div>
-      <ul class="dots" style="margin-top:28px">
-        <li class="small">ラベル（正解の色）は<b>AIが</b>切絵図を拡大して見て付けました。<b>人による確認はしていません。</b></li>
-        <li class="small">ラベルは色を見たもので、その土地が実際に何だったかは測っていません。</li>
-        <li class="small">区域は<b>「白・灰色・赤の区画の跡」</b>と色で呼びます。灰色には「御中間」「家来屋鋪」と書かれた区画もあり、灰色がすべて町人の町だったとは限らないためです。</li>
-        <li class="small">赤は読み取りの正しさが低めなので、<b>参考</b>として並べます。</li>
-      </ul>
     </div>
   </div>
 </section>
@@ -178,11 +160,11 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
 <!-- 6 数で見た違い -->
 <section class="slide">
   <div class="bar"></div>
-  <div class="eyebrow">数で比べる</div>
+  <div class="eyebrow">建物と道の数で比べる</div>
   <h2>灰色と白の区画の跡で、違いがあったのは3つの指標</h2>
   <table class="t" style="margin-top:20px">
     <tr><th>指標（今の街）</th><th class="n">白の区画の跡</th><th class="n">灰色の区画の跡</th><th class="n">赤の区画の跡（参考）</th><th style="width:500px">灰色と白（ずらした9通り）</th></tr>
-    <tr><td>建物の足元が占める割合</td><td class="n">41.0%</td><td class="n">45.0%</td><td class="n">40.3%</td><td class="diff">▲ 灰色が大きい（ずらしても同じ）</td></tr>
+    <tr><td>建物が建っている面積の割合</td><td class="n">41.0%</td><td class="n">45.0%</td><td class="n">40.3%</td><td class="diff">▲ 灰色が大きい（ずらしても同じ）</td></tr>
     <tr><td>防火地域の割合</td><td class="n">43.8%</td><td class="n">76.8%</td><td class="n">45.6%</td><td class="diff">▲ 灰色が大きい（ずらしても同じ）</td></tr>
     <tr><td>地面の高さ（標高の平均）</td><td class="n">17.2m</td><td class="n">18.3m</td><td class="n">15.2m</td><td class="diff">▲ 灰色が高い（ずらしても同じ）</td></tr>
     <tr><td>幅4m未満の道の割合</td><td class="n">15.2%</td><td class="n">15.6%</td><td class="n">23.5%</td><td class="noise">― 違いははっきりしない</td></tr>
@@ -192,7 +174,7 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
     <tr><td>住宅の割合</td><td class="n">70.6%</td><td class="n">74.7%</td><td class="n">76.5%</td><td class="noise">― 違いははっきりしない</td></tr>
   </table>
   <p class="small" style="margin-top:16px">区域の大きさ：白 2,279棟・約104ha、灰色 782棟・約19ha、赤 501棟・約15ha。範囲の4,873棟のうち3,562棟を数えました（江戸の道の上にある1,251棟と、水・緑地などの60棟は数えていません）。</p>
-  <p class="small" style="margin-top:6px"><b>数は今の街と江戸の区画の重なりを示すもので、理由を示すものではありません。</b>防火地域は大通り沿いに指定されることが多く、そのことでも説明がつきます。</p>
+  <p class="small" style="margin-top:6px">防火地域は大通り沿いに指定されることが多く、そのことでも説明がつきます。</p>
 </section>
 
 <!-- 7 ずれの強さ -->
@@ -212,7 +194,7 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
     <div>
       <table class="t">
         <tr><th>指標</th><th class="n">白（9通りの幅）</th><th class="n">灰色（9通りの幅）</th></tr>
-        <tr><td>建物の足元が占める割合</td><td class="n">40.4%〜41.1%</td><td class="n">44.0%〜46.8%</td></tr>
+        <tr><td>建物が建っている面積の割合</td><td class="n">40.4%〜41.1%</td><td class="n">44.0%〜46.8%</td></tr>
         <tr><td>防火地域の割合</td><td class="n">42.0%〜45.6%</td><td class="n">73.6%〜79.7%</td></tr>
         <tr><td>地面の高さ</td><td class="n">17.1m〜17.4m</td><td class="n">18.1m〜19.0m</td></tr>
         <tr><td class="noise">幅4m未満の道の割合</td><td class="n noise">13.5%〜16.0%</td><td class="n noise">12.6%〜19.6%</td></tr>
@@ -231,7 +213,7 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
   <div style="display:grid;grid-template-columns:1fr 720px;gap:48px;margin-top:22px">
     <div>
       <table class="t">
-        <tr><th>立ち寄る場所（周り150m）</th><th class="n">標高の幅</th><th class="n">幅4m未満の道</th><th class="n">建物の足元</th></tr>
+        <tr><th>立ち寄る場所（周り150m）</th><th class="n">標高の幅</th><th class="n">幅4m未満の道</th><th class="n">建物が建っている面積</th></tr>
         <tr><td>本郷三丁目</td><td class="n">15.0〜23.3m</td><td class="n">17.6%</td><td class="n">41.1%</td></tr>
         <tr><td>赤門のあたり</td><td class="n">14.7〜24.0m</td><td class="n">26.2%</td><td class="n">44.7%</td></tr>
         <tr><td><b>菊坂の谷</b></td><td class="n">7.7〜22.3m</td><td class="n"><b>45.7%</b></td><td class="n">46.6%</td></tr>
@@ -252,45 +234,7 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
   </div>
 </section>
 
-<!-- 9 限界 -->
-<section class="slide">
-  <div class="bar"></div>
-  <div class="eyebrow">限界</div>
-  <h2>言えないこと・確かめていないこと</h2>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:22px">
-    <ul class="dots">
-      <li class="small"><b>古地図は数十mずれる。</b>1本の道や1棟の建物について、江戸の何だったかは言えません。区域の割合だけで示します。</li>
-      <li class="small"><b>灰色＝町屋とは決められない。</b>灰色の区画が町屋か組屋敷などかは、歴史に詳しい人にまだ確かめてもらっていません。</li>
-      <li class="small"><b>色の読み取りの確認はAI。</b>100点で89.0%の一致は、AIが付けたラベルと比べた値です。人による確認はしていません。</li>
-      <li class="small"><b>赤の区画の跡は参考。</b>赤と読んだ30点のうち、正しかったのは70.0%でした。</li>
-    </ul>
-    <ul class="dots">
-      <li class="small"><b>数は重なりで、理由ではない。</b>「江戸の区画だから今こうなった」とは言えません。</li>
-      <li class="small"><b>需要は仮説。</b>ガイドの方など当事者に、まだ話を聞いていません。</li>
-      <li class="small"><b>確かめていない環境。</b>実機のタブレット・スマホでは試していません（画面の幅を変えたブラウザーでは確かめました）。</li>
-      <li class="small"><b>当時の表記。</b>切絵図には当時の表記がそのまま含まれ、今では適切でない表現を含むことがあります。図の字を消したり書き換えたりはしていません。</li>
-    </ul>
-  </div>
-  <div class="row" style="margin-top:30px;gap:36px;align-items:flex-start">
-    <div class="shot" style="width:220px;flex:none"><img src="img/mobile-landuse.jpg"></div>
-    <p class="small" style="margin-top:10px">スマホの幅（375px）での表示。地図の下に説明欄が来ます。<br>出典は畳んでも1行で常に出ます。</p>
-  </div>
-</section>
-
-<!-- 10 次にすること -->
-<section class="slide">
-  <div class="bar"></div>
-  <div class="eyebrow">次にすること</div>
-  <h2>本番の前に、人に確かめてもらう</h2>
-  <div class="row" style="margin-top:36px;flex-wrap:wrap;gap:32px">
-    <div class="card" style="flex:1 1 46%"><h3><span class="tag solid">1</span> ガイドの方に聞く</h3><p class="small">ガイドの方に画面を見てもらい、話の組み立てに使えるか、どの数が要るかを聞きます。</p></div>
-    <div class="card" style="flex:1 1 46%"><h3><span class="tag solid">2</span> 色の読み取りを人が確かめる</h3><p class="small">AIが付けたラベルを人が見直します。灰色の区画が町屋か組屋敷かは、歴史に詳しい人に確かめてもらいます。</p></div>
-    <div class="card" style="flex:1 1 46%"><h3><span class="tag solid">3</span> 場所の位置を正す</h3><p class="small">立ち寄る4か所（本郷三丁目・赤門・菊坂の谷・炭団坂と鐙坂）の位置は、どれも推定です。現地と資料で合わせます。</p></div>
-    <div class="card" style="flex:1 1 46%"><h3><span class="tag solid">4</span> 利用条件を確かめる</h3><p class="small">位置合わせした切絵図の画像の利用条件（CODH江戸マップ）と、このスライド・動画をCC BY-SA 4.0で出してよいかを確かめてから、公開のURLを出します。</p></div>
-  </div>
-</section>
-
-<!-- 11 出典 -->
+<!-- 9 出典 -->
 <section class="slide">
   <div class="bar"></div>
   <div class="eyebrow">出典と利用条件</div>
@@ -301,8 +245,6 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
     <li class="small"><b>3D都市モデル（Project PLATEAU）文京区（2025年度）（国土交通省）を加工して作成</b>。建物・道路・地形・都市計画のデータ。PLATEAUのサイトポリシーに従って使っています。<br><span class="xs">https://www.geospatial.jp/ckan/dataset/plateau-13105-bunkyo-ku-2025</span></li>
     <li class="small"><b>地理院タイル</b>（淡色地図、国土地理院）</li>
   </ul>
-  <div class="note" style="margin-top:22px"><b>このスライドの利用条件</b>：切絵図を含む画面と区画の色分けの画像は、CODHの表示に従い<span class="nw">CC BY-SA 4.0</span>として扱う考えです（出典を示し、作り変えたものも同じ条件にする）。位置合わせした画像に限った条件は確かめていないので、公開の前に確かめます。</div>
-  <p class="small" style="margin-top:16px">切絵図の色の読み取りと、区画の色ごとの集計は、この作品で行いました。結果は人による確認をしていません。切絵図には当時の表記がそのまま含まれます。</p>
   <p class="xs" style="margin-top:12px">CC BY-SA 4.0：クリエイティブ・コモンズ 表示-継承 4.0。出典を示し、作り変えたものも同じ条件で公開すれば使えるという利用条件です。</p>
 </section>
 

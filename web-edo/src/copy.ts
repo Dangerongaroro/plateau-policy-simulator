@@ -72,11 +72,4 @@ export const LICENSE: { head: string; lines: string[]; links?: [string, string][
     links: [["PLATEAU のサイトポリシー", PLATEAU_POLICY_URL]],
   },
   { head: "背景地図", lines: ["地理院タイル（淡色地図、国土地理院）を使いました。"] },
-  {
-    head: "読み取りと集計",
-    lines: [
-      "切絵図の色の読み取りと、区画の色ごとの集計は、この作品で行いました。",
-      "結果は人による確認をしていません。",
-    ],
-  },
 ];

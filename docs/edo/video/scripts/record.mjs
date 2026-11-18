@@ -112,15 +112,8 @@ try {
   await W8(9000);
   await mark("s8_notice");
   await moveTo(page, page.locator(".notice"), { steps: 20 });
-  await W8(4000);
-  await scrollPaneTo(page, ".panel", "button.link", 300, 800); await W8(300);
-  await clickEl(page, page.locator("button.link"));
-  await page.waitForSelector(".dialog");
-  await W8(300);
-  await mark("s8_lic");
-  await W8(3500);
-  await page.evaluate(() => { const d = document.querySelector(".dialog"); d.scrollTo({ top: 520, behavior: "smooth" }); });
-  await W8(4000);
+  await W8(4500);
+  // 施主の校正（2026-11-18）：出典とライセンスの画面は動画で見せない
   await mark("s8_end");
 } finally {
   const n = await stop();

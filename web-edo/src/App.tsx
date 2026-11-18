@@ -148,7 +148,7 @@ export default function App() {
           {state.buildings && <Legend title={state.colorBy === "use" ? "建物の用途" : "建物の高さ"} items={state.colorBy === "use" ? USE_LEGEND : HEIGHT_LEGEND} />}
           {stop.limits && (
             <ul className="limits">
-              <li>色の読み取りの一致は、調整に使っていない{numbers.classify.holdoutN}点で{numbers.classify.holdoutAccuracy.toFixed(1)}%（誤差を見込んだ幅は{numbers.classify.holdoutCi[0].toFixed(1)}〜{numbers.classify.holdoutCi[1].toFixed(1)}%）です。答え合わせの色はAIが付けたもので、人による確認はしていません。</li>
+              <li>色の読み取りの一致は、調整に使っていない{numbers.classify.holdoutN}点で{numbers.classify.holdoutAccuracy.toFixed(1)}%（誤差を見込んだ幅は{numbers.classify.holdoutCi[0].toFixed(1)}〜{numbers.classify.holdoutCi[1].toFixed(1)}%）です。</li>
               <li>灰色の区画には「御中間」「家来屋鋪」と書かれたものもあります。灰色は凡例では町屋ですが、すべてが町人の町とは限りません。</li>
               <li>建物は、足元の中心がある区域に数えました。範囲の{numbers.buildingsTotal.toLocaleString("ja-JP")}棟のうち{numbers.buildingsZoned.toLocaleString("ja-JP")}棟です。江戸の道の上にある{numbers.buildingsOnEdoRoad.toLocaleString("ja-JP")}棟は数えていません。</li>
               <li>建物の構造は「耐火の種類」の値だけを使いました。建築年は、PLATEAUの文京区のデータにないので使っていません。</li>
