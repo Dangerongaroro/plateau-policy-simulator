@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CARD_KEYS, cardsFrom, fmt, verdictOf, verdictText } from "../src/cards.ts";
-import { buildStops } from "../src/stops.ts";
+import { buildStops, circleOverlapShare } from "../src/stops.ts";
 import type { Course, Numbers } from "../src/types.ts";
 
 const numbers = JSON.parse(readFileSync(new URL("../public/data/numbers.json", import.meta.url), "utf-8")) as Numbers;
@@ -84,4 +84,22 @@ test("区域は色で呼ぶ（町屋・武家地と断定しない）", () => {
   const all = buildStops(course, numbers).flatMap((s) => s.body).join("");
   assert.ok(!all.includes("町屋の跡"));
   assert.ok(!all.includes("武家地の跡"));
+});
+
+test("灰色の区画を組屋敷と言い切らない（監査 2 の中-1）", () => {
+  const cards = cardsFrom(numbers);
+  const all = cards.map((c) => c.note ?? "").join("") + numbers.zones.machi.legend;
+  assert.ok(!all.includes("組屋敷"));
+  assert.ok(numbers.zones.machi.legend.includes("未確認"));
+});
+
+test("坂の場面は、菊坂の谷と範囲が重なることを書く（監査 2 の中-3）", () => {
+  const P = Object.fromEntries(course.places.map((p) => [p.id, p]));
+  const share = circleOverlapShare(P.kikuzaka.lat, P.kikuzaka.lon, P.tandan.lat, P.tandan.lon, course.radiusM);
+  assert.ok(share > 0.45 && share < 0.55, String(share));
+  const body = buildStops(course, numbers).find((s) => s.id === "tandan")!.body.join("");
+  assert.ok(body.includes("約5割が重なっています"));
+  assert.ok(!body.includes("ここでも"));
+  // 離れた 2 点は重ならない
+  assert.equal(circleOverlapShare(35.70, 139.75, 35.71, 139.76, 150), 0);
 });

@@ -60,7 +60,7 @@ export function cardsFrom(n: Numbers): Card[] {
     if (m.grayExcluded && m.grayExcluded.machi != null && key !== "meanElevationM") {
       const g = m.grayExcluded;
       const keepDir = g.stable && g.machiVsBuke === m.machiVsBuke;
-      const s = `組屋敷などと書かれた灰色の区画を外すと、灰色は${fmt(g.machi, m.unit)}${m.stable ? (keepDir ? "（向きは同じ）" : "（向きが変わる）") : ""}。`;
+      const s = `「御中間」「家来屋鋪」と書かれた灰色の区画を外すと、灰色は${fmt(g.machi, m.unit)}${m.stable ? (keepDir ? "（向きは同じ）" : "（向きが変わる）") : ""}。`;
       note = note ? `${note}${s}` : s;
     }
     out.push({

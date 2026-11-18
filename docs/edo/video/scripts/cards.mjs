@@ -48,7 +48,7 @@ h1{margin:0;font-size:76px;font-weight:800;line-height:1.15;letter-spacing:.04em
 .line{width:120px;height:7px;background:#0031d8;margin:30px 0 34px}
 h2{margin:0 0 14px;font-size:30px;color:#0031d8;font-weight:700;letter-spacing:.06em}
 ul{margin:0;padding:0;list-style:none}
-li{font-size:27px;line-height:1.45;margin:0 0 12px;padding-left:1.1em;text-indent:-1.1em;color:#222}
+li{font-size:26px;line-height:1.42;margin:0 0 10px;padding-left:1.1em;text-indent:-1.1em;color:#222}
 li::before{content:"・"}
 .url{font-size:23px;color:#555}
 </style></head><body><div class="wrap">
@@ -56,10 +56,11 @@ li::before{content:"・"}
 <div class="line"></div>
 <h2>出典</h2>
 <ul>
-<li>江戸切絵図：国立国会図書館デジタルコレクションより（尾張屋版『本郷湯島絵図』ほか9枚、保護期間満了）</li>
-<li>位置合わせ：ROIS-DS人文学オープンデータ共同利用センター（CODH）「江戸マップ」・日本版 Map Warper<span style="white-space:nowrap">（CC BY-SA 4.0）</span><br><span class="url">区画の色分けの画像も CC BY-SA 4.0 で提供します</span></li>
+<li>江戸切絵図：国立国会図書館デジタルコレクションより（尾張屋版『本郷湯島絵図』など9枚。9枚ともパブリックドメイン）<br><span class="url">https://dl.ndl.go.jp/pid/1286676</span></li>
+<li>位置合わせ：人文学オープンデータ共同利用センター（CODH）「江戸マップ」・日本版 Map Warper<span style="white-space:nowrap">（CC BY-SA 4.0）</span></li>
 <li>3D都市モデル（Project PLATEAU）文京区（2025年度）（国土交通省）を加工して作成<br><span class="url">https://www.geospatial.jp/ckan/dataset/plateau-13105-bunkyo-ku-2025</span></li>
 <li>地理院タイル（淡色地図、国土地理院）</li>
+<li>この動画の切絵図を含む画面と区画の色分けは、CC BY-SA 4.0 として扱う考えです（位置合わせ画像の条件は未確認で、公開の前に確かめます）</li>
 <li>切絵図には当時の表記がそのまま含まれます。色の読み取りと集計はこの作品で行い、人による確認はしていません</li>
 </ul></div></body></html>`;
 

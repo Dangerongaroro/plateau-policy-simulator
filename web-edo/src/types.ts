@@ -16,7 +16,7 @@ export interface Metric {
   /** 赤と白（参考） */
   jishaStable: boolean;
   jishaVsBuke: number;
-  /** 組屋敷などと書かれた灰色の区画を外したとき */
+  /** 「御中間」「家来屋鋪」と書かれた灰色の区画を外したとき */
   grayExcluded: { machi: number | null; stable: boolean; machiVsBuke: number };
   borderExcluded: Record<ZoneKey, number | null>;
   noSpur: Record<ZoneKey, number | null> | null;

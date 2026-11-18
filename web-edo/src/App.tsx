@@ -32,9 +32,9 @@ function Cards({ n }: { n: Numbers }) {
         <article key={c.key} className={`card ${c.verdict}`} data-key={c.key}>
           <h3>{c.label}</h3>
           <div className="vals">
-            <div><span className="v" data-zone="buke">{c.buke}</span><small>ずらすと {c.bukeRange}</small></div>
-            <div><span className="v" data-zone="machi">{c.machi}</span><small>ずらすと {c.machiRange}</small></div>
-            <div className="ref"><span className="v" data-zone="jisha">{c.jisha}</span><small>ずらすと {c.jishaRange}</small></div>
+            <div><span className="zl">白</span><span className="v" data-zone="buke">{c.buke}</span><small>ずらすと {c.bukeRange}</small></div>
+            <div><span className="zl">灰色</span><span className="v" data-zone="machi">{c.machi}</span><small>ずらすと {c.machiRange}</small></div>
+            <div className="ref"><span className="zl">赤（参考）</span><span className="v" data-zone="jisha">{c.jisha}</span><small>ずらすと {c.jishaRange}</small></div>
           </div>
           <p className="verdict">{c.verdictText}</p>
           <p className="verdict-ref">{c.jishaText}</p>

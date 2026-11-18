@@ -12,7 +12,7 @@ export const REPO = join(HERE, "..", "..", "..", "..");
 const { chromium } = require(process.env.PLAYWRIGHT_DIR ?? join(REPO, "web-edo", "node_modules", "playwright"));
 export { chromium };
 export const APP = process.env.APP_URL ?? "http://127.0.0.1:5192/";
-export const OUTDIR = process.env.EDO_DEMO_DIR ?? "/Users/okatomo/Desktop/コンペ/開発/edo-demo";
+export const OUTDIR = process.env.EDO_DEMO_DIR ?? join(REPO, "..", "edo-demo"); // 既定はリポジトリと同じ階層の edo-demo/
 export const WORK = join(OUTDIR, "video-work");
 export const FF = process.env.FFMPEG ?? "/opt/homebrew/bin/ffmpeg";
 export const W = 1920, H = 1080;

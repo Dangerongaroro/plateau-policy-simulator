@@ -12,7 +12,7 @@ import { createRequire } from "node:module";
 const HERE0 = dirname(fileURLToPath(import.meta.url));
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_DIR ?? join(HERE0, "..", "..", "..", "web-edo", "node_modules", "playwright"));
 const HERE = dirname(fileURLToPath(import.meta.url));
-const OUT = process.env.OUT ?? join(process.env.EDO_DEMO_DIR ?? "/Users/okatomo/Desktop/コンペ/開発/edo-demo", "edo-chiwari-slides.pdf");
+const OUT = process.env.OUT ?? join(process.env.EDO_DEMO_DIR ?? join(HERE0, "..", "..", "..", "..", "edo-demo"), "edo-chiwari-slides.pdf");
 const b = await chromium.launch();
 const p = await (await b.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
 await p.goto(pathToFileURL(join(HERE, process.env.SLIDES ?? "slides.html")).href, { waitUntil: "networkidle" });

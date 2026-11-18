@@ -5,7 +5,7 @@ import math
 import os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-RAW_DIR = os.environ.get("EDO_RAW_DIR", "/Users/okatomo/Desktop/コンペ/開発/plateau-raw/bunkyo")
+RAW_DIR = os.environ.get("EDO_RAW_DIR", os.path.join(ROOT, "..", "plateau-raw", "bunkyo"))  # 既定はリポジトリと同じ階層の plateau-raw/bunkyo
 # 出力先は環境変数で一時フォルダーに変えられる（check_data.py --rebuild が本物を上書きしないため）
 OUT_DIR = os.environ.get("EDO_OUT_DIR", os.path.join(ROOT, "web-edo", "public", "data"))
 EDO_DIR = os.path.join(ROOT, "UnityProject", "Assets", "EdoMap", "Resources")  # 読むだけ

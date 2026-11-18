@@ -1,6 +1,6 @@
 """PLATEAU 文京区 2025 の CityGML のうち、本郷のコースに要るものだけを落とす。
 
-保存先：/Users/okatomo/Desktop/コンペ/開発/plateau-raw/bunkyo/（Git に入れない）
+保存先：リポジトリと同じ階層の plateau-raw/bunkyo/（環境変数 EDO_RAW_DIR で変えられる。Git に入れない）
 一度落としたファイルは落とし直さない（大きさが 0 のものだけ落とし直す）。
 
 使い方:

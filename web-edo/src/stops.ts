@@ -32,6 +32,16 @@ export interface Stop {
   limits?: boolean;
 }
 
+/** 半径 r の 2 つの円（中心は緯度経度）が重なる面積の、1 つの円に対する割合（0〜1）。監査 2 の中-3 */
+export function circleOverlapShare(lat1: number, lon1: number, lat2: number, lon2: number, r: number): number {
+  const R = 6378137, rad = Math.PI / 180;
+  const dy = (lat2 - lat1) * rad * R, dx = (lon2 - lon1) * rad * R * Math.cos(((lat1 + lat2) / 2) * rad);
+  const d = Math.hypot(dx, dy);
+  if (d >= 2 * r) return 0;
+  const area = 2 * r * r * Math.acos(d / (2 * r)) - (d / 2) * Math.sqrt(4 * r * r - d * d);
+  return area / (Math.PI * r * r);
+}
+
 const BASE: Layers = { bunkyo: false, edo: true, landuse: false, buildings: false, narrow: false, exaggeration: 2 };
 
 export function buildStops(c: Course, n: Numbers): Stop[] {
@@ -39,6 +49,7 @@ export function buildStops(c: Course, n: Numbers): Stop[] {
   const num = (id: string) => placeById(n, id);
   const k = num("kikuzaka"), t = num("tandan"), h3 = num("hongo3");
   const total = n.courseTotal;
+  const ov = Math.round(circleOverlapShare(P.kikuzaka.lat, P.kikuzaka.lon, P.tandan.lat, P.tandan.lon, c.radiusM) * 10);
   const cam = (id: string, range: number, headingDeg: number, pitchDeg: number): Camera => ({ lon: P[id].lon, lat: P[id].lat, range, headingDeg, pitchDeg });
   const nr = n.metrics.find((m) => m.key === "narrowRoadShare");
   const pj = n.classify.precision_jisha;
@@ -121,7 +132,8 @@ export function buildStops(c: Course, n: Numbers): Stop[] {
       id: "tandan", title: "坂", place: P.tandan.name,
       body: [
         `台地の縁の坂です。周り${c.radiusM}mの標高は約${fmt(t?.elevMinM, "m")}から約${fmt(t?.elevMaxM, "m")}まであります。高さは${BASE.exaggeration}倍に強調しています。`,
-        `ここでも幅4m未満の道が${fmt(t?.narrowRoadShare, "%")}を占めます（短い切れ端を除くと${fmt(t?.narrowRoadShareNoSpur, "%")}）。`,
+        `この範囲は、菊坂の谷の周り${c.radiusM}mと約${ov}割が重なっています。同じ道を一部数え直しています。`,
+        `重なりを含めて、幅4m未満の道は${fmt(t?.narrowRoadShare, "%")}です（短い切れ端を除くと${fmt(t?.narrowRoadShareNoSpur, "%")}）。`,
         `建物の足元が占める割合は${fmt(t?.coverage, "%")}です。`,
       ],
       layers: { ...BASE, narrow: true },

@@ -1,4 +1,4 @@
-# 1MB を超える生成物（動画・PDF・録画の中間）は Git に入れない。置き場所は /Users/okatomo/Desktop/コンペ/開発/edo-demo/（作り方は docs/edo/reports/slides-video.md）
+# 1MB を超える生成物（動画・PDF・録画の中間）は Git に入れない。置き場所はリポジトリと同じ階層の edo-demo/（作り方は docs/edo/reports/slides-video.md）
 *.mp4
 *.mkv
 *.pdf

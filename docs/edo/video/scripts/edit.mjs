@@ -9,7 +9,7 @@ import { launch, W, H, WORK, OUTDIR, FF } from "./lib.mjs";
 
 const CLIPS = join(WORK, "clips"), SUBS = join(WORK, "subs"), CARDS = join(WORK, "cards");
 mkdirSync(CLIPS, { recursive: true });
-const FPS = 30, TITLE = 5.0, XF = 0.6, END = 7.0;
+const FPS = 30, TITLE = 5.0, XF = 0.6, END = 8.0; // 監査 2：エンドカードに利用条件の行を足したので 7 → 8 秒
 const timing = JSON.parse(readFileSync(join(WORK, "audio/timing.json"), "utf8"));
 const L = Object.fromEntries(timing.map((s) => [s.id, s.length]));
 const ff = (args) => execFileSync(FF, ["-hide_banner", "-v", "error", "-y", ...args], { stdio: ["ignore", "inherit", "inherit"] });

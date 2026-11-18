@@ -4,8 +4,8 @@
 # 先に docs/edo/video/scripts の record → sync → edit → stills を走らせておく。
 set -e
 FF=${FFMPEG:-/opt/homebrew/bin/ffmpeg}
-D=${EDO_DEMO_DIR:-/Users/okatomo/Desktop/コンペ/開発/edo-demo}
 HERE=$(cd "$(dirname "$0")" && pwd)
+D=${EDO_DEMO_DIR:-$(cd "$HERE/../../../.." && pwd)/edo-demo}  # 既定はリポジトリと同じ階層の edo-demo/
 mkdir -p "$HERE/img"
 for n in 01-bunkyo 02-terrain 03-landuse 04-buildings 06-narrow 07-slope 08-limits; do
   "$FF" -v error -y -i "$D/stills/$n.png" -vf scale=1440:-2 -q:v 4 "$HERE/img/$n.jpg"

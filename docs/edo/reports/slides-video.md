@@ -5,11 +5,11 @@
 ## できたもの（Git の外。1MB を超えるので入れない）
 | ファイル | 中身 |
 |---|---|
-| `/Users/okatomo/Desktop/コンペ/開発/edo-demo/edo-chiwari-slides.pdf` | スライド 11 枚、1920×1080、4.3MB |
-| `/Users/okatomo/Desktop/コンペ/開発/edo-demo/edo-chiwari-demo.mp4` | 176.4 秒、1920×1080・30fps・H.264（High）・無音の AAC・字幕焼き込み、28MB |
-| `/Users/okatomo/Desktop/コンペ/開発/edo-demo/edo-chiwari-demo.srt` | 字幕 30 個（動画と同じ時刻） |
-| `/Users/okatomo/Desktop/コンペ/開発/edo-demo/stills/` | 場面の静止画 8 枚（字幕なし） |
-| `/Users/okatomo/Desktop/コンペ/開発/edo-demo/video-work/` | 中間ファイル（フレーム・録画・切り出し・字幕の画像・印）。消してよい。下の手順で作り直せる |
+| `edo-demo/edo-chiwari-slides.pdf`（リポジトリと同じ階層） | スライド 11 枚、1920×1080、4.4MB |
+| `edo-demo/edo-chiwari-demo.mp4` | 178.6 秒、1920×1080・30fps・H.264（High）・無音の AAC・字幕焼き込み、28MB |
+| `edo-demo/edo-chiwari-demo.srt` | 字幕 31 個（動画と同じ時刻） |
+| `edo-demo/stills/` | 場面の静止画 8 枚（字幕なし） |
+| `edo-demo/video-work/` | 中間ファイル（フレーム・録画・切り出し・字幕の画像・印）。消してよい。下の手順で作り直せる |
 
 ## Git に入れたもの
 - スライドの元：`docs/edo/slides-src/slides.html`・`build-pdf.mjs`・`make-img.sh`・`img/`（JPEG 9 枚、いちばん大きいもので 0.32MB）。
@@ -60,3 +60,9 @@ python3 -I ../facts_check.py   # スライドと字幕の数を numbers.json に
 - 録画は GPU=1（ヘッドレスの Chromium、Metal）で撮った。画面の滑らかさは平均 14.5fps（30fps の動画にするとき前のコマをくり返す）。
 - スライドは Google Fonts の Noto Sans JP を読む（ネットにつながっていないと別のフォントになる）。
 - 最終監査（計画 6.8）はまだ。
+
+## 監査 2 のあとの作り直し（2026-11-18）
+- 監査 2 の直し（`docs/edo/AUDIT-2-RESPONSE.md`）のあと、同じ手順で静的版・動画・スライドを作り直した。
+- 動画：178.6 秒・字幕 31 個（字幕 23 を 2 つに分けた）。エンドカード 8 秒（利用条件の行を足した）。字幕 31 個の中央のコマとエンドカードを画像にして見た。
+- スライド：11 枚・4.4MB。build-pdf.mjs の検査で警告なし。直したページ（3・6・8・9・10・11）を画像にして見た。
+- 置き場所の既定値は、個人のフォルダー名を書かず、リポジトリと同じ階層の `edo-demo/` にした（環境変数 `EDO_DEMO_DIR` で変えられる）。
