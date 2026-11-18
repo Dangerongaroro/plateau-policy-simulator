@@ -73,7 +73,7 @@ python3 Tools/extract_road_widths.py Data/plateau_bunkyo/*.gml > Data/bunkyo_roa
 
 ![江戸切絵図と現代の道路](Results/edo_closeup.png)
 
-- 古地図：国立国会図書館所蔵『江戸切絵図』（尾張屋版、1849〜1853年ごろ）のうち文京区にかかる 9 枚。人文学オープンデータ共同利用センター（CODH）「[江戸マップ](https://codh.rois.ac.jp/edo-maps/)」が[日本版 Map Warper](https://mapwarper.h-gis.jp/) で現代の地図に位置合わせしたものを使う
+- 古地図：国立国会図書館所蔵『江戸切絵図』（尾張屋版。全体は 1849〜1862 年に刊行）のうち、文京区にかかる 9 枚（1850〜1856 年ごろの刊）。人文学オープンデータ共同利用センター（CODH）「[江戸マップ](https://codh.rois.ac.jp/edo-maps/)」が[日本版 Map Warper](https://mapwarper.h-gis.jp/) で現代の地図に位置合わせしたものを使う
 - 現代の道路：PLATEAU 文京区 2025 の交通（道路）モデル（赤）
 - 青い印は自転車シミュレーションの地点（`Data/sites.csv`）
 
