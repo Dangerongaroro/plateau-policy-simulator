@@ -66,7 +66,7 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
       <h1 style="font-size:110px;line-height:1.15;margin:20px 0 32px;letter-spacing:.03em">江戸の地割り</h1>
       <p style="font-size:38px;line-height:1.55;font-weight:500">切絵図とPLATEAUを重ねて、<br>街の形を語る</p>
       <div style="width:120px;height:8px;background:var(--key);margin:44px 0 36px"></div>
-      <p style="font-size:26px;color:var(--sub);line-height:1.7">江戸の切絵図をPLATEAUの地形と今の建物・道に重ねたWeb地図です。<br>街を人に説明する人が、地図を見せながら<br>「江戸の区画と今の街の重なり」を数で話せるようにします。</p>
+      <p style="font-size:26px;color:var(--sub);line-height:1.7">江戸の切絵図をPLATEAU（プラトー）の地形と今の建物・道に重ねたWeb地図です。<br>街を案内する人が、地図を見せながら<br>「江戸の区画と今の街の重なり」を数で話せるようにします。</p>
       <p class="xs" style="position:absolute;left:120px;bottom:48px;font-size:19px">コース：本郷台地と菊坂（東京都文京区）<br>3D都市モデル（Project PLATEAU）文京区（2025年度）（国土交通省）を加工して作成<br>江戸切絵図：国立国会図書館デジタルコレクションより</p>
     </div>
     <div style="position:relative;background:var(--key-l)">
@@ -84,7 +84,7 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
   <div class="row" style="margin-top:36px">
     <div class="card" style="flex:1">
       <h3>使い手（想定）</h3>
-      <p class="small">街を人に説明する人。まずは文京区の街歩きのガイドを考えました。一般の観光客向けの案内ではありません。</p>
+      <p class="small">街を案内する人。まずは文京区の街歩きのガイドを考えました。一般の観光客向けの案内ではありません。</p>
     </div>
     <div class="card" style="flex:1">
       <h3>使う場面（想定）</h3>
@@ -100,7 +100,7 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
   </div>
   <div class="row" style="margin-top:36px;align-items:center;gap:36px">
     <div style="font-size:40px;font-weight:700;color:var(--key)">→</div>
-    <p style="font-size:30px;line-height:1.6;font-weight:500">次の一歩は、ガイドの方に画面を見てもらい、<br>話の組み立てに使えるかを聞くことです。</p>
+    <p style="font-size:30px;line-height:1.6;font-weight:500">次はガイドの方に画面を見てもらい、<br>話の組み立てに使えるかを聞きます。</p>
   </div>
 </section>
 
@@ -114,7 +114,7 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
     <div><div class="shot"><img src="img/02-terrain.jpg"></div><p class="small" style="margin-top:8px"><b>2 台地と谷</b>：PLATEAUの地形に切絵図を貼る（高さは2倍に強調）</p></div>
     <div><div class="shot"><img src="img/03-landuse.jpg"></div><p class="small" style="margin-top:8px"><b>3 区画の色</b>：切絵図の色を読み取り、区画を塗り分ける</p></div>
     <div><div class="shot"><img src="img/04-buildings.jpg"></div><p class="small" style="margin-top:8px"><b>4 今の建物</b>：PLATEAUの建物を立て、用途か高さで色分け</p></div>
-    <div><div class="shot"><img src="img/cards-panel.jpg" style="width:100%;aspect-ratio:16/9;object-fit:cover;object-position:50% 2%"></div><p class="small" style="margin-top:8px"><b>5 数で比べる</b>：区画の色ごとに今の建物と道を集めたカード</p></div>
+    <div><div class="shot"><img src="img/cards-panel.jpg" style="width:100%;aspect-ratio:16/9;object-fit:cover;object-position:50% 2%"></div><p class="small" style="margin-top:8px"><b>5 数で比べる</b>：区画の色ごとに今の建物と道を集計したカード</p></div>
     <div><div class="shot"><img src="img/06-narrow.jpg"></div><p class="small" style="margin-top:8px"><b>6 細い道</b>：幅4m未満の道を赤で示す（菊坂の谷）</p></div>
     <div><div class="shot"><img src="img/07-slope.jpg"></div><p class="small" style="margin-top:8px"><b>7 坂</b>：台地の縁の坂（炭団坂・鐙坂のあたり）</p></div>
     <div><div class="shot"><img src="img/08-limits.jpg"></div><p class="small" style="margin-top:8px"><b>8 限界と出典</b>：言えないことと出典を画面に出す</p></div>
@@ -157,7 +157,7 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
         <div class="card key" style="flex:1">
           <h3>目で見た色との一致</h3>
           <div class="num">89.0<small>%</small></div>
-          <p class="small" style="margin-top:6px">調整に使っていない100点。95%の幅は81.4〜93.7%</p>
+          <p class="small" style="margin-top:6px">調整に使っていない100点。誤差を見込んだ幅（95%信頼区間）は81.4〜93.7%</p>
         </div>
         <div class="card" style="flex:1">
           <h3>読み取りの正しさ</h3>
@@ -199,14 +199,14 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
 <section class="slide">
   <div class="bar"></div>
   <div class="eyebrow">ずれの強さ</div>
-  <h2>切絵図をずらしても向きが変わらないものだけを「違いがある」とした</h2>
+  <h2>切絵図をずらしても大小が入れ替わらないものだけを「違いがある」とした</h2>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:26px">
     <div>
       <p>古地図は数十mずれることがあります。そこで切絵図を東西南北に<b class="nw">20m・40m</b>ずらした<b>9通り</b>（ずらさないものを含む）で集め直しました。</p>
-      <p style="margin-top:14px">9通りすべてで灰色と白の大小の向きが同じ指標だけを「違いがある」とし、向きが変わる指標は「違いははっきりしない」と灰色で示します。</p>
+      <p style="margin-top:14px">9通りすべてで灰色と白の大小が同じ指標だけを「違いがある」とし、大小が入れ替わる指標は「違いははっきりしない」と灰色で示します。</p>
       <div class="card" style="margin-top:28px">
         <h3>灰色の大きな区画を外しても</h3>
-        <p class="small">「家来屋鋪」「御中間」などと書かれた灰色の大きな塊3つ（5.7ha）を外して集め直しても、3つの指標の向きは同じでした。値は動きます（防火地域の割合 76.8%→66.9%）。</p>
+        <p class="small">「家来屋鋪」「御中間」などと書かれた灰色の大きな塊3つ（5.7ha）を外して集め直しても、3つの指標とも、灰色と白の大小は変わりませんでした。値そのものは変わります（防火地域の割合 76.8%→66.9%）。</p>
       </div>
     </div>
     <div>
@@ -217,7 +217,7 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
         <tr><td>地面の高さ</td><td class="n">17.1m〜17.4m</td><td class="n">18.1m〜19.0m</td></tr>
         <tr><td class="noise">幅4m未満の道の割合</td><td class="n noise">13.5%〜16.0%</td><td class="n noise">12.6%〜19.6%</td></tr>
       </table>
-      <p class="small" style="margin-top:16px">幅4m未満の道は、白と灰色の幅が重なり、ずらすと向きが入れ替わります。</p>
+      <p class="small" style="margin-top:16px">幅4m未満の道は、白と灰色の幅が重なり、ずらすと大小が入れ替わります。</p>
       <p class="small" style="margin-top:10px">地面の高さの差（約1m）は、コースの中の標高の幅（3.0m〜29.2m）に比べて小さい値です。</p>
     </div>
   </div>
@@ -239,7 +239,7 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
         <tr><td class="noise">コース全体</td><td class="n noise">3.0〜29.2m</td><td class="n noise">16.6%</td><td class="n noise">41.7%</td></tr>
       </table>
       <ul class="dots" style="margin-top:22px">
-        <li class="small"><b>菊坂の谷と炭団坂・鐙坂のあたりは約122m離れていて、半径150mの範囲の約5割が重なります。</b>2つの値は同じ道を一部数え直しているので、別々の裏づけにはなりません。</li>
+        <li class="small"><b>菊坂の谷と炭団坂・鐙坂のあたりは約122m離れていて、半径150mの範囲の約5割が重なります。</b>2つの値は同じ道を一部、二重に数えているので、別々の裏づけにはなりません。</li>
         <li class="small">道の形から幅を求めると、道の端に短い切れ端が出ます。これを除いても、菊坂の谷は40.8%、コース全体は13.3%です。</li>
         <li class="small">ただし、灰色と白の区画の跡では、幅4m未満の道の割合に違いははっきりしません。</li>
         <li class="small">赤の区画の跡は、ずらしても白より幅4m未満の道が多い結果でした（参考）。菊坂の谷の周りの21.3%が赤の区画の跡です。</li>
@@ -262,7 +262,7 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
       <li class="small"><b>古地図は数十mずれる。</b>1本の道や1棟の建物について、江戸の何だったかは言えません。区域の割合だけで示します。</li>
       <li class="small"><b>灰色＝町屋とは決められない。</b>灰色の区画が町屋か組屋敷などかは、歴史に詳しい人にまだ確かめてもらっていません。</li>
       <li class="small"><b>色の読み取りの確認はAI。</b>100点で89.0%の一致は、AIが付けたラベルと比べた値です。人による確認はしていません。</li>
-      <li class="small"><b>赤の区画の跡は参考。</b>赤と読んだ所の正しさは30点で70.0%です。</li>
+      <li class="small"><b>赤の区画の跡は参考。</b>赤と読んだ30点のうち、正しかったのは70.0%でした。</li>
     </ul>
     <ul class="dots">
       <li class="small"><b>数は重なりで、理由ではない。</b>「江戸の区画だから今こうなった」とは言えません。</li>
@@ -283,7 +283,7 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
   <div class="eyebrow">次にすること</div>
   <h2>本番の前に、人に確かめてもらう</h2>
   <div class="row" style="margin-top:36px;flex-wrap:wrap;gap:32px">
-    <div class="card" style="flex:1 1 46%"><h3><span class="tag solid">1</span> 使い手に聞く</h3><p class="small">ガイドの方に画面を見てもらい、話の組み立てに使えるか、どの数が要るかを聞きます。</p></div>
+    <div class="card" style="flex:1 1 46%"><h3><span class="tag solid">1</span> ガイドの方に聞く</h3><p class="small">ガイドの方に画面を見てもらい、話の組み立てに使えるか、どの数が要るかを聞きます。</p></div>
     <div class="card" style="flex:1 1 46%"><h3><span class="tag solid">2</span> 色の読み取りを人が確かめる</h3><p class="small">AIが付けたラベルを人が見直します。灰色の区画が町屋か組屋敷かは、歴史に詳しい人に確かめてもらいます。</p></div>
     <div class="card" style="flex:1 1 46%"><h3><span class="tag solid">3</span> 場所の位置を正す</h3><p class="small">立ち寄る4か所（本郷三丁目・赤門・菊坂の谷・炭団坂と鐙坂）の位置は、どれも推定です。現地と資料で合わせます。</p></div>
     <div class="card" style="flex:1 1 46%"><h3><span class="tag solid">4</span> 利用条件を確かめる</h3><p class="small">位置合わせした切絵図の画像の利用条件（CODH江戸マップ）と、このスライド・動画をCC BY-SA 4.0で出してよいかを確かめてから、公開のURLを出します。</p></div>
@@ -296,7 +296,7 @@ h1, h2, h3{ word-break:auto-phrase; text-wrap:balance }
   <div class="eyebrow">出典と利用条件</div>
   <h2>出典</h2>
   <ul class="dots" style="margin-top:20px">
-    <li class="small"><b>江戸切絵図</b>：国立国会図書館デジタルコレクションより。尾張屋版『本郷湯島絵図』（尾張屋清七、1849〜1862年ごろの刊）など9枚。9枚とも国立国会図書館でパブリックドメインとして公開されています。<br><span class="xs">https://dl.ndl.go.jp/pid/1286676</span></li>
+    <li class="small"><b>江戸切絵図</b>：国立国会図書館デジタルコレクションより。『本郷湯島絵図』（尾張屋清七、1849〜1862年ごろの刊）を含む尾張屋版の9枚。9枚とも国立国会図書館でパブリックドメインとして公開されています。<br><span class="xs">https://dl.ndl.go.jp/pid/1286676</span></li>
     <li class="small"><b>位置合わせ</b>：人文学オープンデータ共同利用センター（CODH）「江戸マップ」・日本版 Map Warper。CODHのサイトは<span class="nw">CC BY-SA 4.0</span>と表示しています。<br><span class="xs">https://codh.rois.ac.jp/edo-maps/</span></li>
     <li class="small"><b>3D都市モデル（Project PLATEAU）文京区（2025年度）（国土交通省）を加工して作成</b>。建物・道路・地形・都市計画のデータ。PLATEAUのサイトポリシーに従って使っています。<br><span class="xs">https://www.geospatial.jp/ckan/dataset/plateau-13105-bunkyo-ku-2025</span></li>
     <li class="small"><b>地理院タイル</b>（淡色地図、国土地理院）</li>

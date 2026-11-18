@@ -56,7 +56,7 @@ li::before{content:"・"}
 <div class="line"></div>
 <h2>出典</h2>
 <ul>
-<li>江戸切絵図：国立国会図書館デジタルコレクションより（尾張屋版『本郷湯島絵図』など9枚。9枚ともパブリックドメイン）<br><span class="url">https://dl.ndl.go.jp/pid/1286676</span></li>
+<li>江戸切絵図：国立国会図書館デジタルコレクションより（『本郷湯島絵図』を含む尾張屋版の9枚。9枚ともパブリックドメイン）<br><span class="url">https://dl.ndl.go.jp/pid/1286676</span></li>
 <li>位置合わせ：人文学オープンデータ共同利用センター（CODH）「江戸マップ」・日本版 Map Warper<span style="white-space:nowrap">（CC BY-SA 4.0）</span></li>
 <li>3D都市モデル（Project PLATEAU）文京区（2025年度）（国土交通省）を加工して作成<br><span class="url">https://www.geospatial.jp/ckan/dataset/plateau-13105-bunkyo-ku-2025</span></li>
 <li>地理院タイル（淡色地図、国土地理院）</li>

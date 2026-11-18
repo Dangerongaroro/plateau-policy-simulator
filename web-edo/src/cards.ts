@@ -55,12 +55,12 @@ export function cardsFrom(n: Numbers): Card[] {
     const m = n.metrics.find((x) => x.key === key);
     if (!m) continue;
     let note: string | null = null;
-    if (key === "meanElevationM") note = `コースの中の地面の標高は${fmt(n.courseTotal.elevMinM, "m")}〜${fmt(n.courseTotal.elevMaxM, "m")}です。差はこれより小さい値です。`;
+    if (key === "meanElevationM") note = `コースの中の地面の標高は${fmt(n.courseTotal.elevMinM, "m")}〜${fmt(n.courseTotal.elevMaxM, "m")}です。灰色と白の差は、この幅に比べて小さい値です。`;
     if (key === "notFireproofShare") note = "準耐火造（燃えにくい造り）も数えています。";
     if (m.grayExcluded && m.grayExcluded.machi != null && key !== "meanElevationM") {
       const g = m.grayExcluded;
       const keepDir = g.stable && g.machiVsBuke === m.machiVsBuke;
-      const s = `「御中間」「家来屋鋪」と書かれた灰色の区画を外すと、灰色は${fmt(g.machi, m.unit)}${m.stable ? (keepDir ? "（向きは同じ）" : "（向きが変わる）") : ""}。`;
+      const s = `「御中間」「家来屋鋪」と書かれた灰色の区画を外すと、灰色は${fmt(g.machi, m.unit)}${m.stable ? (keepDir ? "（白との大小は同じ）" : "（白との大小が入れ替わる）") : ""}。`;
       note = note ? `${note}${s}` : s;
     }
     out.push({

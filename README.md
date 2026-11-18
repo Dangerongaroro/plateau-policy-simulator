@@ -77,7 +77,13 @@ python3 Tools/extract_road_widths.py Data/plateau_bunkyo/*.gml > Data/bunkyo_roa
 - 現代の道路：PLATEAU 文京区 2025 の交通（道路）モデル（赤）
 - 青い印は自転車シミュレーションの地点（`Data/sites.csv`）
 
-### 動かし方
+### Web のデモ「江戸の地割り」（仮）
+切絵図の区画の色を読み取り、PLATEAU の地形と今の建物・道に重ねた Web の地図（`web-edo/`）。街歩きのガイドが、地図を見せながら街の成り立ちを話す場面を想定したデモ版で、本番の運用はしていない。
+- 起動方法と確かめた結果：`docs/edo/IMPLEMENTATION.md`
+- 数値の正：`docs/edo/numbers.md`。用語：`docs/edo/glossary.md`。利用条件：`docs/edo/license.md`
+- スライドと動画の作り直し：`docs/edo/reports/slides-video.md`
+
+### 動かし方（Unity のシーン）
 1. Unity で `Assets/EdoMap/Scenes/EdoOverlay.unity` を開いて再生する
 2. 左上のスライダーで古地図と道路の濃さを変える。左ドラッグ・WASD で移動、右ドラッグで回転と傾き、ホイールで拡大
 
@@ -93,4 +99,4 @@ python3 Tools/build_edo_overlay.py Data/plateau_bunkyo/*_tran_*.gml
 ### 注意
 - 古地図は手描きなので、位置合わせをしても数十 m ずれる場所がある。図の境目では、隣の図の余白（題や凡例）が重なって見える
 - 切絵図には当時の表記がそのまま含まれる
-- 文京区の北西部など、9 枚でカバーできていない場所がある（道路だけが表示される）
+- 文京区の北西部など、9 枚に入っていない場所がある（道路だけが表示される）
